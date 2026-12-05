@@ -131,6 +131,11 @@ function tnPlayerName(p) {
 }
 
 // By the name shown ("Player 2" before "Player 10").
+// A player's name, linked to their profile once claimed (as the standings).
+function tnPlayerNameHTML(p) {
+  const prof = p?.user_id ? tnProfiles.get(p.user_id) : null;
+  return prof ? `<a class="tn-name-link" href="players.html?nick=${encodeURIComponent(prof.nickname)}">${_esc(tnPlayerName(p))}</a>` : _esc(tnPlayerName(p));
+}
 const _tnByName = (a, b) => tnPlayerName(a).localeCompare(tnPlayerName(b), LOCALE, { numeric: true, sensitivity: 'base' });
 
 // Every list of the players: the claimed names first, then the others, each
@@ -158,6 +163,85 @@ function _tnShowError(msg) {
   showError(el, msg);
 }
 
+// ── INVITATIONS ───────────────────────────────────────────────────────────────
+// An organizer invites someone on DiVilytics to an unclaimed name (Players
+// view: Invite, a player search); they answer from their notifications
+// (notifications.js): Accept takes the name, Decline keeps them from being
+// invited to it again. While it waits the row says so, with Withdraw.
+let tnInvites = new Map();   // player id → { id, invited_user }: the open ones (an organizer's view)
+async function _tnLoadInvites() {
+  tnInvites = new Map();
+  if (!_tnIsOrg(getCurrentUser()) || !tnPlayers.length || tnTouring) return;
+  const { data } = await db.from('tournament_invites').select('id, player_id, invited_user').in('player_id', tnPlayers.map(p => p.id));
+  for (const i of data || []) tnInvites.set(i.player_id, i);
+}
+
+const TN_INVITE_ERRORS = {
+  already_in_tournament: 'They already have a name in this tournament.',
+  declined:              'They declined this name: they can still claim it themselves with the Sign-up QR.',
+  name_claimed:          'Someone just claimed this name.',
+  invite_self:           'To take this name yourself, tap That\'s me.',
+  no_invite:             'This invitation was already answered or withdrawn.',
+};
+const _tnInviteError = e => TN_INVITE_ERRORS[e?.message] ? t(TN_INVITE_ERRORS[e.message]) : _tnErrorMsg(e);
+
+let _tnInvitePlayer = null;
+function tnOpenInvite(playerId) {
+  const p = tnPlayers.find(x => x.id === playerId);
+  if (!p) return;
+  _tnInvitePlayer = p;
+  document.getElementById('tnInviteTitle').textContent = t('Invite to {name}', { name: p.name });
+  const input = document.getElementById('tnInviteInput');
+  input.value = '';
+  document.getElementById('tnInviteError').classList.add('hidden');
+  _tnAttachInviteSearch();
+  openOverlay('tnInviteOverlay');
+  setTimeout(() => input.focus(), 50);
+}
+
+function _tnAttachInviteSearch() {
+  const input = document.getElementById('tnInviteInput');
+  if (input.dataset.wired) return;
+  input.dataset.wired = '1';
+  attachSearchBox({
+    inputId:    'tnInviteInput',
+    dropdownId: 'tnInviteDropdown',
+    debounceMs: 200,
+    fetchOptions: async q => {
+      const { data } = await db.from('profiles').select('id, nickname, avatar_url, default_avatar')
+        .ilike('nickname', `${q}%`).not('nickname', 'is', null).limit(10);
+      // Not you, nor anyone who already has a name in it.
+      const taken = new Set(tnPlayers.map(p => p.user_id).filter(Boolean).concat(getCurrentUser()?.id));
+      return (data || []).filter(p => !taken.has(p.id)).slice(0, 8);
+    },
+    renderOption: p => `
+      <div class="cs-option" data-id="${p.id}">
+        ${playerAvatarHTML(resolveAvatar(p))}
+        <span>${_esc(p.nickname)}</span>
+      </div>`,
+    onSelect: opt => tnInvite(opt.dataset.id),
+  });
+}
+
+async function tnInvite(userId) {
+  if (!_tnInvitePlayer) return;
+  const { error } = await db.rpc('invite_tournament_player', { target_player: _tnInvitePlayer.id, invitee: userId });
+  if (error) {
+    const err = document.getElementById('tnInviteError');
+    err.textContent = _tnInviteError(error);
+    err.classList.remove('hidden');
+    return;
+  }
+  closeOverlay('tnInviteOverlay');
+  await tnLoad(tnTour.id);
+}
+
+async function tnCancelInvite(inviteId) {
+  const { error } = await db.rpc('cancel_tournament_invite', { target: inviteId });
+  if (error) _tnShowError(_tnInviteError(error));
+  await tnLoad(tnTour.id);
+}
+
 // ── THE LIST ──────────────────────────────────────────────────────────────────
 
 async function tnLoadList() {
@@ -171,8 +255,34 @@ async function tnLoadList() {
   if (error) { root.innerHTML = loadErrorHTML(t("Couldn't load the tournaments"), error); return; }
   tnList = data || [];
   tnMineIds = new Set((mine.data || []).map(r => r.tournament_id));
-  await _tnLoadProfiles(tnList.flatMap(_tnCardOrganizers));
+  const winners = await _tnListWinners(tnList.filter(tour => tour.finished_at));
+  await _tnLoadProfiles([...tnList.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
+  // Each winner's name, and their nickname once claimed (their profile's link).
+  tnWinners = new Map([...winners].map(([id, ps]) => [id, ps.map(p => ({ name: tnPlayerName(p), nick: p.user_id ? tnProfiles.get(p.user_id)?.nickname || null : null }))]));
   tnRenderList();
+}
+
+// The finished tournaments' winners (their standings' 1st, ties included):
+// tournament id → [players]. Nothing for one that can't load.
+let tnWinners = new Map();
+async function _tnListWinners(finished) {
+  const out = new Map();
+  if (!finished.length) return out;
+  try {
+    const ids = finished.map(x => x.id);
+    const [tables, players] = await Promise.all([
+      _fetchInChunks(ids, chunk => db.from('tournament_tables')
+        .select('tournament_id, stage, table_no, saved_at, tournament_seats(player_id, position, place, dropped, character)').in('tournament_id', chunk)),
+      _fetchInChunks(ids, chunk => db.from('tournament_players').select('id, tournament_id, name, user_id, withdrawn_after, joined_stage').in('tournament_id', chunk)),
+    ]);
+    for (const tour of finished) {
+      const tbs = tables.filter(r => r.tournament_id === tour.id).map(r => ({ ...r, seats: r.tournament_seats || [] }));
+      const ps = players.filter(p => p.tournament_id === tour.id);
+      const byId = new Map(ps.map(p => [p.id, p]));
+      out.set(tour.id, tournamentStandings(tour, tbs, { players: ps }).filter(r => r.rank === 1).map(r => byId.get(r.player_id)).filter(Boolean));
+    }
+  } catch (_) {}
+  return out;
 }
 
 // A listed tournament's organizers (from tournament_organizers), the longest-standing first.
@@ -195,7 +305,7 @@ function tnRenderList() {
   const isYou = tour => tournamentState(tour) === 'running' && (tnMineIds.has(tour.id) || (!!me && _tnCardOrganizers(tour).includes(me)));
   const yours  = tnList.filter(isYou);
   const others = tnList.filter(tour => !isYou(tour));
-  const cards  = list => list.length ? `<div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)) })).join('')}</div>` : '';
+  const cards  = list => list.length ? `<div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>` : '';
   root.innerHTML = `
     <div class="list-header">
       <div class="results-hint">${tn(tnList.length, '{n} tournament', '{n} tournaments')}</div>
@@ -240,7 +350,8 @@ async function tnLoad(id, { quiet = false } = {}) {
   tnPlayers = playersRes.data || [];
   tnTables  = (tablesRes.data || []).map(tb => ({ ...tb, seats: (tb.tournament_seats || []).sort((a, b) => a.position - b.position) }));
   tnOrganizers = (orgsRes.data || []).map(o => o.user_id);
-  await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder)]);
+  await _tnLoadInvites();
+  await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder), ...[...tnInvites.values()].map(i => i.invited_user)]);
   if (_tnIsOrg(getCurrentUser())) _tnDropInvite();   // already one of them
   _tnSortPlayers();
   await _tnFetchCode();
@@ -268,6 +379,10 @@ document.addEventListener('visibilitychange', () => {
 
 function _tnBusy() {
   const input = document.getElementById('tnAddName');
+  // The draw being edited: saving, a row dragged, a villain menu open, a table added and still empty.
+  const rows = document.getElementById('tnDrawRows');
+  if (tnDrawSaving || tnDrawAnimating || rows?.querySelector('.dragging') || rows?.contains(document.activeElement)
+      || (tnDraw && tnDraw.items.some((x, i, a) => 'head' in x && (!a[i + 1] || 'head' in a[i + 1])))) return true;
   return _tnFormOpen() || !!document.querySelector('.overlay.open')
     || (!!input && (input.value.trim() !== '' || document.activeElement === input));
 }
@@ -285,35 +400,40 @@ function tnRenderTournament() {
   const organizer = tn(tnOrganizers.length, 'Organizer: {names}', 'Organizers: {names}', { names: _esc(_tnOrganizerNames(tnOrganizers) || '-') });
   const ko = tournamentIsKnockout(tnTour);
   const options = _tnOptionsHTML();
-  const status = [tournamentStatusHTML(tnTour), tn(tnPlayers.length, '{n} player', '{n} players')].join(' | ');
+  const nPlayers = tn(tnPlayers.length, '{n} player', '{n} players');
+  const state = _tnState(mine);
 
-  // The organizers' buttons on one row; under them Share QR, for the players,
-  // the one to find: larger and purple.
-  const actions = `
-    ${isOrg ? `<div class="claim-share-row tn-org-actions">
-      <button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenForm(tnTour)">${t('Edit tournament')}</button>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>
-    </div>` : ''}
-    <div class="claim-share-row"><button class="btn btn-primary tn-share-btn" type="button" onclick="tnShare()">${t('Share QR')}</button></div>`;
+  // The QR codes, small, at the box's top right. An organizer's: the
+  // organizers' (to become one) and Sign-up QR (purple: the tournament with
+  // its claim code, for the players to claim their names; only organizers
+  // hand it out). Everyone else's: Tournament QR, the page only.
+  const qr = `
+    <div class="tn-box-qr">
+      ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>
+        <button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShareSignup()">${t('Sign-up QR')}</button>`
+        : `<button class="btn btn-ghost btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>`}
+    </div>`;
 
   const ctx  = { user, isOrg, lobby, mine };
   const rows = tnPlayers.map((p, i) => _tnPlayerRowHTML(p, i, ctx)).join('');
 
   root.innerHTML = `
-    <div class="claim-game-info">
-      <div class="claim-date">${_esc(tnTour.name)}</div>
+    <div class="claim-game-info tn-state ${state.cls}">
+      <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(tnTour.name)}</div>${qr}</div>
       <div class="claim-meta">${fmtTournamentDate(tnTour)}</div>
       <div class="claim-meta">${organizer}</div>
-      <div class="claim-meta">${status}</div>
+      <div class="claim-meta">${nPlayers}</div>
+      ${state.html}
       <div class="claim-meta tn-options-title">
         <button class="tn-options-toggle" type="button" onclick="tnToggleOptions()" aria-expanded="${tnOptionsOpen}"><strong>${t('Options')}</strong> <span class="chevron${tnOptionsOpen ? ' open' : ''}">▼</span></button>
         <button class="tn-info" type="button" onclick="tnHelp()" title="${_esc(t('Tournament options'))}">ⓘ</button>
+        ${isOrg ? `<button class="btn btn-ghost btn-sm tn-edit-opts" type="button" onclick="tnOpenForm(tnTour)">${t('Edit options')}</button>` : ''}
       </div>
       <div class="tn-options${tnOptionsOpen ? '' : ' hidden'}">${options}</div>
     </div>
-    ${actions}
+    ${state.after}
     ${_tnInviteHTML(user, isOrg)}
-    ${_tnOverHTML(mine)}
+    ${tnTour.finished_at ? '' : _tnYourGameHTML(mine)}
     ${lobby ? '' : _tnViewSegHTML()}
     ${lobby || tnView === 'players' ? `
       ${lobby ? `<div class="section-label">${t('Players')}</div>` : ''}
@@ -321,14 +441,16 @@ function tnRenderTournament() {
       ${isOrg && !lobby && !ko && tournamentMoreStages(tnTour)
         ? `<button class="add-row-btn tn-late-btn" type="button" onclick="tnAddLatePlayer()">${t('+ Add player')}</button>
            <p class="tn-hint">${t('A player added now plays from stage {n}, starting from 0 points.', { n: tnTour.current_stage + 1 })}</p>` : ''}
-      ${!user ? `<p class="tn-hint">${t('Sign in to claim your name.')} <button class="btn btn-ghost btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button></p>`
-        : !mine && !isOrg && !_tnCode() && tnPlayers.some(p => !p.user_id) ? `<p class="tn-hint">${t('To claim your name, scan the tournament\'s QR code from an organizer, or open its link.')}</p>` : ''}
+      ${!user && _tnCode() && tnPlayers.some(p => !p.user_id)
+        ? `<p class="tn-hint">${t('Sign in to claim your name.')} <button class="btn btn-ghost btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button></p>` : ''}
       ${_tnOrganizersHTML(user, isOrg)}`
       : tnView === 'standings' ? (ko ? _tnBracketHTML(mine) : _tnStandingsHTML(mine)) : _tnTablesHTML(mine)}
-    ${isOrg ? `<div class="claim-delete-row" id="tnLobbyActions">
-      <button class="btn btn-danger btn-sm" type="button" onclick="tnDelete()">${t('Delete tournament')}</button>
-      ${lobby ? `<button class="btn btn-primary btn-sm" type="button" onclick="tnStart()">${t('Start tournament')}</button>` : ''}
+    ${isOrg ? `<div class="new-game-footer tn-bottom-row" id="tnLobbyActions">
+      <button class="btn btn-danger" type="button" onclick="tnDelete()">${t('Delete tournament')}</button>
+      ${lobby ? `<button class="btn btn-primary" type="button" onclick="tnStart()">${t('Start tournament')}</button>` : _tnNextStageHTML()}
     </div>` : ''}`;
+  _tnDrawMount();
+  _tnBottomLines();
   _tnDrawBracket();
   requestAnimationFrame(() => _tnDrawBracket());   // once the fonts and portraits are laid out
 }
@@ -341,6 +463,21 @@ function _tnOptionsHTML() {
   const playOrder = opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnTour.play_order, 'random'));
   const villainMatch = opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnTour.villain_match, 'any'))
     + opt('Villain repeats', name(TOURNAMENT_VILLAIN_REPEATS, tnTour.villain_repeats, 'avoid'));
+  // What the organizer set: the draw pool (its villains and copies) and, on the
+  // beta, the game rules; with the points format, the points each place scores
+  // (Custom: at every table size) and what a bye is worth.
+  const copies = Object.values(tournamentPoolCopies(tnTour.villain_pool));
+  const extra = copies.reduce((sum, c) => sum + c - 1, 0);
+  const pool = opt('Draw pool', [tn(copies.length, '{n} villain', '{n} villains'), extra ? tn(extra, '{n} extra copy', '{n} extra copies') : null].filter(Boolean).join(' | '));
+  const rules = opt('Game rules', _esc(gameRulesText(tnTour.rules)));
+  const row = n => tournamentPointsRow(tnTour, n).map(fmtTournamentPoints).join(' ');
+  const scoring = () => {
+    if (tnTour.scoring !== 'custom') return opt('Scoring', `${TOURNAMENT_SCORINGS[tnTour.scoring] ? name(TOURNAMENT_SCORINGS, tnTour.scoring) : _esc(tnTour.scoring)} (${row(tnTour.table_size)})`);
+    const sizes = Array.from({ length: tnTour.table_size - 1 }, (_, i) => tnTour.table_size - i);
+    return opt('Scoring', `${t('Custom')}: ${sizes.map(n => `${tn(n, '{n} player', '{n} players')} ${row(n)}`).join(' | ')}`);
+  };
+  const full = tournamentPointsRow(tnTour, tnTour.table_size);
+  const bye = TOURNAMENT_BYES[tnTour.bye] || TOURNAMENT_BYES.last;
   const tiebreaks = opt('Tiebreaks', tournamentTiebreaks(tnTour).map(id => t(TOURNAMENT_TIEBREAKS[id].name)).join(t(', then ')) || t('None'));
   if (tournamentIsKnockout(tnTour)) return [
     opt('Format', t(TOURNAMENT_FORMATS.knockout.name)),
@@ -349,6 +486,8 @@ function _tnOptionsHTML() {
     opt('Stages', tnTour.stages),
     playOrder,
     villainMatch,
+    pool,
+    rules,
   ].join('');
   return [
     opt('Format', t(TOURNAMENT_FORMATS.points.name)),
@@ -357,11 +496,13 @@ function _tnOptionsHTML() {
     opt('Stages', [tnTour.stages ?? t('Open-ended'), tnTour.ended_stage ? t('ended after stage {n}', { n: tnTour.ended_stage }) : null].filter(Boolean).join(' | ')),
     opt('Pairing', TOURNAMENT_PAIRINGS[tnTour.pairing] ? name(TOURNAMENT_PAIRINGS, tnTour.pairing) : _esc(tnTour.pairing)),
     playOrder,
-    opt('Scoring', TOURNAMENT_SCORINGS[tnTour.scoring] ? name(TOURNAMENT_SCORINGS, tnTour.scoring) : _esc(tnTour.scoring)),
-    opt('Bye', name(TOURNAMENT_BYES, tnTour.bye, 'last')),
+    scoring(),
+    opt('Bye', `${name(TOURNAMENT_BYES, tnTour.bye, 'last')} (${_tnPointsLabel(bye.points(full[0], full[full.length - 1]))})`),
     opt('Final table', t(TN_FINAL[tnTour.final_table ? 'on' : 'off'].name)),
     tiebreaks,
     villainMatch,
+    pool,
+    rules,
   ].join('');
 }
 
@@ -379,15 +520,19 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
   const canClaim = !p.user_id && !!user && !mine && (!!_tnCode() || isOrg);
   // Drops in saved games, and a withdrawal (the standings leave them out).
   const drops = tnTables.filter(tb => tb.game_id && tb.seats.some(x => x.player_id === p.id && x.dropped)).length;
+  const inv = !p.user_id && isOrg ? tnInvites.get(p.id) : null;
   const status = [
     // A late player's stage first: the row cuts what doesn't fit.
     p.joined_stage ? (tnTour.current_stage < p.joined_stage ? t('Plays from stage {n}', { n: p.joined_stage }) : t('Joined at stage {n}', { n: p.joined_stage })) : '',
-    p.user_id ? '' : t('Unclaimed'),
+    p.user_id ? '' : inv ? `⏳ ${t('Invited: {name}', { name: _esc(tnProfiles.get(inv.invited_user)?.nickname || '') })}` : t('Unclaimed'),
     drops ? `🏳️ ${tn(drops, '{n} drop', '{n} drops')}` : '',
     p.withdrawn_after != null ? t('Withdrawn after stage {n}', { n: p.withdrawn_after }) : '',
   ].filter(Boolean).join(' | ');
   const actions = [
     canClaim ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnClaim('${p.id}')">${t("That's me")}</button>` : '',
+    isOrg && !p.user_id && !tnTouring ? (inv
+      ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnCancelInvite('${inv.id}')">${t('Withdraw invite')}</button>`
+      : `<button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenInvite('${p.id}')">${t('Invite')}</button>`) : '',
     isMine   ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnRelease('${p.id}')">${t('Release')}</button>` : '',
     isOrg && !lobby && !tnTour.finished_at
       ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnWithdraw('${p.id}', ${p.withdrawn_after == null})">${p.withdrawn_after == null ? t('Withdraw') : t('Bring back')}</button>` : '',
@@ -396,7 +541,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
     <div class="order-slot tn-player-row${isMine ? ' mine' : ''}">
       <span class="row-num">${i + 1}.</span>
       ${avatar}
-      <div class="order-slot-info"><span class="order-slot-name">${_esc(tnPlayerName(p))}</span>${status ? `<span class="tn-row-status">${status}</span>` : ''}</div>
+      <div class="order-slot-info"><span class="order-slot-name">${tnPlayerNameHTML(p)}</span>${status ? `<span class="tn-row-status">${status}</span>` : ''}</div>
       ${actions ? `<div class="order-slot-actions">${actions}</div>` : ''}
     </div>`;
 }
@@ -463,8 +608,18 @@ async function tnHelp(section) {
 
 // A finished tournament, above the tabs, highlighted like your game: that it's
 // over, who won and, for a player in it, their final place and points.
-function _tnOverHTML(mine) {
-  if (!tnTour.finished_at) return '';
+// Where the tournament stands, inside its box (after its data, before its
+// Options): { cls, html, after }. Not started; running: its stage and the
+// tables saved; over: 🏁, the winner and your place (the box gold when there's
+// a winner; purple is the tables'). after: Reopen, under the box, for an
+// organizer who ended it early.
+function _tnState(mine) {
+  if (!tnTour.finished_at) {
+    if (tournamentState(tnTour) === 'lobby') return { cls: 'lobby', html: `<div class="claim-meta tn-state-line">${t('Not started')}</div>`, after: '' };
+    const stage = tnTables.filter(tb => tb.stage === tnTour.current_stage);
+    return { cls: 'running', after: '', html: `
+      <div class="claim-meta tn-state-line">${tournamentStatusHTML(tnTour)} | ${t('{n} of {m} tables saved', { n: stage.filter(tb => tb.saved_at).length, m: stage.length })}</div>` };
+  }
   const rows = tournamentStandings(tnTour, tnTables, { players: tnPlayers });
   const byId = new Map(tnPlayers.map(p => [p.id, p]));
   const winners = rows.filter(r => r.rank === 1).map(r => `<strong class="text-emph">${_esc(tnPlayerName(byId.get(r.player_id)))}</strong>`);
@@ -477,14 +632,15 @@ function _tnOverHTML(mine) {
     : me.reached ? t('Out in stage {n}', { n: me.reached }) : '';
   // Ended by an organizer, without a final: theirs to reopen.
   const reopen = _tnIsOrg(getCurrentUser()) && !ko && !tnTour.final_table && tnTour.ended_stage === tnTour.current_stage;
-  return `
-    <div class="claim-game-info tn-you">
-      <div class="claim-date">🏁 ${t('Tournament over')}</div>
+  return {
+    cls: winners.length ? 'finished' : 'over',
+    html: `
+      <div class="claim-meta tn-state-line tn-over-title">🏁 ${t('Tournament over')}</div>
       ${winners.length ? `<div class="claim-meta">${tn(winners.length, 'Winner: {names}', 'Winners: {names}', { names: new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners) })}</div>` : ''}
-      ${meLine ? `<div class="claim-meta tn-over-you">${meLine}</div>` : ''}
-    </div>
-    ${reopen ? `<div class="claim-share-row"><button class="btn btn-ghost btn-sm" type="button" onclick="tnReopen()">${t('Reopen')}</button></div>
-      <p class="tn-hint tn-hint-center">${t('Ended by an organizer after stage {n}: Reopen and the stages go on.', { n: tnTour.ended_stage })}</p>` : ''}`;
+      ${meLine ? `<div class="claim-meta tn-over-you">${meLine}</div>` : ''}`,
+    after: reopen ? `<div class="claim-share-row"><button class="btn btn-ghost btn-sm" type="button" onclick="tnReopen()">${t('Reopen')}</button></div>
+      <p class="tn-hint tn-hint-center">${t('Ended by an organizer after stage {n}: Reopen and the stages go on.', { n: tnTour.ended_stage })}</p>` : '',
+  };
 }
 
 // Your game in the current stage, on top: your table, your villain and your
@@ -523,22 +679,36 @@ function _tnStageHTML(mine) {
   const atMine = tb => tb.seats.some(s => s.player_id === myId);
   const tables = tnTables.filter(tb => tb.stage === stage)
     .sort((a, b) => (atMine(b) - atMine(a)) || a.table_no - b.table_no);
-  const saved  = tables.filter(tb => tb.saved_at).length;
+  // (The tables saved: in the tournament's box on top, _tnState.)
+  // An organizer edits the open tables right here (the editor); the others,
+  // and everyone else's view, as cards.
+  const edit   = _tnIsOrg(getCurrentUser()) && !tnTour.finished_at && tables.length > 0;
+  const cards  = edit ? tables.filter(tb => !_tnDrawOpen(tb)) : tables;
   return `
-    <div class="section-label">${tnStageLabel(stage)} | ${t('{n} of {m} tables saved', { n: saved, m: tables.length })}</div>
-    <div class="tn-tables">${tables.map(tb => _tnTableHTML(tb, myId)).join('')}</div>
-    ${_tnNextStageHTML(tables)}`;
+    <div class="section-label section-label-row"><span>${tnStageLabel(stage)}</span>${edit && tables.some(_tnDrawOpen) ? `<span id="tnDrawOrder">${menuOrderSegHTML('draw', 'tnDrawMenuOrder')}</span>` : ''}</div>
+    ${edit ? _tnDrawEditorHTML(tables) : ''}
+    ${cards.length ? `<div class="tn-tables">${cards.map(tb => _tnTableHTML(tb, myId)).join('')}</div>` : ''}
+`;
 }
 
-// The organizer's Draw stage (once every table of the stage is saved) and
-// Undo draw (while none of its games is saved, a bye isn't a game: after,
-// it stays, off, the reason on hover). The stages can end after any stage:
-// Draw the final (with one; at the last stage it's the only way on), End
+// The bottom row as New Game's: its buttons in equal parts on one line, the
+// labels on two lines together when one doesn't fit (ui.js _balanceButtonLines;
+// the row is drawn again with the page, so it's balanced after each draw).
+let _tnLinesOn = false;
+function _tnBottomLines() {
+  if (!document.getElementById('tnLobbyActions')) return;
+  if (!_tnLinesOn) { _tnLinesOn = true; _initButtonLines(['#tnLobbyActions']); }
+  else _balanceButtonLines();
+}
+
+// The organizer's next draw, in the bottom row after Delete tournament: Draw
+// stage (once every table of the stage is saved: off until then, the reason
+// on hover; Undo draw and Redraw are the editor's, on top), then Draw the
+// final (with one; at the last stage it's the only way on), then End
 // tournament (without; the last stage ends it by itself).
-function _tnNextStageHTML(tables) {
-  const user = getCurrentUser();
-  if (!_tnIsOrg(user)) return '';
-  const canUndo = !tables.some(tb => tb.game_id);
+function _tnNextStageHTML() {
+  if (!tnTour.current_stage || tnTour.finished_at) return '';
+  const tables = tnTables.filter(tb => tb.stage === tnTour.current_stage);
   const more  = tournamentMoreStages(tnTour);
   const ko    = tournamentIsKnockout(tnTour);   // its last stage is the final: no early end
   const atEnd = !tnTour.finished_at && tnTour.ended_stage == null && !tournamentIsFinal(tnTour, tnTour.current_stage);
@@ -546,91 +716,123 @@ function _tnNextStageHTML(tables) {
   const end   = !ko && more && !tnTour.final_table;
   const next  = tnTour.current_stage + 1;
   const ready = tables.every(tb => tb.saved_at);
-  const canEdit = !tnTour.finished_at && tables.some(_tnDrawOpen);
-  if (!more && !final && !canUndo && !canEdit) return '';
-  const off = ready ? '' : ' disabled';
-  const btn = (cls, fn, label) => `<button class="btn ${cls} btn-sm" type="button" onclick="${fn}()"${off}>${label}</button>`;
-  const draws = [
-    final ? btn(more ? 'btn-ghost' : 'btn-primary', 'tnDrawFinal', t('Draw the final')) : '',
-    end   ? btn('btn-ghost', 'tnEndStages', t('End tournament')) : '',
+  if (!more && !final && !end) return '';
+  const off = ready ? '' : ` disabled title="${_esc(t('Every table of this stage has to be saved first.'))}"`;
+  const btn = (cls, fn, label) => `<button class="btn ${cls}" type="button" onclick="${fn}()"${off}>${label}</button>`;
+  return [
     more  ? btn('btn-primary', 'tnNextStage', ko && next === tnTour.stages ? t('Draw the final') : t('Draw stage {n}', { n: next })) : '',
+    final ? btn(more ? 'btn-ghost' : 'btn-primary', 'tnDrawFinal', t('Draw the final')) : '',
+    end   ? btn('btn-save', 'tnEndStages', t('End tournament')) : '',
   ].join('');
-  return `
-    <div class="claim-share-row" id="tnNextRow">
-      ${canEdit ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnEditDraw()">${t('Edit draw')}</button>` : ''}
-      <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${canUndo ? '' : ` disabled title="${_esc(t('A game of this stage is saved: its draw stays.'))}"`}>${t('Undo draw')}</button>
-      ${draws}
-    </div>
-    ${draws && !ready ? `<p class="tn-hint tn-hint-center">${t('Every table of this stage has to be saved first.')}</p>` : ''}`;
 }
 
-// ── EDIT DRAW ──
-// An organizer overrides the current stage's draw by hand, at the tables whose
-// game hasn't started (no phone took them, no result entered; a bye too): who
-// sits where and in which order (⠿, across tables), each seat's villain, and
-// how many tables (+ Add table; an emptied one goes). The started tables stay.
-// The draw's rules are checked as you go and by the database
-// (edit_tournament_stage): up to the table size, never a villain twice at a
-// table, none over its copies in the stage, a knockout's bracket after stage 1.
+// ── EDIT DRAW (in the Tables view) ──
+// For an organizer, the current stage's open tables (no phone took them, no
+// result entered; a bye too) are always editable in the Tables view: who sits
+// where and in which order (⠿, across tables), each seat's villain (its menu,
+// or 🎲: tournamentRedrawVillains), 🎲 a table's or every table's villains,
+// and how many tables (+ Add table; an emptied one goes). Each change is saved
+// at once (edit_tournament_stage); one that breaks the draw's rules is refused
+// and undone, the reason shown: up to the table size, never a villain twice
+// at a table, none over its copies in the stage, a knockout's bracket after
+// stage 1. The started and saved tables stay, as cards.
 const _tnDrawOpen = tb => !tb.started_at && !tb.game_id;
-let tnDraw = null;   // { items: [{ head: table_no } | { player_id, character }], locked: [tables] }
+let tnDraw = null;        // { stage, items: [{ head: table_no } | { player_id, character, dropped }], locked: [tables] }
+let _tnDrawSaved = '';    // the items as last saved: a refused change goes back to them
+let tnDrawSaving = false;
 
-function tnEditDraw() {
+// The editor's state from the tables loaded (a table added and still empty stays).
+function _tnDrawInit() {
   const st = tnTour.current_stage;
   const stage = tnTables.filter(tb => tb.stage === st).sort((a, b) => a.table_no - b.table_no);
   const open = stage.filter(_tnDrawOpen);
-  if (!open.length) return;
+  const added = tnDraw?.stage === st ? tnDraw.items.filter(x => 'head' in x && !stage.some(tb => tb.table_no === x.head)) : [];
   tnDraw = {
+    stage: st,
     locked: stage.filter(tb => !_tnDrawOpen(tb)),
-    items: open.flatMap(tb => [{ head: tb.table_no }, ...tb.seats.slice().sort((a, b) => a.position - b.position).map(s => ({ player_id: s.player_id, character: s.character, dropped: !!s.dropped }))]),
+    items: [...open.flatMap(tb => [{ head: tb.table_no }, ...tb.seats.slice().sort((a, b) => a.position - b.position).map(s => ({ player_id: s.player_id, character: s.character, dropped: !!s.dropped }))]), ...added],
   };
-  const ko = tournamentIsKnockout(tnTour);
-  const locked = tnDraw.locked.map(tb => t('Table {n}', { n: tb.table_no }));
-  openConfirmSheet({
-    id:           'tnDrawSheet',
-    title:        `${t('Edit draw')} | ${tnStageLabel(st)}`,
-    bodyHTML:     `<p class="modal-hint">${t('Drag the players by ⠿ to another seat or table, and pick each seat\'s villain. The order at a table is its play order.')}</p>
-                   <div class="err" id="tnDrawErr"></div>
-                   <div class="tn-edit-rows tn-draw-rows" id="tnDrawRows"></div>
-                   ${ko ? '' : `<button class="add-row-btn" type="button" onclick="tnDrawAddTable()">${t('+ Add table')}</button>`}
-                   ${locked.length ? `<p class="modal-hint">${t('Already started or saved, so they stay as they are: {tables}.', { tables: new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(locked) })}</p>` : ''}`,
-    confirmLabel: t('Save draw'),
-    onConfirm:    async () => {
-      const err = _tnDrawProblem();
-      if (err) { showError('tnDrawErr', err); throw new Error(err); }
-      const { error } = await db.rpc('edit_tournament_stage', { target: tnTour.id, tables: _tnDrawTables().filter(tb => tb.seats.length) });
-      if (error) { showError('tnDrawErr', _tnErrorMsg(error)); throw error; }
-      tnView = 'tables';
-      await tnLoad(tnTour.id);
+  _tnDrawSaved = JSON.stringify(tnDraw.items);
+}
+
+// The editor (an organizer's, the stage running): its tools on top (🎲 every
+// open table's villains, 🔀 their order, Undo draw, Redraw; the menus' order
+// is on the stage's title row), then the open tables, + Add table.
+function _tnDrawEditorHTML(tables) {
+  _tnDrawInit();
+  const canUndo = !tables.some(tb => tb.game_id);
+  const off = canUndo ? '' : ` disabled title="${_esc(t('A game of this stage is saved: its draw stays.'))}"`;
+  const open = tnDraw.items.some(x => !('head' in x));
+  return `
+    <div class="tn-draw-tools">
+      <div class="tn-draw-tools-btns">
+        ${open ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
+        <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${canUndo ? ` title="${_esc(t('Undo draw'))}"` : off}>↩️ ${t('Undo')}</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${canUndo ? ` title="${_esc(t('Draw the stage again from scratch'))}"` : off}>🔄 ${t('Redraw')}</button>
+      </div>
+    </div>
+    <div class="err" id="tnDrawErr"></div>
+    ${open || tnDraw.items.length ? `<div class="tn-edit-rows tn-draw-rows" id="tnDrawRows"></div>` : ''}
+    ${open && !tournamentIsKnockout(tnTour) ? `<button class="add-row-btn" type="button" onclick="tnDrawAddTable()">${t('+ Add table')}</button>` : ''}`;
+}
+
+// After the page is drawn: the rows, and dragging them.
+function _tnDrawMount() {
+  const box = document.getElementById('tnDrawRows');
+  if (!box) return;
+  _tnRenderDraw();
+  if (box.dataset.drag) return;
+  box.dataset.drag = '1';
+  attachRowDrag(box, {
+    rowSelector: '.tn-draw-item',
+    canStart: () => !tnDrawSaving && !tnDrawAnimating,
+    onDrop: (from, to) => {
+      // The list's rows (heads, seats, and the tables' button rows) in their
+      // new order, back to the items: the button rows aren't items.
+      const rows = [...box.querySelectorAll('.tn-draw-item')];
+      if (to !== from) rows.splice(to, 0, rows.splice(from, 1)[0]);
+      const items = rows.filter(r => r.dataset.i != null).map(r => tnDraw.items[+r.dataset.i]);
+      // A seat dropped above the first table goes to it.
+      if (!('head' in items[0])) { const i = items.findIndex(x => 'head' in x); items.unshift(items.splice(i, 1)[0]); }
+      tnDraw.items = items;
+      _tnDrawCommit();
     },
   });
-  const box = document.getElementById('tnDrawRows');
-  if (!box.dataset.drag) {
-    box.dataset.drag = '1';
-    attachRowDrag(box, {
-      rowSelector: '.tn-draw-item',
-      onDrop: (from, to) => {
-        const items = tnDraw.items.slice();
-        if (to !== from) items.splice(to, 0, items.splice(from, 1)[0]);
-        // A seat dropped above the first table goes to it.
-        if (!('head' in items[0])) { const i = items.findIndex(x => 'head' in x); items.unshift(items.splice(i, 1)[0]); }
-        // Never more than a table holds: a drop that would overfill one goes back.
-        const was = tnDraw.items;
-        tnDraw.items = items;
-        const full = _tnDrawTables().find(tb => tb.seats.length > tnTour.table_size);
-        if (full) tnDraw.items = was;
-        _tnRenderDraw();
-        if (full) showError('tnDrawErr', t('Table {n} is full: {size} players at most.', { n: full.table_no, size: tnTour.table_size }));
-      },
-    });
+}
+
+// A change saved at once; one that breaks a rule goes back, its reason shown.
+async function _tnDrawCommit() {
+  const err = _tnDrawProblem();
+  if (err) {
+    tnDraw.items = JSON.parse(_tnDrawSaved);
+    _tnRenderDraw();
+    showError('tnDrawErr', err);
+    return;
   }
+  const tables = _tnDrawTables().filter(tb => tb.seats.length);
+  const was = JSON.parse(_tnDrawSaved).filter(x => !('head' in x)).map(x => [x.player_id, x.character]);
+  const now = tnDraw.items.filter(x => !('head' in x)).map(x => [x.player_id, x.character]);
+  const order = items => JSON.stringify(_tnDrawTables(items).filter(tb => tb.seats.length));
   _tnRenderDraw();
+  if (JSON.stringify(was) === JSON.stringify(now) && order(JSON.parse(_tnDrawSaved)) === order(tnDraw.items)) return;   // only an empty table moved
+  if (tnTouring) { _tnDrawSaved = JSON.stringify(tnDraw.items); return; }   // the tour's demo: nothing saved
+  tnDrawSaving = true;
+  const { error } = await db.rpc('edit_tournament_stage', { target: tnTour.id, tables });
+  tnDrawSaving = false;
+  if (error) {
+    tnDraw.items = JSON.parse(_tnDrawSaved);
+    _tnRenderDraw();
+    showError('tnDrawErr', _tnErrorMsg(error));
+    return;
+  }
+  await tnLoad(tnTour.id);
 }
 
 // The items as tables: [{ table_no, seats: [{ player_id, character }] }].
-function _tnDrawTables() {
+function _tnDrawTables(items = tnDraw.items) {
   const out = [];
-  for (const x of tnDraw.items) {
+  for (const x of items) {
     if ('head' in x) out.push({ table_no: x.head, seats: [] });
     else out.at(-1).seats.push({ player_id: x.player_id, character: x.character });
   }
@@ -671,6 +873,7 @@ function _tnDrawProblem() {
 }
 
 function _tnRenderDraw() {
+  if (!document.getElementById('tnDrawRows')) return;
   const ko = tournamentIsKnockout(tnTour);
   const pool = tnChars.filter(c => tnTour.villain_pool.includes(c.name));
   const tables = _tnDrawTables();
@@ -690,31 +893,149 @@ function _tnRenderDraw() {
     if ('head' in x) {
       seat = 0;
       const n = sizeOf.get(x.head);
-      return `<div class="tn-draw-item tn-draw-head">
+      return `${_tnDrawFootHTML(i)}<div class="tn-draw-item tn-draw-head" data-i="${i}">
         <span>${t('Table {n}', { n: x.head })} <span class="tn-draw-size">${n} / ${tnTour.table_size}</span></span>
-        ${!n && !ko ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRemoveTable(${x.head})">${t('Remove')}</button>` : ''}
+        <span class="tn-draw-head-actions">
+          ${!n && !ko ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRemoveTable(${x.head})">${t('Remove')}</button>` : ''}
+          ${n > 1 ? `<button class="pf-btn rand" type="button" onclick="tnDrawShuffleTable(${x.head})" title="${_esc(t('Shuffle this table\'s play order'))}">🔀</button>` : ''}
+          ${n ? `<button class="pf-btn rand" type="button" onclick="tnDrawRedrawTable(${x.head})" title="${_esc(t('Draw this table\'s villains again'))}">🎲</button>` : ''}
+        </span>
         ${!n ? `<span class="tn-draw-empty">${t('Empty: drag players here; an empty table goes when you save.')}</span>` : ''}
       </div>`;
     }
     seat++;
     const name = tnPlayerName(tnPlayers.find(p => p.id === x.player_id));
-    return `<div class="order-slot tn-draw-item${x.dropped ? ' dropped' : ''}">
+    return `<div class="order-slot tn-draw-item${x.dropped ? ' dropped' : ''}" data-i="${i}">
       <div class="drag-handle"><span class="drag-dots">⠿</span><span class="row-num">${seat}.</span>
         <img class="order-slot-portrait" src="${charImgSrc(x.character)}" onerror="this.src='asset/players/default.svg'" alt=""></div>
       <div class="order-slot-info">
-        <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo)}</select>
-        <div class="order-slot-name">${villainNameHTML(x.character)}<span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
+        <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo, menuOrder('draw'))}</select>
+        <div class="order-slot-name"><span class="tn-draw-vname">${villainNameHTML(x.character)}</span><span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
         <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
       </div>
+      <div class="order-slot-actions"><button class="pf-btn rand" type="button" onclick="tnDrawRedrawSeat(${i})" title="${_esc(t('Draw this villain again'))}">🎲</button></div>
     </div>`;
-  }).join('');
-  const err = _tnDrawProblem();
-  if (err) showError('tnDrawErr', err); else clearError('tnDrawErr');
+  }).join('') + _tnDrawFootHTML(tnDraw.items.length);
+  clearError('tnDrawErr');
 }
 
-function tnDrawVillain(i, name) {
-  if (name) tnDraw.items[i].character = name;
+// Under a table's last seat (before the item at `at`): its Enter result and
+// Start game, on a row of their own (a phone's narrow header has no room).
+// A row of the list, so dragging moves it along, but it can't be dragged.
+function _tnDrawFootHTML(at) {
+  let h = at - 1;
+  while (h >= 0 && !('head' in tnDraw.items[h])) h--;
+  if (h < 0 || h === at - 1) return '';   // no table before, or an empty one
+  const no = tnDraw.items[h].head;
+  const tb = tnTables.find(x => x.stage === tnDraw.stage && x.table_no === no);
+  const actions = tb ? _tnTableActionHTML(tb) : '';
+  return actions ? `<div class="tn-draw-item tn-draw-foot" data-foot="${no}">${actions}</div>` : '';
+}
+
+function tnDrawMenuOrder(order) {
+  setMenuOrder('draw', order);
+  document.getElementById('tnDrawOrder').innerHTML = menuOrderSegHTML('draw', 'tnDrawMenuOrder');
   _tnRenderDraw();
+}
+
+// 🎲: those seats' villains drawn again by the tournament's rules
+// (tournamentRedrawVillains), the other seats and the locked tables kept.
+function _tnDrawRedraw(ids) {
+  if (!ids.length || tnDrawAnimating) return;
+  const before = tnTables.filter(tb => tb.stage < tnTour.current_stage);
+  const got = tournamentRedrawVillains(tnTour, [...tnDraw.locked, ..._tnDrawTables()], before, ids, _tnPaceOf());
+  if (!got) { showError('tnDrawErr', t('The draw pool has no villains left for these seats.')); return; }
+  _tnAnimateVillains(got, () => {
+    for (const x of tnDraw.items) if (got[x.player_id]) x.character = got[x.player_id];
+    _tnDrawCommit();
+  });
+}
+
+// Random order: the players of every open table (🔀 on top) or of one (its
+// 🔀) shuffled, their play order, as New Game's Random order.
+function tnDrawShuffleAll() { _tnDrawShuffle(null); }
+function tnDrawShuffleTable(no) { _tnDrawShuffle(no); }
+function _tnDrawShuffle(only) {
+  if (tnDrawAnimating) return;
+  const items = tnDraw.items.slice(), groups = [];
+  let cur = null;
+  items.forEach((x, i) => { if ('head' in x) groups.push(cur = (only == null || x.head === only) ? [] : null); else cur?.push(i); });
+  for (let k = groups.length - 1; k >= 0; k--) if (!groups[k]) groups.splice(k, 1);
+  const next = items.slice();
+  for (const g of groups) {
+    const seats = g.map(i => items[i]);
+    for (let k = seats.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [seats[k], seats[j]] = [seats[j], seats[k]]; }
+    g.forEach((i, k) => { next[i] = seats[k]; });
+  }
+  _tnAnimateShuffle(groups, () => { tnDraw.items = next; _tnDrawCommit(); });
+}
+
+// The draw's animations, New Game's (new-game.js drawSlot, _shuffleOrder): a
+// 🎲 seat flicks through the pool's villains for a second, the rows one after
+// another, then lands; Random order flashes each table's rows through random
+// orders (each player keeps their number), then settles. Nothing else can be
+// done meanwhile, and the page doesn't reload (_tnBusy).
+let tnDrawAnimating = false;
+const _tnRowEl = i => document.querySelector(`#tnDrawRows .tn-draw-item[data-i="${i}"]`);
+function _tnAnimateVillains(got, done) {
+  const pool = tnTour.villain_pool.length ? [...new Set(tnTour.villain_pool)] : [];
+  const rows = tnDraw.items.map((x, i) => got[x.player_id] ? _tnRowEl(i) : null).filter(Boolean);
+  if (!rows.length || !pool.length) return done();
+  tnDrawAnimating = true;
+  let left = rows.length;
+  rows.forEach((el, k) => setTimeout(() => {
+    el.classList.add('spinning');
+    const portrait = el.querySelector('.order-slot-portrait'), name = el.querySelector('.tn-draw-vname');
+    let ticks = 0;
+    const timer = setInterval(() => {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (portrait) portrait.src = charImgSrc(pick);
+      if (name) name.innerHTML = villainNameHTML(pick);
+      if (++ticks < 20) return;   // 20 × 50 ms: a second, as New Game's
+      clearInterval(timer);
+      const final = got[tnDraw.items[+el.dataset.i].player_id];
+      if (portrait) portrait.src = charImgSrc(final);
+      if (name) name.innerHTML = villainNameHTML(final);
+      el.classList.remove('spinning');
+      if (--left === 0) { tnDrawAnimating = false; done(); }
+    }, 50);
+  }, k * 60));
+}
+function _tnAnimateShuffle(groups, done) {
+  const tables = groups.map(g => g.map(i => ({ el: _tnRowEl(i), x: tnDraw.items[i], n: g.indexOf(i) + 1 }))).filter(g => g.length > 1 && g.every(r => r.el));
+  if (!tables.length) return done();
+  tnDrawAnimating = true;
+  tables.flat().forEach(r => r.el.classList.add('spinning'));
+  let ticks = 0;
+  const timer = setInterval(() => {
+    if (++ticks >= 10) {   // 10 × 100 ms: a second, as New Game's
+      clearInterval(timer);
+      tables.flat().forEach(r => r.el.classList.remove('spinning'));
+      tnDrawAnimating = false;
+      return done();
+    }
+    for (const g of tables) {
+      const perm = g.slice();
+      for (let k = perm.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [perm[k], perm[j]] = [perm[j], perm[k]]; }
+      g.forEach((r, k) => {
+        const s = perm[k];
+        const portrait = r.el.querySelector('.order-slot-portrait');
+        if (portrait) portrait.src = charImgSrc(s.x.character);
+        r.el.querySelector('.tn-draw-vname').innerHTML = villainNameHTML(s.x.character);
+        r.el.querySelector('.tn-draw-player').textContent = tnPlayerName(tnPlayers.find(p => p.id === s.x.player_id));
+        r.el.querySelector('.row-num').textContent = `${s.n}.`;
+      });
+    }
+  }, 100);
+}
+function tnDrawRedrawSeat(i) { _tnDrawRedraw([tnDraw.items[i].player_id]); }
+function tnDrawRedrawTable(no) { _tnDrawRedraw(_tnDrawTables().find(tb => tb.table_no === no)?.seats.map(s => s.player_id) || []); }
+function tnDrawRedrawAll() { _tnDrawRedraw(_tnDrawTables().flatMap(tb => tb.seats.map(s => s.player_id))); }
+
+function tnDrawVillain(i, name) {
+  if (!name) return _tnRenderDraw();
+  tnDraw.items[i].character = name;
+  _tnDrawCommit();
 }
 
 function tnDrawAddTable() {
@@ -780,6 +1101,12 @@ function tnDrawFinal() {
   });
 }
 
+// The final table drawn again (Redraw), from the standings as they are now.
+async function _tnDrawFinalNow() {
+  const { players, villains } = tournamentDrawFinal(tnTour, tnPlayers, tnTables, _tnPaceOf());
+  return (await db.rpc('draw_tournament_final', { target: tnTour.id, villains, players })).error;
+}
+
 // Undo draw: the stage's tables go (games in progress on a phone too) and the
 // tournament is back at the stage before, or in the lobby from stage 1.
 function tnUndoStage() {
@@ -791,12 +1118,35 @@ function tnUndoStage() {
     bodyHTML:     `<p class="confirm-text">${isFinal
       ? t('Its table is cancelled, a game in progress included, and the tournament goes back to the end of stage {n}: the stages go on, or the final is drawn again.', { n: st - 1 })
       : st === 1
-      ? t('Its tables are cancelled, games in progress included, and the tournament goes back to before the start: the settings and the players change in Edit tournament, and Start draws everything again.')
+      ? t('Its tables are cancelled, games in progress included, and the tournament goes back to before the start: the settings and the players change in Edit options, and Start draws everything again.')
       : t('Its tables are cancelled, games in progress included, and the tournament goes back to stage {n}: you can bring players back, then draw again.', { n: st - 1 })}</p>`,
     confirmLabel: t('Undo draw'),
     danger:       true,
     onConfirm:    async () => {
       const { error } = await db.rpc('undo_tournament_stage', { target: tnTour.id });
+      tnView = 'tables';
+      await _tnAfter(error);
+    },
+  });
+}
+
+// Redraw: the stage undone and drawn again at once, its tables and villains
+// (stage 1 as Start, the final table as Draw the final, else as Draw stage).
+function tnRedrawStage() {
+  const st = tnTour.current_stage;
+  openConfirmSheet({
+    id:           'tnRedrawSheet',
+    title:        t('Draw {stage} again?', { stage: tnStageLabel(st) }),
+    bodyHTML:     `<p class="confirm-text">${t('Its tables and villains are drawn again from scratch, games in progress included.')}</p>`,
+    confirmLabel: t('Redraw'),
+    danger:       true,
+    onConfirm:    async () => {
+      const final = tournamentIsFinal(tnTour, st);
+      let { error } = await db.rpc('undo_tournament_stage', { target: tnTour.id });
+      if (!error) {
+        await tnLoad(tnTour.id);
+        error = st === 1 ? await _tnDrawStart() : final ? await _tnDrawFinalNow() : await _tnDrawNext();
+      }
       tnView = 'tables';
       await _tnAfter(error);
     },
@@ -839,14 +1189,14 @@ function _tnTableHTML(tb, myId) {
   const chips = seats.map(s => {
     const won  = tb.saved_at && !bye && s.place === 1;
     const self = s.player_id === myId;
-    const name = tnPlayerName(byName.get(s.player_id));
+    const name = tnPlayerNameHTML(byName.get(s.player_id));
     return `
       <div class="chip${won ? ' winner' : ''}${self ? ' self' : ''}">
         <span class="chip-seat">${bye ? '' : tb.saved_at ? fmtPlace(s.place) : s.position + 1}</span>
         <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(s.character)}">${charImgHTML(s.character)}</a>
         <div class="chip-body">
           <div class="chip-char"><a class="char-link" href="villains.html?vil=${encodeURIComponent(s.character)}">${villainNameHTML(s.character)}</a></div>
-          <div class="chip-nick">${[_esc(name), s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
+          <div class="chip-nick">${[name, s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
         </div>
         ${won ? '<span class="win-star">👑</span>' : ''}
       </div>`;
@@ -868,9 +1218,18 @@ function _tnTableHTML(tb, myId) {
 
 // The QR code: with the claim code when you have it (an organizer, a player
 // with a name), so whoever scans it can claim theirs.
+// Tournament QR: the page only, to follow it (anyone shares it).
 function tnShare() {
+  _tnQR(t('Tournament QR'), t('Whoever scans this follows the tournament.'), '');
+}
+
+// Sign-up QR (an organizer's): the page with the tournament's claim code, so
+// the players who scan it claim their names.
+async function tnShareSignup() {
+  await _tnFetchCode();
   const code = _tnCode();
-  _tnQR(t('Share with players'), t('Players scan this to follow the tournament and claim their name.'), code ? `&c=${encodeURIComponent(code)}` : '');
+  if (!code) return _tnShowError(t('Only an organizer can do this.'));
+  _tnQR(t('Sign-up QR'), t('Players scan this to follow the tournament and claim their name.'), `&c=${encodeURIComponent(code)}`);
 }
 
 // The organizers' QR code: whoever scans it, signed in, can become one.
@@ -883,7 +1242,7 @@ async function tnShareOrganizers() {
 function _tnQR(title, hint, query) {
   document.getElementById('qrTitle').textContent = title;
   document.getElementById('qrHint').textContent = hint;
-  showQRModal(new URL(`tournaments.html?t=${tnTour.id}${query}`, location.href).href, 'qrCode', 'qrOverlay');
+  showQRModal(shareUrl(`tournaments.html?t=${tnTour.id}${query}`), 'qrCode', 'qrOverlay');
 }
 
 // After an action: the tournament as it is now, and the error if it failed.
@@ -948,7 +1307,7 @@ function _tnVillainsFit(n, tour = tnTour, sizes = null) {
     document.querySelector('#tnRoot > .err')?.remove();   // an earlier no, now fixed
     return true;
   }
-  _tnShowError(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit tournament.", { n }));
+  _tnShowError(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit options.", { n }));
   return false;
 }
 
@@ -1249,7 +1608,7 @@ function tnBracketTable(tableId) {
 function _tnTablesHTML(mine) {
   const myId = mine?.id;
   const out = [];
-  if (!tnTour.finished_at) out.push(_tnYourGameHTML(mine) + _tnStageHTML(mine));
+  if (!tnTour.finished_at) out.push(_tnStageHTML(mine));   // (your game: above the views)
   for (let st = tnTour.finished_at ? tnTour.current_stage : tnTour.current_stage - 1; st >= 1; st--) {
     const tables = tnTables.filter(tb => tb.stage === st && tb.saved_at);
     if (!tables.length) continue;
@@ -1272,14 +1631,18 @@ function tnNextStage() {
     bodyHTML:     `<p class="confirm-text">${_tnDrawSummary(next)}</p>`,
     confirmLabel: nobody ? t('End tournament') : last ? t('Draw the final') : t('Draw stage {n}', { n: next }),
     onConfirm:    async () => {
-      // The tables, then their villains (each player's so far: the tables before).
-      const tables   = tournamentDrawStage(tnTour, tnPlayers, tnTables);
-      const villains = tables.some(tb => tb.length) ? tournamentStageVillains(tnTour, tables, tnTables, _tnPaceOf()) : [];
-      const { error } = await db.rpc('next_tournament_stage', { target: tnTour.id, tables, villains });
+      const error = await _tnDrawNext();
       tnView = 'tables';
       await _tnAfter(error);
     },
   });
+}
+
+// The next stage's tables, then their villains (each player's so far: the tables before).
+async function _tnDrawNext() {
+  const tables   = tournamentDrawStage(tnTour, tnPlayers, tnTables);
+  const villains = tables.some(tb => tb.length) ? tournamentStageVillains(tnTour, tables, tnTables, _tnPaceOf()) : [];
+  return (await db.rpc('next_tournament_stage', { target: tnTour.id, tables, villains })).error;
 }
 
 // A late player: an organizer adds them to the running tournament; they play
@@ -1463,8 +1826,7 @@ async function startTournamentTour() {
   tnProfiles = new Map([[orgId, { id: orgId, nickname: getCurrentProfile()?.nickname || TN_TOUR_ORGANIZER }]]);
   // A form step, with Advanced options folded or open.
   const form = (adv = false) => () => { setVisible('tnRoot', false); setVisible('tnForm', true); setVisible('tnIntroHelp', true); tnAdvOpen = adv; _tnRenderAdvanced(); };
-  const page = (stage, view = 'tables') => () => { _tnTourDrawClose(); _tnTourPage(stage); tnView = view; tnRenderTournament(); };
-  const drawEditor = () => { page(1)(); tnEditDraw(); };
+  const page = (stage, view = 'tables') => () => { _tnTourPage(stage); tnView = view; tnRenderTournament(); };
   const field = id => () => document.querySelector(`#tnForm [data-help="${id}"]`);
   startTour([
     { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New tournament</b>: its name and day. The day can be one to come: create it ahead and share it.') },
@@ -1473,24 +1835,21 @@ async function startTournamentTour() {
     { el: field('final'), prep: form(), text: t('<b>Final table</b>: after the last stage, the top of the standings play one last table, which decides the top places.') },
     { el: field('villains'), prep: form(), text: t('The <b>draw pool</b>: the villains drawn every stage, never twice at a table. <b>Copies</b> lets more players than villains play.') },
     { el: ['#tnAdvToggle', '#tnAdvSummary'], prep: form(), text: t('<b>Advanced options</b>: the rest of the rules, folded, with what\'s set on the line under it. A new tournament starts with Swiss pairing, Rotation and Buchholz.') },
+    { el: field('rules'), prep: form(true), text: t('<b>Game rules</b>, first: every table\'s game takes them. A new tournament plays The Worst Takes It All; Competitive needs tables of 2.') },
     { el: ['#tnForm [data-help="tables"]', '#tnForm [data-help="order"]'], prep: form(true), text: t('How the tables are made (<b>Tables</b>, <b>Pairing</b>) and who plays first at each (<b>Play order</b>). Every ⓘ explains the choices, with examples.') },
     { el: ['#tnForm [data-help="scoring"]', '#tnForm [data-help="ranking"]'], prep: form(true), text: t('The points for each place (<b>Scoring</b>), for a stage sat out (<b>Bye</b>), and the <b>Tiebreaks</b> for equal points, in the order you choose.') },
     { el: ['#tnForm [data-help="match"]', '#tnForm [data-help="repeats"]'], prep: form(true), text: t('<b>Villains at a table</b>: any, or of one pace. <b>Villain repeats</b>: avoid giving a player a villain they already played, or allow it.') },
     { el: '#tnFormPlayers', prep: form(), text: t('The players\' names (👤 marks you, if you play too). They claim their names later, with the tournament\'s QR code.') },
     { el: '.tn-form-actions', prep: form(), text: t('<b>Create tournament</b>: its page opens. Everything can still change until the first game starts.') },
-    { el: ['.tn-org-actions', '.tn-share-btn'], prep: page(0, 'players'), text: t('<b>Edit tournament</b> changes it until the first game starts; <b>Organizer QR</b> adds other organizers. <b>Share QR</b> is for the players: they scan it and claim their name.') },
+    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Sign-up QR</b> is for the players: they scan it and claim their name.') },
     { el: '#tnLobbyActions', prep: page(0, 'players'), text: t('<b>Start tournament</b> draws stage 1: the tables and a villain for everyone.') },
     { el: '.tn-view-seg', prep: page(1), text: t('Once started: <b>Players</b> (claims, and Withdraw for a player who leaves), <b>Tables</b> and <b>Standings</b>.') },
-    { el: () => document.querySelector('#tnRoot .tn-table'), prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer (an organizer\'s phone, or a seated player\'s). <b>Enter result</b> types it in afterwards; a saved table has <b>Edit result</b>.') },
-    { el: '#tnDrawRows', prep: drawEditor, text: t('<b>Edit draw</b> changes the tables by hand until their game starts: drag the players by ⠿ to other seats or tables, pick each seat\'s villain, add a table. The draw\'s rules are still checked.') },
-    { el: '#tnNextRow', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage. <b>Undo draw</b> takes a draw back until one of its games is saved.') },
+    { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },
+    { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again, <b>🔀 Order</b> shuffles who plays first at each. <b>↩️ Undo</b> takes the draw back, <b>🔄 Redraw</b> draws the stage again from scratch: both until one of its games is saved. <b>Menus</b> orders the villain menus by box or by pace.') },
+    { el: () => document.querySelector('#tnRoot .tn-table'), prep: page(1), text: t('A table started or saved shows as a card: a saved one has <b>Open game</b> and <b>Edit result</b>.') },
+    { el: '#tnLobbyActions', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.') },
     { el: '.tn-standings', prep: page(1, 'standings'), text: t('<b>Standings</b>: the points, ties broken by the tiebreaks in their order. In a knockout, this tab is the <b>Bracket</b>.') },
   ], { id: 'organizers', onEnd: () => location.replace(back) });
-}
-
-// The tour's Edit draw sheet, when a step left it open.
-function _tnTourDrawClose() {
-  if (document.getElementById('tnDrawSheet')?.classList.contains('open')) closeOverlay('tnDrawSheet');
 }
 
 // The form's demo: a name, 8 players, Swiss pairing and Rotation (not saved).

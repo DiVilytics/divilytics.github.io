@@ -10,7 +10,7 @@ let glFilterLocation = null;
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js): any change reloads. Solo lists the
 // solo games only (solo.js), never with the others.
-const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); load(true); } });
+const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); srf.setHidden(size.isSolo()); load(true); } });
 const period = createPeriodFilter('glPeriod', { onChange: () => load(true) });
 
 // Villain filter mode. 'only': games played entirely within the included set
@@ -89,13 +89,16 @@ async function init() {
     _onlySnapshot = saved.onlySnapshot;
     pace.restoreState(saved.pace);
     _syncCharModeUI();
+    srf.set(saved.srf);
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
+    srf: srf.get(),
     loaded: glGames.length,
   }));
+  srf.setHidden(size.isSolo());
   await Promise.all([loadLocationOptions(), _probeWithMode(), period.load()]);
   await load();
   // Load more until as many games are listed as before (stops if one fails).
@@ -106,6 +109,10 @@ async function init() {
   updateFilterUI();      // show the included-character count from the start
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
 }
+
+// Sources and Rules (beta, source-rules-filter.js): the list reloads when a
+// panel closes with other picks; hidden on Solo.
+const srf = createSourceRulesFilter('glSrf', { onChange: () => load(true) });
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
@@ -131,6 +138,8 @@ async function load(reset = true) {
   const filters = withArr
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
+  // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
+  Object.assign(filters, srf.params());
   const suffix  = withArr ? '_with' : '';
   const [{ data: newGames, error }, { data: total }] = await Promise.all([
     db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),

@@ -2,6 +2,10 @@
 
 let claimGame    = null;
 let claimPlayers = [];
+// The beta's pending players on this game's seats that you may see (yours, or
+// one you're invited as: PLAYERS_SPEC.md), and their open invitations.
+let claimPending = {};   // pending player id → { name, origin, created_by }
+let claimInvites = {};   // pending player id → { id, invited_user, invited_by }
 
 // Opened by New Game right after saving (claim.html?game=…&saved=1): the QR
 // sheet opens on top once, and Back leads to the Game Log.
@@ -26,6 +30,15 @@ const CLAIM_ERRORS = {
   solo_seat:       'A solo game is always its creator\'s.',
   solo_locked:     "A solo game's difficulty, villain and result can't be changed.",
   tournament_seat: "This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.",
+  external_seat:   'This seat comes from an online game: its player links their account instead.',
+  not_in_game:     'Only the player who recorded the game, or one who played it, can name the others.',
+  invite_self:     'That\'s you: claim the villain instead.',
+  declined:        'This player declined this seat. They can still claim it themselves with the QR code.',
+  seat_invited:    'Another player already invited someone to this seat.',
+  seat_pending:    'This seat comes from an uploaded file: its uploader invites the player.',
+  seat_taken:      'This villain was just claimed. The page is up to date now.',
+  no_player:       'No player with that nickname.',
+  not_your_invite: 'Only the player who sent the invitation can withdraw it.',
 };
 const _claimErrorMsg = error => CLAIM_ERRORS[error.message] ? t(CLAIM_ERRORS[error.message]) : error.message;
 
@@ -52,6 +65,7 @@ async function init() {
   await initAuth(() => render());
   setBackLink('claimBack', _claimBack());
   attachLocationAutocomplete('editLocation', 'editLocationDropdown');
+  _attachWhoSearch();
 
   const params = new URLSearchParams(location.search);
   const gameId = params.get('game');
@@ -78,6 +92,8 @@ async function init() {
   if (playersErr) return showClaimError(t("Couldn't load the game"), t('Try reloading the page.'), playersErr);
 
   await attachTournaments([game]);   // a tournament's game: changed only from its tournament
+  claimPlayers = players || [];
+  await _loadPending();
   claimGame    = game;
   if (game.tournament) setBackLink('claimBack', _claimBack());
   claimPlayers = (players || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));   // play order
@@ -125,12 +141,18 @@ function render() {
   ].filter(Boolean).join(' | ');
 
   // Like the game cards: the player's nickname sits under the villain's name;
-  // the right side only holds the action (Release your claim, or Claim).
+  // the right side only holds the action (Release your claim, or Claim; on the
+  // beta also Who played?, and Cancel for an invitation you sent).
   const rowsHTML = claimPlayers.map((p, i) => {
     const isMine = p.user_id === user.id;
     let nickHTML = '', actionHTML = '';
+    const pend = !p.nickname && p.pending_player_id ? claimPending[p.pending_player_id] : null;
+    const inv  = pend ? claimInvites[p.pending_player_id] : null;
     if (p.nickname)    nickHTML = `<div class="claim-nick">${_esc(p.nickname)}</div>`;
+    else if (inv && inv.invited_user === user.id) nickHTML = `<div class="claim-nick chip-pending">⏳ ${t('You\'re invited')} | <a href="notifications.html">${t('Answer')} ›</a></div>`;
+    else if (pend) nickHTML = `<div class="claim-nick chip-pending">⏳ ${_esc(pend.name)}${inv ? ` | ${t('invitation sent')}` : ''}</div>`;
     else if (myClaim || claimGame.tournament) nickHTML = `<div class="claim-nick unclaimed">${t('Unclaimed')}</div>`;
+    const canName = _claimCanName(p, role);
     if (solo) {
       // One seat, always its creator's: nothing to claim or release.
     } else if (isMine) {
@@ -140,6 +162,8 @@ function render() {
       // A tournament game's villains go with the names claimed in the tournament.
       actionHTML = `<button class="btn btn-ghost btn-sm" onclick="claimCharacter('${p.id}')">${t('Claim')}</button>`;
     }
+    if (inv && inv.invited_by === user.id) actionHTML = `<button class="btn btn-ghost btn-sm" onclick="cancelSeatInvite('${inv.id}')">${t('Cancel')}</button>`;
+    else if (canName && !inv) actionHTML = `<div class="claim-actions">${actionHTML}<button class="btn btn-ghost btn-sm claim-who-btn" onclick="openWhoPlayed('${p.id}')">${t('Who played?')}</button></div>`;
     return `
       <div class="claim-row${p.is_winner ? ' winner' : ''}${isMine ? ' mine' : ''}">
         <div class="claim-char">
@@ -156,6 +180,7 @@ function render() {
     <div class="claim-game-info">
       <div class="claim-date">${fmtGameDate(claimGame)}</div>
       ${meta ? `<div class="claim-meta">${meta}</div>` : ''}
+      ${claimGame.rules ? `<div class="claim-meta">${gameRulesSummaryHTML(claimGame.rules)}</div>` : ''}
       ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
     </div>
     <div class="claim-share-row">
@@ -169,6 +194,98 @@ function render() {
     ${claimGame.tournament && !myClaim ? `<p class="results-hint">${t('This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.')}</p>` : ''}
     ${solo ? soloHintHTML() : ''}
     ${role.isCreator ? `<div class="claim-delete-row"><button class="btn btn-danger btn-sm" onclick="deleteGame()">${t('Delete game')}</button></div>` : ''}`;
+}
+
+// ── WHO PLAYED? (beta) ──────────────────────────────────────────────────────
+// The recorder, or a player seated in the game, names a free seat's player:
+// someone on DiVilytics gets an invitation (notifications.html), nothing shows
+// until they accept; anyone else claims it with the game's QR code. Not in a
+// solo, tournament or online game, nor on an uploaded file's seat (its
+// uploader invites from the upload). invite_to_seat / cancel_invite.
+
+// The pending players on this game's seats that you may see, and their open
+// invitations (row security keeps the rest out).
+async function _loadPending() {
+  claimPending = {}; claimInvites = {};
+  const pids = [...new Set(claimPlayers.map(p => p.pending_player_id).filter(Boolean))];
+  if (!getCurrentUser() || !pids.length) return;
+  const [pp, inv] = await Promise.all([
+    db.from('pending_players').select('id, name, origin, created_by').in('id', pids),
+    db.from('pending_invites').select('id, pending_player_id, invited_user, invited_by').in('pending_player_id', pids),
+  ]);
+  for (const r of pp.data || []) claimPending[r.id] = r;
+  for (const r of inv.data || []) claimInvites[r.pending_player_id] = r;
+}
+
+function _claimCanName(seat, role) {
+  if (seat.nickname || claimIsSolo() || claimGame.tournament || !role.isParticipant) return false;
+  if (['digital-villainous'].includes(claimGame.source)) return false;
+  const pend = seat.pending_player_id ? claimPending[seat.pending_player_id] : null;
+  return !seat.pending_player_id || pend?.origin === 'invite';   // not an upload's or an external site's
+}
+
+let _whoSeat = null;
+function openWhoPlayed(seatId) {
+  const seat = claimPlayers.find(p => p.id === seatId);
+  if (!seat) return;
+  _whoSeat = seat;
+  document.getElementById('whoTitle').textContent = t('Who played {villain}?', { villain: villainName(seat.character) });
+  const input = document.getElementById('whoInput');
+  input.value = '';
+  document.getElementById('whoError').classList.add('hidden');
+  openOverlay('whoOverlay');
+  setTimeout(() => input.focus(), 50);
+}
+
+function _attachWhoSearch() {
+  const input = document.getElementById('whoInput');
+  if (!input || input.dataset.wired) return;   // init runs again after a claim
+  input.dataset.wired = '1';
+  attachSearchBox({
+    inputId:    'whoInput',
+    dropdownId: 'whoDropdown',
+    debounceMs: 200,
+    fetchOptions: async q => {
+      const { data } = await db.from('profiles').select('id, nickname, avatar_url, default_avatar')
+        .ilike('nickname', `${q}%`).not('nickname', 'is', null).limit(10);
+      // Not you, nor anyone already in this game.
+      const seated = new Set(claimPlayers.map(p => p.user_id).filter(Boolean).concat(getCurrentUser()?.id));
+      return (data || []).filter(p => !seated.has(p.id)).slice(0, 8);
+    },
+    renderOption: p => `
+      <div class="cs-option" data-id="${p.id}" data-nick="${_esc(p.nickname)}">
+        ${playerAvatarHTML(resolveAvatar(p))}
+        <span>${_esc(p.nickname)}</span>
+      </div>`,
+    onSelect: opt => inviteToSeat(opt.dataset.id),
+  });
+}
+
+async function inviteToSeat(playerId) {
+  if (!_whoSeat) return;
+  const err = document.getElementById('whoError');
+  const { error } = await db.rpc('invite_to_seat', { seat_id: _whoSeat.id, invitee: playerId });
+  if (error) {
+    err.textContent = _claimErrorMsg(error);
+    err.classList.remove('hidden');
+    return;
+  }
+  closeOverlay('whoOverlay');
+  await _reloadSeats();
+}
+
+async function cancelSeatInvite(inviteId) {
+  const { error } = await db.rpc('cancel_invite', { target: inviteId });
+  if (error) _showClaimRowError(_claimErrorMsg(error));
+  await _reloadSeats();
+}
+
+// The seats again (after an invitation sent or withdrawn).
+async function _reloadSeats() {
+  const { data } = await db.from('game_players').select('*').eq('game_id', claimGame.id);
+  claimPlayers = (data || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  await _loadPending();
+  render();
 }
 
 // "You played as …": in a solo game, whether you won or lost with it.
@@ -192,7 +309,7 @@ const _claimBack = () => ({
 
 function shareGame() {
   if (!claimGame) return;
-  const url = new URL(`claim.html?game=${claimGame.id}`, location.href).href;
+  const url = shareUrl(`claim.html?game=${claimGame.id}`);
   showQRModal(url, 'qrCode', 'qrOverlay');
 }
 
@@ -209,6 +326,8 @@ function editGameDetails() {
   document.getElementById('editDur').value      = claimGame.duration_minutes || '';
   document.getElementById('editTurns').value    = claimGame.num_turns || '';
   document.getElementById('editTurns').max      = _maxTurns();
+  _editRules = claimGame.rules || null;
+  _renderEditRules();
   clearError('editDetailsErr');
   const btn = document.getElementById('editDetailsSaveBtn');
   btn.disabled    = false;
@@ -229,6 +348,16 @@ function _syncEditDateLink() {
   document.getElementById('editDateToggle').textContent = dateFieldLinkLabel(document.getElementById('editDate'));
 }
 
+// The rules in Edit details (beta; none in Solo): Competitive only on a game of 2.
+let _editRules = null;
+const _editRulesShown = () => !claimIsSolo();
+function editRulesPreset(id) { _editRules = gameRulesPick(id, _editRules?.preset === 'competitive' ? _editRules : GAME_RULES_COMPETITIVE); _renderEditRules(); }
+function editRulesOption(key, value) { if (_editRules?.preset === 'competitive') { _editRules = { ..._editRules, [key]: value }; _renderEditRules(); } }
+function _renderEditRules() {
+  setVisible('editRulesField', _editRulesShown());
+  if (_editRulesShown()) document.getElementById('editRules').innerHTML = gameRulesFieldHTML(_editRules, { two: claimPlayers.length === 2, fn: 'editRules' });
+}
+
 async function saveGameDetails() {
   if (!claimGame) return;
 
@@ -245,11 +374,13 @@ async function saveGameDetails() {
   const sameDate = (date.played_at ? Date.parse(date.played_at) : null) === (claimGame.played_at ? Math.floor(Date.parse(claimGame.played_at) / 60000) * 60000 : null)
                 && date.time_unknown === isDateOnly(claimGame);
   // Always write the current values (a cleared field is saved as null).
+  const sameRules = JSON.stringify(_editRules) === JSON.stringify(claimGame.rules || null);
   const patch = { duration_minutes: dur, num_turns: turns, location: location,
-                  ...(sameDate ? {} : { played_at: date.played_at, time_unknown: date.time_unknown }) };
+                  ...(sameDate ? {} : { played_at: date.played_at, time_unknown: date.time_unknown }),
+                  ...(_editRulesShown() && !sameRules ? { rules: _editRules } : {}) };
 
   // No-op if nothing actually changed.
-  if (sameDate &&
+  if (sameDate && (sameRules || !_editRulesShown()) &&
       dur === (claimGame.duration_minutes || null) &&
       turns === (claimGame.num_turns || null) &&
       location === (claimGame.location || null)) {
@@ -266,7 +397,7 @@ async function saveGameDetails() {
   const { error } = await db.from('games').update(patch).eq('id', claimGame.id);
 
   if (error) {
-    showError(errEl, error.message);
+    showError(errEl, error.message?.includes('rules_two_players') ? t('Competitive is for games of 2 players.') : error.message);
     btn.disabled    = false;
     btn.textContent = t('Save Changes');
     return;
@@ -290,10 +421,16 @@ function claimCharacter(playerId) {
   // If it got claimed out from under us, refresh
   if (player.user_id) { init(); return; }
 
+  // A seat someone was named for (a pending player: an invitation or an
+  // uploaded file's name) can still be claimed (the QR code wins), but first
+  // a warning; not for its own invitee. Who was named stays private.
+  const inv = player.pending_player_id ? claimInvites[player.pending_player_id] : null;
+  const named = player.pending_player_id && inv?.invited_user !== user.id;
   openConfirmSheet({
     id:           'claimConfirmOverlay',
     title:        t('Confirm your villain'),
-    bodyHTML:     `<p class="confirm-text">${t("You're about to claim {villain} in this game. Picked the wrong one? You can release it afterwards.", { villain: `<strong class="text-emph">${charImgHTML(player.character)}${villainNameInline(player.character)}</strong>` })}</p>`,
+    bodyHTML:     `<p class="confirm-text">${t("You're about to claim {villain} in this game. Picked the wrong one? You can release it afterwards.", { villain: `<strong class="text-emph">${charImgHTML(player.character)}${villainNameInline(player.character)}</strong>` })}</p>`
+      + (named ? `<p class="confirm-warn">⚠️ ${t('Another player was named for this villain and hasn\'t answered yet. Claim it only if you really played it: their invitation will be withdrawn.')}</p>` : ''),
     confirmLabel: t('Claim villain'),
     onConfirm:    () => _doClaim(playerId),
   });

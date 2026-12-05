@@ -156,6 +156,7 @@ function startNewGameTour() {
   if (pastGame) setPastGame(false);
   if (soloMode) _setSolo(false);
   if (document.getElementById('excludeBody')?.classList.contains('open')) toggleExclude();
+  if (document.getElementById('rulesBody')?.classList.contains('open')) toggleRules();
   const pool = _tourPool();
   orderSlots = Array.from({ length: 4 }, (_, i) => ({ id: orderNextId++, char: pool[i] || '', isMe: i === 0 && !!getCurrentUser(), isWinner: false }));
   orderUnknown = false;
@@ -169,9 +170,10 @@ function startNewGameTour() {
   const paused = () => { _tourLive(false); _tourPaused(true); };
   startTour([
     { el: '#ngModeSeg', prep: past(false), text: t('<b>Play now</b> is for a game about to start: the timer sets its date and how long it lasted. <b>Past game</b> records one played earlier. Switching keeps the villains, the players and their order.') },
+    { el: ['#rulesToggle', '#rulesSummary'], prep: past(false), text: t('<b>Rules</b> (folded, what\'s set on the line under it): The Worst Takes It All (the original box), Introduction to Evil, or Competitive for 2 players. The next game starts with the same.') },
     { el: ['#fDateRow', '#durRoundsRow'], prep: past(true), text: t('In <b>Past game</b>, the date and time: <b>No time</b> if you only remember the day, <b>No date</b> if not even that. The duration and rounds are optional.') },
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
-    { el: '#lineupBtns', prep: form, text: t('<b>Draw villains</b> fills the rows from the draw pool (<b>Redraw all</b> once every row has one); <b>Random order</b> then shuffles the seats.') },
+    { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Order</b> then shuffles the seats.') },
     { el: ['#orderSlots', '#orderAddBtn'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; ❌ removes the row, 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row.') },
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
@@ -779,7 +781,12 @@ function _shuffleOrder() {
   _updateActionBtns();   // freeze the draw/shuffle/start buttons while spinning
 }
 
+// The villain menus' order (Box | Pace), remembered.
+function ngMenuOrder(order) { setMenuOrder('new-game', order); renderOrderSlots(); }
+
 function renderOrderSlots() {
+  const orderBox = document.getElementById('ngMenuOrder');
+  if (orderBox) orderBox.innerHTML = menuOrderSegHTML('new-game', 'ngMenuOrder');
   if (!Object.keys(slotTimers).length && !_drawsPending) _holdRowHeight(false);   // no draw running (one cut short included)
   const container = document.getElementById('orderSlots');
 
@@ -805,7 +812,7 @@ function renderOrderSlots() {
         </div>
         <div class="order-slot-info">
           <select class="order-slot-select" onchange="updateOrderSlot(${s.id}, this.value)" title="${t('Pick manually')}">
-            ${charSelectHTML(available, s.char, boxInfo)}
+            ${charSelectHTML(available, s.char, boxInfo, menuOrder('new-game'))}
           </select>
           <div class="order-slot-name">${nameTxt}</div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
@@ -846,9 +853,10 @@ function _updateActionBtns() {
     if (drawAllBtn) drawAllBtn.disabled = true;
     document.querySelectorAll('.order-slot .pf-btn.rand').forEach(b => { b.disabled = true; });
   } else if (drawAllBtn) {
+    // 🎲 Villains (as the tournament's draw); what it does in its tooltip.
     const label = { all: t('Draw villains'), rest: t('Draw the rest'), redraw: t('Redraw all') }[_drawMode()];
     const can   = !chars.length || _canDrawAll();   // chars still loading: don't flash it disabled
-    _setBtnLabel(drawAllBtn, label);
+    _setBtnLabel(drawAllBtn, `🎲 ${t('Villains')}`);
     drawAllBtn.disabled = animating || !can;
     drawAllBtn.title    = can ? label : t('Not enough villains in the draw pool');
   }
@@ -861,6 +869,7 @@ function _updateActionBtns() {
     btn.title    = can ? t('Draw') : t('No villains left in the draw pool');
   }
   if (shuffleBtn) {
+    _setBtnLabel(shuffleBtn, `🔀 ${t('Order')}`);
     shuffleBtn.disabled = animating || filled < 2 || orderUnknown;
     shuffleBtn.title    = orderUnknown ? t('The play order is unknown') : filled < 2 && !animating ? t('Pick at least 2 villains first') : t('Random order');
   }
@@ -1070,12 +1079,67 @@ function liveMediaLines() {
   };
 }
 
+// ── RULES (beta: GAME_RULES_SPEC.md) ─────────────────────────────────────────
+// The game's rules (game-card.js: GAME_RULES): The Worst Takes It All the first
+// time, then the last choice, remembered on this browser (Competitive's
+// details too). Competitive only with 2 players: with more the game takes The
+// Worst Takes It All, and Competitive comes back at 2. None in Solo.
+const RULES_KEY = 'divilytics_game_rules';
+let ngRules = (() => {
+  try {
+    const saved = localStorage.getItem(RULES_KEY);   // nothing saved yet: the default
+    if (saved !== null) { const r = JSON.parse(saved); if (r === null || GAME_RULES[r?.preset]) return r; }
+  } catch (_) {}
+  return GAME_RULES_DEFAULT;
+})();
+let _lastCompetitive = ngRules?.preset === 'competitive' ? ngRules : GAME_RULES_COMPETITIVE;
+
+// The rules this game gets now (null: not recorded).
+function _ngEffectiveRules() {
+  if (soloMode) return null;
+  if (ngRules?.preset === 'competitive' && orderSlots.length !== 2) return GAME_RULES_DEFAULT;
+  return ngRules;
+}
+
+function toggleRules() {
+  const open = document.getElementById('rulesBody').classList.toggle('open');
+  document.getElementById('rulesChevron').classList.toggle('open', open);
+  setVisible('rulesSummary', !open);
+}
+
+function ngRulesPreset(id) {
+  ngRules = gameRulesPick(id, _lastCompetitive);
+  _saveRulesPref();
+}
+
+function ngRulesOption(key, value) {
+  if (ngRules?.preset !== 'competitive') return;
+  ngRules = { ...ngRules, [key]: value };
+  _lastCompetitive = ngRules;
+  _saveRulesPref();
+}
+
+function _saveRulesPref() {
+  try { localStorage.setItem(RULES_KEY, JSON.stringify(ngRules)); } catch (_) {}
+  _renderRules();
+}
+
+function _renderRules() {
+  if (!document.getElementById('ngRules')) return;
+  setVisible('ngRules', !soloMode);
+  const two = orderSlots.length === 2;
+  document.getElementById('rulesSummary').innerHTML = gameRulesSummaryHTML(_ngEffectiveRules());
+  document.getElementById('rulesBody').innerHTML = gameRulesFieldHTML(ngRules, { two, fn: 'ngRules',
+    note: ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.') : '' });
+}
+
 // + Add player and the player count menu.
 function _syncPlayerCount() {
   // Gone at 6 players, a game's most (and in Solo: one row).
   setVisible('orderAddBtn', !soloMode && orderSlots.length < 6);
   const pcSel = document.getElementById('playerCountSel');
   if (pcSel) pcSel.value = soloMode ? 'solo' : String(orderSlots.length);
+  _renderRules();   // Competitive only at 2; none in Solo
 }
 
 function showErr(msg) {
@@ -1374,6 +1438,7 @@ async function submitForm() {
     location:         place,
     created_by:       user.id,
     source:           'divilytics',   // recorded in this app (other sources: the imports)
+    rules:            _ngEffectiveRules(),   // beta: how it was set up (null: not recorded)
     ...(soloMode ? { variant: 'solo', solo_level: soloLevel } : {}),
   };
 

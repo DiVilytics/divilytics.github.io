@@ -100,6 +100,18 @@
         </div>
       </div>
     </div>
+    <!-- The game's rules (beta, GAME_RULES_SPEC.md), under Location in both
+         modes: folded, their summary on the toggle; hidden in Solo;
+         Competitive only with 2 players (new-game.js). -->
+    <div class="ng-rules" id="ngRules">
+      <button class="exclude-toggle" id="rulesToggle" type="button" onclick="toggleRules()">
+        <span class="exclude-toggle-label" data-i18n>Rules</span>
+        <div class="toggle-right"><span class="chevron" id="rulesChevron">▼</span></div>
+      </button>
+      <!-- Folded: what's set, as the tournament form's Advanced options. -->
+      <p class="modal-hint tn-rule-hint rules-summary" id="rulesSummary"></p>
+      <div class="exclude-body" id="rulesBody"></div>
+    </div>
     <div class="form-row one-field" id="fDateRow">
       <div class="field">
         <label for="fDate" data-i18n>Date &amp; time</label>
@@ -124,7 +136,8 @@
       </div>
     </div>
 
-    <div class="section-label"><span data-i18n>Villains and Players</span></div>
+    <!-- The villain menus by box or pace (ui.js menuOrderSegHTML, new-game.js). -->
+    <div class="section-label section-label-row"><span data-i18n>Villains and Players</span><span id="ngMenuOrder"></span></div>
     <div class="draw-mode-row">
       <!-- Past game: Unknown order | In order, where Play now has the draw pool. -->
       <div class="header-actions hidden" id="orderBtns">
@@ -174,8 +187,8 @@
 
     <div class="section-label lineup-label">
       <div class="header-actions" id="lineupBtns">
-        <button class="btn btn-sm btn-lineup" id="drawAllBtn" type="button" onclick="drawAll()" title="Draw villains" data-i18n-attr="title" data-i18n>Draw villains</button>
-        <button class="btn btn-sm btn-lineup" id="shuffleOrderBtn" type="button" onclick="shuffleOrder()" disabled title="Random order" data-i18n-attr="title" data-i18n>Random order</button>
+        <button class="btn btn-sm btn-lineup" id="drawAllBtn" type="button" onclick="drawAll()" title="Draw villains" data-i18n-attr="title">🎲 Villains</button>
+        <button class="btn btn-sm btn-lineup" id="shuffleOrderBtn" type="button" onclick="shuffleOrder()" disabled title="Random order" data-i18n-attr="title">🔀 Order</button>
       </div>
 
       <!-- Solo (solo.js): the difficulty level, where the two buttons above stand otherwise. -->

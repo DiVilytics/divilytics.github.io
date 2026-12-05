@@ -3,6 +3,107 @@
 // the role helper that decides what a given user may do with a game. Depends on
 // `fmtDuration` / `fmtDateTime` / `charImgHTML` (ui.js) and `_esc` (db.js).
 
+// ── GAME RULES (beta: GAME_RULES_SPEC.md) ────────────────────────────────────
+// How a game was set up: one of three presets, or not recorded (null: every
+// game before them, and imports that don't say). games.rules / tournaments.rules:
+//   { preset: 'wtia' }   The Worst Takes It All: leftmost location, power by seat
+//   { preset: 'i2e' }    Introduction to Evil: portrait, 2 power each
+//   { preset: 'competitive', location: 'portrait'|'leftmost', power: 0|2,
+//     plus1: bool, mulligan: bool }   1 vs 1 only: the 2nd player's compensation
+// The boxes' names stay in English in every language.
+const GAME_RULES = {
+  wtia:        { name: 'The Worst Takes It All', short: 'WTIA', hint: 'Start on the leftmost location. Power by seat: the 1st player 0, the 2nd +1, the 3rd and 4th +2, the 5th and 6th +3.' },
+  i2e:         { name: 'Introduction to Evil',   short: 'I2E',  hint: 'Start on your villain\'s portrait. 2 power each.' },
+  competitive: { name: 'Competitive (1 vs 1)',   short: 'Competitive', hint: 'For 2 players: choose where both start, their starting power, and what the 2nd player gets (+1 power, a mulligan).' },
+};
+const GAME_RULES_DEFAULT = { preset: 'wtia' };   // New Game's first choice
+const GAME_RULES_COMPETITIVE = { preset: 'competitive', location: 'portrait', power: 0, plus1: true, mulligan: false };
+const _rulesName = id => id === 'competitive' ? t(GAME_RULES[id].name) : GAME_RULES[id].name;   // boxes: as printed
+
+// The rules in words: the preset's name, and Competitive's details.
+function gameRulesText(r) {
+  if (!r || !GAME_RULES[r.preset]) return t('Not recorded');
+  if (r.preset !== 'competitive') return _rulesName(r.preset);
+  const parts = [r.location === 'leftmost' ? t('leftmost location') : t('portrait'), t('{n} power each', { n: r.power })];
+  const comp = [r.plus1 ? t('+1 power') : null, r.mulligan ? t('mulligan') : null].filter(Boolean);
+  parts.push(comp.length ? t('2nd player: {what}', { what: comp.join(t(' and ')) }) : t('nothing for the 2nd player'));
+  return `${_rulesName('competitive')}: ${parts.join(', ')}`;
+}
+// The rules, compact, each part's name in bold (as the tournament form's
+// summary): "Rules: Competitive (1 vs 1) | Location: Portrait | Power: 0 | 2nd
+// player: +1 power, mulligan". Parts, to join or to add to another summary.
+function gameRulesSummaryParts(r) {
+  const b = (label, value) => `<strong>${_esc(t(label))}:</strong> ${_esc(value)}`;
+  const parts = [b('Rules', r && GAME_RULES[r.preset] ? _rulesName(r.preset) : t('Not recorded'))];
+  if (r?.preset === 'competitive') {
+    const comp = [r.plus1 ? t('+1 power') : null, r.mulligan ? t('mulligan') : null].filter(Boolean);
+    parts.push(b('Location', r.location === 'leftmost' ? t('Leftmost') : t('Portrait')), b('Power', String(r.power)),
+      b('2nd player', comp.length ? comp.join(', ') : t('nothing')));
+  }
+  return parts;
+}
+const gameRulesSummaryHTML = r => gameRulesSummaryParts(r).join(' | ');
+
+// A card's or a page's tag: the short name, the whole rules on hover.
+function gameRulesTagHTML(r) {
+  if (!r || !GAME_RULES[r.preset]) return '';
+  const short = r.preset === 'competitive' ? t(GAME_RULES.competitive.short) : GAME_RULES[r.preset].short;
+  return `<span class="rules-tag" title="${_esc(gameRulesText(r))}">${_esc(short)}</span>`;
+}
+
+// The rules' field (New Game, Edit details, the tournament form): the preset's
+// menu, its explanation, and Competitive's choices. r: the rules shown; two:
+// 2 players (Competitive is offered only then); fn: the page's handlers,
+// `${fn}Preset(id)` ('none': not recorded) and `${fn}Option(key, value)`.
+function gameRulesFieldHTML(r, { two = true, fn, note = '' }) {
+  const on = r?.preset ?? 'none';
+  const opt = (id, label, dis) => `<option value="${id}"${on === id ? ' selected' : ''}${dis ? ' disabled' : ''}>${_esc(label)}</option>`;
+  const seg = (key, opts) => `<div class="seg seg-sm">${opts.map(([v, label]) =>
+    `<button class="seg-btn${r[key] === v ? ' on' : ''}" type="button" onclick='${fn}Option("${key}", ${JSON.stringify(v)})'>${_esc(label)}</button>`).join('')}</div>`;
+  const check = (key, label) => `<label class="rules-check"><input type="checkbox"${r[key] ? ' checked' : ''} onchange="${fn}Option('${key}', this.checked)"> ${_esc(label)}</label>`;
+  const hint = note || (r ? t(GAME_RULES[r.preset].hint) : t('The rules aren\'t saved with the game.'));
+  return `
+    <select class="rules-select" onchange="${fn}Preset(this.value)" aria-label="${_esc(t('Rules'))}">
+      ${opt('wtia', GAME_RULES.wtia.name)}${opt('i2e', GAME_RULES.i2e.name)}
+      ${opt('competitive', t(GAME_RULES.competitive.name) + (two ? '' : ` (${t('2 players')})`), !two && on !== 'competitive')}
+      ${opt('none', t('Not recorded'))}
+    </select>
+    <p class="modal-hint rules-hint">${hint}</p>
+    ${r?.preset === 'competitive' && two ? `
+      <div class="rules-row"><span class="rules-lbl">${t('Starting location')}</span>${seg('location', [['portrait', t('Portrait')], ['leftmost', t('Leftmost')]])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('Starting power')}</span>${seg('power', [[0, '0'], [2, '2']])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('2nd player')}</span>${check('plus1', t('+1 power'))}${check('mulligan', t('Mulligan'))}</div>` : ''}`;
+}
+// The CSV's Rules column (games-csv.js, account.js): '' not recorded, 'wtia',
+// 'i2e', or 'competitive' with its parts after ';' in any order: 'leftmost'
+// (else portrait), '2' (else 0 power), '+1', 'mulligan'. Read: { rules } or
+// undefined for a value it isn't; written as it reads back.
+function gameRulesFromCsv(v) {
+  const parts = String(v || '').toLowerCase().split(';').map(x => x.trim()).filter(Boolean);
+  if (!parts.length) return { rules: null };
+  const [preset, ...rest] = parts;
+  if ((preset === 'wtia' || preset === 'i2e') && !rest.length) return { rules: { preset } };
+  if (preset !== 'competitive') return undefined;
+  const r = { preset, location: 'portrait', power: 0, plus1: false, mulligan: false };
+  for (const x of rest) {
+    if (x === 'leftmost' || x === 'portrait') r.location = x;
+    else if (x === '0' || x === '2') r.power = Number(x);
+    else if (x === '+1') r.plus1 = true;
+    else if (x === 'mulligan') r.mulligan = true;
+    else return undefined;
+  }
+  return { rules: r };
+}
+function gameRulesToCsv(r) {
+  if (!r || !GAME_RULES[r.preset]) return '';
+  if (r.preset !== 'competitive') return r.preset;
+  return ['competitive', r.location, String(r.power), r.plus1 ? '+1' : null, r.mulligan ? 'mulligan' : null].filter(Boolean).join('; ');
+}
+
+// The rules after picking a preset: Competitive with its last details.
+const gameRulesPick = (id, lastCompetitive = GAME_RULES_COMPETITIVE) =>
+  id === 'none' ? null : id === 'competitive' ? { ...lastCompetitive } : { preset: id };
+
 // Centralizes "what's this user's relationship to this game?" so callers
 // don't re-derive the same booleans inline. Pass the current user object
 // (typically `getCurrentUser()`); a missing user yields all-false.
@@ -24,6 +125,8 @@ function gameUserRole(g, gp, user) {
 // (solo.js) says Solo and its level where the others give the table size
 // (just the level with `soloLabel: false`, in a list of solo games only), and
 // its rounds out of the level's; its card is dashed.
+// A seat with `pending` ({ name }: a pending player, PLAYERS_SPEC.md, shown
+// only to who may see it) reads as pending: ⏳ and the name in gray italics.
 // A game's rounds as its card and its page say them: "12 rounds"; a solo game
 // out of its level's ("12/20 rounds") when won, "Game over" when lost (the
 // Phantom's last round came and went), whatever its rounds.
@@ -33,6 +136,22 @@ function gameRoundsLabel(g, seats) {
   if (!g.num_turns) return null;
   return level ? t('{n}/{max} rounds', { n: g.num_turns, max: SOLO_LEVELS[level].turns }) : tn(g.num_turns, '{n} round', '{n} rounds');
 }
+
+// A Digital Villainous match (beta, PLAYERS_SPEC.md): its source, "vs AI"
+// (seen only by its player: the database shows it to nobody else), and how
+// it ended when not by the objective. Empty for every other game.
+const GAME_END_REASONS = { concession: 'Conceded', time: 'Lost on time', disconnect: 'Disconnected' };
+const AI_LEVELS = { easy: 'Easy', intermediate: 'Intermediate', experienced: 'Experienced', elite: 'Elite' };
+function gameSourceTags(g) {
+  if (g.source !== 'digital-villainous') return [];
+  return [
+    '<span class="dv-tag">Digital Villainous</span>',
+    g.variant === 'ai' ? `<span class="rules-tag">${_esc(t('vs AI'))}</span>` : null,
+    GAME_END_REASONS[g.end_reason] ? `<span class="rules-tag">${_esc(t(GAME_END_REASONS[g.end_reason]))}</span>` : null,
+  ].filter(Boolean);
+}
+// An AI seat's line under its villain: AI, and its level when known.
+const aiSeatLabel = p => [t('AI'), AI_LEVELS[p.ai_level] ? t(AI_LEVELS[p.ai_level]) : null].filter(Boolean).join(' · ');
 
 function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', locationClickable = false, layout = 'chips', soloLabel = true } = {}) {
   const rows = layout === 'rows';
@@ -46,11 +165,13 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
     : null;
   const level = g.variant === 'solo' ? soloLevelOf(g) : null;
   const meta = [
+    ...gameSourceTags(g),
     fmtDuration(g.duration_minutes),
     gameRoundsLabel(g, gp),
     locationPart,
     level ? (soloLabel ? t('Solo') : null) : `${gp.length}p`,
     level ? soloLevelTagHTML(level) : null,
+    gameRulesTagHTML(g.rules) || null,
   ].filter(Boolean);
   // Rows layout: the details may wrap, so they go in as separate items that
   // layoutGameCardMeta() splits into lines without a "|" at either end.
@@ -66,7 +187,9 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
       <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(p.character)}">${charImgHTML(p.character)}</a>
       <div class="chip-body">
         <div class="chip-char"><a class="char-link" href="villains.html?vil=${encodeURIComponent(p.character)}">${villainNameHTML(p.character)}</a></div>
-        ${p.nickname ? `<div class="chip-nick"><a class="nick-link" href="players.html?nick=${encodeURIComponent(p.nickname)}">${_esc(p.nickname)}</a></div>` : ''}
+        ${p.is_ai ? `<div class="chip-nick chip-ai">${_esc(aiSeatLabel(p))}</div>`
+          : p.nickname ? `<div class="chip-nick"><a class="nick-link" href="players.html?nick=${encodeURIComponent(p.nickname)}">${_esc(p.nickname)}</a></div>`
+          : p.pending ? `<div class="chip-nick chip-pending" title="${_esc(t('Pending: not confirmed yet'))}">⏳ ${_esc(p.pending.name)}</div>` : ''}
       </div>
       ${rows ? star : ''}
     </div>`;
@@ -134,7 +257,11 @@ function tournamentStatusHTML(tour) {
 }
 
 // rank: a player page's final place in it (a medal for the top three).
-function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank = null } = {}) {
+// winners: a finished one's ([{ name, nick }]), under its details with 🥇, a
+// claimed one linked to their profile. The card opens the tournament through
+// its name's link stretched over it (.tn-card-link), so the winner's own link
+// can sit on top.
+function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank = null, winners = null } = {}) {
   const n = tour.tournament_players?.[0]?.count ?? 0;
   const meta = [
     isOrganizer ? t('Organizer') : organizer ? _esc(organizer) : null,
@@ -142,16 +269,19 @@ function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank 
     fmtTournamentDate(tour),
     rank ? (rank <= 3 ? TOURNAMENT_MEDALS[rank - 1] : fmtPlace(rank)) : null,
   ].filter(Boolean).join(' | ');
+  const winner = w => w.nick
+    ? `<a class="tn-card-winner-link" href="players.html?nick=${encodeURIComponent(w.nick)}">${_esc(w.name)}</a>` : _esc(w.name);
   return `
-    <a class="game-card tn-card ${tournamentState(tour)}" href="tournaments.html?t=${tour.id}">
+    <div class="game-card tn-card ${tournamentState(tour)}">
       <div class="card-body">
         <div class="card-top">
-          <div class="card-date">${_esc(tour.name)}</div>
+          <a class="card-date tn-card-link" href="tournaments.html?t=${tour.id}">${_esc(tour.name)}</a>
           <div class="card-meta">${tournamentStatusHTML(tour)}</div>
         </div>
         <div class="tn-card-meta">${meta}</div>
+        ${winners?.length ? `<div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners.map(winner))}</div>` : ''}
       </div>
-    </a>`;
+    </div>`;
 }
 
 // Wrap the HTML in a <div class="game-card"> and attach the optional

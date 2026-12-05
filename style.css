@@ -201,7 +201,15 @@ nav {
 :root[data-beta] nav { border-bottom-color: rgba(124, 106, 247, 0.35); }
 
 .nav-right { display: flex; align-items: center; gap: 4px; }
-.nav-auth  { display: flex; align-items: center; gap: 6px; padding-left: 6px; border-left: 1px solid var(--border); margin-left: 2px; }
+.nav-auth  { position: relative; display: flex; align-items: center; gap: 6px; padding-left: 6px; border-left: 1px solid var(--border); margin-left: 2px; }
+/* Your open notifications (beta), on the avatar's top right corner, to the
+   notifications page. */
+.nav-notif {
+  position: absolute; top: -3px; right: -6px; width: 14px; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 1.5px var(--bg);
+  font-size: 8.5px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none;
+}
 /* Until shared.js fills it, at the end of the page, #navAuth keeps the room of
    its avatar, so the icons beside it don't jump on every page. */
 .nav-auth:empty::after { content: ''; width: 28px; height: 28px; }   /* .nav-avatar */
@@ -254,8 +262,9 @@ nav {
   border-radius: 50%;
   text-decoration: none;
 }
+/* Signed in: a very thin ring of the accent around your avatar. */
 .nav-avatar-link.active .nav-avatar {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent);
 }
 .nav-avatar {
   width: 28px;
@@ -320,6 +329,9 @@ nav {
 .settings-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .settings-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .settings-go { color: var(--muted); }
+/* Notifications (beta), under the account: the bell, the count, to their page. */
+#settingsNotif:empty { display: none; }
+.settings-notif-ico { width: 22px; text-align: center; flex-shrink: 0; }
 
 /* Clickable chip (profile link from game card / leaderboard) */
 a.chip {
@@ -334,6 +346,7 @@ a.chip {
   text-decoration: none;
 }
 .chip-nick a.nick-link { color: inherit; text-decoration: none; }
+.tn-name-link { color: inherit; text-decoration: none; }
 
 /* The name + box inside a stat row are each their own link. */
 .row-name-link, .row-sub-link { cursor: pointer; text-decoration: none; }
@@ -655,6 +668,37 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 /* ── FILTER BAR ───────────────────────────────────────────────────── */
 .filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+/* Sources and Rules (beta, source-rules-filter.js): the Game Log's and the Charts'. */
+.srf { display: flex; flex-direction: column; gap: 8px; }
+/* Villain menus by box or pace (ui.js menuOrderSegHTML): New Game, Edit draw. */
+.menu-order { display: inline-flex; align-items: center; gap: 6px; }
+.section-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.section-label-row .menu-order { text-transform: none; letter-spacing: normal; font-weight: 400; }
+.menu-order-label { font-size: calc(12px * var(--ts)); color: var(--muted); }
+.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.tn-draw-tools-btns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tn-draw-tools-btns .btn { width: 100%; justify-content: center; }
+/* A phone: two buttons a row, half its width each. */
+@media (max-width: 480px) { .tn-draw-tools-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tn-draw-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
+/* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */
+.tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tn-box-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.tn-box-ico { flex-shrink: 0; }
+/* A phone: the name and its icon on the whole first line, the QR codes under it, on the right as on wider screens. */
+@media (max-width: 480px) {
+  .tn-box-head { flex-wrap: wrap; row-gap: 6px; }
+  .tn-box-name { flex-basis: 100%; }
+  .tn-box-head .tn-box-qr { flex-basis: 100%; justify-content: flex-end; }
+}
+.tn-box-qr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.tn-box-qr .tn-share-btn { min-width: 0; }
+.tn-options-title .tn-edit-opts { margin-left: auto; }
+/* Their pills, as the villains'. */
+.src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.src-hint { margin: 0; }
+.src-tour { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 
 .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
 
@@ -1128,6 +1172,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .win-star { font-size: calc(13px * var(--ts)); line-height: 1; align-self: center; }
 
 .chip-nick { font-size: calc(11px * var(--ts)); color: var(--muted); }
+/* A pending player (not confirmed yet), to those who may see it: ⏳ and the
+   name in gray italics. */
+.chip-pending { color: var(--muted); font-style: italic; }
 
 /* Winner highlight, game-card chips and claim-page rows. */
 .chip.winner,
@@ -2533,7 +2580,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 }
 .claim-date { font-size: calc(14px * var(--ts)); font-weight: 600; margin-bottom: 2px; }
 .claim-meta { font-size: calc(12px * var(--ts)); color: var(--muted); }
-.tn-options-title { margin-top: 12px; }
+.tn-options-title { margin-top: 12px; display: flex; align-items: center; gap: 4px; }
 .tn-options-title strong { color: var(--text); }
 
 .claim-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
@@ -2570,6 +2617,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .claim-share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 14px; }
 /* The creator's Delete game, last on the page. */
 .claim-delete-row { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+/* A tournament's bottom row (Delete, then Start or the next draw and End tournament): New Game's footer, after the page. */
+.tn-bottom-row { margin-top: 28px; }
 /* Edit lineup: New Game's rows (.order-slot), without dragging or drawing. */
 #lineupSlots { display: flex; flex-direction: column; gap: 4px; }
 #lineupSlots .row-num { margin-right: 0; }
@@ -2584,7 +2633,11 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* Built from the game page and the game cards: the info box, the action row
    and the rows (.claim-*), the tables as game cards with their chips. */
 .tn-list, .tn-tables { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-a.tn-card { display: block; color: inherit; text-decoration: none; }
+.tn-card { position: relative; }
+/* The name's link covers the whole card; the winner's profile link sits on top. */
+.tn-card-link { color: inherit; text-decoration: none; }
+.tn-card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.tn-card-winner-link { position: relative; z-index: 1; color: inherit; text-decoration: none; }
 .tn-card .card-top { margin-bottom: 4px; }
 /* A tournament's status (tournamentStatusHTML): running in the accent with the
    live game's pulsing dot, its card with the accent border; finished with 🏁. */
@@ -2603,6 +2656,7 @@ a.tn-card { display: block; color: inherit; text-decoration: none; }
 /* A finished tournament's box: your place, in the text color. */
 .tn-over-you { color: var(--text); font-weight: 600; margin-top: 2px; }
 .tn-card-meta { font-size: calc(12px * var(--ts)); color: var(--muted); }
+.tn-card-winner { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--text); margin-top: 4px; }
 .tn-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .tn-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .tn-row-actions .pf-btn { width: 30px; height: 30px; font-size: calc(12px * var(--ts)); }
@@ -2620,6 +2674,11 @@ a.tn-card { display: block; color: inherit; text-decoration: none; }
 .tn-view-seg { width: 100%; }
 /* Your game, on top of Tables: your table, villain (mover and portrait), turn. */
 .tn-you { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Where the tournament stands (tournaments.js _tnState): over with a winner, gold (purple is the tables'). */
+.tn-state.finished { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--gold-d); }
+.tn-state .tn-status.running { font-size: inherit; }
+.tn-state-line { margin-top: 8px; color: var(--text); }
+.tn-over-title { font-weight: 600; }
 .tn-you-villain { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .tn-you-villain .mover { margin-left: auto; }   /* on the right, the villain page's size (.cs-mover) */
 .tn-you-villain .char-portrait { width: 32px; height: 32px; }
@@ -2770,7 +2829,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .tn-place-choices .btn { width: 100%; justify-content: center; }
 
 @media (hover: hover) {
-  a.tn-card:not(.running):hover { border-color: var(--s4); }
+  .tn-card:not(.running):hover { border-color: var(--s4); }
+  .tn-card-winner-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 
 /* ── CHARACTER STATS PAGE ─────────────────────────────────────────── */
@@ -3110,6 +3170,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   line-height: 1.45;
 }
 
+/* A paragraph of its own in a step (the beta's, apart from the step's text). */
+.home-step-body .tut-more { margin-top: 14px; }
 .home-step-body strong {
   font-size: calc(13px * var(--ts));
   font-weight: 600;
@@ -3448,6 +3510,18 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   border-radius: 999px;
 }
 
+/* ── ACCOUNT: DIGITAL VILLAINOUS (dv-link.js) ─────────────────────── */
+.dv-logo { display: inline-flex; align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); }
+.dv-note { margin: 8px 0 0; }
+.dv-code-box {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 8px; padding: 12px; border: 1px dashed var(--accent); border-radius: var(--r); background: var(--accent-d);
+}
+.dv-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(22px * var(--ts)); font-weight: 700;
+  letter-spacing: 0.08em; color: var(--text); user-select: all;
+}
+
 /* ── HOVER STATES (pointer devices only) ─────────────────────────── */
 @media (hover: hover) {
   .nav-links a:hover                        { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -3459,6 +3533,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   a.chip.winner:hover                       { border-color: rgba(240, 165, 0, 0.5); }
   .chip-char a.char-link:hover              { text-decoration: underline; text-underline-offset: 2px; }
   .chip-nick a.nick-link:hover              { text-decoration: underline; text-underline-offset: 2px; }
+  .tn-name-link:hover                       { text-decoration: underline; text-underline-offset: 2px; }
   /* No underline-offset here: the rows clip overflow (for ellipsis) and run a
      tight line-height, so an offset underline gets cut off. Default position
      keeps it inside the line box and visible. */
@@ -3603,3 +3678,78 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 @media (max-width: 359px) {
   .date-field-row input { padding-left: 6px; padding-right: 6px; }
 }
+
+/* ── Notifications page (beta) ─────────────────────────────────────────────── */
+.nt-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 14px; }
+.nt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.nt-title { margin: 0; font-size: calc(14px * var(--ts)); line-height: 1.4; }
+.nt-tour-link { color: var(--text); font-weight: 600; text-decoration: none; }
+.nt-tour-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.nt-as { display: block; font-size: calc(12px * var(--ts)); color: var(--muted); }
+.nt-when { margin: 0; font-size: calc(11px * var(--ts)); color: var(--muted); white-space: nowrap; }
+.nt-games { display: flex; flex-direction: column; gap: 8px; }
+.nt-games .game-card { margin: 0; }
+.nt-show-all { margin: 0; }
+.nt-actions { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; }
+.nt-waiting { font-size: calc(12px * var(--ts)); color: var(--muted); font-style: italic; }
+/* A game of a several-game invitation: its own answer, at the card's foot;
+   the card itself to the game's page. */
+.nt-game { cursor: pointer; }
+.nt-game-actions { display: flex; justify-content: flex-end; gap: 6px; padding: 0 12px 10px; }
+.nt-game-actions .btn { padding: 2px 10px; font-size: calc(11.5px * var(--ts)); }
+.nt-accept-one { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.nt-error { color: var(--red); margin: 8px 0 0; }
+
+/* Who played? (beta, the game page): a free seat's two actions side by side,
+   and the sheet's search across its width. */
+.claim-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.claim-nick.chip-pending a { color: var(--accent); text-decoration: none; font-style: normal; }
+.who-search { width: 100%; margin: 10px 0 4px; }
+.who-search input { width: 100%; }
+/* In the sheet the results are a list under the field (a floating menu would
+   be cut by the sheet's own scroll). */
+.who-search .cs-dropdown { position: static; box-shadow: none; margin-top: 6px; }
+.who-qr { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+
+/* The claim's warning: a seat someone else was named for. */
+.confirm-warn { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--rs); background: color-mix(in srgb, var(--gold) 14%, transparent); font-size: calc(13px * var(--ts)); line-height: 1.4; }
+
+/* People in this file (beta, Upload games and Your uploads): each name, its
+   games and its answer (invite, link, sent, claimed). */
+.up-people { margin-top: 12px; }
+.up-people .acct-uploads-title { margin-top: 0; }
+.up-person { padding: 10px 0; border-top: 1px solid var(--border); }
+.up-person-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.up-name { font-size: calc(14px * var(--ts)); }
+.up-games { font-size: calc(12px * var(--ts)); color: var(--muted); white-space: nowrap; }
+.up-person-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.up-person-actions .up-sent, .up-person-actions .up-done { font-size: calc(12px * var(--ts)); color: var(--muted); }
+.up-done { color: var(--green, var(--text)); }
+.up-suggest { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.up-search { width: 100%; margin-top: 8px; }
+.up-search input { width: 100%; }
+.up-search .cs-dropdown { position: static; box-shadow: none; margin-top: 6px; }
+.csv-unknown { margin: 6px 0; }
+
+/* A game's rules (beta): its preset's short name among a card's details, the whole on hover. */
+.rules-tag { color: var(--muted); }
+.dv-tag { color: var(--accent); font-weight: 600; }
+.pf-dv-switch { margin: 0 0 12px; }
+.pf-dv-hint { margin: 6px 0 0; }
+.pf-dv-split { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pf-dv-box { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
+.pf-dv-label { font-size: calc(11px * var(--ts)); color: var(--muted); }
+.pf-dv-val { font-size: calc(16px * var(--ts)); font-weight: 600; color: var(--text); }
+.chip-ai { color: var(--muted); font-style: italic; }
+
+/* New Game's rules (beta): folded like the draw pool; their summary on the
+   toggle; Competitive's choices in rows. */
+.ng-rules { margin-bottom: 14px; }
+/* As tall as the fields beside it (Location: 38px). */
+.ng-rules .exclude-toggle { height: 38px; padding: 0 12px; box-sizing: border-box; }
+.ng-rules .rules-summary { margin: 6px 0 0; }
+.rules-select { width: 100%; margin-bottom: 6px; }
+.rules-hint { margin: 4px 0 8px; }
+.rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rules-lbl { min-width: 110px; font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
+.rules-check { display: inline-flex; align-items: center; gap: 5px; font-size: calc(13px * var(--ts)); margin-right: 10px; }

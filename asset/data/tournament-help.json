@@ -53,6 +53,16 @@
       "The draw pool has one copy of each villain, unless Copies says otherwise (0 to 9; 0 takes it out of the pool): copies let more players than villains play, each copy at a different table. The players can be at most the copies in the pool. Fixed once the first game starts."
     ]
   },
+  "rules": {
+    "title": "Rules",
+    "paras": [
+      "The rules every table's game is played by, saved with each game.",
+      "The Worst Takes It All: start on the leftmost location; power by seat (the 1st player 0, the 2nd +1, the 3rd and 4th +2, the 5th and 6th +3).",
+      "Introduction to Evil: start on your villain's portrait; 2 power each.",
+      "Competitive: for tables of 2 only. Where both start (portrait or leftmost), their starting power (0 or 2), and what the 2nd player gets: +1 power, a mulligan (set aside any cards of the starting hand, draw back up to 4, shuffle the set-aside ones into the deck), both or neither.",
+      "Not recorded: the games don't say which rules they were played by."
+    ]
+  },
   "tables": {
     "title": "Tables",
     "paras": [
@@ -117,6 +127,7 @@
     "paras": [
       "Any: each table gets any villains from the draw pool.",
       "Same pace: each table's villains are of one pace (green, yellow, orange or red). Several tables can share a pace: the tables, largest first, each take the pace with the most different villains still free in the pool, so the paces follow the pool. When no pace has enough villains left for a whole table, its missing seats come from the neighboring paces (as Pace+ in the draw pool), and only if there's no other way from further ones: the draw never fails because of the pace.",
+      "Same pace+: as Same pace, but a table's pace takes its neighbors too: a yellow table can have green, yellow and orange villains (as Pace+ in the draw pool), a green one green and yellow. More villains fit each table, so a pace's few villains are spread less thin.",
       "Pace comes before the rest: a player can get a villain they already played, if that keeps their table of one pace. Never the same villain twice at a table, and never over its copies, as always. The final table follows the option too. Fixed once the first game starts."
     ]
   },
@@ -131,10 +142,10 @@
   "players": {
     "title": "Players",
     "paras": [
-      "The organizers type the names, in New tournament and then in Edit tournament until the first game starts. A signed-in player claims theirs with That's me, at any time, but only from the tournament's QR code or link: an organizer shares it with Share QR (so can anyone who already claimed a name). From then on they show by their nickname, and their villains in the tournament's games are theirs; Release gives it all back. A tournament game's villains are claimed only this way, not on the game's page.",
+      "The organizers type the names, in New tournament and then in Edit options until the first game starts. A signed-in player claims theirs with That's me, at any time, but only from the tournament's QR code or link: an organizer shares it with Sign-up QR (only organizers have it; anyone else's Tournament QR opens the page only). From then on they show by their nickname, and their villains in the tournament's games are theirs; Release gives it all back. A tournament game's villains are claimed only this way, not on the game's page.",
       "An organizer can withdraw a player at any time: they leave the tournament, keep their points and are no longer drawn. If their game of the current stage hasn't started yet, they drop out of it (the last places); bringing them back before it starts takes the drop back. Bring back makes them play again from the next stage.",
       "Dropping out of a game is not withdrawing: the player leaves that game only (the last places) and is drawn in the next stage as usual.",
-      "Edit tournament adds players after the start too, until the first game starts: stage 1 is drawn again with them. Later, an organizer adds a player with + Add player, under the players: they play from the next stage, starting from 0 points (not once the last stage is drawn). A player with no name typed is Player N until claimed."
+      "Edit options adds players after the start too, until the first game starts: stage 1 is drawn again with them. Later, an organizer adds a player with + Add player, under the players: they play from the next stage, starting from 0 points (not once the last stage is drawn). A player with no name typed is Player N until claimed."
     ]
   },
   "organizers": {
@@ -147,7 +158,7 @@
   "changes": {
     "title": "After the start",
     "paras": [
-      "Until the first game starts (a bye isn't a game) every setting can change, in Edit tournament; changing the tables, the stages, the pool or the players draws stage 1 again. Once a game has started, only the name and the date change, nothing about the rules. Undo draw cancels the current stage's draw while none of its games is saved (undoing stage 1 goes back to before the start, and Start draws everything again).",
+      "Until the first game starts (a bye isn't a game) every setting can change, in Edit options; changing the tables, the stages, the pool or the players draws stage 1 again. Once a game has started, only the name and the date change, nothing about the rules. Undo draw cancels the current stage's draw while none of its games is saved (undoing stage 1 goes back to before the start, and Start draws everything again).",
       "Edit draw changes the current stage's draw by hand, at every table whose game hasn't started: drag the players to other seats or tables (the order at a table is its play order), pick each seat's villain, add a table. The draw's rules still hold: no table over the table size, and no villain twice at a table or over its copies in the stage.",
       "An organizer can fix any saved table with Edit result (places, drops, duration, rounds, play order) and enter the result of any table not saved yet with Enter result, also one a phone has open (say its battery died): that phone can no longer save it."
     ]
