@@ -271,9 +271,104 @@ async function loadTournamentHelp() {
   return _tnHelp;
 }
 
+// In English, general and villains come from MetaCross's errata instead
+// (errata.json, _errataFaq), and errata holds its title, author and version.
 async function loadFaq() {
-  if (!_faq) _faq = await _fetchJsonLocalized(DATA_FAQ_URL, 2);
+  if (!_faq) {
+    _faq = await _fetchJsonLocalized(DATA_FAQ_URL, 2);
+    if (LANG === 'en') {
+      try { Object.assign(_faq, _errataFaq(await _fetchJson(DATA_ERRATA_URL))); }
+      catch (err) { console.error('errata.json', err); }   // the translated F.A.Q. stays
+    }
+  }
   return _faq;
+}
+
+// errata.json as F.A.Q. topics. General: the introduction's sections, then the
+// Notes not tied to a card (long rules split by _rulePills). A villain: the setup
+// (objectives, notes), its special mechanics, Recipe Pages and the like, then
+// every card of the Villain and Fate decks, then the notes about the villain.
+// A card item adds marks (the document's *, **, ***, +, !, (?)), meta (deck
+// line: copies, cost, type, strength), notes and links; items carry `group`
+// (their heading on the villain's page). Paragraphs are split by \n.
+// A long rule (not a card) in smaller pills: its paragraphs, a few at a time up
+// to about RULE_PILL characters. An example, a "Similarly"/"However" follow-up,
+// or what comes after a line ending in a colon stays with the paragraph before
+// (up to twice that size);
+// an "Important:" paragraph is a pill of its own. Every pill after the first
+// keeps the rule's name with its position, the first one too ("Fate decks (1/3)").
+// A rule with no name of its own takes its section's.
+const RULE_PILL = 500;
+function _rulePills(term, paras) {
+  paras = paras.filter(p => p.trim());
+  if (!paras.length) return [];
+  const chunks = [];
+  for (const p of paras) {
+    const prev = chunks[chunks.length - 1];
+    const important = /^Important:/.test(p);
+    const attached = prev && !prev.important && !important &&
+      (/^(For example|Another example|Example|Similarly|However|Likewise|Note that)\b/.test(p) || /:\s*$/.test(prev.paras[prev.paras.length - 1]));
+    const size = prev ? prev.paras.join('').length : 0;
+    if (prev && !important && !prev.important && size + p.length <= (attached ? 2 * RULE_PILL : RULE_PILL)) prev.paras.push(p);
+    else chunks.push({ important, paras: [p] });
+  }
+  const plain = chunks.filter(c => !c.important);
+  return chunks.map(c => ({
+    term: c.important ? t('Important') : plain.length > 1 ? `${term} (${plain.indexOf(c) + 1}/${plain.length})` : term,
+    text: (c.important ? [c.paras[0].replace(/^Important:\s*/, ''), ...c.paras.slice(1)] : c.paras).join('\n'),
+  }));
+}
+
+// "Getting vs. Gaining Strength" -> "Getting vs Gaining Strength".
+const _vs = s => s.replace(/\bvs\./g, 'vs');
+// A general note's title: its subject when it starts with one ("How To Use The
+// Life Potion: ..."), else Note.
+function _noteTitle(n) {
+  const m = n.match(/^([^:.]{3,60}):\s+(.+)$/s);
+  return m ? { term: m[1], text: m[2] } : { term: t('Note'), text: n };
+}
+
+function _errataFaq(e) {
+  const links = e.links || [];
+  const linksFor = text => links.filter(l => l.text && text.includes(l.text));
+  // Symbology is left out: each card shows its marks as labels (faq.js).
+  const general = e.introduction.filter(sec => sec.title !== 'Symbology').map(sec => ({
+    title: _vs(sec.title),
+    items: [
+      ..._rulePills(_vs(sec.title), sec.paragraphs),
+      ...sec.subsections.flatMap(sub => _rulePills(_vs(sub.title), sub.paragraphs)),
+    ],
+  }));
+  const notes = [...(e.notes_important || []).map(n => ({ term: 'Important', text: n })),
+                 ...(e.general_notes || []).map(n => ({ ..._noteTitle(n), links: linksFor(n) }))];
+  if (notes.length) general.push({ title: 'Notes', items: notes });
+  const villains = {};
+  for (const [name, v] of Object.entries(e.villains)) {
+    const items = [];
+    for (const o of v.objectives) {
+      const [label, ...rest] = o.split(/(?<=Objective):\s*/);
+      items.push({ group: 'Setup', term: label, text: rest.join(': ') || o });
+    }
+    for (const n of v.notes) items.push({ group: 'Setup', term: t('Setup'), text: n });
+    for (const m of v.mechanics)
+      items.push(..._rulePills(m.name, m.text.split('\n')).map((p, i) => ({ ...p, group: m.section || 'Special rules', marks: i ? [] : m.marks })));
+    for (const p of v.pages || [])
+      items.push(..._rulePills(`${p.number}. ${p.name}`, p.text.split('\n')).map((x, i) => ({ ...x, group: p.section || 'Pages', marks: i ? [] : p.marks })));
+    for (const c of v.cards) {
+      const meta = [typeof c.copies === 'number' && tn(c.copies, '{n} copy', '{n} copies'), c.cost !== '-' && `${t('Cost')} ${c.cost}`, c.type,
+                    c.strength !== '-' && `${t('Strength')} ${c.strength}`].filter(Boolean).join(' · ');
+      // The document names no source card by card; ** and *** mean the card
+      // itself was updated in a later printing.
+      const updated = c.marks.includes('**') || c.marks.includes('***');
+      const group = c.deck ? `${c.deck[0].toUpperCase()}${c.deck.slice(1)} deck` : c.section || 'Special cards';
+      items.push({ group, term: c.name, text: c.text,
+                   marks: c.marks, meta, notes: c.notes || [], links: (c.notes || []).flatMap(linksFor), card: true,
+                   source: updated ? t('Updated card (later printing)') : undefined });
+    }
+    for (const n of v.villain_notes || []) items.push({ group: 'Notes', term: t('Note'), text: n, links: linksFor(n) });
+    villains[name] = items;
+  }
+  return { general, villains, errata: { title: e.title, author: e.author, version: e.version, url: e.url } };
 }
 
 // Villain Guides from the game boxes: { villain: { objective?, sections: [{ title,
