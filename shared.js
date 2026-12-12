@@ -604,20 +604,27 @@ function _injectNicknameModal() {
       <div class="sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <h3 id="nickModalTitle">${t('Choose your nickname')}</h3>
+          <h3 id="nickModalTitle">${t('Choose your nickname and avatar')}</h3>
         </div>
         <div class="sheet-body">
           <p id="nickModalHint" class="modal-hint">
-            ${t("This nickname identifies you on game records and the leaderboard. You can change it later from your Account page.")}
+            ${t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.")}
           </p>
           <div class="err" id="nickErr"></div>
-          <div class="field">
-            <label>${t('Nickname')}</label>
-            <input type="text" id="nickInput" maxlength="30" placeholder="${t('Nickname')}" autocomplete="off">
+          <div class="nick-identity">
+            <img class="acct-identity-avatar nick-avatar-preview" id="nickAvatarPreview" src="asset/players/default.svg" alt="">
+            <div class="field">
+              <label>${t('Nickname')}</label>
+              <input type="text" id="nickInput" maxlength="30" placeholder="${t('Nickname')}" autocomplete="off">
+            </div>
+          </div>
+          <div class="field" id="nickAvatarField">
+            <label>${t('Avatar')}</label>
+            <div class="avatar-picker" id="nickAvatarPicker"></div>
           </div>
         </div>
         <div class="sheet-footer">
-          <button class="btn btn-primary" onclick="_saveNickname()">${t('Save Nickname')}</button>
+          <button class="btn btn-primary" id="nickSaveBtn" onclick="_saveNickname()">${t('Save')}</button>
         </div>
       </div>
     </div>`;
@@ -629,12 +636,41 @@ function _openNicknameModal(onSuccess) {
   _nickOnSuccess = onSuccess || null;
   if (!document.getElementById('nicknameOverlay')) return;
   document.getElementById('nicknameOverlay').classList.add('no-drag');   // required: no dragging it away
-  document.getElementById('nickModalTitle').textContent = t('Choose your nickname');
-  document.getElementById('nickModalHint').textContent  = t("This nickname identifies you on game records and the leaderboard. You can change it later from your Account page.");
+  document.getElementById('nickModalTitle').textContent = t('Choose your nickname and avatar');
+  document.getElementById('nickModalHint').textContent  = t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.");
   document.getElementById('nickInput').value = '';
+  _buildNickAvatarPicker();
+  document.getElementById('nickSaveBtn').textContent = t('Save');
   clearError('nickErr');
   openOverlay('nicknameOverlay');
   setTimeout(() => document.getElementById('nickInput')?.focus(), 120);
+}
+
+// A new profile also picks its avatar, under the nickname: the preset images,
+// as on the account page (building one stays there). None picked = the default.
+let _nickAvatar = null;
+
+function _buildNickAvatarPicker() {
+  _nickAvatar = null;
+  const preview = document.getElementById('nickAvatarPreview');
+  preview.src = 'asset/players/default.svg';
+  preview.style.display = '';
+  document.getElementById('nickAvatarField').style.display = '';
+  const picker = document.getElementById('nickAvatarPicker');
+  picker.innerHTML = '';
+  for (let i = 1; i <= AVATAR_PRESET_COUNT; i++) {
+    const img = document.createElement('img');
+    img.className = 'avatar-option';
+    img.src = img.dataset.value = presetAvatarSrc(i);
+    img.alt = t('Player {n}', { n: i });
+    img.onerror = () => { img.src = 'asset/players/default.svg'; };
+    img.onclick = () => {   // a second tap on the picked one drops it
+      _nickAvatar = _nickAvatar === img.dataset.value ? null : img.dataset.value;
+      picker.querySelectorAll('.avatar-option').forEach(el => el.classList.toggle('selected', el.dataset.value === _nickAvatar));
+      preview.src = _nickAvatar || 'asset/players/default.svg';
+    };
+    picker.appendChild(img);
+  }
 }
 
 function openChangeNicknameModal(onSuccess) {
@@ -643,6 +679,9 @@ function openChangeNicknameModal(onSuccess) {
   const overlay = document.getElementById('nicknameOverlay');
   if (!overlay) return;
   overlay.classList.remove('no-drag');   // optional: drag down to cancel
+  document.getElementById('nickAvatarField').style.display = 'none';   // the avatar is changed on Account
+  document.getElementById('nickAvatarPreview').style.display = 'none';
+  document.getElementById('nickSaveBtn').textContent = t('Save Nickname');
   overlay._dragClose = () => { _closeNicknameModal(); return true; };
   document.getElementById('nickModalTitle').textContent = t('Change your nickname');
   document.getElementById('nickModalHint').textContent  = t('Your nickname will be updated on all past and future game records.');
@@ -689,10 +728,10 @@ async function _saveNickname() {
     // Your seats follow the new nickname by themselves (a database trigger).
     _currentProfile = { ..._currentProfile, nickname: nick };
   } else {
-    const { error } = await db.from('profiles').insert({ id: _currentUser.id, nickname: nick });
+    const { error } = await db.from('profiles').insert({ id: _currentUser.id, nickname: nick, avatar_url: _nickAvatar });
     if (error) { showError(errEl, friendlyDupMsg(error)); return; }
 
-    _currentProfile = { id: _currentUser.id, nickname: nick };
+    _currentProfile = { id: _currentUser.id, nickname: nick, avatar_url: _nickAvatar };
   }
 
   _closeNicknameModal();
