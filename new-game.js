@@ -91,6 +91,7 @@ async function init() {
   const draft = _restoreDraftForm();
   renderOrderSlots();
   _initLegend();   // before the network awaits too: until it runs, the legend wraps 3 + 1
+  _matchAddBtn();
   for (const id of ['fDate', 'fLocation', 'fDur', 'fTurns']) {
     for (const ev of ['input', 'change', 'blur']) document.getElementById(id)?.addEventListener(ev, () => { _updateDiscardBtn(); _saveDraft(); _syncDateToggle(); });
   }
@@ -176,6 +177,8 @@ function startNewGameTour() {
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
     { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Order</b> then shuffles the seats.') },
     { el: ['#orderSlots', '#orderAddBtn'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; ❌ removes the row, 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row.') },
+    // Beta: the chances to win (_renderOdds), shown on the demo's rows.
+    ...(IS_BETA ? [{ el: '#orderSlots', prep: form, text: t('The badge on each portrait is that villain\'s <b>chance to win</b>, with the bar under its name: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.') }] : []),
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
     { el: '#liveMovers', prep: live(), text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
@@ -891,6 +894,16 @@ function _updateActionBtns() {
   const saveErr   = lineupErr || (hasWinner ? null : t('Mark the winner with 👑.'));
   if (startBtn)  { startBtn.disabled  = animating || !!lineupErr; startBtn.title  = animating ? '' : (lineupErr || ''); }
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
+}
+
+// + Add player as tall as the rows (they're all as tall as the tallest, and
+// grow with a long name, the text size or the chances' badge).
+function _matchAddBtn() {
+  const rows = document.getElementById('orderSlots'), btn = document.getElementById('orderAddBtn');
+  if (!rows || !btn) return;
+  const sync = () => { const r = rows.querySelector('.order-slot'); btn.style.height = r ? `${r.offsetHeight}px` : ''; };
+  sync();
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(rows);
 }
 
 // ── CHANCES TO WIN (beta) ────────────────────────────────────────────────────

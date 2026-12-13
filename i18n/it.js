@@ -526,6 +526,7 @@ window.I18N.it = {
     "Choose your nickname and avatar": "Scegli nickname e avatar",
     "Save": "Salva",
     "{p}% to win": "{p}% di vittoria",
+    "The badge on each portrait is that villain's <b>chance to win</b>, with the bar under its name: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.": "Il badge su ogni ritratto è la <b>probabilità di vittoria</b> di quel cattivo, con la barra sotto il nome: calcolata da migliaia di partite registrate, contando solo i cattivi e l'ordine di gioco, mai i giocatori. Trascina una riga su un altro posto per vedere come cambia con l'ordine.",
     "Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.": "Il nickname ti identifica nelle partite e in classifica, con l'avatar accanto. Potrai cambiarli in seguito dalla pagina Account.",
     "Nickname": "Nickname",
     "Save Nickname": "Salva nickname",
