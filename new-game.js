@@ -818,6 +818,7 @@ function renderOrderSlots() {
           <div class="order-slot-text">
             <div class="order-slot-name">${nameTxt}</div>
             <span class="ng-odds" data-odds="${s.id}"></span>
+            <div class="bar-bg ng-odds-bar" data-odds-bar="${s.id}"><div class="bar-fill" style="width:0"></div></div>
           </div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
         </div>
@@ -921,6 +922,8 @@ function _renderOdds(animating = false) {
     const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
     if (!el) return;
     el.textContent = show ? t('{p}% to win', { p: Math.round(ps[i] * 100) }) : '';
+    const bar = document.querySelector(`.ng-odds-bar[data-odds-bar="${s.id}"]`);   // the Leaderboard's bar, 0 to 100%
+    if (bar) { bar.classList.toggle('on', show); bar.firstElementChild.style.width = show ? `${(ps[i] * 100).toFixed(1)}%` : '0'; }
   });
   const note = document.getElementById('ngOddsNote');
   if (note) {
