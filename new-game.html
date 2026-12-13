@@ -150,6 +150,9 @@
           <span class="chevron" id="exChevron">▼</span>
         </div>
       </button>
+      <!-- − / + a player (the last row out, a new one in) round the count menu. -->
+      <span class="ng-count">
+      <button class="live-btn ng-count-btn" id="orderRemoveBtn" type="button" onclick="removeLastSlot()" aria-label="−"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <span class="count-select-wrap draw-mode-count">
         <select id="playerCountSel" class="players-count-select" onchange="setPlayerCount(this.value)">
           <option value="2">2p</option>
@@ -160,6 +163,8 @@
           <option value="solo" data-i18n>Solo</option>
         </select>
         <span class="chevron" aria-hidden="true">▼</span>
+      </span>
+      <button class="live-btn ng-count-btn" id="orderAddBtn" type="button" onclick="addPlayerSlot()" aria-label="+"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9M6 1.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </span>
     </div>
     <div class="exclude-body" id="excludeBody">
@@ -196,11 +201,6 @@
       <span class="players-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
     </div>
     <div id="orderSlots"></div>
-    <!-- The last row out, or a new one in (no ❌ on the rows: drag a row last to remove it). -->
-    <div class="add-row-pair" id="orderCountBtns">
-      <button class="add-row-btn" id="orderRemoveBtn" onclick="removeLastSlot()" data-i18n>− Remove player</button>
-      <button class="add-row-btn" id="orderAddBtn" onclick="addOrderSlot()" data-i18n>+ Add player</button>
-    </div>
     <!-- Solo (solo.js): what the variant is. -->
     <div class="hidden" id="soloHintNg"></div>
 
