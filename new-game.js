@@ -942,7 +942,12 @@ function _renderOdds(animating = false) {
       bar.classList.toggle('on', show);
       bar.firstElementChild.style.width = show ? `${(ps[i] * 100).toFixed(1)}%` : '0';
       const info = bar.parentElement.querySelector('.order-slot-info');   // under the name, clear of the portrait's badge
-      if (show && info) { bar.style.left = `${info.offsetLeft}px`; bar.style.width = `${info.offsetWidth}px`; }
+      if (show && info) {   // sub-pixel, from the row's border: offsetLeft rounds and starts at the border
+        const row = bar.parentElement, ir = info.getBoundingClientRect();
+        const ink = 1.5;   // the letters start about this far inside their box (the font's side bearing)
+        bar.style.left = `${ir.left - row.getBoundingClientRect().left - row.clientLeft + ink}px`;
+        bar.style.width = `${ir.width - ink}px`;
+      }
     }
   });
 }
