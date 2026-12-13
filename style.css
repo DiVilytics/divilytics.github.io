@@ -1144,6 +1144,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* Rows layout: the date stays on one line and the meta wraps on the right. */
 .card-top-wrap .card-date { white-space: nowrap; }
 .card-top-wrap .card-meta { flex-shrink: 1; min-width: 0; }
+/* Too long for one line beside the date (layoutGameCardMeta): under it, left. */
+.card-top-stacked { flex-direction: column; gap: 2px; }
+.card-top-stacked .card-meta { text-align: left; }
 
 /* Character-primary chip */
 .chip {
