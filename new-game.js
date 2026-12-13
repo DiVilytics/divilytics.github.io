@@ -135,6 +135,7 @@ async function init() {
   updateExcludeUI();   // show the pool size from the start
   _initDrag();
   attachLocationAutocomplete('fLocation', 'fLocationDropdown');
+  if (IS_BETA) _loadOdds();   // after the form: nothing waits on it
   // Show me around (the Tutorial's link): the tour, once the page is ready.
   if (new URLSearchParams(location.search).has('tour')) {
     history.replaceState(null, '', location.pathname);
@@ -814,7 +815,10 @@ function renderOrderSlots() {
           <select class="order-slot-select" onchange="updateOrderSlot(${s.id}, this.value)" title="${t('Pick manually')}">
             ${charSelectHTML(available, s.char, boxInfo, menuOrder('new-game'))}
           </select>
-          <div class="order-slot-name">${nameTxt}</div>
+          <div class="order-slot-text">
+            <div class="order-slot-name">${nameTxt}</div>
+            <span class="ng-odds" data-odds="${s.id}"></span>
+          </div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
         </div>
         <div class="order-slot-actions">
@@ -868,6 +872,7 @@ function _updateActionBtns() {
     btn.disabled = !can;
     btn.title    = can ? t('Draw') : t('No villains left in the draw pool');
   }
+  _renderOdds(animating);
   if (shuffleBtn) {
     _setBtnLabel(shuffleBtn, `🔀 ${t('Order')}`);
     shuffleBtn.disabled = animating || filled < 2 || orderUnknown;
@@ -885,6 +890,43 @@ function _updateActionBtns() {
   const saveErr   = lineupErr || (hasWinner ? null : t('Mark the winner with 👑.'));
   if (startBtn)  { startBtn.disabled  = animating || !!lineupErr; startBtn.title  = animating ? '' : (lineupErr || ''); }
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
+}
+
+// ── CHANCES TO WIN (beta) ────────────────────────────────────────────────────
+// Each villain's chance beside its row, from the villains and the play order
+// (oddsFit / oddsAt, strength.js), once every row has a villain. Only while
+// setting up a game to play: not in Solo, Past game, or a game in progress.
+// The fit is kept for the day (localStorage), so a second visit is instant.
+let _odds = null;
+const ODDS_LS = 'divilytics_odds';
+
+async function _loadOdds() {
+  const day = new Date().toDateString();
+  try {
+    const c = JSON.parse(localStorage.getItem(ODDS_LS) || 'null');
+    if (c?.day === day && c.odds) { _odds = c.odds; _renderOdds(); return; }
+  } catch (_) {}
+  try {
+    _odds = oddsFit(await loadOfficialGames());
+    try { localStorage.setItem(ODDS_LS, JSON.stringify({ day, odds: _odds })); } catch (_) {}
+    _renderOdds();
+  } catch (e) { console.error('Chances to win failed:', e); }
+}
+
+function _renderOdds(animating = false) {
+  const show = !!_odds && !animating && !soloMode && !pastGame && !liveGame.hasSession
+    && orderSlots.length >= 2 && orderSlots.every(s => s.char);
+  const ps = show ? oddsAt(_odds, orderSlots.map(s => s.char)) : [];
+  orderSlots.forEach((s, i) => {
+    const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
+    if (!el) return;
+    el.textContent = show ? t('{p}% to win', { p: Math.round(ps[i] * 100) }) : '';
+  });
+  const note = document.getElementById('ngOddsNote');
+  if (note) {
+    note.textContent = show ? t('Chances to win, from {n} games: the villains and the play order, not the players.', { n: _odds.games.toLocaleString(LOCALE) }) : '';
+    setVisible('ngOddsNote', show);
+  }
 }
 
 // ── DRAG TO REORDER ───────────────────────────────────────────────────────────

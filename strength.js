@@ -308,4 +308,32 @@ function strengthTest(games, cut, opts = {}) {
   return { games: n, logScore: ll / n, baseline: base / n, gain: (ll - base) / n, hitRate: hits / n };
 }
 
-if (typeof module !== 'undefined') module.exports = { STRENGTH_DEFAULTS, strengthPrepare, strengthFit, strengthNow, strengthP4, strengthTest };
+// ── CHANCES TO WIN (New Game, beta) ──────────────────────────────────────────
+// A table's chances from its villains and its play order alone, never the
+// players: the model above with only b (the villains) and c (the seats). The
+// villains learn from every official game; the seats only from games whose
+// order we trust: Villainous Italia's log seems to list the winner first now
+// and then (its first seat wins far more often than in any other source), so
+// its games count as having no order.
+const ODDS_UNTRUSTED_ORDER = new Set(['villainous-italia']);
+
+function oddsFit(games) {
+  const data = strengthPrepare(games.map(g => ({
+    at: null,
+    seats: g.seats.map(s => ({ character: s.character, user_id: null, is_winner: s.is_winner,
+      position: ODDS_UNTRUSTED_ORDER.has(g.source) ? null : s.position })),
+  })));
+  const fit = strengthFit(data, { terms: { seat: true, pair: false, exp: false, know: false } });
+  return { games: data.G.length, villains: Object.fromEntries(fit.villains.map(v => [v.name, v.u])), seat: fit.seat };
+}
+
+// villains: the table's, in play order. Each one's chance (a villain with no
+// games counts as average).
+function oddsAt(odds, villains) {
+  const k = villains.length;
+  const es = villains.map((v, i) => Math.exp((odds.villains[v] || 0) + (odds.seat[k]?.[i] || 0)));
+  const sum = es.reduce((a, b) => a + b, 0);
+  return es.map(e => e / sum);
+}
+
+if (typeof module !== 'undefined') module.exports = { STRENGTH_DEFAULTS, strengthPrepare, strengthFit, strengthNow, strengthP4, strengthTest, ODDS_UNTRUSTED_ORDER, oddsFit, oddsAt };

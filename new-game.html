@@ -196,6 +196,8 @@
       <span class="players-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>❌ = remove</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
     </div>
     <div id="orderSlots"></div>
+    <!-- Beta: what the chances beside the villains are (new-game.js _renderOdds). -->
+    <p class="results-hint ng-odds-note hidden" id="ngOddsNote"></p>
     <button class="add-row-btn" id="orderAddBtn" onclick="addOrderSlot()" data-i18n>+ Add player</button>
     <!-- Solo (solo.js): what the variant is. -->
     <div class="hidden" id="soloHintNg"></div>
@@ -239,6 +241,7 @@
 <script src="pace-filter.js"></script>
 <script src="solo.js"></script>
 <script src="tour.js"></script>
+<script src="strength.js"></script>
 <script src="new-game.js"></script>
 <script src="new-game-audio.js"></script>
 </body>

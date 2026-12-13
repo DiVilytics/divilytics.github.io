@@ -2384,6 +2384,11 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   flex-shrink: 0;
   line-height: 1;
 }
+/* Beta: a villain's chance to win, at the row's end (new-game.js _renderOdds). */
+.order-slot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ng-odds { font-size: calc(12px * var(--ts)); font-weight: 600; line-height: 1.3; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ng-odds:empty { display: none; }
+.ng-odds-note { margin: 8px 0 0; }
 /* Progressive enhancement: rotate the chevron while the native picker is open.
    :open on <select> is supported in recent Chromium; the rule is a harmless
    no-op in browsers that don't recognise it. */

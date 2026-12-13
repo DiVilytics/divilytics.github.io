@@ -525,6 +525,8 @@ window.I18N.it = {
     "Dark": "Scuro",
     "Choose your nickname and avatar": "Scegli nickname e avatar",
     "Save": "Salva",
+    "{p}% to win": "{p}% di vittoria",
+    "Chances to win, from {n} games: the villains and the play order, not the players.": "Probabilità di vittoria, da {n} partite: contano i cattivi e l'ordine di gioco, non i giocatori.",
     "Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.": "Il nickname ti identifica nelle partite e in classifica, con l'avatar accanto. Potrai cambiarli in seguito dalla pagina Account.",
     "Nickname": "Nickname",
     "Save Nickname": "Salva nickname",
