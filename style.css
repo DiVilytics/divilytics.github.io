@@ -2388,6 +2388,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
    the number as a badge on the portrait, the Leaderboard's bar on the row's
    bottom edge. */
 .order-slot { position: relative; }
+#orderSlots .order-slot { padding-top: 6px; padding-bottom: 6px; }   /* New Game's rows 4px taller: room for the badge and the bar */
 .order-slot-pic { position: relative; display: inline-flex; flex-shrink: 0; }
 .ng-odds { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); padding: 0 3px; border-radius: 6px; background: var(--accent); color: #fff; font-size: calc(9px * var(--ts)); font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .ng-odds:empty { display: none; }
