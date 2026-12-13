@@ -931,6 +931,7 @@ function _renderOdds(animating = false) {
   const show = !!_odds && !animating && !soloMode && !pastGame && !liveGame.hasSession
     && orderSlots.length >= 2 && orderSlots.every(s => s.char);
   const ps = show ? oddsAt(_odds, orderSlots.map(s => s.char)) : [];
+  document.getElementById('orderSlots')?.classList.toggle('has-odds', show);   // the names make room for the bar
   orderSlots.forEach((s, i) => {
     const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
     if (!el) return;

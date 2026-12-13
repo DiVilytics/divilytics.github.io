@@ -2398,6 +2398,9 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .ng-odds:empty { display: none; }
 .ng-odds-bar { display: none; position: absolute; bottom: 3px; height: 3px; }   /* left and width: the name's (new-game.js) */
 .ng-odds-bar.on { display: block; }
+/* With the bar, the name sits 3px higher (into the row's top padding), so a
+   two-line name clears the bar and no row grows. */
+#orderSlots.has-odds .order-slot-info { align-self: stretch; margin-top: -3px; padding-bottom: 3px; }
 /* Progressive enhancement: rotate the chevron while the native picker is open.
    :open on <select> is supported in recent Chromium; the rule is a harmless
    no-op in browsers that don't recognise it. */
