@@ -809,19 +809,19 @@ function renderOrderSlots() {
       <div class="order-slot" data-id="${s.id}">
         <div class="drag-handle">
           <span class="drag-dots">⠿</span><span class="row-num">${orderUnknown ? '–' : `${i + 1}.`}</span>
-          <img class="order-slot-portrait" src="${src}" onerror="this.src='asset/players/default.svg'" alt="">
+          <span class="order-slot-pic">
+            <img class="order-slot-portrait" src="${src}" onerror="this.src='asset/players/default.svg'" alt="">
+            <span class="ng-odds" data-odds="${s.id}"></span>
+          </span>
         </div>
         <div class="order-slot-info">
           <select class="order-slot-select" onchange="updateOrderSlot(${s.id}, this.value)" title="${t('Pick manually')}">
             ${charSelectHTML(available, s.char, boxInfo, menuOrder('new-game'))}
           </select>
-          <div class="order-slot-text">
-            <div class="order-slot-name">${nameTxt}</div>
-            <span class="ng-odds" data-odds="${s.id}"></span>
-            <div class="bar-bg ng-odds-bar" data-odds-bar="${s.id}"><div class="bar-fill" style="width:0"></div></div>
-          </div>
+          <div class="order-slot-name">${nameTxt}</div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
         </div>
+        <div class="bar-bg ng-odds-bar" data-odds-bar="${s.id}"><div class="bar-fill" style="width:0"></div></div>
         <div class="order-slot-actions">
           ${pastGame ? '' : `<button class="pf-btn rand" onclick="tapDrawSlot(${s.id})" title="${t('Draw')}">🎲</button>`}
           ${soloMode ? '' : `
@@ -921,9 +921,15 @@ function _renderOdds(animating = false) {
   orderSlots.forEach((s, i) => {
     const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
     if (!el) return;
-    el.textContent = show ? t('{p}% to win', { p: Math.round(ps[i] * 100) }) : '';
-    const bar = document.querySelector(`.ng-odds-bar[data-odds-bar="${s.id}"]`);   // the Leaderboard's bar, 0 to 100%
-    if (bar) { bar.classList.toggle('on', show); bar.firstElementChild.style.width = show ? `${(ps[i] * 100).toFixed(1)}%` : '0'; }
+    el.textContent = show ? `${Math.round(ps[i] * 100)}%` : '';
+    el.title = show ? t('{p}% to win', { p: Math.round(ps[i] * 100) }) : '';
+    const bar = document.querySelector(`.ng-odds-bar[data-odds-bar="${s.id}"]`);   // the Leaderboard's bar, 0 to 100%, on the row's bottom edge
+    if (bar) {
+      bar.classList.toggle('on', show);
+      bar.firstElementChild.style.width = show ? `${(ps[i] * 100).toFixed(1)}%` : '0';
+      const info = bar.parentElement.querySelector('.order-slot-info');   // under the name, clear of the portrait's badge
+      if (show && info) { bar.style.left = `${info.offsetLeft}px`; bar.style.width = `${info.offsetWidth}px`; }
+    }
   });
   const note = document.getElementById('ngOddsNote');
   if (note) {
