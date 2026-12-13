@@ -193,10 +193,14 @@
 
       <!-- Solo (solo.js): the difficulty level, where the two buttons above stand otherwise. -->
       <div class="hidden" id="soloLevelNg"></div>
-      <span class="players-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>❌ = remove</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
+      <span class="players-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
     </div>
     <div id="orderSlots"></div>
-    <button class="add-row-btn" id="orderAddBtn" onclick="addOrderSlot()" data-i18n>+ Add player</button>
+    <!-- The last row out, or a new one in (no ❌ on the rows: drag a row last to remove it). -->
+    <div class="add-row-pair" id="orderCountBtns">
+      <button class="add-row-btn" id="orderRemoveBtn" onclick="removeLastSlot()" data-i18n>− Remove player</button>
+      <button class="add-row-btn" id="orderAddBtn" onclick="addOrderSlot()" data-i18n>+ Add player</button>
+    </div>
     <!-- Solo (solo.js): what the variant is. -->
     <div class="hidden" id="soloHintNg"></div>
 

@@ -709,6 +709,74 @@ function openConfirmSheet({ id, title, bodyHTML = '', confirmLabel = t('Confirm'
 // (same feel as dragging a sheet to close). New Game's play order, a
 // tournament table's ranking. canStart(): true to drag, false to ignore the
 // touch, 'block' to swallow it (rows busy).
+// Swipe a row left to remove it: the row follows the finger (or the mouse, or
+// two fingers on a trackpad), past a third of its width it's onSwipe(row),
+// short of that it slides back. Vertical moves stay the page's scroll (rows:
+// touch-action pan-y), the ⠿ handle stays attachRowDrag's, and with the mouse
+// a press on a menu (the villain's) opens it.
+function attachRowSwipe(container, { rowSelector, canStart = () => true, onSwipe }) {
+  let row = null, x0 = 0, y0 = 0, dx = 0, live = false, quietUntil = 0, wheelTimer = null;
+  const reset = r => {
+    r.style.transition = 'transform 0.15s ease, opacity 0.15s ease';
+    r.style.transform = ''; r.style.opacity = '';
+    setTimeout(() => { r.style.transition = ''; }, 160);
+  };
+  const follow = () => {
+    row.style.transform = `translateX(${dx}px)`;
+    row.style.opacity = String(Math.max(0.3, 1 + dx / row.offsetWidth));
+  };
+  container.addEventListener('pointerdown', e => {
+    if (row || e.button > 0 || e.target.closest('.drag-handle')) return;
+    if (e.pointerType === 'mouse' && e.target.closest('select')) return;
+    const r = e.target.closest(rowSelector);
+    if (!r || !canStart()) return;
+    row = r; x0 = e.clientX; y0 = e.clientY; dx = 0; live = false;
+  });
+  container.addEventListener('pointermove', e => {
+    if (!row || wheelTimer) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!live) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { row = null; return; }   // a scroll
+      if (mx > -10 || Math.abs(mx) < Math.abs(my)) return;
+      live = true;
+      try { row.setPointerCapture(e.pointerId); } catch (_) {}
+      row.style.transition = 'none';
+    }
+    e.preventDefault();   // no text selection with the mouse
+    dx = Math.min(0, mx);
+    follow();
+  });
+  const end = () => {
+    if (!row) return;
+    const r = row, gone = live && -dx > r.offsetWidth / 3;
+    row = null;
+    if (!live) return;
+    live = false;
+    quietUntil = performance.now() + 400;   // the click a swipe may end with, a trackpad's glide
+    reset(r);
+    if (gone) onSwipe(r);
+  };
+  container.addEventListener('pointerup', () => { if (!wheelTimer) end(); });
+  container.addEventListener('pointercancel', () => { if (!wheelTimer) end(); });
+  // A swipe ends without a click on the button it started on.
+  container.addEventListener('click', e => { if (performance.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // Two fingers sideways on a trackpad: ends when they lift (no wheel for 150ms).
+  container.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();   // not the browser's Back
+    if (performance.now() < quietUntil) return;
+    if (!wheelTimer) {
+      const r = e.target.closest(rowSelector);
+      if (row || !r || !canStart()) return;
+      row = r; dx = 0; live = true; r.style.transition = 'none';
+    }
+    dx = Math.min(0, dx - e.deltaX);
+    follow();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelTimer = null; end(); }, 150);
+  }, { passive: false });
+}
+
 function attachRowDrag(container, { rowSelector, canStart = () => true, onDrop }) {
   let src = null, rows = [], rects = [], si = 0, target = 0, startY = 0, gap = 4, dragH = 0;
 
