@@ -1144,6 +1144,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* Rows layout: the date stays on one line and the meta wraps on the right. */
 .card-top-wrap .card-date { white-space: nowrap; }
 .card-top-wrap .card-meta { flex-shrink: 1; min-width: 0; }
+/* Too long for one line beside the date (layoutGameCardMeta): under it, left. */
+.card-top-stacked { flex-direction: column; gap: 2px; }
+.card-top-stacked .card-meta { text-align: left; }
 
 /* Character-primary chip */
 .chip {
@@ -1481,7 +1484,6 @@ select optgroup { background: #1a1a1a; color: var(--muted); font-style: normal; 
   border-color: rgba(124, 106, 247, 0.35);
   color: var(--accent);
 }
-.pf-btn.me.locked { opacity: 0.4; }
 
 .pf-btn {
   flex-shrink: 0;
@@ -2384,6 +2386,24 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   flex-shrink: 0;
   line-height: 1;
 }
+/* Beta: a villain's chance to win (new-game.js _renderOdds), taking no room:
+   the number as a badge on the portrait, the Leaderboard's bar on the row's
+   bottom edge. */
+.order-slot { position: relative; }
+#orderSlots .order-slot { padding-top: 6px; padding-bottom: 6px; }   /* New Game's rows 4px taller: room for the badge and the bar */
+#orderSlots .drag-handle { align-self: stretch; }   /* the badge measures from the row's bottom, whatever the row's height */
+#orderSlots .order-slot { touch-action: pan-y; }   /* a sideways move is a swipe (attachRowSwipe) */
+.order-slot-pic { position: relative; display: inline-flex; align-items: center; align-self: stretch; flex-shrink: 0; }
+.ng-odds { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); padding: 0 3px; border-radius: 6px; background: var(--accent); color: #fff; font-size: calc(9px * var(--ts)); font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ng-odds:empty { display: none; }
+.ng-odds-bar { display: none; position: absolute; bottom: 3px; height: 3px; }   /* left and width: the name's (new-game.js) */
+.ng-odds-bar.on { display: block; }
+/* − Remove player | + Add player, side by side under the rows. */
+.add-row-pair { display: flex; gap: 6px; }
+.add-row-pair .add-row-btn { flex: 1; }
+/* With the bar, the name sits 3px higher (into the row's top padding), so a
+   two-line name clears the bar and no row grows. */
+#orderSlots.has-odds .order-slot-info { align-self: stretch; margin-top: -3px; padding-bottom: 3px; }
 /* Progressive enhancement: rotate the chevron while the native picker is open.
    :open on <select> is supported in recent Chromium; the rule is a harmless
    no-op in browsers that don't recognise it. */

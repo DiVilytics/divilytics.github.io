@@ -343,8 +343,15 @@ function layoutGameCardMeta(root = document) {
     const meta = top.querySelector('.card-meta');
     if (!date || !meta) continue;
     const items = [...meta.querySelectorAll('.sep-item')].map(it => it.firstChild && it.childNodes.length === 1 && it.firstChild.nodeType === 1 ? it.firstChild : it.innerHTML);
+    // Beside the date when they fit on one line; otherwise under it, the
+    // card's full width (a phone), not three short lines on the right.
+    top.classList.remove('card-top-stacked');
     const gap = parseFloat(getComputedStyle(top).columnGap) || 8;
     layoutSeparatedRows(meta, items, top.clientWidth - date.offsetWidth - gap);
+    if (meta.querySelectorAll('.sep-row').length > 1) {
+      top.classList.add('card-top-stacked');
+      layoutSeparatedRows(meta, items, top.clientWidth);
+    }
   }
 }
 

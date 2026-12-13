@@ -45,9 +45,9 @@ let orderUnknown    = false;
 // 🎲, no Random order). Kept with the draft; a game in progress is Play now.
 let pastGame        = false;
 
-// Same order as the row buttons: row actions (draw, remove), then player marks
-// (you, winner), so 👑, the last tap of a game, sits at the edge away from ❌.
-const LEGEND_ITEMS      = [t('🎲 = draw'), t('❌ = remove'), t('👤 = you'), t('👑 = winner')];
+// Same order as the row buttons: the row's draw, then player marks (you,
+// winner), so 👑, the last tap of a game, sits at the row's edge.
+const LEGEND_ITEMS      = [t('🎲 = draw'), t('👤 = you'), t('👑 = winner')];
 const SOLO_LEGEND_ITEMS = [t('🎲 = draw'), t('👑 = winner')];   // Solo: the row's two buttons
 // Past game: no 🎲 on the rows.
 const _legendItems = () => (soloMode ? SOLO_LEGEND_ITEMS : LEGEND_ITEMS).filter(s => !(pastGame && s === LEGEND_ITEMS[0]));
@@ -91,6 +91,8 @@ async function init() {
   const draft = _restoreDraftForm();
   renderOrderSlots();
   _initLegend();   // before the network awaits too: until it runs, the legend wraps 3 + 1
+  _matchAddBtn();
+  window.addEventListener('resize', () => _renderOdds());   // the bars are placed in px
   for (const id of ['fDate', 'fLocation', 'fDur', 'fTurns']) {
     for (const ev of ['input', 'change', 'blur']) document.getElementById(id)?.addEventListener(ev, () => { _updateDiscardBtn(); _saveDraft(); _syncDateToggle(); });
   }
@@ -100,7 +102,7 @@ async function init() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lines, { once: true });
   else lines();
 
-  // Re-render slots whenever auth state changes so the Me-locked indicator
+  // Re-render slots whenever auth state changes so 👤 (disabled when signed out)
   // updates in-place after sign-in / sign-out.
   await initAuth(async () => {
     await pace.loadOwnedBoxes();
@@ -135,6 +137,7 @@ async function init() {
   updateExcludeUI();   // show the pool size from the start
   _initDrag();
   attachLocationAutocomplete('fLocation', 'fLocationDropdown');
+  if (IS_BETA) _loadOdds();   // after the form: nothing waits on it
   // Show me around (the Tutorial's link): the tour, once the page is ready.
   if (new URLSearchParams(location.search).has('tour')) {
     history.replaceState(null, '', location.pathname);
@@ -174,7 +177,9 @@ function startNewGameTour() {
     { el: ['#fDateRow', '#durRoundsRow'], prep: past(true), text: t('In <b>Past game</b>, the date and time: <b>No time</b> if you only remember the day, <b>No date</b> if not even that. The duration and rounds are optional.') },
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
     { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Order</b> then shuffles the seats.') },
-    { el: ['#orderSlots', '#orderAddBtn'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; ❌ removes the row, 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row.') },
+    { el: ['#orderSlots', '#orderCountBtns'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row, <b>− Remove player</b> takes the last one away, or swipe a row left to remove it.') },
+    // Beta: the chances to win (_renderOdds), shown on the demo's rows.
+    ...(IS_BETA ? [{ el: '#orderSlots', prep: form, text: t('The badge on each portrait is that villain\'s <b>chance to win</b>, with its bar: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.') }] : []),
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
     { el: '#liveMovers', prep: live(), text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
@@ -508,7 +513,7 @@ function _setSolo(on) {
 
 // What only Solo shows (the level picker, what the variant is, its live hint
 // and the level's rounds) and what it hides: Random order and Draw villains
-// (one villain: its 🎲 does it), + Add player, and the row's ❌ and 👤 (the
+// (one villain: its 🎲 does it), + Add player / − Remove player, and the row's 👤 (the
 // villain is yours). The one row can't be dragged: its ⠿ grays out.
 function _syncSoloUI() {
   document.getElementById('orderSlots')?.classList.toggle('solo', soloMode);
@@ -536,6 +541,11 @@ function setSoloLevel(id) {
   soloLevel = id;
   _syncSoloUI();
   _saveLiveState();
+}
+
+// − Remove player: the last row (swipe a row left to remove that one).
+function removeLastSlot() {
+  if (orderSlots.length > 2) removeOrderSlot(orderSlots[orderSlots.length - 1].id);
 }
 
 function removeOrderSlot(id) {
@@ -792,7 +802,9 @@ function renderOrderSlots() {
 
   // Only a row with a villain can be the winner: a row that lost its villain
   // (cleared, redrawn) loses the crown too.
-  for (const s of orderSlots) if (!s.char) s.isWinner = false;
+  // 👑 once there's a game: Past game, or Play now after Start game.
+  const canWin = pastGame || liveGame.hasSession;
+  for (const s of orderSlots) if (!s.char || !canWin) s.isWinner = false;
 
   // Use the cached/likely sign-in status so the "Me" lock paints correctly on
   // the first synchronous render (before the session check resolves). It self-
@@ -808,7 +820,10 @@ function renderOrderSlots() {
       <div class="order-slot" data-id="${s.id}">
         <div class="drag-handle">
           <span class="drag-dots">⠿</span><span class="row-num">${orderUnknown ? '–' : `${i + 1}.`}</span>
-          <img class="order-slot-portrait" src="${src}" onerror="this.src='asset/players/default.svg'" alt="">
+          <span class="order-slot-pic">
+            <img class="order-slot-portrait" src="${src}" onerror="this.src='asset/players/default.svg'" alt="">
+            <span class="ng-odds" data-odds="${s.id}"></span>
+          </span>
         </div>
         <div class="order-slot-info">
           <select class="order-slot-select" onchange="updateOrderSlot(${s.id}, this.value)" title="${t('Pick manually')}">
@@ -817,12 +832,12 @@ function renderOrderSlots() {
           <div class="order-slot-name">${nameTxt}</div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
         </div>
+        <div class="bar-bg ng-odds-bar" data-odds-bar="${s.id}"><div class="bar-fill" style="width:0"></div></div>
         <div class="order-slot-actions">
           ${pastGame ? '' : `<button class="pf-btn rand" onclick="tapDrawSlot(${s.id})" title="${t('Draw')}">🎲</button>`}
           ${soloMode ? '' : `
-          <button class="pf-btn del" onclick="removeOrderSlot(${s.id})" ${orderSlots.length > 2 ? `title="${t('Remove')}"` : `title="${t('A game needs at least 2 players')}" disabled`}>❌</button>
-          <button class="pf-btn me${s.isMe ? ' on' : ''}${isAuthed ? '' : ' locked'}" onclick="toggleMe(${s.id})" ${s.char ? `title="${meTitle}"` : `title="${t('Pick a villain first')}" disabled`}>👤</button>`}
-          <button class="pf-btn win${s.isWinner ? ' on' : ''}" onclick="toggleWin(${s.id})" ${s.char ? `title="${t('Winner')}"` : `title="${t('Pick a villain first')}" disabled`}>👑</button>
+          <button class="pf-btn me${s.isMe ? ' on' : ''}" onclick="toggleMe(${s.id})" ${!isAuthed ? `title="${meTitle}" disabled` : s.char ? `title="${meTitle}"` : `title="${t('Pick a villain first')}" disabled`}>👤</button>`}
+          <button class="pf-btn win${s.isWinner ? ' on' : ''}" onclick="toggleWin(${s.id})" ${!canWin ? `title="${t('Start the game first')}" disabled` : s.char ? `title="${t('Winner')}"` : `title="${t('Pick a villain first')}" disabled`}>👑</button>
         </div>
       </div>`;
   }).join('');
@@ -868,6 +883,7 @@ function _updateActionBtns() {
     btn.disabled = !can;
     btn.title    = can ? t('Draw') : t('No villains left in the draw pool');
   }
+  _renderOdds(animating);
   if (shuffleBtn) {
     _setBtnLabel(shuffleBtn, `🔀 ${t('Order')}`);
     shuffleBtn.disabled = animating || filled < 2 || orderUnknown;
@@ -887,12 +903,91 @@ function _updateActionBtns() {
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
 }
 
+// + Add player and − Remove player as tall as the rows (they're all as tall as the tallest, and
+// grow with a long name, the text size or the chances' badge).
+function _matchAddBtn() {
+  const rows = document.getElementById('orderSlots'), btns = document.querySelectorAll('#orderCountBtns .add-row-btn');
+  if (!rows || !btns.length) return;
+  const sync = () => { const r = rows.querySelector('.order-slot'); btns.forEach(b => { b.style.height = r ? `${r.offsetHeight}px` : ''; }); };
+  sync();
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(rows);
+}
+
+// ── CHANCES TO WIN (beta) ────────────────────────────────────────────────────
+// Each villain's chance beside its row, from the villains and the play order
+// (oddsFit / oddsAt, strength.js), once every row has a villain. Only while
+// setting up a game to play: not in Solo, Past game, or a game in progress.
+// The fit is kept for the day (localStorage), so a second visit is instant.
+let _odds = null;
+const ODDS_LS = 'divilytics_odds';
+
+async function _loadOdds() {
+  const day = new Date().toDateString();
+  try {
+    const c = JSON.parse(localStorage.getItem(ODDS_LS) || 'null');
+    if (c?.day === day && c.odds) { _odds = c.odds; _renderOdds(); return; }
+  } catch (_) {}
+  try {
+    _odds = oddsFit(await loadOfficialGames());
+    try { localStorage.setItem(ODDS_LS, JSON.stringify({ day, odds: _odds })); } catch (_) {}
+    _renderOdds();
+  } catch (e) { console.error('Chances to win failed:', e); }
+}
+
+function _renderOdds(animating = false) {
+  const show = !!_odds && !animating && !soloMode && !pastGame && !liveGame.hasSession
+    && orderSlots.length >= 2 && orderSlots.every(s => s.char);
+  const ps = show ? oddsAt(_odds, orderSlots.map(s => s.char)) : [];
+  const box = document.getElementById('orderSlots');
+  // A thermometer (the bar out of the badge, on its middle line) when every
+  // name fits on one line; when one takes two (a long name, a small screen,
+  // Large text), every bar goes under its name instead, the names 3px higher
+  // to clear it (has-odds), so a table keeps one look.
+  box?.classList.remove('has-odds');
+  const wraps = show && [...(box?.querySelectorAll('.order-slot-name') || [])]
+    .some(n => n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.5);
+  box?.classList.toggle('has-odds', show && wraps);
+  orderSlots.forEach((s, i) => {
+    const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
+    if (!el) return;
+    el.textContent = show ? `${Math.round(ps[i] * 100)}%` : '';
+    el.title = show ? t('{p}% to win', { p: Math.round(ps[i] * 100) }) : '';
+    const bar = document.querySelector(`.ng-odds-bar[data-odds-bar="${s.id}"]`);   // the Leaderboard's bar, 0 to 100%
+    if (!bar) return;
+    bar.classList.toggle('on', show);
+    bar.firstElementChild.style.width = show ? `${(ps[i] * 100).toFixed(1)}%` : '0';
+    const row = bar.parentElement, info = row.querySelector('.order-slot-info');
+    if (!show || !info) return;
+    // Sub-pixel, from the row's border (offsetLeft rounds, and counts from the border).
+    const rr = row.getBoundingClientRect(), ir = info.getBoundingClientRect();
+    const x0 = rr.left + row.clientLeft, y1 = rr.bottom - row.clientTop;
+    if (wraps) {
+      const ink = 1.5;   // the letters start about this far inside their box (the font's side bearing)
+      bar.style.left = `${ir.left - x0 + ink}px`;
+      bar.style.width = `${ir.width - ink}px`;
+      bar.style.bottom = '';
+    } else {
+      const br = el.getBoundingClientRect();
+      const left = br.right - x0 - 2;   // tucked under the badge's round end
+      bar.style.left = `${left}px`;
+      bar.style.width = `${ir.right - x0 - left}px`;
+      bar.style.bottom = '4px';   // just above the row's bottom border, by the badge's lower half
+    }
+  });
+}
+
 // ── DRAG TO REORDER ───────────────────────────────────────────────────────────
 
 // Reorder rows by their ⠿ handle (attachRowDrag, ui.js). Solo has one row, and
 // a draw or a shuffle in progress writes into the rows itself and sets the
 // order when it settles, which would undo the drag.
 function _initDrag() {
+  // Swipe a row left to remove it (as − Remove player does the last one).
+  attachRowSwipe(document.getElementById('orderSlots'), {
+    rowSelector: '.order-slot',
+    canStart: () => !soloMode && orderSlots.length > 2 && !_shuffleTimer && !Object.keys(slotTimers).length,
+    onSwipe: row => removeOrderSlot(Number(row.dataset.id)),
+  });
   attachRowDrag(document.getElementById('orderSlots'), {
     rowSelector: '.order-slot',
     canStart: () => soloMode ? false : (_shuffleTimer || Object.keys(slotTimers).length) ? 'block' : true,
@@ -1133,10 +1228,13 @@ function _renderRules() {
     note: ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.') : '' });
 }
 
-// + Add player and the player count menu.
+// + Add player / − Remove player and the player count menu.
 function _syncPlayerCount() {
-  // Gone at 6 players, a game's most (and in Solo: one row).
-  setVisible('orderAddBtn', !soloMode && orderSlots.length < 6);
+  // Grayed out at 6 players (a game's most) and at 2 (its fewest); gone in Solo (one row).
+  setVisible('orderCountBtns', !soloMode);
+  const add = document.getElementById('orderAddBtn'), rem = document.getElementById('orderRemoveBtn');
+  if (add) { add.disabled = orderSlots.length >= 6; add.title = add.disabled ? t('6 players at most') : ''; }
+  if (rem) { rem.disabled = orderSlots.length <= 2; rem.title = rem.disabled ? t('A game needs at least 2 players') : ''; }
   const pcSel = document.getElementById('playerCountSel');
   if (pcSel) pcSel.value = soloMode ? 'solo' : String(orderSlots.length);
   _renderRules();   // Competitive only at 2; none in Solo
@@ -1180,6 +1278,7 @@ function startLive() {
 
   _renderLiveInfo();
   setLiveUI(true);
+  renderOrderSlots();   // 👑 on, the chances off
   tickLive();
   liveTimerId = setInterval(tickLive, 1000);
   _updateDiscardBtn();
@@ -1407,7 +1506,10 @@ async function submitForm() {
 
   const user    = getCurrentUser();
   const profile = getCurrentProfile();
-  if (!user)    return showErr(t('Sign in to save the game.'));
+  // Signed out: to the sign-in page and back (the game kept: onBeforeSignIn
+  // saves the draft, the game in progress keeps itself), then Save game again.
+  // While the session still loads, the message.
+  if (!user)    return isLikelySignedIn() ? showErr(t('Sign in to save the game.')) : goToSignIn();
   if (!profile) { _openNicknameModal(); return; }
 
   const lineupErr = _validateLineup();
