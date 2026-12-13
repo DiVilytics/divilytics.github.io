@@ -931,11 +931,6 @@ function _renderOdds(animating = false) {
       if (show && info) { bar.style.left = `${info.offsetLeft}px`; bar.style.width = `${info.offsetWidth}px`; }
     }
   });
-  const note = document.getElementById('ngOddsNote');
-  if (note) {
-    note.textContent = show ? t('Chances to win, from {n} games: the villains and the play order, not the players.', { n: _odds.games.toLocaleString(LOCALE) }) : '';
-    setVisible('ngOddsNote', show);
-  }
 }
 
 // ── DRAG TO REORDER ───────────────────────────────────────────────────────────
