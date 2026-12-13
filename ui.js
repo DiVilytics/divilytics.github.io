@@ -710,10 +710,12 @@ function openConfirmSheet({ id, title, bodyHTML = '', confirmLabel = t('Confirm'
 // tournament table's ranking. canStart(): true to drag, false to ignore the
 // touch, 'block' to swallow it (rows busy).
 // Swipe a row left to remove it: the row follows the finger (or the mouse, or
-// two fingers on a trackpad), past a third of its width it's onSwipe(row),
+// two fingers on a trackpad), past 120px (or a third of a narrower row) it's onSwipe(row),
 // short of that it slides back. Vertical moves stay the page's scroll (rows:
-// touch-action pan-y), the ⠿ handle stays attachRowDrag's, and with the mouse
-// a press on a menu (the villain's) opens it.
+// touch-action pan-y) and the ⠿ handle stays attachRowDrag's. With the mouse
+// a press on a menu (the villain's, covering the name) holds it: a click opens
+// it (showPicker), a drag is a swipe. Browsers without showPicker open it on
+// the press, as before, so there a swipe starts off the menu.
 function attachRowSwipe(container, { rowSelector, canStart = () => true, onSwipe }) {
   let row = null, x0 = 0, y0 = 0, dx = 0, live = false, quietUntil = 0, wheelTimer = null;
   const reset = r => {
@@ -721,13 +723,25 @@ function attachRowSwipe(container, { rowSelector, canStart = () => true, onSwipe
     r.style.transform = ''; r.style.opacity = '';
     setTimeout(() => { r.style.transition = ''; }, 160);
   };
+  const far = r => Math.min(120, r.offsetWidth / 3);   // a wide row: no long drag on a desktop
+  // Short of the mark the row fades as it goes; past it, it turns red (.swipe-armed): letting go removes it.
   const follow = () => {
+    const armed = -dx > far(row);
     row.style.transform = `translateX(${dx}px)`;
-    row.style.opacity = String(Math.max(0.3, 1 + dx / row.offsetWidth));
+    row.style.opacity = armed ? '' : String(Math.max(0.5, 1 + 0.5 * dx / far(row)));
+    row.classList.toggle('swipe-armed', armed);
   };
+  const canPick = typeof HTMLSelectElement !== 'undefined' && 'showPicker' in HTMLSelectElement.prototype;
+  let heldSelect = null;
+  container.addEventListener('mousedown', e => {
+    const sel = e.target.closest('select');
+    if (!sel || e.button > 0 || !canPick || !e.target.closest(rowSelector)) return;
+    e.preventDefault();   // not open yet: a click opens it, a drag is a swipe
+    heldSelect = sel;
+  }, true);
   container.addEventListener('pointerdown', e => {
     if (row || e.button > 0 || e.target.closest('.drag-handle')) return;
-    if (e.pointerType === 'mouse' && e.target.closest('select')) return;
+    if (e.pointerType === 'mouse' && e.target.closest('select') && !canPick) return;
     const r = e.target.closest(rowSelector);
     if (!r || !canStart()) return;
     row = r; x0 = e.clientX; y0 = e.clientY; dx = 0; live = false;
@@ -746,20 +760,26 @@ function attachRowSwipe(container, { rowSelector, canStart = () => true, onSwipe
     dx = Math.min(0, mx);
     follow();
   });
-  const end = () => {
+  const end = (cancel = false) => {
     if (!row) return;
-    const r = row, gone = live && -dx > r.offsetWidth / 3;
+    const r = row, gone = !cancel && live && -dx > far(r);
     row = null;
+    r.classList.remove('swipe-armed');
     if (!live) return;
     live = false;
+    heldSelect = null;
     quietUntil = performance.now() + 400;   // the click a swipe may end with, a trackpad's glide
     reset(r);
     if (gone) onSwipe(r);
   };
   container.addEventListener('pointerup', () => { if (!wheelTimer) end(); });
-  container.addEventListener('pointercancel', () => { if (!wheelTimer) end(); });
+  container.addEventListener('pointercancel', () => { if (!wheelTimer) end(true); });   // the browser took it: no removal
   // A swipe ends without a click on the button it started on.
-  container.addEventListener('click', e => { if (performance.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+  container.addEventListener('click', e => {
+    const sel = heldSelect; heldSelect = null;
+    if (performance.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); return; }
+    if (sel && e.target.closest('select') === sel) { sel.focus(); try { sel.showPicker(); } catch (_) {} }
+  }, true);
   // Two fingers sideways on a trackpad: ends when they lift (no wheel for 150ms).
   container.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
