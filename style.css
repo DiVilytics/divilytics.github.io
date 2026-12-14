@@ -3816,3 +3816,16 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-group); margin-top: var(--sp-group); }
 .rules-lbl { min-width: 110px; font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 .rules-check { display: inline-flex; align-items: center; gap: 5px; font-size: calc(13px * var(--ts)); margin-right: 10px; }
+
+/* Touch: everything small to tap (pills 26, small buttons, a row's 30 buttons,
+   text links, the pace colors) gets an invisible area at least 44 x 44
+   around it, the size a finger needs; nothing moves or grows on screen. A
+   box that clips its content (overflow) clips the area too. */
+@media (pointer: coarse) {
+  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .tut-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp) { position: relative; }
+  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .tut-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp)::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: max(calc(100% + 8px), 44px); height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
