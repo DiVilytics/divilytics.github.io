@@ -873,7 +873,11 @@ function updateFilterPills(selector, value) {
 // The active location-filter pill ("<loc> | Clear"), shared by the game log and
 // the player profile. `onClear` is the global handler name the button calls.
 function locationFilterPillHTML(loc, onClear) {
-  return `<button class="pill on" type="button" onclick="${onClear}()">${_esc(loc)} | ${t('Clear')}</button>`;
+  return filterPillHTML(loc, `${onClear}()`);
+}
+// An active filter as a pill: its label, and tapping it clears it (onclick: a call).
+function filterPillHTML(label, onclick) {
+  return `<button class="pill on" type="button" onclick="${onclick}">${_esc(label)} | ${t('Clear')}</button>`;
 }
 
 // The stat table (renderStatTableHTML + statBoxesHTML + sort/rank/bar helpers)
