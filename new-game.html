@@ -154,12 +154,13 @@
       <button class="live-btn ng-count-btn" id="orderRemoveBtn" type="button" onclick="removeLastSlot()" aria-label="−"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <span class="count-select-wrap draw-mode-count">
         <select id="playerCountSel" class="players-count-select" onchange="setPlayerCount(this.value)">
+          <!-- Solo first, as − / + go (− from 2 is Solo); 2p stays the default. -->
+          <option value="solo" data-i18n>Solo</option>
           <option value="2">2p</option>
           <option value="3">3p</option>
           <option value="4">4p</option>
           <option value="5">5p</option>
           <option value="6">6p</option>
-          <option value="solo" data-i18n>Solo</option>
         </select>
         <span class="chevron" aria-hidden="true">▼</span>
       </span>
