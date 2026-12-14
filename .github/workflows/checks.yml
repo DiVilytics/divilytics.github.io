@@ -1,0 +1,21 @@
+# Checks at every push, apart from the deploy (a failure doesn't stop it, but
+# the run turns red and GitHub sends an email):
+#   - every text shown in Italian has its translation (tools/check-i18n.mjs).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  i18n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Italian translations   # the runner's own Node, nothing to install
+        run: node tools/check-i18n.mjs
