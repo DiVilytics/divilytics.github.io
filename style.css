@@ -39,6 +39,11 @@
    Game, a game's page, the Game Log's cards, a tournament) --h-row. Only the
    live game's buttons (.live-btn, 48px) are bigger: tapped mid-game. */
 :root { --h-ctl: 36px; --h-chip: 26px; --h-row: 46px; }
+/* The spaces (CODEBASE_MAP "Spaces"): --sp-group 8 inside a group (filter
+   rows, cards in a list, boxes side by side), --sp-block 16 between blocks
+   (filters, results, summary, table), --sp-section 32 before a titled
+   section; --pad-card 14 inside every card. */
+:root { --sp-group: 8px; --sp-block: 16px; --sp-section: 32px; --pad-card: 14px; }
 :root[data-text="small"] { --ts: 1; }
 :root[data-text="large"] { --ts: 1.25; }
 
@@ -46,6 +51,9 @@
    (negatives too), never rem: 1 (hairline), 2, 4, 6, 8, 10, 12, 14, 16, 20,
    24, 28, 32, 40, 48, 64, 80. em is kept only where spacing should follow the
    text size.
+   Between page blocks (since 2026-12-15, the variables above): 8 inside a
+   group, also between two boxes side by side; 16 between blocks; 32 before a
+   titled section; 14 inside a card.
    Control heights (since 2026-12-14, the variables below): 36 --h-ctl
    (every boxed control: .btn, fields, selects, toggles, filters, switches),
    26 --h-chip (.btn-sm, pills, .seg-sm switches), 46 --h-row (a player's
@@ -117,8 +125,8 @@
 .hidden          { display: none !important; }
 .text-right      { text-align: right; }
 .mb-1            { margin-bottom: 16px; }
-.mb-1-25         { margin-bottom: 20px; }
-.mt-1-5          { margin-top: 24px; }
+.mb-1-25         { margin-bottom: var(--sp-block); }
+.mt-1-5          { margin-top: var(--sp-section); }
 
 /* Modal/sheet body intro paragraph (replaces inline font/color/margin styles). */
 .modal-hint {
@@ -364,7 +372,7 @@ a.chip {
 }
 
 #csIdentity {
-  margin-bottom: 20px;
+  margin-bottom: var(--sp-block);
 }
 
 .pf-identity {
@@ -622,23 +630,23 @@ main {
    form's left column (the Duration box): half the row minus the 10px gap. The
    buttons split that width; their labels go on two lines together when one
    doesn't fit (_balanceButtonLines, new-game.js). */
-#lineupBtns, #orderBtns { width: calc((100% - 10px) / 2); }
+#lineupBtns, #orderBtns { width: calc((100% - var(--sp-group)) / 2); }
 /* Past game's date: the field and its switch (Set date | No time | No date),
    half the row each, like Duration and Rounds; a label goes on two lines
    when it doesn't fit. */
-.date-field-row { display: flex; gap: 10px; align-items: stretch; }
+.date-field-row { display: flex; gap: var(--sp-group); align-items: stretch; }
 /* No date: the field gray and empty, its placeholder and calendar icon hidden. */
 .date-field-row input:disabled, input[type="datetime-local"]:disabled, input[type="date"]:disabled { opacity: 0.55; cursor: not-allowed; background-color: var(--s3); color: transparent; user-select: none; }
 input[type="datetime-local"]:disabled::-webkit-datetime-edit,
 input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visibility: hidden; }
-.date-field-row input, .date-field-row .date-mode-seg { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; box-sizing: border-box; }
+.date-field-row input, .date-field-row .date-mode-seg { flex: 0 0 calc((100% - var(--sp-group)) / 2); min-width: 0; box-sizing: border-box; }
 .date-mode-seg .seg-btn { flex: 1 1 auto; min-width: 0; height: auto; padding: 0 3px; justify-content: center; white-space: normal; line-height: 1.1; text-align: center; }
 .btn.btn-lineup { height: auto; min-height: var(--h-ctl); border-radius: var(--rs); padding: 2px 8px; font-size: calc(12px * var(--ts)); line-height: 1.15;
   flex: 1 1 0; min-width: 0; white-space: nowrap; justify-content: center; text-align: center;
   background: var(--s3); border: 1px solid var(--border); color: var(--muted); }
 /* New Game: the player count sits on the Draw pool row, at its right end,
    the other half of it (the Draw pool box, or the order button, the first). */
-.count-select-wrap.draw-mode-count { margin-left: auto; position: relative; display: inline-flex; align-items: center; width: calc((100% - 10px) / 2); }
+.count-select-wrap.draw-mode-count { margin-left: auto; position: relative; display: inline-flex; align-items: center; width: calc((100% - var(--sp-group)) / 2); }
 .count-select-wrap.draw-mode-count .players-count-select { width: 100%; }
 /* The same ▼ as the Draw pool box, instead of the select's line chevron. */
 .count-select-wrap .players-count-select { height: var(--h-ctl); min-height: var(--h-ctl); max-height: var(--h-ctl); background-image: none; padding-right: 24px; }
@@ -674,7 +682,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .btn-sm { font-size: calc(12px * var(--ts)); height: var(--h-chip); padding: 0 10px; border-radius: var(--rs); }
 
 /* ── FILTER BAR ───────────────────────────────────────────────────── */
-.filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.filter-bar { margin-bottom: var(--sp-block); display: flex; flex-direction: column; gap: var(--sp-group); }
 /* Sources and Rules (beta, source-rules-filter.js): the Game Log's and the Charts'. */
 /* Their toggles side by side on one row, the open one's panel under it, the
    whole width: Sources | Rules (Charts), and in the Game Log Villains | Sources
@@ -825,7 +833,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: var(--sp-group);
 }
 .list-header .results-hint { margin-bottom: 0; }
 .list-header { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
@@ -839,7 +847,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .results-hint {
   font-size: calc(12px * var(--ts));
   color: var(--dim);
-  margin-bottom: 10px;
+  margin-bottom: var(--sp-group);
 }
 
 
@@ -847,7 +855,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .btn-load-more {
   display: block;
   width: 100%;
-  margin-top: 12px;
+  margin-top: var(--sp-group);   /* after the last card's own 8: the block's 16 */
   height: var(--h-ctl);
   padding: 0 10px;
   font-family: inherit;
@@ -887,7 +895,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   background: var(--s1);
   border-radius: var(--r);
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: var(--sp-block);
 }
 .pf-friend {
   display: flex;
@@ -906,7 +914,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 /* Character detail: "Rivalries", three side-by-side columns (beaten most, lost
    to most, faced most) of opponent portrait + value, like the monthly report. */
-.cs-adv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.cs-adv { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-group); margin-bottom: var(--sp-block); }
 .cs-adv-col { min-width: 0; background: var(--s1); border-radius: var(--r); overflow: hidden; }
 .cs-adv-title {
   padding: 8px 10px;
@@ -987,7 +995,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* ── CHARTS PAGE + CHART PRIMITIVES ───────────────────────────────────────── */
 /* One-line description of what a page is for, right under its header. */
 .page-intro { color: var(--muted); font-size: calc(14px * var(--ts)); line-height: 1.45; margin: 0 0 16px; }
-.chart-picker { margin-bottom: 10px; min-height: var(--h-ctl); }   /* the select is injected by JS; hold its height so the card doesn't jump down */
+.chart-picker { margin-bottom: var(--sp-group); min-height: var(--h-ctl); }   /* the select is injected by JS; hold its height so the card doesn't jump down */
 .chart-select-wrap { position: relative; width: 100%; }
 /* The site's ▼ (.chevron: size, color), placed inside the field. */
 .chart-chevron {
@@ -1009,7 +1017,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 .chart-card {
   background: var(--s1); border: 1px solid var(--border);
-  border-radius: var(--r); padding: 16px;
+  border-radius: var(--r); padding: var(--pad-card);
 }
 .chart-card-desc { font-size: calc(13px * var(--ts)); color: var(--muted); margin: 0 0 14px; line-height: 1.45; min-height: 4.4em; }
 .chart-card-desc { display: grid; }
@@ -1026,7 +1034,6 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
    the 440 units shrink to the phone's width. */
 @media (max-width: 600px) {
   .chart-stage { aspect-ratio: 440 / 420; }
-  .chart-card { padding: 12px; }
   .chart-svg .ch-lbl   { font-size: 15px; }
   .chart-svg .ch-ax    { font-size: 13px; }
   .chart-svg .ch-axlbl { font-size: 13px; }
@@ -1427,7 +1434,7 @@ select optgroup { background: #1a1a1a; color: var(--muted); font-style: normal; 
 
 /* Side by side fields line up by their boxes: a label on two lines (a narrow
    phone, New Game's Date & Time with No date) grows upward. */
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-group); align-items: end; }
 /* New Game's Play now: the date is the start's, so Location has the row. */
 .form-row.one-field { grid-template-columns: 1fr; }
 
@@ -1589,7 +1596,7 @@ select:disabled {
 }
 
 /* ── LEADERBOARD ──────────────────────────────────────────────────── */
-.controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.controls { display: flex; flex-direction: column; gap: var(--sp-group); margin-bottom: var(--sp-block); }
 
 .seg {
   display: flex;
@@ -1627,15 +1634,15 @@ select:disabled {
 .summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: var(--sp-group);
+  margin-bottom: var(--sp-block);
 }
 
 .stat-box {
   background: var(--s1);
   border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 12px 14px;
+  padding: 12px var(--pad-card);
 }
 .stat-val { font-size: calc(22px * var(--ts)); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
 .stat-lbl { font-size: calc(11px * var(--ts)); color: var(--muted); margin-top: 2px; }
@@ -2250,7 +2257,7 @@ select:disabled {
 /* As wide as the Duration box (the form's left column), like the lineup
    buttons under it and the player count beside it. */
 .exclude-toggle.exclude-toggle-inline {
-  width: calc((100% - 10px) / 2);
+  width: calc((100% - var(--sp-group)) / 2);
   min-width: 0;
   justify-content: space-between;
   padding: 0 10px;
@@ -2296,7 +2303,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .order-slot-input:focus { outline: none; box-shadow: none; }
 #tnFormRows .order-slot:focus-within { border-color: var(--accent); }
 /* The tournament's players: New tournament's rows, with who claimed them. */
-.tn-player-rows { margin-bottom: 20px; }
+.tn-player-rows { margin-bottom: var(--sp-block); }
 .tn-player-row { min-height: var(--h-row); padding: 3px 10px; box-sizing: border-box; }
 .tn-player-row .order-slot-portrait { width: 26px; height: 26px; }
 .tn-player-row.mine { border-color: var(--accent); }
@@ -2444,7 +2451,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .ng-odds-bar { display: none; position: absolute; bottom: 3px; height: 3px; }   /* left and width: the name's (new-game.js) */
 .ng-odds-bar.on { display: block; }
 /* − 4p + : the live round counter's buttons, squared and at the menu's height. */
-.ng-count { margin-left: auto; display: flex; align-items: center; gap: 6px; width: calc((100% - 10px) / 2); }
+.ng-count { margin-left: auto; display: flex; align-items: center; gap: 6px; width: calc((100% - var(--sp-group)) / 2); }
 .ng-count .count-select-wrap.draw-mode-count { margin-left: 0; width: auto; flex: 1; min-width: 0; }
 .ng-count-btn[hidden] { display: none; }
 .ng-count-btn { width: var(--h-ctl); height: var(--h-ctl); flex-shrink: 0; border-radius: var(--rs); padding: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -2647,15 +2654,15 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   background: var(--s1);
   border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 12px 14px;
-  margin-bottom: 20px;
+  padding: var(--pad-card);
+  margin-bottom: var(--sp-block);
 }
 .claim-date { font-size: calc(14px * var(--ts)); font-weight: 600; margin-bottom: 2px; }
 .claim-meta { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .tn-options-title { margin-top: 12px; display: flex; align-items: center; gap: 4px; }
 .tn-options-title strong { color: var(--text); }
 
-.claim-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.claim-rows { display: flex; flex-direction: column; gap: var(--sp-group); margin-bottom: var(--sp-block); }
 
 .claim-row {
   display: flex;
@@ -2705,7 +2712,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* ── TOURNAMENTS (tournaments.html) ───────────────────────────────── */
 /* Built from the game page and the game cards: the info box, the action row
    and the rows (.claim-*), the tables as game cards with their chips. */
-.tn-list, .tn-tables { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.tn-list, .tn-tables { display: flex; flex-direction: column; gap: var(--sp-group); margin-bottom: var(--sp-block); }
 .tn-card { position: relative; }
 /* The name's link covers the whole card; the winner's profile link sits on top. */
 .tn-card-link { color: inherit; text-decoration: none; }
@@ -3055,10 +3062,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 @media (hover: hover) {
   .cs-month-nav:not(:disabled):hover { background: var(--s3); }
 }
-.cs-roster-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.cs-roster-controls { display: flex; align-items: center; gap: 10px; margin-bottom: var(--sp-block); }
 .cs-roster-controls-lbl { font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 
-.char-roster-group { margin-bottom: 24px; scroll-margin-top: 70px; }
+.char-roster-group { margin-bottom: var(--sp-section); scroll-margin-top: 70px; }
 
 .char-roster-group-name {
   font-size: calc(11px * var(--ts));
@@ -3164,7 +3171,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* Home, Tutorial and 404 heads match every other page: the title like
    .page-header h2, the tagline like .page-intro, the same gaps. */
 .home-hero {
-  margin-bottom: 20px;
+  margin-bottom: var(--sp-block);
 }
 
 .home-title {
@@ -3214,7 +3221,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-bottom: 32px;
+  margin-bottom: var(--sp-section);
 }
 
 .home-step {
@@ -3258,7 +3265,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   justify-content: flex-start;
   gap: 14px;
   width: 100%;
-  padding: 14px 16px;
+  padding: var(--pad-card);
   border-radius: var(--r);
   background: var(--s1);
   color: var(--text);
@@ -3295,7 +3302,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* Tutorial entry on the home page: accent-tinted so newcomers spot it. */
 /* The home page's sections (index.html): every page of the menu, under the F.A.Q. */
-.home-faq-title.home-start-title { margin-top: 32px; }
+.home-faq-title.home-start-title { margin-top: var(--sp-section); }
 .home-start { display: flex; flex-direction: column; gap: 8px; }
 .home-tour-btn { align-self: center; margin-left: 2px; }
 
@@ -3303,7 +3310,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .home-tutorial-link .home-section-name { color: var(--accent); font-weight: 600; }
 
 .home-faq {
-  margin-top: 32px;
+  margin-top: var(--sp-section);
 }
 
 .home-faq-title {
@@ -3345,7 +3352,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   color: var(--text);
 }
 
-.home-ack { margin-top: 32px; }
+.home-ack { margin-top: var(--sp-section); }
 .home-ack-card {
   background: var(--s1);
   border-radius: var(--r);
@@ -3380,13 +3387,13 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* ── FAQ PAGE ──────────────────────────────────────────────────────── */
 /* "← All …" link back to a page's overview (FAQ topics, villain detail). */
-.back-link { display: block; width: fit-content; margin-bottom: 14px; font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--accent); text-decoration: none; }
+.back-link { display: block; width: fit-content; margin-bottom: var(--sp-block); font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--accent); text-decoration: none; }
 .home-tagline + .back-link { margin-top: 14px; }   /* 404 */
-.faq-general-link { margin-bottom: 32px; }
-.faq-rulebook-link { margin-bottom: 10px; }
+.faq-general-link { margin-bottom: var(--sp-section); }
+.faq-rulebook-link { margin-bottom: var(--sp-group); }
 .faq-rulebook-title { margin: 0 0 6px; font-size: calc(20px * var(--ts)); font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
 .faq-rulebook-intro { margin: 0 0 24px; font-size: calc(14px * var(--ts)); color: var(--muted); line-height: 1.5; }
-.faq-group { margin-bottom: 32px; }
+.faq-group { margin-bottom: var(--sp-section); }
 .faq-group-intro { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-identity { margin-bottom: 16px; }
 .faq-vil { font-weight: 500; color: var(--muted); }
@@ -3395,7 +3402,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .faq-roster-sub { font-size: calc(11px * var(--ts)); color: var(--muted); }
 .faq-count { margin: 0 0 12px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); }
 .faq-title-link { color: inherit; text-decoration: none; }
-.faq-credit { margin-top: 32px; font-size: calc(12px * var(--ts)); color: var(--muted); line-height: 1.5; }
+.faq-credit { margin-top: var(--sp-section); font-size: calc(12px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-credit a { color: var(--accent); text-decoration: none; }
 /* An entry's paragraphs (split by \n), "- " lines as bullets; the errata's
    card labels (Clarified, Updated…), deck line, notes and the Fortune rule. */
@@ -3679,7 +3686,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    unconditional counterpart, regardless of where in the file that lives.
    ────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-  .draw-mode-row                  { gap: 6px; }
+  .draw-mode-row                  { gap: var(--sp-group); }
   .filter-bulk-row .pace-colors   { gap: 4px; }
   .filter-bulk-row .pace-color    { border-width: 1px; }
 }
@@ -3748,7 +3755,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 /* Strength and skill (strength.html, a test page): plain tables. */
-.st-table-wrap { overflow-x: auto; margin-bottom: 20px; }
+.st-table-wrap { overflow-x: auto; margin-bottom: var(--sp-block); }
 .st-table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--ts)); font-variant-numeric: tabular-nums; }
 .st-table th { text-align: right; font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 6px; white-space: nowrap; }
 .st-table td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--border); white-space: nowrap; }
@@ -3841,7 +3848,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* New Game: Location | Rules on one row, the rules' summary and options
    under both (#ngRules lays its children on .ng-where's grid); in Solo
    (#ngRules hidden) Location takes the whole row. */
-.ng-where { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; margin-bottom: 14px; }
+.ng-where { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--sp-group); margin-bottom: var(--sp-block); }
 .ng-where .ng-loc { grid-column: 1; grid-row: 1; min-width: 0; }
 .ng-where:has(#ngRules.hidden) .ng-loc { grid-column: 1 / -1; }
 .ng-rules { display: contents; }
