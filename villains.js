@@ -425,7 +425,7 @@ function _matchupsSectionHTML() {
   const m = matchupsOf(pairRecords(gamesIn(csGames, {}, size)), name, csAllChars);
   return head + `
     <p class="results-hint"><strong>${t('Score')}</strong> <span class="mu-score">${statValueDisplay({ mu: { win: m.win.length, lose: m.lose.length } }, 'matchups')}</span> (${muCountsHTML({ win: m.win.length, even: m.even.length, lose: m.lose.length, few: m.few.length })}) <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>
-    <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent. Games won by a third villain don\'t count.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
+    <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
     <div class="cs-mu">${csMuSort === 'score' ? matchupGroupsHTML(name, m) : matchupListHTML(name, m, csMuSort)}</div>`;
 }
 

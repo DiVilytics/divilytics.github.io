@@ -318,7 +318,7 @@ function divergeBarHTML(v, maxAbs, gold) {
 let _chanceNote = '';
 function chanceHintHTML(note = '') {
   _chanceNote = note;
-  return `<p class="results-hint">${t('0 is the score you would get by picking the winners at random; above 0 is better than chance, below 0 worse.')} <button class="char-guide-link" type="button" onclick="openChanceInfo()">${t('How it\'s computed')} ›</button></p>`;
+  return `<p class="results-hint">${t('0 is what chance alone gives: above is better, below worse.')} <button class="char-guide-link" type="button" onclick="openChanceInfo()">${t('How it\'s computed')} ›</button></p>`;
 }
 
 // A sheet explaining a ranking (How it's computed ›), made the first time it

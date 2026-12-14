@@ -227,6 +227,7 @@ function _byPaceHTML({ games, chars, mode }) {
 const CHARTS = [
   {
     id: 'scatter', icon: '✨', label: 'Wins vs games',
+    brief: "Each villain: how often it's played and how it wins. Tap a dot to open it.",
     solo: true,   // also on Solo: the solo games (% Wins, no Δ Wins)
     modes: _CHANCE_PCT,
     // The dots' colors: each villain's pace, or its box's.
@@ -261,6 +262,7 @@ const CHARTS = [
   },
   {
     id: 'versus', icon: '🆚', label: 'Matchups',
+    brief: 'Each pair that met: how the row does against the column.',
     groups: [{ id: 'villains', label: 'Villains' }, { id: 'boxes', label: 'Boxes' }],
     modes: _CHANCE_PCT,
     desc: {
@@ -281,6 +283,7 @@ const CHARTS = [
     // The id stays 'box': it was the win rate chart; Box popularity is its
     // Picks; By pace joined it as its Pace switch.
     id: 'box', icon: '🗂️', label: 'Pace and boxes',
+    brief: 'How each pace or box wins, all its villains together.',
     solo: true,   // also on Solo: the solo games (% Wins, no Δ Wins)
     modes: [..._CHANCE_PCT, { id: 'picks', label: 'Picks' }],
     groups: [{ id: 'pace', label: 'Pace' }, { id: 'box', label: 'Boxes' }],
@@ -308,6 +311,7 @@ const CHARTS = [
     // the bottom, faded: a bar for 1 or 2, none for 0.
     // The id stays 'speed'; it was Rounds to win, rounds only.
     id: 'speed', icon: '🏁', label: 'Speed to win',
+    brief: 'How fast each villain wins, fastest first.',
     modes: _MINUTES_ROUNDS, defaultMode: 'rounds',   // the switch in Game length's order, Rounds on first
     groups: [{ id: 'pace', label: 'Pace' }, { id: 'box', label: 'Boxes' }],
     desc: {
@@ -348,6 +352,7 @@ const CHARTS = [
   },
   {
     id: 'seatorder', icon: '🪑', label: 'Play order',
+    brief: 'How each seat in play order wins, by number of players.',
     sizes: false,
     modes: _CHANCE_PCT,
     desc: {
@@ -393,6 +398,7 @@ const CHARTS = [
   {
     // The id stays 'duration': it was the minutes-only chart.
     id: 'duration', icon: '⏳', label: 'Game length',
+    brief: 'How long games last.',
     solo: true,   // also on Solo: the solo games
     modes: _MINUTES_ROUNDS,
     desc: {
@@ -443,6 +449,7 @@ const CHARTS = [
   },
   {
     id: 'tablesize', icon: '👥', label: 'Number of players',
+    brief: 'How many games at each number of players.',
     sizes: false,
     desc: 'Share of recorded games by number of players, from 2 to 6. Tap a slice for its exact number of games and its percentage of all the games played.',
     render({ games }) {
@@ -458,6 +465,7 @@ const CHARTS = [
   },
   {
     id: 'time', icon: '📈', label: 'Games over time',
+    brief: 'Games and players month by month.',
     solo: true,   // also on Solo: the solo games
     modes: [{ id: 'games', label: 'Games' }, { id: 'players', label: 'Players' }],
     desc: {
@@ -510,6 +518,7 @@ const CHARTS = [
   {
     // id kept from Games by weekday (a saved view).
     id: 'weekday', icon: '📅', label: 'Day and hour',
+    brief: 'When games are played: the day and the hour.',
     solo: true,   // also on Solo: the solo games
     modes: [{ id: 'weekday', label: 'Weekday' }, { id: 'part', label: 'Part of day' }, { id: 'hour', label: 'Hour' }],
     desc: {
@@ -562,6 +571,24 @@ const CHARTS = [
     },
   },
 ];
+
+// How to read it ›: the chart's full description, each mode's under its name
+// (the picked one first), in a sheet. A description may depend on the
+// second switch ({ box, pace }).
+function openChartHelp() {
+  const c = CHARTS.find(x => x.id === _selected);
+  if (!c) return;
+  const body = infoSheet('chartHelp', '');
+  body.closest('.sheet').querySelector('h3').textContent = `${c.icon} ${t(c.label)}`;
+  const descOf = d => typeof d === 'string' ? d : d[_groupOf(c)];
+  const mode = _modeOf(c);
+  const entries = typeof c.desc === 'string' ? [[null, c.desc]]
+    : Object.entries(c.desc).sort(([a], [b]) => (b === mode) - (a === mode));
+  const nameOf = m => t((c.modes || []).find(x => x.id === m)?.label || m);
+  body.innerHTML = entries.map(([m, d]) =>
+    `<p class="modal-hint">${m && entries.length > 1 ? `<b>${_esc(nameOf(m))}</b>: ` : ''}${_esc(t(descOf(d)))}</p>`).join('');
+  openOverlay('chartHelp');
+}
 
 // ── PICKER + RENDER ────────────────────────────────────────────────────────────
 
@@ -645,12 +672,10 @@ async function _rerender() {
   const mode = _modeOf(c);
   size.setDisabled(c.sizes === false);
   srf.setHidden(_onSolo(c));
-  // Every mode's description in the same spot, only the picked one visible:
-  // the card is as tall as the longest, so a switch never moves the chart.
-  // A mode's description may also depend on the second switch ({ box, pace }).
-  const descOf = d => typeof d === 'string' ? d : d[_groupOf(c)];
-  document.getElementById('chartDesc').innerHTML = typeof c.desc === 'string' ? _esc(t(c.desc))
-    : Object.entries(c.desc).map(([m, d]) => `<span${m === mode ? '' : ' class="chart-desc-off" aria-hidden="true"'}>${_esc(t(descOf(d)))}</span>`).join('');
+  // One line on what the chart shows, the same in every mode (a switch never
+  // moves the chart); How to read it › for the rest (openChartHelp).
+  document.getElementById('chartDesc').innerHTML =
+    `${_esc(t(c.brief))} <button class="char-guide-link" type="button" onclick="openChartHelp()">${t('How to read it')} ›</button>`;
   document.getElementById('chartModes').innerHTML = _modesHTML(c);
   const cap = document.getElementById('chartCaption');
   if (cap) cap.textContent = '';
