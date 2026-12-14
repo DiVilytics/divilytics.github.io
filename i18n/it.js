@@ -104,7 +104,7 @@ window.I18N.it = {
     "Not yet": "Non ancora",
     "Plays": "Partite",
     "Wins": "Vittorie",
-    "Cards": "Carte",
+    "Decks": "Mazzi",
     "Volume": "Volume",
     "Games played": "Partite giocate",
     "Locations": "Luoghi",

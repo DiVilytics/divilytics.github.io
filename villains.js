@@ -243,9 +243,9 @@ async function _renderCharIdentity() {
   const guideLink  = objectives[csChar.name] || guides[csChar.name]
     ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openGuide()">${t('Villain guide')} ›</button>`
     : '';
-  // Its cards, further down the page (renderDeck): a jump to them.
+  // Its decks, further down the page (renderDeck): a jump to them.
   const cardsLink  = decks[csChar.name]
-    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="document.getElementById('csDeck').scrollIntoView({ behavior: 'smooth' })">${t('Cards')} ›</button>`
+    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="document.getElementById('csDeck').scrollIntoView({ behavior: 'smooth' })">${t('Decks')} ›</button>`
     : '';
   const paceDot    = csChar.pace
     ? `<a class="pace-dot ${csChar.pace}" href="villains.html?pace=${csChar.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(csChar.pace[0].toUpperCase() + csChar.pace.slice(1)) }))}"></a>`
