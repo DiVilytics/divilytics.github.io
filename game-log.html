@@ -48,7 +48,8 @@
   <div class="page-header has-search-control">
     <h2><span class="page-ico" aria-hidden="true">🕒</span><span data-i18n>Game Log</span></h2>
     <div class="cs-search" id="locationSearch">
-      <input type="text" id="locationSearchInput" placeholder="Filter by location…" autocomplete="off" disabled data-i18n-attr="placeholder">
+      <!-- A player or a location (game-log.js): each picked one is a pill over the list. -->
+      <input type="text" id="locationSearchInput" placeholder="Player or location…" autocomplete="off" disabled data-i18n-attr="placeholder">
       <div class="cs-dropdown" id="locationDropdown"></div>
     </div>
   </div>
@@ -106,7 +107,11 @@
   <div class="list-header">
     <div class="results-hint" id="resultsHint"></div>
     <div id="locationPillArea"></div>
-    <a class="btn btn-primary btn-sm" href="new-game.html" data-i18n>+ New Game</a>
+    <div class="list-header-btns">
+      <!-- Signed in: the games you played or recorded, with Open and Delete. -->
+      <button class="btn btn-ghost btn-sm owned-toggle hidden" id="glMyGamesBtn" type="button" onclick="glToggleMyGames()" data-i18n>My games</button>
+      <a class="btn btn-primary btn-sm" href="new-game.html" data-i18n>+ New Game</a>
+    </div>
   </div>
   <div id="root" class="spinner" data-i18n>Loading…</div>
 </main>

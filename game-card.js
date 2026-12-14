@@ -104,6 +104,46 @@ function gameRulesToCsv(r) {
 const gameRulesPick = (id, lastCompetitive = GAME_RULES_COMPETITIVE) =>
   id === 'none' ? null : id === 'competitive' ? { ...lastCompetitive } : { preset: id };
 
+// Open and Delete under a game's card (the profile, the Game Log): Open for a
+// game you played or recorded, Delete for its recorder (gameUserRole). onOpen:
+// a function's name, called with the game's id before leaving; onDeleted: the
+// one that reloads the list.
+function gameCardActionsHTML(g, gp, { onOpen = '', onDeleted }) {
+  const role = gameUserRole(g, gp, getCurrentUser());
+  if (!role.isParticipant) return '';
+  return `
+    <div class="card-actions">
+      <a class="btn btn-ghost btn-sm" href="claim.html?game=${g.id}"${onOpen ? ` onclick="${onOpen}('${g.id}')"` : ''}>${t('Open')}</a>
+      ${role.isCreator ? `<button class="btn btn-danger btn-sm" onclick="confirmDeleteGame('${g.id}', ${onDeleted})">${t('Delete')}</button>` : ''}
+    </div>`;
+}
+
+// Delete a game, after its sheet: also from the game's page (claim.js), which
+// passes the nicknames of the others who claimed a villain in it; from a card
+// they're read here, and its banner for an error (an alert otherwise).
+// onDeleted runs once it's gone.
+async function confirmDeleteGame(id, onDeleted, others = null, onError = msg => alert(msg)) {
+  if (!others) {
+    const me = getCurrentUser();
+    const { data } = await db.from('game_players').select('nickname, user_id').eq('game_id', id);
+    others = (data || []).filter(p => p.user_id && p.user_id !== me?.id && p.nickname).map(p => p.nickname);
+  }
+  const names = new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(others.map(_esc));
+  openConfirmSheet({
+    id:           'deleteGameOverlay',
+    title:        t('Delete game?'),
+    bodyHTML:     `<p class="confirm-text">${t('This will permanently delete the game and all player records. This action cannot be undone.')}</p>`
+                + (others.length ? `<p class="confirm-text">${tn(others.length, '{names} claimed a villain in it: the game will disappear from their profile too.', '{names} claimed a villain in it: the game will disappear from their profiles too.', { names: `<strong class="text-emph">${names}</strong>` })}</p>` : ''),
+    confirmLabel: t('Delete game'),
+    danger:       true,
+    onConfirm:    async () => {
+      const { error } = await db.from('games').delete().eq('id', id);
+      if (error) { onError(error.message); return; }
+      onDeleted?.();
+    },
+  });
+}
+
 // Centralizes "what's this user's relationship to this game?" so callers
 // don't re-derive the same booleans inline. Pass the current user object
 // (typically `getCurrentUser()`); a missing user yields all-false.

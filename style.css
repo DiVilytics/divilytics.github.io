@@ -814,6 +814,10 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   margin-bottom: 10px;
 }
 .list-header .results-hint { margin-bottom: 0; }
+.list-header-btns { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
+.list-header { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+/* The picked player and location: a row of their own, under the count and the buttons. */
+#locationPillArea:not(:empty) { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 /* As tall as the filter's Done button (a link would inherit the body's line height). */
 .list-header .btn-sm { line-height: normal; }
 
