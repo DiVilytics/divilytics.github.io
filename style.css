@@ -3263,6 +3263,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 /* Tutorial entry on the home page: accent-tinted so newcomers spot it. */
+/* The home page's three main pages (index.html), then the tutorial further down. */
+.home-start { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.home-tour-btn { align-self: center; margin-left: 2px; }
+
 .home-tutorial-link { background: var(--accent-d); border: 1px solid rgba(124, 106, 247, 0.28); }
 .home-tutorial-link .home-section-name { color: var(--accent); font-weight: 600; }
 

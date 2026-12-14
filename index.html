@@ -60,7 +60,34 @@
     <div class="home-actions">
       <button class="btn btn-ghost btn-sm home-share-btn hidden" id="installBtn" type="button" onclick="installApp()" title="Add DiVilytics to your home screen" data-i18n-attr="title">📲 <span data-i18n>Install</span></button>
       <button class="btn btn-ghost btn-sm home-share-btn" onclick="shareApp()" title="Share DiVilytics" data-i18n data-i18n-attr="title">Share</button>
+      <!-- ⓘ: Show me around, the menu's pages one by one (startHomeTour, index.js); on its own the first time. -->
+      <button class="tn-info home-tour-btn" id="homeTourBtn" data-tour="home" type="button" onclick="startHomeTour()" title="Show me around" data-i18n-attr="title">ⓘ</button>
     </div>
+  </div>
+
+  <!-- The three pages most visits are for, with what each is for. -->
+  <div class="home-start">
+    <a class="home-section-link" href="new-game.html">
+      <span class="home-section-icon">⚔️</span>
+      <div class="home-section-text">
+        <span class="home-section-name" data-i18n>New Game</span>
+        <span class="home-section-desc" data-i18n>Draw the villains, time the game and save it.</span>
+      </div>
+    </a>
+    <a class="home-section-link" href="villains.html">
+      <span class="home-section-icon">🎭</span>
+      <div class="home-section-text">
+        <span class="home-section-name" data-i18n>Villains</span>
+        <span class="home-section-desc" data-i18n>How each villain does, with its guide and cards.</span>
+      </div>
+    </a>
+    <a class="home-section-link" href="game-log.html">
+      <span class="home-section-icon">🕒</span>
+      <div class="home-section-text">
+        <span class="home-section-name" data-i18n>Game Log</span>
+        <span class="home-section-desc" data-i18n>Every recorded game, by player, villain or place.</span>
+      </div>
+    </a>
   </div>
 
   <a class="home-section-link home-tutorial-link" href="tutorial.html">
@@ -154,6 +181,7 @@
   <script src="search.js"></script>
   <script src="game-card.js"></script>
   <script src="shared.js"></script>
+<script src="tour.js"></script>
 <script src="index.js"></script>
 </body>
 </html>

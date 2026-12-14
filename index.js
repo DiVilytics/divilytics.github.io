@@ -78,5 +78,38 @@ async function _initChangelogCard() {
 }
 _initChangelogCard();
 
-initAuth();
+// ── TOUR ─────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by Share): the menu's pages one by one, then the account
+// and the tutorial (tour.js). It starts on its own on the first visit; signed
+// in for the first time after that, only the account step does ('home-account').
+// Never over the nickname sheet of a new account (next visit, then).
+const _navStep = (href, text) => ({ el: `.nav-links a[href="${href}"]`, text });
+const _accountStep = signedIn => ({ el: '#navAuth', text: signedIn
+  ? t('Your <b>account</b>: your page, your boxes, the language and the theme.')
+  : t('<b>Sign in</b> to save your games and see your own stats. The language and the theme are here too.') });
+
+function startHomeTour() {
+  const signedIn = !!getCurrentUser();
+  if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }
+  startTour([
+    _navStep('new-game.html',    t('<b>New Game</b>: draw the villains, time the game and save it.')),
+    _navStep('tournaments.html', t('<b>Tournaments</b>: tables drawn for you, results and standings.')),
+    _navStep('game-log.html',    t('<b>Game Log</b>: every recorded game. Search a player or a place.')),
+    _navStep('leaderboard.html', t('<b>Leaderboard</b>: villains and players ranked by wins.')),
+    _navStep('villains.html',    t('<b>Villains</b>: how each one does, with its guide and cards.')),
+    _navStep('players.html',     t('<b>Player</b>: anyone\'s stats and achievements.')),
+    _navStep('charts.html',      t('<b>Charts</b>: game length, speed to win, matchups and more.')),
+    _accountStep(signedIn),
+    { el: '.home-tutorial-link', text: t('The <b>tutorial</b> goes step by step. ⓘ shows this tour again.') },
+  ], { id: 'home' });
+}
+
+function _autoHomeTour(user) {
+  if (document.getElementById('nicknameOverlay')?.classList.contains('open')) return;
+  if (!tourSeen('home')) return startHomeTour();
+  if (user && !tourSeen('home-account')) startTour([_accountStep(true)], { id: 'home-account' });
+}
+
+initAuth(user => { if (user && getCurrentProfile()) _autoHomeTour(user); })
+  .then(({ user, profile }) => { if (!user || profile) _autoHomeTour(user); });
 
