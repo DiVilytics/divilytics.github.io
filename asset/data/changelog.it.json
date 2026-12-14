@@ -1,10 +1,10 @@
 {
   "2026-12-14": {
-    "title": "Giocatori nel Registro partite",
+    "title": "Le probabilità di ogni cattivo, e i giocatori nel Registro partite",
     "items": [
+      "Nuova partita: la probabilità di vittoria di ogni cattivo, dai cattivi al tavolo e dall'ordine di gioco, in percentuale e con una barra sotto il nome; e una partita può iniziare anche senza accesso (accedi per salvarla).",
       "Registro partite: cerca un giocatore oltre che un luogo; scegline più di uno per vedere le partite giocate insieme, combinate con tutti gli altri filtri.",
-      "Registro partite: Le mie partite, da loggato, mostra le partite che hai giocato o registrato, con Apri ed Elimina su ognuna; aggiungi dei giocatori per vedere quelle giocate con loro.",
-      "Nuova partita: inizia una partita anche senza accesso; accedi quando la salvi."
+      "Registro partite: Le mie partite, da loggato, mostra le partite che hai giocato o registrato, con Apri ed Elimina su ognuna; aggiungi dei giocatori per vedere quelle giocate con loro."
     ]
   },
   "2026-12-07": {
