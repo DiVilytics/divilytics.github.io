@@ -1088,6 +1088,7 @@ window.I18N.it = {
     "Medium text": "Testo medio",
     "Large text": "Testo grande",
     "Other": "Altro",
+    "Previous or next chart, on Charts": "Grafico precedente o successivo, in Grafici",
     "Search box": "Casella di ricerca",
     "This list": "Questo elenco",
     "Close pop-up, or leave text field": "Chiudi il pop-up, o esci dal campo di testo",

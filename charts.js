@@ -608,6 +608,18 @@ function setChartGroup(group) {
   _rerender();
 }
 
+// ← / → the previous or next chart, round the list (not in a text field or
+// the picker, which takes the arrows itself, nor under an open pop-up).
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || _isTextField(e.target)) return;
+  if (document.querySelector('.overlay.open, .kbd-help.open')) return;
+  const i = CHARTS.findIndex(c => c.id === _selected);
+  if (i < 0) return;
+  e.preventDefault();
+  selectChart(CHARTS[(i + (e.key === 'ArrowRight' ? 1 : -1) + CHARTS.length) % CHARTS.length].id);
+});
+
 async function selectChart(id) {
   const c = CHARTS.find(x => x.id === id);
   if (!c) return;

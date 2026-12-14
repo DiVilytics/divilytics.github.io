@@ -522,7 +522,7 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
           </div>
           <div class="kbd-help-col">
           ${group(t('Settings'), [..._KBD_PAGES.filter(p => p[3]?.inSettings).map(([k, , label]) => [k.toUpperCase(), t(label), true]), ..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
-          ${group(t('Other'), [['/', t('Search box')], ['?', t('This list')], ['Esc', t('Close pop-up, or leave text field')]])}
+          ${group(t('Other'), [['/', t('Search box')], ['← →', t('Previous or next chart, on Charts')], ['?', t('This list')], ['Esc', t('Close pop-up, or leave text field')]])}
           </div>
         </div>
         <p class="kbd-help-text">${_esc(t('Click anywhere or press Esc to close.'))}</p>
