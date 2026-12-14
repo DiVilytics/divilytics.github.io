@@ -174,18 +174,7 @@
         <button class="btn btn-ghost btn-sm" id="resetPoolBtn" type="button" onclick="resetPool()" disabled data-i18n>Reset</button>
         <button class="btn btn-primary btn-sm filter-apply-btn" onclick="applyExclude()" data-i18n>Done</button>
       </div>
-      <div class="filter-bulk-row">
-        <div class="seg seg-sm pace-mode" id="paceMode">
-          <button class="seg-btn on" type="button" onclick="setPaceMode(false)" title="Draw only the selected color" data-i18n data-i18n-attr="title">Pace</button>
-          <button class="seg-btn"    type="button" onclick="setPaceMode(true)"  title="Also include the neighboring colors" data-i18n data-i18n-attr="title">Pace+</button>
-        </div>
-        <div class="pace-colors" id="paceColors">
-          <button class="pace-color green"  data-pace="green"  onclick="selectPace('green')"  type="button" title="Draw only green villains" data-i18n-attr="title"></button>
-          <button class="pace-color yellow" data-pace="yellow" onclick="selectPace('yellow')" type="button" title="Draw only yellow villains" data-i18n-attr="title"></button>
-          <button class="pace-color orange" data-pace="orange" onclick="selectPace('orange')" type="button" title="Draw only orange villains" data-i18n-attr="title"></button>
-          <button class="pace-color red"    data-pace="red"    onclick="selectPace('red')"    type="button" title="Draw only red villains" data-i18n-attr="title"></button>
-        </div>
-      </div>
+      <div class="filter-bulk-row" id="paceRow"></div>
       <div id="excludeGrid"></div>
     </div>
 

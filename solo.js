@@ -55,8 +55,8 @@ function soloLevelTagHTML(id) {
 // New Game's level picker: the switch of the draw pool (Pace | Pace+), one
 // segment per level, the picked one in its color, with what it means beside it.
 function soloLevelSegHTML(current, onPick) {
-  const btn = id => `<button class="seg-btn lvl-${id}${id === current ? ' on' : ''}" type="button" aria-pressed="${id === current}" onclick="${onPick}('${id}')">${_esc(soloLevelName(id))}</button>`;
-  return `<div class="seg seg-sm solo-level-seg" role="group" aria-label="${_esc(t('Difficulty'))}">${SOLO_LEVEL_IDS.map(btn).join('')}</div>
+  return `${segHTML(SOLO_LEVEL_IDS.map(id => ({ id, label: _esc(soloLevelName(id)), cls: `lvl-${id}` })), current, id => `${onPick}('${id}')`,
+    { sm: true, cls: 'solo-level-seg', attrs: `role="group" aria-label="${_esc(t('Difficulty'))}"` })}
     <span class="solo-level-rule">${soloLevelRuleHTML(current)}</span>`;
 }
 

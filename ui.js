@@ -86,11 +86,29 @@ function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
 // switch, fn(order) the page's handler.
 const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_order_${place}`) === 'pace' ? 'pace' : 'box'; } catch (_) { return 'box'; } };
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
+// 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
+// Also the Villains page's roster (villains.js).
+const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, label, name]) => ({ id, label, title: t(name), cls: 'menu-order-btn' }));
 function menuOrderSegHTML(place, fn) {
-  const on = menuOrder(place);
-  // 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
-  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span><div class="seg seg-sm">${[['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, icon, name]) =>
-    `<button class="seg-btn menu-order-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`).join('')}</div></div>`;
+  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
+}
+
+// ── SWITCHES ──
+// A switch (.seg): a button per option, the picked one on, built the same way
+// everywhere. opts: [{ id, label (HTML, escaped already), title?, cls?,
+// disabled? }]; on: the id picked; pick: id → the button's onclick code
+// (id => `setMode('${id}')`). Each button carries data-id, for a page that
+// flips the picked one without drawing the switch again.
+// segButtonsHTML: the buttons only, for a .seg already in the page.
+// segHTML: inside a .seg. `sm`: the small size (--h-chip, beside text: Groups,
+// difficulty, a rule's options); otherwise a box's (--h-ctl). `cls`, `attrs`:
+// more classes and attributes on the .seg.
+function segButtonsHTML(opts, on, pick) {
+  return opts.map(o => `<button class="seg-btn${o.cls ? ' ' + o.cls : ''}${o.id === on ? ' on' : ''}" type="button" data-id="${_esc(o.id)}" aria-pressed="${o.id === on}"` +
+    `${o.title ? ` title="${_esc(o.title)}" aria-label="${_esc(o.title)}"` : ''} onclick="${_esc(pick(o.id))}"${o.disabled ? ' disabled' : ''}>${o.label}</button>`).join('');
+}
+function segHTML(opts, on, pick, { sm = false, cls = '', attrs = '' } = {}) {
+  return `<div class="seg${sm ? ' seg-sm' : ''}${cls ? ' ' + cls : ''}"${attrs ? ' ' + attrs : ''}>${segButtonsHTML(opts, on, pick)}</div>`;
 }
 
 // Shared pill-grid builder. Pass `activeClass` to control which CSS class

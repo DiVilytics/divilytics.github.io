@@ -58,8 +58,7 @@ function gameRulesTagHTML(r) {
 function gameRulesFieldHTML(r, { two = true, fn, note = '' }) {
   const on = r?.preset ?? 'none';
   const opt = (id, label, dis) => `<option value="${id}"${on === id ? ' selected' : ''}${dis ? ' disabled' : ''}>${_esc(label)}</option>`;
-  const seg = (key, opts) => `<div class="seg seg-sm">${opts.map(([v, label]) =>
-    `<button class="seg-btn${r[key] === v ? ' on' : ''}" type="button" onclick='${fn}Option("${key}", ${JSON.stringify(v)})'>${_esc(label)}</button>`).join('')}</div>`;
+  const seg = (key, opts) => segHTML(opts.map(([id, label]) => ({ id, label: _esc(label) })), r[key], v => `${fn}Option('${key}', ${JSON.stringify(v)})`, { sm: true });
   const check = (key, label) => `<label class="rules-check"><input type="checkbox"${r[key] ? ' checked' : ''} onchange="${fn}Option('${key}', this.checked)"> ${_esc(label)}</label>`;
   const hint = note || (r ? t(GAME_RULES[r.preset].hint) : t('The rules aren\'t saved with the game.'));
   return `

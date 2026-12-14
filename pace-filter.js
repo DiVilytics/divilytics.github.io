@@ -9,7 +9,7 @@
 //
 // createPaceFilter() owns that state and all the DOM sync (pills, pace swatches,
 // the Pace/Pace+ toggle and the My-boxes button). The host page supplies the
-// element ids and two callbacks:
+// element ids (paceRow: where the Pace | Pace+ row is drawn) and two callbacks:
 //   onChange(), run after the excluded set changes (refresh the page's own
 //                badge / action buttons / etc.); pace UI is handled here.
 //   onError(msg), surface a guard message (e.g. not signed in).
@@ -20,6 +20,25 @@
 
 const PACE_ORDER = ['green', 'yellow', 'orange', 'red'];
 
+// The Pace | Pace+ switch and the four colors, the same in New Game's and a
+// tournament's draw pool and in the Game Log's filter: drawn into `rowId` by
+// createPaceFilter. `call`: the filter's global name for the buttons' onclick
+// ('pace', 'tnPool'); `draw`: the titles say what the pool draws (New Game, a
+// tournament), else what the filter selects (the Game Log).
+const _PACE_TITLES = {
+  draw: { mode: ['Draw only the selected color', 'Also include the neighboring colors'],
+          green: 'Draw only green villains', yellow: 'Draw only yellow villains', orange: 'Draw only orange villains', red: 'Draw only red villains' },
+  pick: { mode: ['Select only the chosen color', 'Also select the neighboring colors'],
+          green: 'Only green villains', yellow: 'Only yellow villains', orange: 'Only orange villains', red: 'Only red villains' },
+};
+function paceRowHTML({ call, draw, modeId, colorsId }) {
+  const T = _PACE_TITLES[draw ? 'draw' : 'pick'];
+  return segHTML([{ id: false, label: t('Pace'), title: t(T.mode[0]) }, { id: true, label: t('Pace+'), title: t(T.mode[1]) }],
+      false, plus => `${call}.setPaceMode(${plus})`, { sm: true, cls: 'pace-mode', attrs: `id="${modeId}"` }) +
+    `<div class="pace-colors" id="${colorsId}">${PACE_ORDER.map(c =>
+      `<button class="pace-color ${c}" data-pace="${c}" onclick="${call}.selectPace('${c}')" type="button" title="${_esc(t(T[c]))}"></button>`).join('')}</div>`;
+}
+
 function createPaceFilter({
   getChars,
   gridId,
@@ -27,6 +46,8 @@ function createPaceFilter({
   paceModeId,
   mineBtnId,
   mineTitles,
+  paceRow,      // { id, call, draw }: where paceRowHTML goes
+
   onChange = () => {},
   onError  = () => {},
   mineByDefault = false,
@@ -36,6 +57,11 @@ function createPaceFilter({
   let   selectedPace = null;   // 'green' | 'yellow' | 'orange' | 'red' | null
   let   pacePlus     = false;
   let   mineOn       = false;
+
+  if (paceRow) {
+    const row = document.getElementById(paceRow.id);
+    if (row) row.innerHTML = paceRowHTML({ call: paceRow.call, draw: paceRow.draw, modeId: paceModeId, colorsId: paceColorsId });
+  }
 
   // The paces a color selection covers: just that color, or it plus its
   // immediate neighbors when Pace+ is on.
@@ -71,8 +97,7 @@ function createPaceFilter({
       el.classList.add(color === selectedPace ? 'sel-primary' : band.has(color) ? 'sel-neighbor' : 'sel-out');
     }
     const modeBtns = document.querySelectorAll(`#${paceModeId} .seg-btn`);
-    modeBtns[0]?.classList.toggle('on', !pacePlus);
-    modeBtns[1]?.classList.toggle('on',  pacePlus);
+    modeBtns.forEach((b, i) => { b.classList.toggle('on', !!i === pacePlus); b.setAttribute('aria-pressed', !!i === pacePlus); });
 
     const mineBtn = document.getElementById(mineBtnId);
     if (!mineBtn) return;

@@ -60,6 +60,7 @@ const pace = createPaceFilter({
   paceColorsId: 'paceColors',
   paceModeId:   'paceMode',
   mineBtnId:    'ownedOnlyBtn',
+  paceRow:      { id: 'paceRow', call: 'pace', draw: true },
   mineTitles: {
     signIn:  t('Sign in to filter by owned boxes'),
     noBoxes: t('Mark which boxes you own on the account page first'),
@@ -411,8 +412,6 @@ function applyExclude() {
 // pills below let you fine-tune on top after a reset. All of this lives in the
 // shared pace-filter controller; these are just the toolbar's onclick targets.
 
-function selectPace(color) { pace.selectPace(color); }
-function setPaceMode(plus) { pace.setPaceMode(plus); }
 function toggleMine()      { pace.toggleMine(); }
 
 // ── PLAYERS LEGEND LAYOUT ─────────────────────────────────────────────────────

@@ -93,8 +93,7 @@ async function renderRosterPage(scrollBox) {
 
 // 📦 by box, 🚦 by pace, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
 function _rosterViewSegHTML() {
-  const btn = (v, icon, name) => `<button class="seg-btn menu-order-btn ${csRosterView === v ? 'on' : ''}" type="button" data-view="${v}" onclick="csSetRosterView('${v}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`;
-  return `<div class="seg seg-sm cs-roster-seg">${btn('box', '📦', 'Box')}${btn('pace', '🚦', 'Pace')}</div>`;
+  return segHTML(menuOrderOpts(), csRosterView, v => `csSetRosterView('${v}')`, { sm: true, cls: 'cs-roster-seg' });
 }
 
 // Flip the grouping without reloading: re-render only the groups + seg state.
@@ -104,7 +103,7 @@ function csSetRosterView(v) {
   const groups = document.getElementById('csGroups');
   if (groups) groups.innerHTML = _rosterGroupsHTML(csAllChars);
   document.querySelectorAll('.cs-roster-seg .seg-btn')
-    .forEach(b => b.classList.toggle('on', b.dataset.view === v));
+    .forEach(b => { b.classList.toggle('on', b.dataset.id === v); b.setAttribute('aria-pressed', b.dataset.id === v); });
 }
 
 function _rosterGroupsHTML(chars) {
@@ -420,8 +419,8 @@ function _matchupsSectionHTML() {
     <div class="pf-games-header">
       <span class="pf-games-title">${t('Matchups')}${size === 'all' ? '' : ` | ${size}P`}</span>
     </div>
-    <div class="controls mode-switch"><div class="seg stat-mode-seg cs-mu-sort">${[['score', 'Score'], ['w', 'Wins'], ['n', 'Games']].map(([k, l]) =>
-      `<button class="seg-btn${csMuSort === k ? ' on' : ''}" type="button" onclick="csSetMuSort('${k}')">${t(l)}</button>`).join('')}</div></div>`;
+    <div class="controls mode-switch">${segHTML([['score', 'Score'], ['w', 'Wins'], ['n', 'Games']].map(([id, l]) => ({ id, label: t(l) })),
+      csMuSort, k => `csSetMuSort('${k}')`, { cls: 'stat-mode-seg cs-mu-sort' })}</div>`;
   if (!csGames) return head + `<p class="results-hint">${t('Loading…')}</p>`;
   const m = matchupsOf(pairRecords(gamesIn(csGames, {}, size)), name, csAllChars);
   return head + `

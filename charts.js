@@ -594,9 +594,8 @@ function _modesHTML(c) {
   // A mode's short label where the language has one ('% Wins:short': "% Vitt."),
   // so two switches fit side by side on a phone.
   const label = l => { const s = t(l + ':short'); return s.endsWith(':short') ? t(l) : s; };
-  const seg = (opts, on, fn) => `<div class="seg">${opts.map(m =>
-    `<button class="seg-btn${m.id === on ? ' on' : ''}" type="button" onclick="${fn}('${m.id}')">${_esc(label(m.label))}</button>`).join('')}</div>`;
-  return `<div class="controls mode-switch chart-switches">${c.modes ? seg(_modesOf(c), _modeOf(c), 'setChartMode') : ''}${c.groups ? seg(c.groups, _groupOf(c), 'setChartGroup').replace('class="seg"', 'class="seg chart-group-seg"') : ''}</div>`;
+  const seg = (opts, on, fn, cls = '') => segHTML(opts.map(m => ({ id: m.id, label: _esc(label(m.label)) })), on, id => `${fn}('${id}')`, { cls });
+  return `<div class="controls mode-switch chart-switches">${c.modes ? seg(_modesOf(c), _modeOf(c), 'setChartMode') : ''}${c.groups ? seg(c.groups, _groupOf(c), 'setChartGroup', 'chart-group-seg') : ''}</div>`;
 }
 
 function setChartMode(mode) {

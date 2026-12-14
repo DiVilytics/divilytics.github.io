@@ -88,18 +88,7 @@
         <button class="btn btn-ghost btn-sm owned-toggle gl-only" id="glMineBtn" type="button" onclick="glToggleMine()" data-i18n>My boxes</button>
         <button class="btn btn-ghost btn-sm" id="glResetBtn" type="button" onclick="glResetFilter()" disabled data-i18n>Reset</button>
       </div>
-      <div class="filter-bulk-row gl-only">
-        <div class="seg seg-sm pace-mode" id="glPaceMode">
-          <button class="seg-btn on" type="button" onclick="glSetPaceMode(false)" title="Select only the chosen color" data-i18n data-i18n-attr="title">Pace</button>
-          <button class="seg-btn"    type="button" onclick="glSetPaceMode(true)"  title="Also select the neighboring colors" data-i18n data-i18n-attr="title">Pace+</button>
-        </div>
-        <div class="pace-colors" id="glPaceColors">
-          <button class="pace-color green"  data-pace="green"  onclick="glSelectPace('green')"  type="button" title="Only green villains" data-i18n-attr="title"></button>
-          <button class="pace-color yellow" data-pace="yellow" onclick="glSelectPace('yellow')" type="button" title="Only yellow villains" data-i18n-attr="title"></button>
-          <button class="pace-color orange" data-pace="orange" onclick="glSelectPace('orange')" type="button" title="Only orange villains" data-i18n-attr="title"></button>
-          <button class="pace-color red"    data-pace="red"    onclick="glSelectPace('red')"    type="button" title="Only red villains" data-i18n-attr="title"></button>
-        </div>
-      </div>
+      <div class="filter-bulk-row gl-only" id="glPaceRow"></div>
       <div id="charGrid"></div>
     </div>
     <!-- Sources and Rules (beta, source-rules-filter.js): folded like Villains. -->

@@ -36,8 +36,7 @@ function setNtMode(mode) {
   ntLoad();
 }
 function _ntSwitchHTML() {
-  const b = (id, label) => `<button class="seg-btn${ntMode === id ? ' on' : ''}" type="button" onclick="setNtMode('${id}')">${t(label)}</button>`;
-  return `<div class="seg">${b('received', 'Received')}${b('sent', 'Sent')}</div>`;
+  return segHTML([['received', 'Received'], ['sent', 'Sent']].map(([id, l]) => ({ id, label: t(l) })), ntMode, id => `setNtMode('${id}')`);
 }
 let ntInvites = [];   // [{ id, created_at, inviter, name, pid, games: [g, newest first], seats: { gameId: [seat] } }]
 let ntTours = [];     // tournament invitations: [{ id, created_at, who, name, tour: { id, name } }], on top

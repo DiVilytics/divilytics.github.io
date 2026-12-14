@@ -247,9 +247,10 @@ function statGamesWidth(rows, mode) {
 // switch of five tabs, as on the Leaderboard); without one, the full label.
 const _statShortLabel = key => { const s = t(key + ':short'); return s.endsWith(':short') ? t(key) : s; };
 function statModeSegHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {
-  const btn = (m, key) =>
-    `<button class="seg-btn ${mode === m ? 'on' : ''}" type="button" onclick="${fn}('${m}')"><span class="stat-lbl-full">${t(key)}</span><span class="stat-lbl-short">${_statShortLabel(key)}</span></button>`;
-  return `<div class="controls mode-switch${xp + chance + matchups >= 2 ? ' seg-short' : ''}"><div class="seg stat-mode-seg">${xp ? btn('xp', 'XP') : ''}${matchups ? btn('matchups', 'Matchups') : ''}${chance ? btn('chance', 'Δ Wins') : ''}${btn('pct', '% Wins')}${btn('count', '# Wins')}${btn('games', '# Games')}</div></div>`;
+  const opt = (id, key) => ({ id, label: `<span class="stat-lbl-full">${t(key)}</span><span class="stat-lbl-short">${_statShortLabel(key)}</span>` });
+  const opts = [xp && opt('xp', 'XP'), matchups && opt('matchups', 'Matchups'), chance && opt('chance', 'Δ Wins'),
+    opt('pct', '% Wins'), opt('count', '# Wins'), opt('games', '# Games')].filter(Boolean);
+  return `<div class="controls mode-switch${xp + chance + matchups >= 2 ? ' seg-short' : ''}">${segHTML(opts, mode, m => `${fn}('${m}')`, { cls: 'stat-mode-seg' })}</div>`;
 }
 
 // The line under the switch for % Wins, # Wins and # Games (Δ Wins, Matchups and

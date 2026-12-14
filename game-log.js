@@ -43,6 +43,7 @@ const pace = createPaceFilter({
   paceColorsId: 'glPaceColors',
   paceModeId:   'glPaceMode',
   mineBtnId:    'glMineBtn',
+  paceRow:      { id: 'glPaceRow', call: 'pace', draw: false },
   mineTitles: {
     signIn:  t('Sign in to use your boxes'),
     noBoxes: t('Mark which boxes you own on the account page first'),
@@ -336,8 +337,6 @@ function _syncCharModeUI() {
 // State + DOM sync live in the shared pace-filter controller; these are just the
 // filter toolbar's onclick targets.
 
-function glSelectPace(color) { pace.selectPace(color); }
-function glSetPaceMode(plus) { pace.setPaceMode(plus); }
 function glToggleMine()      { pace.toggleMine(); }
 function glExcludeAll()      { pace.excludeAll(); }
 function glIncludeAll()      { pace.includeAll(); }

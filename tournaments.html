@@ -234,18 +234,7 @@
           <button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenCopies()" data-i18n>Copies</button>
           <span class="tn-copies-sum" id="tnCopiesSum"></span>
         </div>
-        <div class="filter-bulk-row">
-          <div class="seg seg-sm pace-mode" id="tnPaceMode">
-            <button class="seg-btn on" type="button" onclick="tnPool.setPaceMode(false)" title="Draw only the selected color" data-i18n data-i18n-attr="title">Pace</button>
-            <button class="seg-btn"    type="button" onclick="tnPool.setPaceMode(true)"  title="Also include the neighboring colors" data-i18n data-i18n-attr="title">Pace+</button>
-          </div>
-          <div class="pace-colors" id="tnPaceColors">
-            <button class="pace-color green"  data-pace="green"  onclick="tnPool.selectPace('green')"  type="button" title="Draw only green villains" data-i18n-attr="title"></button>
-            <button class="pace-color yellow" data-pace="yellow" onclick="tnPool.selectPace('yellow')" type="button" title="Draw only yellow villains" data-i18n-attr="title"></button>
-            <button class="pace-color orange" data-pace="orange" onclick="tnPool.selectPace('orange')" type="button" title="Draw only orange villains" data-i18n-attr="title"></button>
-            <button class="pace-color red"    data-pace="red"    onclick="tnPool.selectPace('red')"    type="button" title="Draw only red villains" data-i18n-attr="title"></button>
-          </div>
-        </div>
+        <div class="filter-bulk-row" id="tnPaceRow"></div>
         <div id="tnPoolGrid"></div>
       </div>
       <p class="modal-hint tn-rule-hint" data-i18n>Every stage, each player gets a villain from the pool, never two of the same at a table.</p>

@@ -205,10 +205,7 @@ function _renderDvSwitch() {
   setVisible('pfDvSwitch', pfDvLinked);
   if (!pfDvLinked) return;
   box.innerHTML = `
-    <div class="seg seg-sm">
-      <button class="seg-btn${pfDvMode ? '' : ' on'}" type="button" onclick="pfSetDv(false)">${t('All games')}</button>
-      <button class="seg-btn${pfDvMode ? ' on' : ''}" type="button" onclick="pfSetDv(true)">Digital Villainous</button>
-    </div>
+    ${segHTML([{ id: false, label: t('All games') }, { id: true, label: 'Digital Villainous' }], pfDvMode, v => `pfSetDv(${v})`, { sm: true })}
     <p class="results-hint pf-dv-hint">${pfDvMode
       ? t('Your Digital Villainous matches only, against the AI too. Only you see this.')
       : t("Matches against the AI don't count here: you find them in Digital Villainous.")}</p>`;

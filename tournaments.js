@@ -1431,9 +1431,9 @@ let tnView = null;   // 'players' | 'tables' | 'standings' (null: the default fo
 // and Standings. It opens on Tables while running, on Standings once finished.
 function _tnViewSegHTML() {
   if (!tnView) tnView = tnTour.finished_at ? 'standings' : 'tables';
-  const btn = (v, label) => `<button class="seg-btn${tnView === v ? ' on' : ''}" type="button" onclick="tnSetView('${v}')">${label}</button>`;
   const last = tournamentIsKnockout(tnTour) ? t('Bracket') : t('Standings');
-  return `<div class="controls mb-1"><div class="seg tn-view-seg">${btn('players', t('Players')) + btn('tables', t('Tables')) + btn('standings', last)}</div></div>`;
+  return `<div class="controls mb-1">${segHTML([{ id: 'players', label: t('Players') }, { id: 'tables', label: t('Tables') }, { id: 'standings', label: last }],
+    tnView, v => `tnSetView('${v}')`, { cls: 'tn-view-seg' })}</div>`;
 }
 
 function tnSetView(v) {

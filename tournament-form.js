@@ -107,6 +107,7 @@ async function _tnInitPool() {
       paceColorsId: 'tnPaceColors',
       paceModeId:   'tnPaceMode',
       mineBtnId:    'tnMineBtn',
+      paceRow:      { id: 'tnPaceRow', call: 'tnPool', draw: true },
       mineTitles: {
         signIn:  t('Sign in to filter by owned boxes'),
         noBoxes: t('Mark which boxes you own on the account page first'),
@@ -257,8 +258,7 @@ function _tnRenderRules() {
   ]) {
     const seg = document.getElementById(segId);
     const off = seg.classList.contains('disabled');
-    seg.innerHTML = Object.entries(rules).map(([id, r]) =>
-      `<button class="seg-btn${id === tnRule[kind] ? ' on' : ''}" type="button" onclick="tnPickRule('${kind}', '${id}')"${off ? ' disabled' : ''}>${t(r.name)}</button>`).join('');
+    seg.innerHTML = segButtonsHTML(Object.entries(rules).map(([id, r]) => ({ id, label: t(r.name), disabled: off })), tnRule[kind], id => `tnPickRule('${kind}', '${id}')`);
     document.getElementById(hintId).textContent = t(rules[tnRule[kind]]?.hint || '');
   }
   _tnRenderCustom();
