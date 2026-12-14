@@ -590,13 +590,13 @@ const _groupOf = c => _pick(c.groups, _groups[c.id]);
 // The switches, on one row. A chart without one keeps its place, empty, so
 // every chart starts at the same height.
 function _modesHTML(c) {
-  if (!c.modes && !c.groups) return `<div class="controls mb-1 chart-modes-none" aria-hidden="true"><div class="seg"><button class="seg-btn" type="button" tabindex="-1">&nbsp;</button></div></div>`;
+  if (!c.modes && !c.groups) return `<div class="controls mode-switch chart-modes-none" aria-hidden="true"><div class="seg"><button class="seg-btn" type="button" tabindex="-1">&nbsp;</button></div></div>`;
   // A mode's short label where the language has one ('% Wins:short': "% Vitt."),
   // so two switches fit side by side on a phone.
   const label = l => { const s = t(l + ':short'); return s.endsWith(':short') ? t(l) : s; };
   const seg = (opts, on, fn) => `<div class="seg">${opts.map(m =>
     `<button class="seg-btn${m.id === on ? ' on' : ''}" type="button" onclick="${fn}('${m.id}')">${_esc(label(m.label))}</button>`).join('')}</div>`;
-  return `<div class="controls mb-1 chart-switches">${c.modes ? seg(_modesOf(c), _modeOf(c), 'setChartMode') : ''}${c.groups ? seg(c.groups, _groupOf(c), 'setChartGroup').replace('class="seg"', 'class="seg chart-group-seg"') : ''}</div>`;
+  return `<div class="controls mode-switch chart-switches">${c.modes ? seg(_modesOf(c), _modeOf(c), 'setChartMode') : ''}${c.groups ? seg(c.groups, _groupOf(c), 'setChartGroup').replace('class="seg"', 'class="seg chart-group-seg"') : ''}</div>`;
 }
 
 function setChartMode(mode) {

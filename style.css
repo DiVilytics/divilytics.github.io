@@ -1069,8 +1069,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .vs-abbr { display: block; font-size: 9px; line-height: 1.1; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; }
 /* Two switches on one row (Matchups on the beta), their padding shrinking
    with the screen so both fit a phone. */
-.controls.chart-switches { flex-direction: row; gap: 4px; flex-wrap: nowrap; }
-.chart-switches .chart-group-seg { margin-left: auto; }
+.controls.chart-switches { flex-direction: row; gap: var(--sp-group); flex-wrap: nowrap; }
+.chart-switches .seg { flex: 1 1 auto; }
+.chart-switches .seg-btn { flex: 1 1 auto; }
 .chart-switches .seg-btn { padding: 0 clamp(3px, 2.6vw - 5px, 14px); }
 .chart-note { color: var(--muted); font-size: calc(13px * var(--ts)); text-align: center; padding: 0 16px; }
 .chart-note code { background: var(--s3); padding: 1px 6px; border-radius: 4px; font-size: calc(12px * var(--ts)); }
@@ -1630,6 +1631,11 @@ select:disabled {
 /* Every option equally wide (the widest one's width), so a short one (XP)
    isn't a sliver. */
 .stat-mode-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+/* A switch over its explanation (Leaderboard, a villain, a player, Charts):
+   the page's whole width, its options sharing it, and close to the text it
+   explains (a group: 8). */
+.mode-switch { margin-bottom: var(--sp-group); }
+.mode-switch .stat-mode-seg { display: grid; width: 100%; }
 
 .summary {
   display: grid;
@@ -2979,8 +2985,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    villain page), solo game cards, the FAQ's solo section and its entries. */
 .pill-solo, .pill-solo.on { border-style: dashed; }
 /* A villain page: the ranking switch, and the All / Solo menu flush right. */
-.cs-mode-row { display: flex; align-items: flex-start; gap: 4px; }
-.cs-mode-row > .controls { flex-shrink: 0; }
+.cs-mode-row { display: flex; align-items: flex-start; gap: var(--sp-group); }
+.cs-mode-row > .controls { flex: 1 0 0; }   /* the switch takes the room the menu leaves */
 .cs-mode-row > .cs-solo-menu { margin-left: auto; flex: 0 1 auto; min-width: 0; position: relative; display: inline-flex; align-items: center; }
 .cs-solo-menu .players-count-select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 /* Still too tight (a phone narrower than an iPhone SE): the menu goes on its
