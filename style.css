@@ -33,6 +33,12 @@
    quarter, and the layout stays the same. Chart labels drawn inside SVGs keep
    their size (they're laid out in the chart's own units). */
 :root { --ts: 1.125; }
+/* The three sizes (CODEBASE_MAP "Sizes"): every boxed control (fields, menus,
+   toggles, filters, segmented switches, buttons) --h-ctl; pills and small
+   inline buttons (.pill, .btn-sm, .seg-sm) --h-chip; a player's row (New
+   Game, a game's page, the Game Log's cards, a tournament) --h-row. Only the
+   live game's buttons (.live-btn, 48px) are bigger: tapped mid-game. */
+:root { --h-ctl: 36px; --h-chip: 26px; --h-row: 46px; }
 :root[data-text="small"] { --ts: 1; }
 :root[data-text="large"] { --ts: 1.25; }
 
@@ -40,10 +46,11 @@
    (negatives too), never rem: 1 (hairline), 2, 4, 6, 8, 10, 12, 14, 16, 20,
    24, 28, 32, 40, 48, 64, 80. em is kept only where spacing should follow the
    text size.
-   Control heights: 25 (small: .btn-sm, pills, .seg-sm switches), 30 (compact:
-   nav items, switches, toggles, compact selects), 38 (standard: .btn, fields,
-   selects), 48 (large: sign-in, live controls). Switches are a 2px frame
-   around 24px buttons.
+   Control heights (since 2026-12-14, the variables below): 36 --h-ctl
+   (every boxed control: .btn, fields, selects, toggles, filters, switches),
+   26 --h-chip (.btn-sm, pills, .seg-sm switches), 46 --h-row (a player's
+   row), 48 (the live game's buttons only). A switch is a 2px frame and a
+   1px border around its buttons. Buttons inside a row (🎲 👤 👑) stay 30.
    Font sizes (before the --ts multiplier): 10 (uppercase micro labels), 11,
    12, 13, 14 (buttons, fields), 15 (body), 16, 18, 20, 22; display 32, 40,
    52. Chart SVG text keeps its own sizes (chart units, not screen px).
@@ -626,7 +633,7 @@ input[type="datetime-local"]:disabled::-webkit-datetime-edit,
 input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visibility: hidden; }
 .date-field-row input, .date-field-row .date-mode-seg { flex: 0 0 calc((100% - 10px) / 2); min-width: 0; box-sizing: border-box; }
 .date-mode-seg .seg-btn { flex: 1 1 auto; min-width: 0; height: auto; padding: 0 3px; justify-content: center; white-space: normal; line-height: 1.1; text-align: center; }
-.btn.btn-lineup { height: auto; min-height: 30px; border-radius: var(--rs); padding: 2px 8px; font-size: calc(12px * var(--ts)); line-height: 1.15;
+.btn.btn-lineup { height: auto; min-height: var(--h-ctl); border-radius: var(--rs); padding: 2px 8px; font-size: calc(12px * var(--ts)); line-height: 1.15;
   flex: 1 1 0; min-width: 0; white-space: nowrap; justify-content: center; text-align: center;
   background: var(--s3); border: 1px solid var(--border); color: var(--muted); }
 /* New Game: the player count sits on the Draw pool row, at its right end,
@@ -634,7 +641,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .count-select-wrap.draw-mode-count { margin-left: auto; position: relative; display: inline-flex; align-items: center; width: calc((100% - 10px) / 2); }
 .count-select-wrap.draw-mode-count .players-count-select { width: 100%; }
 /* The same ▼ as the Draw pool box, instead of the select's line chevron. */
-.count-select-wrap .players-count-select { height: 30px; min-height: 30px; max-height: 30px; background-image: none; padding-right: 24px; }
+.count-select-wrap .players-count-select { height: var(--h-ctl); min-height: var(--h-ctl); max-height: var(--h-ctl); background-image: none; padding-right: 24px; }
 .count-select-wrap .chevron { position: absolute; right: 10px; pointer-events: none; }
 .count-select-wrap select:open + .chevron { transform: rotate(180deg); }
 
@@ -644,9 +651,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   align-items: center;
   gap: 6px;
   font-family: inherit;
-  font-size: calc(14px * var(--ts));
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
-  height: 38px;
+  height: var(--h-ctl);
   padding: 0 14px;
   border-radius: var(--rs);
   border: none;
@@ -664,12 +671,19 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 .btn-save { background: #f59e0b; color: #271a02; border: 1px solid #f59e0b; }
 
-.btn-sm { font-size: calc(12px * var(--ts)); height: 25px; padding: 0 10px; border-radius: var(--rs); }
+.btn-sm { font-size: calc(12px * var(--ts)); height: var(--h-chip); padding: 0 10px; border-radius: var(--rs); }
 
 /* ── FILTER BAR ───────────────────────────────────────────────────── */
 .filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
 /* Sources and Rules (beta, source-rules-filter.js): the Game Log's and the Charts'. */
-.srf { display: flex; flex-direction: column; gap: 8px; }
+/* Their toggles side by side on one row, the open one's panel under it, the
+   whole width: Sources | Rules (Charts), and in the Game Log Villains | Sources
+   | Rules (.filter-row, the .srf's toggles joining its grid). */
+.srf, .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filter-row .srf { display: contents; }
+.srf .filter-char-toggle, .filter-row .filter-char-toggle { grid-row: 1; min-width: 0; padding: 0 10px; }
+.srf .filter-char-panel, .filter-row .filter-char-panel { grid-column: 1 / -1; }
 /* Villain menus by box or pace (ui.js menuOrderSegHTML): New Game, Edit draw. */
 .menu-order { display: inline-flex; align-items: center; gap: 6px; }
 .section-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -707,7 +721,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   font-family: inherit;
   font-size: calc(12px * var(--ts));
   font-weight: 600;
-  height: 25px;
+  height: var(--h-chip);
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -724,7 +738,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  height: 30px;
+  height: var(--h-ctl);
   background: var(--s1);
   border: 1px solid var(--border);
   border-radius: var(--rs);
@@ -834,10 +848,10 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   display: block;
   width: 100%;
   margin-top: 12px;
-  height: 38px;
+  height: var(--h-ctl);
   padding: 0 10px;
   font-family: inherit;
-  font-size: calc(14px * var(--ts));
+  font-size: calc(13px * var(--ts));
   font-weight: 600;
   color: var(--muted);
   background: var(--s1);
@@ -1140,7 +1154,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
    a game never takes more than 3 rows. Rows are a bit slimmer than chips (same 32px portraits). */
 .card-players.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 @media (min-width: 520px) { .card-players.rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card-players.rows .chip { display: flex; min-width: 0; min-height: 42px; padding: 4px 10px; box-sizing: border-box; }
+.card-players.rows .chip { display: flex; min-width: 0; min-height: var(--h-row); padding: 4px 10px; box-sizing: border-box; }
 .card-players.rows .chip-body { line-height: 1.35; }
 .card-players.rows .chip-body { flex: 1; }
 .card-players.rows .chip-char,
@@ -1349,16 +1363,16 @@ input[type="number"],
 input[type="text"],
 select {
   width: 100%;
-  height: 38px;
-  min-height: 38px;
-  max-height: 38px;
+  height: var(--h-ctl);
+  min-height: var(--h-ctl);
+  max-height: var(--h-ctl);
   box-sizing: border-box;
   background: var(--s2);
   border: 1px solid var(--border);
   border-radius: var(--rs);
   color: var(--text);
   font-family: inherit;
-  font-size: calc(14px * var(--ts));
+  font-size: calc(13px * var(--ts));
   line-height: 1.3;
   padding: 0 12px;
   outline: none;
@@ -1429,11 +1443,11 @@ select optgroup { background: #1a1a1a; color: var(--muted); font-style: normal; 
 
 .players-count-select {
   width: auto;
-  height: 30px;
-  min-height: 30px;
-  max-height: 30px;
+  height: var(--h-ctl);
+  min-height: var(--h-ctl);
+  max-height: var(--h-ctl);
   padding: 0 24px 0 10px;
-  font-size: calc(11px * var(--ts));
+  font-size: calc(13px * var(--ts));
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1494,8 +1508,8 @@ select optgroup { background: #1a1a1a; color: var(--muted); font-style: normal; 
 
 .pf-btn {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: var(--h-ctl);
+  height: var(--h-ctl);
   border-radius: var(--rs);
   cursor: pointer;
   display: flex;
@@ -1534,7 +1548,7 @@ select:disabled {
   font-family: inherit;
   font-size: calc(13px * var(--ts));
   font-weight: 500;
-  height: 38px;
+  height: var(--h-ctl);
   padding: 0 10px;
   cursor: pointer;
   margin-top: 0;
@@ -1577,7 +1591,7 @@ select:disabled {
   font-family: inherit;
   font-size: calc(12px * var(--ts));
   font-weight: 600;
-  height: 24px;
+  height: calc(var(--h-ctl) - 6px);   /* in .seg's 2px padding and 1px border */
   padding: 0 14px;
   border-radius: 4px;
   border: none;
@@ -2229,7 +2243,7 @@ select:disabled {
   padding: 0 10px;
   font-size: calc(12px * var(--ts));
   font-weight: 600;
-  height: 30px;
+  height: var(--h-ctl);
   flex-shrink: 0;
   gap: 6px;
 }
@@ -2258,7 +2272,7 @@ select:disabled {
 /* Small switch (.seg.seg-sm): as tall as the small buttons (.btn-sm) it sits
    next to, e.g. Pace / Pace+ and Among / With these beside Done, Photos / Build
    beside Default / Random / Apply. */
-.seg.seg-sm { padding: 2px; gap: 2px; height: 25px; box-sizing: border-box; align-items: stretch; }
+.seg.seg-sm { padding: 2px; gap: 2px; height: var(--h-chip); box-sizing: border-box; align-items: stretch; }
 .seg-sm .seg-btn { height: auto; padding: 0 8px; font-size: calc(11px * var(--ts)); display: inline-flex; align-items: center; border-radius: 4px; }
 .owned-toggle.on { color: var(--accent); background: var(--accent-d); border-color: var(--accent); }
 
@@ -2270,7 +2284,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 #tnFormRows .order-slot:focus-within { border-color: var(--accent); }
 /* The tournament's players: New tournament's rows, with who claimed them. */
 .tn-player-rows { margin-bottom: 20px; }
-.tn-player-row { min-height: calc(38px * var(--ts)); padding: 3px 10px; box-sizing: border-box; }
+.tn-player-row { min-height: var(--h-row); padding: 3px 10px; box-sizing: border-box; }
 .tn-player-row .order-slot-portrait { width: 26px; height: 26px; }
 .tn-player-row.mine { border-color: var(--accent); }
 .tn-player-row .order-slot-info { flex-direction: column; align-items: stretch; gap: 0; }
@@ -2291,7 +2305,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-copy-box { margin: 6px 0 0; }
 /* + Add player under a running tournament's players (a late player). */
 .tn-late-btn { margin-top: 8px; }
-#tnFormRows .order-slot { height: 38px; padding: 0 10px; box-sizing: border-box; }
+#tnFormRows .order-slot { height: var(--h-row); padding: 0 10px; box-sizing: border-box; }
 #tnFormRows .order-slot-portrait { width: 26px; height: 26px; }
 #tnFormRows input.order-slot-input[type="text"] { height: 30px; min-height: 0; }
 .order-slot-input::placeholder { color: var(--dim); font-weight: 400; font-style: italic; }
@@ -2309,6 +2323,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 4px 10px;
+  min-height: var(--h-row);
+  box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .order-slot.spinning {
@@ -2418,7 +2434,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .ng-count { margin-left: auto; display: flex; align-items: center; gap: 6px; width: calc((100% - 10px) / 2); }
 .ng-count .count-select-wrap.draw-mode-count { margin-left: 0; width: auto; flex: 1; min-width: 0; }
 .ng-count-btn[hidden] { display: none; }
-.ng-count-btn { width: 30px; height: 30px; flex-shrink: 0; border-radius: var(--rs); padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.ng-count-btn { width: var(--h-ctl); height: var(--h-ctl); flex-shrink: 0; border-radius: var(--rs); padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .ng-count-btn svg { width: calc(12px * var(--ts)); height: calc(12px * var(--ts)); }   /* drawn: a font's − and + sit low */
 /* A row swiped left (attachRowSwipe): red once letting go removes it. */
 .swipe-armed { border-color: var(--red) !important; background: rgba(224, 84, 84, 0.3) !important; }
@@ -2442,7 +2458,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
    when one doesn't fit (_balanceButtonLines, new-game.js). */
 .new-game-footer .btn { min-width: 0; white-space: nowrap; text-align: center; line-height: 1.2; }
 /* Two lines (Large text) are taller than a button: the buttons grow together. */
-.new-game-footer .btn { height: auto; min-height: 38px; padding-top: 2px; padding-bottom: 2px; }
+.new-game-footer .btn { height: auto; min-height: var(--h-ctl); padding-top: 2px; padding-bottom: 2px; }
 
 /* "Tap to continue": a running game shown on page load can't start the
    lock-screen controls without a tap, so the whole screen asks for one. No
@@ -2508,7 +2524,9 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  min-height: var(--h-ctl);
+  box-sizing: border-box;
+  padding: 0 12px;
   background: var(--s1);
   border: 1px solid var(--border);
   border-radius: var(--rs);
@@ -2635,7 +2653,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 4px 14px;
-  min-height: 42px;
+  min-height: var(--h-row);
   box-sizing: border-box;
 }
 /* .claim-row.winner shares .chip.winner (winner highlight, above). */
@@ -2899,7 +2917,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .period-controls { gap: 8px; }
 .period-pill-wrap { position: relative; display: inline-flex; align-items: center; }
 .period-pill {
-  width: auto; height: 25px; min-height: 25px; max-height: 25px;
+  width: auto; height: var(--h-chip); min-height: var(--h-chip); max-height: var(--h-chip);
   padding: 0 24px 0 12px; border-radius: 999px;
   border-color: var(--border); background: transparent; color: var(--muted);
   font-size: calc(12px * var(--ts)); font-weight: 600;
@@ -3080,10 +3098,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   flex-shrink: 1;
   min-width: 0;   /* gives way to a long page title on narrow phones */
 }
-.cs-search input { font-size: calc(13px * var(--ts)); padding: 0 10px; height: 30px; min-height: 30px; max-height: 30px; }
-/* Top-aligned headers: center the 30px box on the title's first line, which
-   is 30px at Small text and grows with --ts (34px at Large). */
-.page-header .cs-search { margin-top: calc((30px * var(--ts) - 30px) / 2); }
+.cs-search input { font-size: calc(13px * var(--ts)); padding: 0 10px; height: var(--h-ctl); min-height: var(--h-ctl); max-height: var(--h-ctl); }
+/* Top-aligned headers: center the box on the title's first line, which is
+   30px at Small text and grows with --ts (34px at Large). */
+.page-header .cs-search { margin-top: calc((30px * var(--ts) - var(--h-ctl)) / 2); }
 /* Disabled only until its data loads: same look as the live box, no flash. */
 .cs-search input:disabled { opacity: 1; cursor: default; }
 
@@ -3660,7 +3678,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
      lines inside its button, like the lineup buttons, instead of pushing Done
      (or Reset) to a line of its own. The row's buttons share one height. */
   .filter-actions { flex-wrap: nowrap; align-items: stretch; }
-  .filter-actions .btn { height: auto; min-height: 25px; padding: 1px 6px; font-size: calc(11px * var(--ts)); line-height: 1.18; white-space: normal; text-align: center; justify-content: center; flex: 0 1 auto; min-width: min-content; }   /* 25px, or 30px on two lines */
+  .filter-actions .btn { height: auto; min-height: var(--h-chip); padding: 1px 6px; font-size: calc(11px * var(--ts)); line-height: 1.18; white-space: normal; text-align: center; justify-content: center; flex: 0 1 auto; min-width: min-content; }   /* 25px, or 30px on two lines */
   .filter-actions { gap: 4px; }   /* five actions (Include all and Exclude all both) on one line */
   .home-steps    { grid-template-columns: 1fr; }
   /* New Game rows: a smaller portrait leaves the villain name more room. */
@@ -3807,9 +3825,17 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* New Game's rules (beta): folded like the draw pool; their summary on the
    toggle; Competitive's choices in rows. */
-.ng-rules { margin-bottom: 14px; }
+/* New Game: Location | Rules on one row, the rules' summary and options
+   under both (#ngRules lays its children on .ng-where's grid); in Solo
+   (#ngRules hidden) Location takes the whole row. */
+.ng-where { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; margin-bottom: 14px; }
+.ng-where .ng-loc { grid-column: 1; grid-row: 1; min-width: 0; }
+.ng-where:has(#ngRules.hidden) .ng-loc { grid-column: 1 / -1; }
+.ng-rules { display: contents; }
+.ng-rules #rulesToggle { grid-column: 2; grid-row: 1; }
+.ng-rules #rulesSummary, .ng-rules #rulesBody { grid-column: 1 / -1; }
 /* As tall as the fields beside it (Location: 38px). */
-.ng-rules .exclude-toggle { height: 38px; padding: 0 12px; box-sizing: border-box; }
+.ng-rules .exclude-toggle { height: var(--h-ctl); padding: 0 12px; box-sizing: border-box; }
 .ng-rules .rules-summary { margin: 6px 0 0; }
 .rules-select { width: 100%; margin-bottom: 6px; }
 .rules-hint { margin: 4px 0 8px; }

@@ -791,6 +791,7 @@ window.I18N.it = {
     "Large": "Grande",
     "Copy link": "Copia link",
     "optional": "facoltativo",
+    "Location (optional)": "Luogo (facoltativo)",
     "Draw only the selected color": "Pesca solo il colore selezionato",
     "Also include the neighboring colors": "Includi anche i colori vicini",
     "Draw only green villains": "Pesca solo cattivi verdi",
