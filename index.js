@@ -98,8 +98,11 @@ function startHomeTour() {
   startTour([
     ..._HOME_SECTIONS.map(step),
     { el: '#navAuth', text: signedIn
-      ? t('Your <b>account</b>: your page, your boxes, the language and the theme.')
-      : t('<b>Sign in</b> to save your games and see your own stats. The language and the theme are here too.') },
+      ? t('Your <b>account</b>: your page and your boxes.')
+      : t('<b>Sign in</b> to save your games and see your own stats.') },
+    // Install: only where it can help (hidden otherwise, so the step is skipped:
+    // `optional` tells the smoke tests so).
+    { el: '#installBtn', optional: true, text: t('<b>Install</b> puts DiVilytics on your home screen, like an app.') },
     { el: '.home-tutorial-link', text: t('The <b>tutorial</b> goes step by step. ⓘ shows this tour again.') },
   ], { id: 'home' });
   if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }

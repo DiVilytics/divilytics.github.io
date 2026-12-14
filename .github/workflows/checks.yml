@@ -1,6 +1,10 @@
 # Checks at every push, apart from the deploy (a failure doesn't stop it, but
 # the run turns red and GitHub sends an email):
-#   - every text shown in Italian has its translation (tools/check-i18n.mjs).
+#   - every text shown in Italian has its translation (tools/check-i18n.mjs);
+#   - the data files and the text rules (tools/check-data.mjs);
+#   - the unit tests (tests/unit: the CSV upload, the chances to win);
+#   - the smoke tests (tests/smoke): every page opens without errors, in both
+#     languages, as the release and as the beta, and the tours show every step.
 name: Checks
 
 on:
@@ -13,9 +17,27 @@ permissions:
   contents: read
 
 jobs:
-  i18n:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Italian translations   # the runner's own Node, nothing to install
+      # The runner's own Node: nothing to install for these.
+      - name: Italian translations
         run: node tools/check-i18n.mjs
+      - name: Data
+        if: success() || failure()
+        run: node tools/check-data.mjs
+      - name: Unit tests
+        if: success() || failure()
+        run: node --test tests/unit/
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install
+        working-directory: tests
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Smoke tests
+        working-directory: tests
+        run: npm run smoke

@@ -3266,7 +3266,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* The home page's sections (index.html): every page of the menu, under the F.A.Q. */
 .home-faq-title.home-start-title { margin-top: 32px; }
 .home-start { display: flex; flex-direction: column; gap: 8px; }
-.home-start + .home-changelog-link { margin-top: 32px; }
 .home-tour-btn { align-self: center; margin-left: 2px; }
 
 .home-tutorial-link { background: var(--accent-d); border: 1px solid rgba(124, 106, 247, 0.28); }
@@ -3332,6 +3331,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */
 .home-faq-link { margin-top: 8px; }
+.home-faq-title + .home-changelog-link { margin-top: 0; }
 /* What's new entry, under the F.A.Q. one; its purple dot marks an update not
    seen yet (index.js). */
 .home-changelog-link { margin-top: 8px; }

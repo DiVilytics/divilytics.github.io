@@ -5,9 +5,9 @@
 //
 //   startTour(steps, { id, onEnd })
 //     steps: [{ el: selector, [selectors] (lit together) or () => element, text,
-//     prep?: () => void }],
+//     prep?: () => void, optional?: true }],
 //     prep runs before its step is shown (a step whose element is missing or
-//     hidden is skipped); onEnd runs once, however the tour stops (Done, ×
+//     hidden is skipped; `optional` says it may be, for the smoke tests); onEnd runs once, however the tour stops (Done, ×
 //     or Esc; a tap on the dimmed page does nothing).
 //
 // id names the tour (new-game, organizers, table-game): once started, it's

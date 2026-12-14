@@ -1,0 +1,13 @@
+{
+  "name": "divilytics-site-tests",
+  "private": true,
+  "type": "module",
+  "description": "The site's tests: unit (Node, nothing to install) and smoke (every page in a browser, Playwright).",
+  "scripts": {
+    "unit": "node --test unit/",
+    "smoke": "node --test smoke/"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
