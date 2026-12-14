@@ -124,7 +124,7 @@
 /* ── UTILITIES ────────────────────────────────────────────────────── */
 .hidden          { display: none !important; }
 .text-right      { text-align: right; }
-.mb-1            { margin-bottom: 16px; }
+.mb-1            { margin-bottom: var(--sp-block); }
 .mb-1-25         { margin-bottom: var(--sp-block); }
 .mt-1-5          { margin-top: var(--sp-section); }
 
@@ -132,7 +132,7 @@
 .modal-hint {
   font-size: calc(13px * var(--ts));
   color: var(--muted);
-  margin-bottom: 16px;
+  margin-bottom: var(--sp-block);
   line-height: 1.5;
 }
 .modal-hint strong { color: var(--text); }
@@ -335,7 +335,7 @@ nav {
 /* The account: your avatar and nickname, to the account page (Sign in for a
    guest), framed like the switches under it. */
 .settings-account {
-  display: flex; align-items: center; gap: 8px; width: 100%;
+  display: flex; align-items: center; gap: var(--sp-group); width: 100%;
   height: 30px; padding: 0 10px 0 3px;
   background: var(--s2); border: 1px solid var(--border); border-radius: var(--rs);
   font-family: inherit; font-size: calc(12px * var(--ts)); font-weight: 600;
@@ -524,7 +524,7 @@ button.live-mover:not(:disabled) { border-color: var(--accent); background: var(
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: var(--sp-block);
 }
 .live-btn {
   width: 48px;
@@ -609,7 +609,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: var(--sp-block);
 }
 
 .page-header h2 {
@@ -618,7 +618,7 @@ main {
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 /* The page's nav emoji before its title (⚔️ New Game, 🕒 Game Log…). */
 .page-ico { font-size: 0.9em; line-height: 1; letter-spacing: 0; }
@@ -687,18 +687,18 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* Their toggles side by side on one row, the open one's panel under it, the
    whole width: Sources | Rules (Charts), and in the Game Log Villains | Sources
    | Rules (.filter-row, the .srf's toggles joining its grid). */
-.srf, .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.srf, .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-group); }
 .filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filter-row .srf { display: contents; }
 .srf .filter-char-toggle, .filter-row .filter-char-toggle { grid-row: 1; min-width: 0; padding: 0 10px; }
 .srf .filter-char-panel, .filter-row .filter-char-panel { grid-column: 1 / -1; }
 /* Villain menus by box or pace (ui.js menuOrderSegHTML): New Game, Edit draw. */
 .menu-order { display: inline-flex; align-items: center; gap: 6px; }
-.section-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.section-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-group); }
 .section-label-row .menu-order { text-transform: none; letter-spacing: normal; font-weight: 400; }
 .menu-order-label { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .menu-order-btn { padding: 0 8px; }   /* 📦 | 🚦 */
-.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-group); flex-wrap: wrap; margin: 0 0 10px; }
 .tn-draw-tools-btns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-draw-tools-btns .btn { width: 100%; justify-content: center; }
 /* A phone: two buttons a row, half its width each. */
@@ -706,7 +706,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .tn-draw-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
 /* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */
-.tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-group); }
 .tn-box-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .tn-box-ico { flex-shrink: 0; }
 /* A phone: the name and its icon on the whole first line, the QR codes under it, on the right as on wider screens. */
@@ -721,7 +721,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* Their pills, as the villains'. */
 .src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .src-hint { margin: 0; }
-.src-tour { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.src-tour { margin-top: var(--sp-group); padding-top: 8px; border-top: 1px solid var(--border); }
 
 .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
 
@@ -760,7 +760,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   width: auto;
   align-self: flex-start;
 }
-.filter-char-toggle .toggle-right { display: flex; align-items: center; gap: 8px; }
+.filter-char-toggle .toggle-right { display: flex; align-items: center; gap: var(--sp-group); }
 /* Game Log: "Villains | among 12", the summary in purple while a filter is on. */
 .gl-char-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-char-summary { color: var(--accent); }
@@ -801,7 +801,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   align-items: center;
 }
 /* Game Log: the mode switch and Done share the panel's top line. */
-.filter-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.filter-top { display: flex; align-items: center; gap: var(--sp-group); margin-bottom: var(--sp-group); }
 .filter-apply-btn { margin-left: auto; }
 .gl-filter-hint { font-size: calc(11px * var(--ts)); color: var(--dim); margin: 0 0 8px; }
 .gl-filter-hint strong { color: var(--muted); font-weight: 700; }   /* the mode's key words */
@@ -814,17 +814,6 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .filter-char-panel.with-mode.with-capped .char-pill.excluded { opacity: 0.35; pointer-events: none; }
 /* …and a box name that can't pick its whole box (game-log.js). */
 .filter-char-panel .box-name:disabled { opacity: 0.35; cursor: default; }
-.txt-btn {
-  font-family: inherit;
-  font-size: calc(12px * var(--ts));
-  font-weight: 600;
-  color: var(--muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: color 0.12s;
-}
 .sep { color: var(--dim); font-size: calc(12px * var(--ts)); }
 
 
@@ -836,7 +825,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   margin-bottom: var(--sp-group);
 }
 .list-header .results-hint { margin-bottom: 0; }
-.list-header { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+.list-header { flex-wrap: wrap; row-gap: var(--sp-group); column-gap: var(--sp-group); }
 #glMyGamesBtn { margin-left: auto; }
 /* The picked player and location: a row of their own, under the count and the buttons. */
 #locationPillArea:not(:empty) { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -871,7 +860,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .btn-load-more:disabled { opacity: 0.5; cursor: default; }
 
 /* ── GAME CARDS ───────────────────────────────────────────────────── */
-.games-list { display: flex; flex-direction: column; gap: 8px; }
+.games-list { display: flex; flex-direction: column; gap: var(--sp-group); }
 
 .pf-games-header {
   display: flex;
@@ -948,10 +937,10 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* The card type written in its color (no dot); the count after it stays grey. */
 .cs-deck-type { color: var(--deck-c); }
 .cs-kw { color: var(--deck-c); font-weight: 600; }
-.cs-deck-title { display: flex; justify-content: space-between; gap: 8px; }
+.cs-deck-title { display: flex; justify-content: space-between; gap: var(--sp-group); }
 /* Each row is a button opening the card sheet. */
 .cs-deck-row {
-  display: flex; align-items: center; gap: 8px; width: 100%;
+  display: flex; align-items: center; gap: var(--sp-group); width: 100%;
   padding: 8px 14px; border: none; border-top: 1px solid var(--border);
   background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
@@ -966,7 +955,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .cs-deck-note { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 
 /* Card detail sheet. */
-.cs-card-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.cs-card-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--sp-group); margin-bottom: 14px; }
 .cs-card-stat { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--s2); border-radius: var(--r); }
 .cs-card-stat span { font-size: calc(11px * var(--ts)); color: var(--muted); }
 .cs-card-stat strong { font-size: calc(14px * var(--ts)); font-weight: 600; color: var(--text); }
@@ -1048,7 +1037,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .vs-grid tr.vs-box > * { border-top: 2px solid var(--muted); }
 .vs-grid td.ch-hit.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* A chart colored by box (Wins vs games): each box's color, a link to it. */
-.ch-legend { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-top: 8px; font-size: calc(9.5px * var(--ts)); }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-top: var(--sp-group); font-size: calc(9.5px * var(--ts)); }
 .ch-legend-item { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); text-decoration: none; }
 .ch-legend-item:hover { color: var(--text); }
 .ch-swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
@@ -1128,7 +1117,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 10px;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 
 .card-date { font-size: calc(13px * var(--ts)); font-weight: 600; }
@@ -1230,9 +1219,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
   padding: 64px 16px;
   color: var(--muted);
 }
-.empty-icon { font-size: calc(32px * var(--ts)); margin-bottom: 8px; opacity: 0.4; }
+.empty-icon { font-size: calc(32px * var(--ts)); margin-bottom: var(--sp-group); opacity: 0.4; }
 .empty h3 { font-size: calc(15px * var(--ts)); font-weight: 600; margin-bottom: 4px; color: var(--text); }
-.empty p { font-size: calc(13px * var(--ts)); margin-bottom: 16px; }
+.empty p { font-size: calc(13px * var(--ts)); margin-bottom: var(--sp-block); }
 .spinner { text-align: center; padding: 48px; color: var(--dim); font-size: calc(13px * var(--ts)); }
 
 /* ── BOTTOM SHEET ─────────────────────────────────────────────────── */
@@ -1322,7 +1311,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 .sheet-footer-row {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 .sheet-footer-row .btn { flex: 1; }
 
@@ -1925,7 +1914,7 @@ select:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--sp-block);
 }
 .builder-controls {
   width: 100%;
@@ -1964,7 +1953,7 @@ select:disabled {
 }
 .builder-num { color: var(--text); font-weight: 600; }
 /* Give the background row a little breathing room from the tight part rows. */
-.builder-row-bg { align-items: flex-start; margin-top: 8px; }
+.builder-row-bg { align-items: flex-start; margin-top: var(--sp-group); }
 .builder-swatches {
   display: grid;
   grid-template-columns: repeat(10, 24px);
@@ -2035,7 +2024,7 @@ select:disabled {
 .box-ach-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: 8px;
+  gap: var(--sp-group);
   padding: 2px 0 10px;
 }
 .box-ach { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
@@ -2177,13 +2166,13 @@ select:disabled {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-group);
 }
 .ach-track-tier {
   display: grid;
   grid-template-columns: 28px 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-group);
   padding: 4px 0;
   opacity: 0.5;
 }
@@ -2219,8 +2208,8 @@ select:disabled {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--sp-group);
+  margin-bottom: var(--sp-block);
 }
 .draw-mode-row .seg-btn { padding: 0 8px; }
 .pace-colors { display: flex; gap: 4px; flex-shrink: 0; }
@@ -2306,7 +2295,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-row-status { line-height: 1.1; font-size: calc(11px * var(--ts)); color: var(--muted); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* As tall as + Add player under them. */
 /* Copies, under the pool's actions (tournament form), and what the pool holds. */
-.tn-copies-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tn-copies-bar { display: flex; align-items: center; gap: var(--sp-group); margin-bottom: 10px; }
 .tn-copies-sum { font-size: calc(12px * var(--ts)); color: var(--muted); }
 /* Copies (tournament form): a villain's copies, − n + at the row's end. */
 .tn-copies-rows { display: grid; gap: 6px; }
@@ -2316,7 +2305,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-copy-row.none { opacity: 0.55; }   /* 0 copies: out of the draw pool */
 .tn-copy-box { margin: 6px 0 0; }
 /* + Add player under a running tournament's players (a late player). */
-.tn-late-btn { margin-top: 8px; }
+.tn-late-btn { margin-top: var(--sp-group); }
 #tnFormRows .order-slot { height: var(--h-row); padding: 0 10px; box-sizing: border-box; }
 #tnFormRows .order-slot-portrait { width: 26px; height: 26px; }
 #tnFormRows input.order-slot-input[type="text"] { height: 30px; min-height: 0; }
@@ -2461,8 +2450,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* New game page footer */
 .new-game-footer {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--sp-group);
+  margin-top: var(--sp-group);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .new-game-footer .btn { flex: 1; justify-content: center; font-size: calc(14px * var(--ts)); padding: 0 10px; }
@@ -2517,7 +2506,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   .kbd-help-col:last-child > .kbd-help-group { grid-column: 1; }
 }
 .kbd-help-group   { break-inside: avoid; padding-bottom: 20px; }
-.kbd-help-lbl     { margin-bottom: 8px; font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.kbd-help-lbl     { margin-bottom: var(--sp-group); font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .kbd-help-row     { display: flex; align-items: center; gap: 10px; padding: 2px 0; font-size: calc(14px * var(--ts)); color: var(--text); }
 .kbd-help-row.gap-after { margin-bottom: 10px; }
 .kbd-help kbd {
@@ -2555,7 +2544,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* The Draw pool box is half the row: on the narrowest phones with Large text
    its label is cut short rather than wrapping onto a second line. */
 .exclude-toggle-inline .exclude-toggle-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toggle-right { display: flex; align-items: center; gap: 8px; }
+.toggle-right { display: flex; align-items: center; gap: var(--sp-group); }
 
 .exclude-body {
   background: var(--s1);
@@ -2631,8 +2620,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .qr-url-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--sp-group);
+  margin-top: var(--sp-group);
 }
 .qr-url {
   flex: 1;
@@ -2686,9 +2675,9 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .claim-row.winner .claim-nick { color: rgba(240, 165, 0, 0.55); }
 [data-theme="light"] .claim-row.winner .claim-nick { color: var(--gold); }
 .claim-nick.unclaimed { font-style: italic; }
-.claim-share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 14px; }
+.claim-share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-group); margin: 4px 0 14px; }
 /* The creator's Delete game, last on the page. */
-.claim-delete-row { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+.claim-delete-row { display: flex; justify-content: center; gap: var(--sp-group); margin-top: 28px; }
 /* A tournament's bottom row (Delete, then Start or the next draw and End tournament): New Game's footer, after the page. */
 .tn-bottom-row { margin-top: 28px; }
 /* Edit lineup: New Game's rows (.order-slot), without dragging or drawing. */
@@ -2720,8 +2709,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   animation: livePulse 1.2s ease-in-out infinite;
 }
 .tn-card.running { border-color: var(--accent); }
-/* A tournament's buttons: the organizers' on one row, Share QR under them, larger. */
-.claim-share-row.tn-org-actions { margin-bottom: 8px; }
+/* Share QR, larger. */
 .tn-share-btn { min-width: 200px; justify-content: center; }
 /* Options on a tournament's page: folded until their title is tapped. */
 .tn-options-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
@@ -2729,17 +2717,14 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-over-you { color: var(--text); font-weight: 600; margin-top: 2px; }
 .tn-card-meta { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .tn-card-winner { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--text); margin-top: 4px; }
-.tn-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.tn-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.tn-row-actions .pf-btn { width: 30px; height: 30px; font-size: calc(12px * var(--ts)); }
-.tn-hint { font-size: calc(13px * var(--ts)); color: var(--muted); margin: 0 0 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tn-hint { font-size: calc(13px * var(--ts)); color: var(--muted); margin: 0 0 14px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-group); }
 .tn-seats .chip-seat { width: auto; min-width: 12px; }
 /* The form: each rule's buttons share the row; its explanation under it. */
 .tn-rule-seg { width: 100%; }
 .tn-rule-seg .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; }
 .tn-rule-hint { margin: 6px 0 0; }
 #tnForm .exclude-toggle + .exclude-body { margin-top: 0; }
-.tn-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.tn-form-actions { display: flex; justify-content: flex-end; gap: var(--sp-group); margin-top: 18px; }
 .tn-form-actions .btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }   /* two buttons sharing the row */
 .tn-table .card-actions { justify-content: center; }
 /* Once started: Tables, Standings, Log, a switch across the page. */
@@ -2749,12 +2734,12 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* Where the tournament stands (tournaments.js _tnState): over with a winner, gold (purple is the tables'). */
 .tn-state.finished { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--gold-d); }
 .tn-state .tn-status.running { font-size: inherit; }
-.tn-state-line { margin-top: 8px; color: var(--text); }
+.tn-state-line { margin-top: var(--sp-group); color: var(--text); }
 .tn-over-title { font-weight: 600; }
 .tn-you-villain { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .tn-you-villain .mover { margin-left: auto; }   /* on the right, the villain page's size (.cs-mover) */
 .tn-you-villain .char-portrait { width: 32px; height: 32px; }
-.tn-you-actions { display: flex; gap: 8px; margin-top: 10px; }
+.tn-you-actions { display: flex; gap: var(--sp-group); margin-top: 10px; }
 /* Under your game: how the table's game works, and its tour (tournament-game.html?tour). */
 .tn-you-how { margin: 10px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.4; }
 .tn-you-how .tn-info { text-decoration: none; }
@@ -2780,14 +2765,14 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); color: var(--text); }
 .tour-text { margin: 0 22px 12px 0; font-size: calc(14px * var(--ts)); line-height: 1.45; }
 .tour-close { position: absolute; top: 6px; right: 8px; border: none; background: none; color: var(--muted); font-size: calc(20px * var(--ts)); line-height: 1; cursor: pointer; padding: 2px 4px; }
-.tour-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.tour-actions { display: flex; align-items: center; gap: var(--sp-group); justify-content: flex-end; }
 .tour-count { margin-right: auto; font-size: calc(12px * var(--ts)); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
 
 /* A knockout's bracket (tournaments.js, _tnBracketHTML): a column per stage,
    each table centered on those feeding it, the lines (svg) drawn behind. */
 .tn-bracket-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; }
-.tn-bracket { --tn-bk-w: calc(118px * var(--ts)); position: relative; display: grid; column-gap: 22px; row-gap: 8px; width: max-content; min-width: 100%; }
+.tn-bracket { --tn-bk-w: calc(118px * var(--ts)); position: relative; display: grid; column-gap: 22px; row-gap: var(--sp-group); width: max-content; min-width: 100%; }
 .tn-bk-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .tn-bk-lines path { fill: none; stroke: var(--dim); stroke-width: 1.5; }
 .tn-bk-head { grid-row: 1; font-size: calc(11px * var(--ts)); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -2808,17 +2793,17 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* Custom scoring: one box per place (1st first), the smaller tables under them. */
 /* Tournament options: an ⓘ after the page intro, and one by each option. */
 .tn-info { border: none; background: none; padding: 0 2px; font: inherit; font-size: calc(12px * var(--ts)); color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; }
-.tn-help-section { margin-bottom: 16px; }
+.tn-help-section { margin-bottom: var(--sp-block); }
 .tn-help-section h4 { margin: 0 0 6px; font-size: calc(14px * var(--ts)); }
 .tn-help-section p { margin: 0 0 8px; font-size: calc(13px * var(--ts)); line-height: 1.5; color: var(--muted); }
 .tn-custom { margin-top: 10px; }
 .tn-custom-grid { display: grid; grid-template-columns: auto repeat(var(--places), minmax(0, 1fr)); gap: 4px 6px; align-items: center; }
 .tn-custom-place { font-size: calc(11px * var(--ts)); color: var(--muted); text-align: center; text-transform: uppercase; }
 .tn-custom-n { font-size: calc(12px * var(--ts)); color: var(--muted); white-space: nowrap; padding-right: 4px; }
-.tn-custom-grid input { width: 100%; min-width: 0; height: 26px; min-height: 26px; padding: 0 2px; border-radius: var(--rs); font-size: calc(12px * var(--ts)); text-align: center; }
+.tn-custom-grid input { width: 100%; min-width: 0; height: var(--h-chip); min-height: var(--h-chip); padding: 0 2px; border-radius: var(--rs); font-size: calc(12px * var(--ts)); text-align: center; }
 .tn-custom-grid input { -moz-appearance: textfield; appearance: textfield; }
 .tn-custom-grid input::-webkit-inner-spin-button, .tn-custom-grid input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.tn-custom-fill { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 6px; margin-bottom: 8px; font-size: calc(12px * var(--ts)); color: var(--muted); }
+.tn-custom-fill { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 6px; margin-bottom: var(--sp-group); font-size: calc(12px * var(--ts)); color: var(--muted); }
 .tn-custom-fill .btn { justify-content: center; text-align: center; }
 /* Villains and players' ⓘ (a label, for tournament-form.js _tnHelpButtons) in the section's own style. */
 .tn-vp-label label { font: inherit; color: inherit; margin: 0; text-transform: inherit; letter-spacing: inherit; }
@@ -2847,7 +2832,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   font-size: calc(14px * var(--ts)); font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; }
 .tn-advanced .tn-adv-label:first-child { margin-top: 2px; padding-top: 0; border-top: none; }
 /* Edit draw (tournaments.js): the tables' heads between the seats, one list to drag across. */
-.tn-draw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px;
+.tn-draw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: var(--sp-group);
   font-size: calc(12px * var(--ts)); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .tn-draw-head:first-child { margin-top: 0; }
 .tn-draw-size { font-weight: 400; letter-spacing: 0; text-transform: none; }
@@ -2881,7 +2866,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .tn-ranking { display: flex; flex-direction: column; gap: 6px; }
 .tn-slot {
   display: grid; grid-template-columns: 44px 40px 1fr; column-gap: 10px; align-items: center;
-  min-height: 46px; padding: 4px 12px; box-sizing: border-box; width: 100%; text-align: left;
+  min-height: var(--h-row); padding: 4px 12px; box-sizing: border-box; width: 100%; text-align: left;
   font-family: inherit; color: var(--text);
   background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
 }
@@ -2926,7 +2911,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .period-row { align-items: center; }
 /* Both pill rows 8px apart, as in the Game Log's filter bar (Leaderboard,
    player page). */
-.period-controls { gap: 8px; }
+.period-controls { gap: var(--sp-group); }
 .period-pill-wrap { position: relative; display: inline-flex; align-items: center; }
 .period-pill {
   width: auto; height: var(--h-chip); min-height: var(--h-chip); max-height: var(--h-chip);
@@ -3014,7 +2999,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    Solo, lost (+ on the last round); dashed in Solo. */
 .live-end-note {
   border: 1px solid var(--s4); border-radius: var(--r);
-  padding: 10px 14px; margin-bottom: 16px;
+  padding: 10px 14px; margin-bottom: var(--sp-block);
   text-align: center; font-size: calc(13px * var(--ts)); color: var(--text);
 }
 .live-end-note.solo { border-style: dashed; }
@@ -3056,7 +3041,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-group);
 }
 /* Release year after a box name, e.g. "The Worst Takes It All (2018)". */
 .cs-box-year { font-weight: 400; color: var(--dim); }
@@ -3064,7 +3049,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .char-roster {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: var(--sp-group);
 }
 
 .char-roster-item {
@@ -3130,7 +3115,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .cs-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-group);
   padding: 8px 12px;
   font-size: calc(13px * var(--ts));
   font-weight: 600;
@@ -3164,7 +3149,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   color: var(--text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 
 .home-title-row {
@@ -3176,7 +3161,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .home-title-row .home-title { flex: 1; }
 
 .home-tagline {
-  margin-top: 16px;
+  margin-top: var(--sp-block);
   font-size: calc(14px * var(--ts));
   color: var(--muted);
   line-height: 1.45;
@@ -3203,7 +3188,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .home-steps {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--sp-group);
   margin-bottom: var(--sp-section);
 }
 
@@ -3286,7 +3271,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* Tutorial entry on the home page: accent-tinted so newcomers spot it. */
 /* The home page's sections (index.html): every page of the menu, under the F.A.Q. */
 .home-faq-title.home-start-title { margin-top: var(--sp-section); }
-.home-start { display: flex; flex-direction: column; gap: 8px; }
+.home-start { display: flex; flex-direction: column; gap: var(--sp-group); }
 .home-tour-btn { align-self: center; margin-left: 2px; }
 
 .home-tutorial-link { background: var(--accent-d); border: 1px solid rgba(124, 106, 247, 0.28); }
@@ -3314,7 +3299,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .home-faq-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 
 .home-faq-item {
@@ -3345,17 +3330,17 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   line-height: 1.6;
 }
 .home-ack-card p { margin: 0; }
-.home-ack-card p + p { margin-top: 8px; }
+.home-ack-card p + p { margin-top: var(--sp-group); }
 .home-ack-card strong { color: var(--text); font-weight: 600; }
 .home-ack-card a { color: var(--accent); text-decoration: none; }
 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */
-.home-faq-link { margin-top: 8px; }
+.home-faq-link { margin-top: var(--sp-group); }
 .home-faq-title + .home-changelog-link { margin-top: 0; }
 /* What's new entry, under the F.A.Q. one; its purple dot marks an update not
    seen yet (index.js). */
-.home-changelog-link { margin-top: 8px; }
+.home-changelog-link { margin-top: var(--sp-group); }
 .home-new-dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 
 /* ── WHAT'S NEW PAGE (changelog.html) ─────────────────────────────── */
@@ -3378,7 +3363,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .faq-rulebook-intro { margin: 0 0 24px; font-size: calc(14px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-group { margin-bottom: var(--sp-section); }
 .faq-group-intro { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
-.faq-identity { margin-bottom: 16px; }
+.faq-identity { margin-bottom: var(--sp-block); }
 .faq-vil { font-weight: 500; color: var(--muted); }
 .faq-src { margin-top: 2px; font-size: calc(11px * var(--ts)); color: var(--dim); }
 .faq-item mark { background: var(--accent-d); color: var(--text); border-radius: 2px; padding: 0 1px; }
@@ -3417,7 +3402,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .acct-identity {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--sp-block);
   flex-wrap: wrap;
   padding: 4px 0 16px;
 }
@@ -3463,7 +3448,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .acct-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--sp-group);
 }
 
 /* Upload games (games-csv.js): the columns, an example that scrolls sideways
@@ -3481,7 +3466,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .csv-errors { margin: 6px 0 0; padding-left: 18px; }
 /* Your uploads: a file a row, its name, games and day, and Delete. */
 .acct-uploads-title { margin: 14px 0 6px; font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.acct-upload { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
+.acct-upload { display: flex; align-items: center; gap: var(--sp-group); padding: 6px 0; border-top: 1px solid var(--border); }
 .acct-upload-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct-upload-meta { color: var(--muted); font-size: calc(12px * var(--ts)); white-space: nowrap; margin-left: auto; }
 
@@ -3491,7 +3476,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--sp-block);
 }
 .signin-intro {
   color: var(--text);
@@ -3553,7 +3538,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   border-radius: var(--r);
   background: var(--s1);
 }
-.identity-row + .identity-row { margin-top: 8px; }
+.identity-row + .identity-row { margin-top: var(--sp-group); }
 .identity-logo {
   width: 20px;
   height: 20px;
@@ -3600,7 +3585,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .dv-note { margin: 8px 0 0; }
 .dv-code-box {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  margin-top: 8px; padding: 12px; border: 1px dashed var(--accent); border-radius: var(--r); background: var(--accent-d);
+  margin-top: var(--sp-group); padding: 12px; border: 1px dashed var(--accent); border-radius: var(--r); background: var(--accent-d);
 }
 .dv-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(22px * var(--ts)); font-weight: 700;
@@ -3644,7 +3629,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .pill:hover                               { color: var(--text); border-color: var(--s4); }
   .filter-char-toggle:hover                 { background: var(--s2); color: var(--text); }
   .exclude-toggle:hover                     { background: var(--s2); color: var(--text); }
-  .txt-btn:hover                            { color: var(--text); }
   .sheet-close:hover                        { color: var(--text); background: var(--s3); }
   .pf-btn.rand:hover:not(:disabled)                        { background: var(--s4); border-color: var(--dim); color: var(--text); }
   .btn.btn-lineup:hover:not(:disabled)                     { background: var(--s4); border-color: var(--dim); }
@@ -3694,7 +3678,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .form-row input { font-size: calc(13px * var(--ts)); }
   .form-row input[type="datetime-local"] { font-size: calc(13px * min(var(--ts), 1.125)); }   /* as above */
   /* Tighter box picker: 4 columns on an iPhone SE, the names on two lines. */
-  .box-picker { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+  .box-picker { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: var(--sp-group); }
   /* Charts scale down on phones, so bump the in-SVG text up to stay legible. */
   .ch-ax, .ch-axlbl, .ch-cellval { font-size: 12.5px; }
   .ch-lbl                        { font-size: 13.5px; }
@@ -3720,13 +3704,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .box-picker { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
 }
 
-/* Table headers with a short form (Italian "% Vitt."): full text, the short
-   one on narrow phones so the names column keeps its room. */
-.lbl-short { display: none; }
-@media (max-width: 400px) {
-  .lbl-full  { display: none; }
-  .lbl-short { display: inline; }
-}
 
 /* Too narrow for the pool's five actions (under 360px, after the phone rule
    that keeps them on one line): Done goes under them, on the right. */
@@ -3770,10 +3747,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .nt-tour-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .nt-as { display: block; font-size: calc(12px * var(--ts)); color: var(--muted); }
 .nt-when { margin: 0; font-size: calc(11px * var(--ts)); color: var(--muted); white-space: nowrap; }
-.nt-games { display: flex; flex-direction: column; gap: 8px; }
+.nt-games { display: flex; flex-direction: column; gap: var(--sp-group); }
 .nt-games .game-card { margin: 0; }
 .nt-show-all { margin: 0; }
-.nt-actions { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; }
+.nt-actions { display: flex; justify-content: center; align-items: center; gap: var(--sp-group); margin-top: 14px; }
 .nt-waiting { font-size: calc(12px * var(--ts)); color: var(--muted); font-style: italic; }
 /* A game of a several-game invitation: its own answer, at the card's foot;
    the card itself to the game's page. */
@@ -3809,7 +3786,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .up-person-actions .up-sent, .up-person-actions .up-done { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .up-done { color: var(--green, var(--text)); }
 .up-suggest { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-.up-search { width: 100%; margin-top: 8px; }
+.up-search { width: 100%; margin-top: var(--sp-group); }
 .up-search input { width: 100%; }
 .up-search .cs-dropdown { position: static; box-shadow: none; margin-top: 6px; }
 .csv-unknown { margin: 6px 0; }
@@ -3819,7 +3796,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .dv-tag { color: var(--accent); font-weight: 600; }
 .pf-dv-switch { margin: 0 0 12px; }
 .pf-dv-hint { margin: 6px 0 0; }
-.pf-dv-split { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pf-dv-split { display: flex; flex-wrap: wrap; gap: var(--sp-group); margin: 0 0 12px; }
 .pf-dv-box { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
 .pf-dv-label { font-size: calc(11px * var(--ts)); color: var(--muted); }
 .pf-dv-val { font-size: calc(16px * var(--ts)); font-weight: 600; color: var(--text); }
@@ -3841,6 +3818,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .ng-rules .rules-summary { margin: 6px 0 0; }
 .rules-select { width: 100%; margin-bottom: 6px; }
 .rules-hint { margin: 4px 0 8px; }
-.rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-group); margin-top: var(--sp-group); }
 .rules-lbl { min-width: 110px; font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 .rules-check { display: inline-flex; align-items: center; gap: 5px; font-size: calc(13px * var(--ts)); margin-right: 10px; }

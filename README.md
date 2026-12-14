@@ -20,6 +20,7 @@ The **Checks** workflow runs at every push to `main` or `beta` (a failure doesn'
 
 - `node tools/check-i18n.mjs`: interface text with no Italian translation, translations no longer used, placeholders that differ.
 - `node tools/check-data.mjs`: the data files, What's new and its translation, no em dashes.
+- `node tools/check-css.mjs`: no dead rules in style.css, the shared sizes as variables.
 - `node --test tests/unit/*.test.mjs`: the site's logic in Node, nothing to install.
 - `cd tests && npm ci && npx playwright install chromium && npm run smoke`: every page in a phone-sized browser, in English and Italian, as the release and as the beta, and the guided tours step by step.
 

@@ -2,7 +2,8 @@
 # the run turns red and GitHub sends an email):
 #   - every text shown in Italian has its translation (tools/check-i18n.mjs);
 #   - the data files and the text rules (tools/check-data.mjs);
-#   - the unit tests (tests/unit: the CSV upload, the chances to win);
+#   - style.css: no dead rules, the shared sizes as variables (tools/check-css.mjs);
+#   - the unit tests (tests/unit: the CSV upload, the chances to win, the rankings);
 #   - the smoke tests (tests/smoke): every page opens without errors, in both
 #     languages, as the release and as the beta, and the tours show every step.
 name: Checks
@@ -27,6 +28,9 @@ jobs:
       - name: Data
         if: success() || failure()
         run: node tools/check-data.mjs
+      - name: CSS
+        if: success() || failure()
+        run: node tools/check-css.mjs
       - name: Unit tests
         if: success() || failure()
         run: node --test tests/unit/*.test.mjs
