@@ -30,7 +30,8 @@ const _tnAllOpen = tour => !tour || (tour.current_stage <= 1 && !tnTables.some(t
 
 async function tnOpenForm(tour) {
   tnFormFor = tour;
-  if (!getCurrentUser() && !tour && !tnTouring) return goToSignIn();   // the tour's demo form: signed in or not
+  // Signed out, New tournament opens too: Create tournament asks for the
+  // sign-in, the form kept as its draft (tnSaveForm).
   clearTimeout(tnPollTimer);
   setVisible('tnRoot', false);
   setVisible('tnForm', true);
@@ -46,6 +47,7 @@ async function tnOpenForm(tour) {
   // New tournament only: an open tournament has its ⓘ next to Options.
   setVisible('tnIntroHelp', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');
+  _tnSyncSignInNote();
   clearError('tnFormErr');
   _tnFillSettings(tour);
   // Once a game has started: only the name and the date (fixing a typo).
@@ -705,12 +707,26 @@ async function _tnApplyPlayers(id, plan) {
 
 async function tnSaveForm() {
   const user = getCurrentUser();
-  if (!user) return goToSignIn();
+  if (!user) {
+    // Signed out: the form checked first (nothing to fix after the sign-in),
+    // then kept as the draft, back here (?new) after the sign-in.
+    if (tnTouring) return;
+    if (tnFormFor) return goToSignIn();
+    const form = _tnReadForm();
+    if (form.error) return showError('tnFormErr', form.error);
+    _tnSaveDraft();
+    return goToSignIn();
+  }
   // A game has started: the name and the date only.
   if (tnFormFor && !_tnAllOpen(tnFormFor)) return _tnSaveNameDate();
   const form = _tnReadForm();
   if (form.error) return showError('tnFormErr', form.error);
   return tnFormFor ? _tnSaveEdit(form) : _tnSaveNew(form, user);
+}
+
+// Signed out, under New tournament's buttons: what Create tournament does.
+function _tnSyncSignInNote() {
+  setVisible('tnFormSignIn', !tnFormFor && !tnTouring && !isLikelySignedIn());
 }
 
 // Back to the tournament, reloaded (after a save).

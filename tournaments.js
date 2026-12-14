@@ -74,6 +74,7 @@ function _tnAuthChanged() {
   if (!_tnFormOpen() && tnTour) tnRenderTournament();
   else if (!_tnFormOpen() && tnList) tnLoadList();   // yours on top change with who's signed in
   if (_tnFormOpen() && tnPool) tnPool.loadOwnedBoxes().then(() => tnPool.updatePaceUI());
+  if (_tnFormOpen()) { _tnRenderFormPlayers(); _tnSyncSignInNote(); }   // 👤 on, the sign-in line gone
 }
 
 // ── SHARED BITS ───────────────────────────────────────────────────────────────
@@ -319,8 +320,8 @@ function tnRenderList() {
 }
 
 
+// Signed out too: the sign-in comes with Create tournament (tnSaveForm).
 function tnNew() {
-  if (!getCurrentUser()) return goToSignIn();
   location.href = 'tournaments.html?new';
 }
 

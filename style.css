@@ -2722,6 +2722,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-rule-hint { margin: 6px 0 0; }
 #tnForm .exclude-toggle + .exclude-body { margin-top: 0; }
 .tn-form-actions { display: flex; justify-content: flex-end; gap: var(--sp-group); margin-top: 18px; }
+.tn-form-signin { text-align: right; margin-top: var(--sp-group); }
 .tn-form-actions .btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }   /* two buttons sharing the row */
 .tn-table .card-actions { justify-content: center; }
 /* Once started: Tables, Standings, Log, a switch across the page. */

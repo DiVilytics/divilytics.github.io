@@ -691,6 +691,7 @@ window.I18N.it = {
     "Draw pool": "Riserva cattivi",
     "Missing": "Mancanti",
     "Redraw#villains": "Ripesca",
+    "You'll sign in to create it: the form is kept.": "Per crearlo accederai: il modulo resta qui.",
     "Sign in first: your game is kept": "Prima accedi: la partita resta qui",
     "To save it and mark your villain (👤), you'll need to sign in.": "Per salvarla e segnare il tuo cattivo (👤) dovrai accedere.",
     "Sign in now ›": "Accedi ora ›",
