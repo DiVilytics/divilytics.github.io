@@ -58,6 +58,8 @@
   <div id="liveContent" class="hidden">
     <div class="live-status" data-i18n>Game in progress</div>
     <div class="live-info" id="liveInfo"></div>
+    <!-- Signed out: the game plays on; saving it will need a sign-in (new-game.js). -->
+    <p class="live-hint live-signin hidden" id="liveSignIn" role="status"><span data-i18n>To save it and mark your villain (👤), you'll need to sign in.</span> <a href="#" onclick="goToSignIn(); return false;" data-i18n>Sign in now ›</a></p>
     <!-- The movers at the table, in play order (new-game.js): tap the winner's
          to end the game; the hint right under them. -->
     <div class="live-movers" id="liveMovers"></div>

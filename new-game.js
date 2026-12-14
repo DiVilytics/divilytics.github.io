@@ -112,6 +112,7 @@ async function init() {
     const changed = _lastAuthId !== undefined && _lastAuthId !== uid;
     _lastAuthId = uid;
     if (changed && orderSlots.length) renderOrderSlots();
+    _syncLiveSignIn();
   });
   // Baseline the auth id (unless the initial auth event already did) so that
   // first event counts as "no change".
@@ -923,13 +924,13 @@ function _updateActionBtns() {
   // Solo: no 👑 is a lost game.
   const hasWinner = soloMode || orderSlots.some(s => s.isWinner);
   const saveErr   = lineupErr || (hasWinner ? null : t('Mark the winner with 👑.'));
-  // Signed out: both on, and they lead to sign-in (the game kept), so it's
-  // clear what comes next.
+  if (startBtn)  { startBtn.disabled  = animating || !!lineupErr; startBtn.title  = animating ? '' : (lineupErr || ''); }
+  // Signed out: Save stays on and leads to sign-in (the game kept), so it's
+  // clear what comes next; Start plays the game (the live panel says so).
   if (!isLikelySignedIn()) {
-    for (const b of [startBtn, submitBtn]) if (b) { b.disabled = animating; b.title = animating ? '' : t('Sign in first: your game is kept'); }
+    if (submitBtn) { submitBtn.disabled = animating; submitBtn.title = animating ? '' : t('Sign in first: your game is kept'); }
     return;
   }
-  if (startBtn)  { startBtn.disabled  = animating || !!lineupErr; startBtn.title  = animating ? '' : (lineupErr || ''); }
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
 }
 
@@ -1042,6 +1043,12 @@ function setLiveUI(on) {
   setVisible('liveContent',    on);
   setVisible('footerDefault', !on);
   setVisible('footerLive',     on);
+  _syncLiveSignIn();
+}
+
+// Signed out, a game in progress says that saving it will need a sign-in.
+function _syncLiveSignIn() {
+  setVisible('liveSignIn', !isLikelySignedIn());
 }
 
 function fmtElapsed(ms) {
@@ -1277,7 +1284,7 @@ function _validateLineup() {
 function startLive() {
   clearError('err');
   if (pastGame) return;
-  if (!getCurrentUser() && !isLikelySignedIn()) return goToSignIn();   // the draft kept (onBeforeSignIn)
+  // Signed out, the game starts too: the live panel says saving it will need a sign-in.
   const err = _validateLineup();
   if (err) return showErr(err);
 

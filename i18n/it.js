@@ -704,6 +704,8 @@ window.I18N.it = {
     "Missing": "Mancanti",
     "Redraw#villains": "Ripesca",
     "Sign in first: your game is kept": "Prima accedi: la partita resta qui",
+    "To save it and mark your villain (👤), you'll need to sign in.": "Per salvarla e segnare il tuo cattivo (👤) dovrai accedere.",
+    "Sign in now ›": "Accedi ora ›",
     "Draw villains": "Pesca i cattivi",
     "Draw the rest": "Pesca i mancanti",
     "Redraw all": "Ripesca tutti",
