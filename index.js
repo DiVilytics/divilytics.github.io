@@ -79,37 +79,40 @@ async function _initChangelogCard() {
 _initChangelogCard();
 
 // ── TOUR ─────────────────────────────────────────────────────────────────────
-// Show me around (ⓘ by Share): the menu's pages one by one, then the account
-// and the tutorial (tour.js). It starts on its own on the first visit; signed
-// in for the first time after that, only the account step does ('home-account').
-// Never over the nickname sheet of a new account (next visit, then).
-const _navStep = (href, text) => ({ el: `.nav-links a[href="${href}"]`, text });
-const _accountStep = signedIn => ({ el: '#navAuth', text: signedIn
-  ? t('Your <b>account</b>: your page, your boxes, the language and the theme.')
-  : t('<b>Sign in</b> to save your games and see your own stats. The language and the theme are here too.') });
+// Show me around (ⓘ by Share): the menu's icons one by one, each with its
+// section card's line, then the account and the tutorial (tour.js). The ⓘ
+// glows until the tour is opened, as every tour's; signed in for the first
+// time after that, it glows again (tour id 'home-account': the account step
+// says something else signed in).
+const _HOME_SECTIONS = ['new-game.html', 'tournaments.html', 'game-log.html', 'leaderboard.html', 'villains.html', 'players.html', 'charts.html'];
 
 function startHomeTour() {
   const signedIn = !!getCurrentUser();
-  if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }
+  // A section's step: "<b>Villains</b>: how each villain does…", its card's text.
+  const step = href => {
+    const card = document.querySelector(`.home-start a[href="${href}"]`);
+    const desc = card.querySelector('.home-section-desc').textContent;
+    return { el: `.nav-links a[href="${href}"]`,
+             text: `<b>${_esc(card.querySelector('.home-section-name').textContent)}</b>: ${_esc(desc[0].toLowerCase() + desc.slice(1))}` };
+  };
   startTour([
-    _navStep('new-game.html',    t('<b>New Game</b>: draw the villains, time the game and save it.')),
-    _navStep('tournaments.html', t('<b>Tournaments</b>: tables drawn for you, results and standings.')),
-    _navStep('game-log.html',    t('<b>Game Log</b>: every recorded game. Search a player or a place.')),
-    _navStep('leaderboard.html', t('<b>Leaderboard</b>: villains and players ranked by wins.')),
-    _navStep('villains.html',    t('<b>Villains</b>: how each one does, with its guide and cards.')),
-    _navStep('players.html',     t('<b>Player</b>: anyone\'s stats and achievements.')),
-    _navStep('charts.html',      t('<b>Charts</b>: game length, speed to win, matchups and more.')),
-    _accountStep(signedIn),
+    ..._HOME_SECTIONS.map(step),
+    { el: '#navAuth', text: signedIn
+      ? t('Your <b>account</b>: your page, your boxes, the language and the theme.')
+      : t('<b>Sign in</b> to save your games and see your own stats. The language and the theme are here too.') },
     { el: '.home-tutorial-link', text: t('The <b>tutorial</b> goes step by step. ⓘ shows this tour again.') },
   ], { id: 'home' });
+  if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }
+  _homeTourBtn();
 }
 
-function _autoHomeTour(user) {
-  if (document.getElementById('nicknameOverlay')?.classList.contains('open')) return;
-  if (!tourSeen('home')) return startHomeTour();
-  if (user && !tourSeen('home-account')) startTour([_accountStep(true)], { id: 'home-account' });
+// The ⓘ's tour id, so that it glows: 'home-account' once signed in, if the tour
+// was seen signed out only.
+function _homeTourBtn() {
+  const btn = document.getElementById('homeTourBtn');
+  btn.dataset.tour = getCurrentUser() && tourSeen('home') && !tourSeen('home-account') ? 'home-account' : 'home';
+  btn.classList.toggle('tour-new', !tourSeen(btn.dataset.tour));
 }
 
-initAuth(user => { if (user && getCurrentProfile()) _autoHomeTour(user); })
-  .then(({ user, profile }) => { if (!user || profile) _autoHomeTour(user); });
+initAuth(() => _homeTourBtn()).then(() => _homeTourBtn());
 
