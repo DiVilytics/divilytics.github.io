@@ -1,12 +1,13 @@
-# Publishes the site on GitHub Pages at every push to main, with each deploy's
-# own version stamped on the deployed copy (.github/stamp.py): the release as
-# the commit, the beta (the DiVilytics/beta repository, same workflow) as
-# beta-<commit>. Settings > Pages > Source must be "GitHub Actions".
+# Publishes the site on GitHub Pages at every push to main or beta: main at the
+# root (the release), the beta branch under /beta/, both in one deploy. Each
+# copy gets its own version stamped (.github/stamp.py): the release its commit,
+# the beta beta-<commit>. Settings > Pages > Source must be "GitHub Actions".
+# The beta reaches the release by a fast-forward (git merge --ff-only beta on main).
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   workflow_dispatch:
 
 permissions:
@@ -27,8 +28,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Stamp the version
-        run: python3 .github/stamp.py "${{ github.repository == 'DiVilytics/beta' && 'beta-' || '' }}${GITHUB_SHA::8}"
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        with:
+          ref: beta
+          path: beta
+      - name: Stamp the versions
+        run: |
+          python3 .github/stamp.py "$(git rev-parse --short=8 HEAD)"
+          python3 beta/.github/stamp.py "beta-$(git -C beta rev-parse --short=8 HEAD)"
+          rm -rf beta/.git
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

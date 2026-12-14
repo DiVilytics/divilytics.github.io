@@ -34,9 +34,8 @@ const DATA_FAQ_URL           = 'asset/data/faq.json';
 // generated from its PDF by parse_errata.py (DiVilytics-Sync). Never edit by hand.
 const DATA_ERRATA_URL        = 'asset/data/errata.json';
 const DATA_TOURNAMENT_HELP_URL = 'asset/data/tournament-help.json';   // Tournament options (the ⓘ sheet)
-// What's new: the beta keeps its own (changelog.beta.json, .beta.it.json), the
-// release's written on main and the beta's on solo, so merges never meet.
-const DATA_CHANGELOG_URL     = IS_BETA ? 'asset/data/changelog.beta.json' : 'asset/data/changelog.json';
+// What's new: one for both; a week marked "beta": true shows on the beta only (loadChangelog).
+const DATA_CHANGELOG_URL     = 'asset/data/changelog.json';
 const DATA_GUIDES_URL        = 'asset/data/villain-guides.json';
 const DATA_DECKS_URL         = 'asset/data/villain-decks.json';
 // Card names per language; English has no file (the deck data is English).

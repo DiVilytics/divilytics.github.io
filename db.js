@@ -218,8 +218,13 @@ async function _fetchJsonLocalized(url, depth = 1) {
 // later the same day counts as new again. Item counts match in every language.
 const CHANGELOG_SEEN_KEY = 'changelogSeen';
 let _changelog = null;
+// A week marked "beta": true (in English; its translation too) is still on the
+// beta only: the release leaves it out. Releasing it takes the mark away.
 async function loadChangelog() {
-  if (!_changelog) _changelog = await _fetchJsonLocalized(DATA_CHANGELOG_URL);
+  if (!_changelog) {
+    const log = await _fetchJsonLocalized(DATA_CHANGELOG_URL);
+    _changelog = IS_BETA ? log : Object.fromEntries(Object.entries(log).filter(([, e]) => !e.beta));
+  }
   return _changelog;
 }
 
