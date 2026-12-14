@@ -5,7 +5,11 @@
 // interpolated into markup are escaped via _esc (db.js).
 
 const Charts = (() => {
-  const W = 440, H = 280;   // logical viewBox; CSS scales it to fit the card
+  // The logical viewBox; CSS scales it to fit the card. On a phone the card is
+  // taller (setHeight, charts.js): the same width, more room for the marks.
+  const W = 440;
+  let H = 280;
+  function setHeight(h) { H = h; }
 
   function wrap(inner, { w = W, h = H, cls = '' } = {}) {
     return `<svg class="chart-svg${cls ? ' ' + cls : ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img">${inner}</svg>`;
@@ -464,5 +468,5 @@ const Charts = (() => {
     return `rgb(${c[0]},${c[1]},${c[2]})`;
   }
 
-  return { barsH, barsV, scatter, histogram, line, donut, heatmap, heatColor, PALETTE };
+  return { barsH, barsV, scatter, histogram, line, donut, heatmap, heatColor, PALETTE, setHeight };
 })();

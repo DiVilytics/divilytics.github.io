@@ -50,17 +50,18 @@
   </div>
   <p class="page-intro" data-i18n>Interactive charts across every recorded game.</p>
 
-  <div class="chart-picker" id="chartPicker"></div>
-
-  <div class="controls period-controls" id="chartControls">
+  <!-- The filters, as in the Game Log: one block, 8px apart. -->
+  <div class="filter-bar" id="chartControls">
     <!-- Table size: All / Players menu / Solo (size-filter.js) -->
     <div id="chartSize"></div>
     <!-- Period: All time / Year / Month (period-filter.js) -->
     <div id="chartPeriod"></div>
+    <!-- Sources and Rules (beta, source-rules-filter.js), as in the Game Log. -->
+    <div class="srf" id="chartSrf"></div>
   </div>
-  <!-- Sources and Rules (beta, source-rules-filter.js), as in the Game Log. -->
-  <div class="filter-bar srf" id="chartSrf"></div>
 
+  <!-- The chart, picked right above it (the filters first). -->
+  <div class="chart-picker" id="chartPicker"></div>
   <div class="chart-card">
     <div id="chartModes"></div>
     <div class="chart-card-desc" id="chartDesc"></div>

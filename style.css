@@ -987,7 +987,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* ── CHARTS PAGE + CHART PRIMITIVES ───────────────────────────────────────── */
 /* One-line description of what a page is for, right under its header. */
 .page-intro { color: var(--muted); font-size: calc(14px * var(--ts)); line-height: 1.45; margin: 0 0 16px; }
-.chart-picker { margin-bottom: 16px; min-height: 38px; }   /* the select is injected by JS; hold its height so the card doesn't jump down */
+.chart-picker { margin-bottom: 10px; min-height: var(--h-ctl); }   /* the select is injected by JS; hold its height so the card doesn't jump down */
 .chart-select-wrap { position: relative; width: 100%; }
 /* The site's ▼ (.chevron: size, color), placed inside the field. */
 .chart-chevron {
@@ -1021,6 +1021,19 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
    while "Loading…" shows, and nothing jumps when the chart arrives. */
 .chart-stage { aspect-ratio: 440 / 280; display: flex; flex-direction: column; justify-content: center; }
 .chart-stage > .chart-svg { flex-shrink: 0; }
+/* On a phone (charts.js CHART_TALL_H): a taller box, the same width, so more
+   fits; the chart's text, Matchups' cells and their portraits a size up, as
+   the 440 units shrink to the phone's width. */
+@media (max-width: 600px) {
+  .chart-stage { aspect-ratio: 440 / 420; }
+  .chart-card { padding: 12px; }
+  .chart-svg .ch-lbl   { font-size: 15px; }
+  .chart-svg .ch-ax    { font-size: 13px; }
+  .chart-svg .ch-axlbl { font-size: 13px; }
+  .vs-grid { font-size: 12px; }
+  .vs-grid td, .vs-grid th { width: 34px; min-width: 34px; height: 34px; }
+  .vs-grid .vs-head .char-portrait { width: 30px; height: 30px; }
+}
 /* A row per villain (Rounds to win): the bars scroll in the chart's box, the
    axis's numbers and the average's text stay at its bottom and top. */
 .ch-pin-top, .ch-pin-bottom { position: sticky; z-index: 1; background: var(--s1); }
@@ -2416,7 +2429,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 #orderSlots .order-slot { padding-top: 6px; padding-bottom: 6px; }   /* New Game's rows 4px taller: room for the badge and the bar */
 #orderSlots .drag-handle { align-self: stretch; }   /* the badge measures from the row's bottom, whatever the row's height */
 #orderSlots .order-slot { touch-action: pan-y; }
-#orderSlots { margin-bottom: 12px; }
+#orderSlots, #tnFormRows { margin-bottom: 12px; }   /* room for the legend under them (.ng-under-rows) */
 /* The row of 🎲 Villains, 🔀 Order and Menus: Box | Pace; the legend under the rows (4px), right-aligned. */
 .lineup-label #ngMenuOrder { margin-left: auto; text-transform: none; letter-spacing: normal; font-weight: 400; flex-shrink: 0; }
 .ng-under-rows { display: flex; align-items: baseline; gap: 10px; margin: -8px 0 12px; }
@@ -2808,8 +2821,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .tn-custom-grid input::-webkit-inner-spin-button, .tn-custom-grid input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .tn-custom-fill { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 6px; margin-bottom: 8px; font-size: calc(12px * var(--ts)); color: var(--muted); }
 .tn-custom-fill .btn { justify-content: center; text-align: center; }
-#tnFormPlayers .lineup-label { display: flex; align-items: center; gap: 10px; }
-#tnFormPlayers .lineup-label .players-legend { margin-left: 0; }
+/* Villains and players' ⓘ (a label, for tournament-form.js _tnHelpButtons) in the section's own style. */
+.tn-vp-label label { font: inherit; color: inherit; margin: 0; text-transform: inherit; letter-spacing: inherit; }
 .tn-view-seg .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; }
 .tn-hint-center { justify-content: center; text-align: center; }
 .tn-standings { margin-bottom: 10px; }

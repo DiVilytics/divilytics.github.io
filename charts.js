@@ -341,7 +341,7 @@ const CHARTS = [
       if (!all.length) return Charts.barsH([]);
       // Every win's round (also those of villains left out): its median, its middle half shaded.
       const [q1, mid, q3] = [0.25, 0.5, 0.75].map(q => _quantile(all, q));
-      const chart = Charts.barsH(data, { labelW: 178, rowH: 22, axisFmt: mins ? (v, last) => last ? `${v} min` : String(v) : v => v, steps: mins ? _MINUTE_STEPS : null, dimLabel: t('Fewer than {n} wins', { n: _SPEED_MIN }), ref: { value: mid, lo: q1, hi: q3,
+      const chart = Charts.barsH(data, { labelW: 178, rowH: _chartTall() ? 30 : 22, axisFmt: mins ? (v, last) => last ? `${v} min` : String(v) : v => v, steps: mins ? _MINUTE_STEPS : null, dimLabel: t('Fewer than {n} wins', { n: _SPEED_MIN }), ref: { value: mid, lo: q1, hi: q3,
         text: t('All wins: median {m} | middle half {a}-{b}', { m: _fmtRound(mid), a: _fmtRound(q1), b: _fmtRound(q3) }) } });
       return byBox ? chart + _boxLegendHTML(boxInfo, new Set(data.map(d => d.boxName).filter(Boolean))) : chart;
     },
@@ -620,6 +620,13 @@ async function selectChart(id) {
 // Draws the chart picked, for the filters and mode picked. A newer call wins
 // over one still loading.
 let _renderToken = 0;
+// On a phone the chart's box is taller (style.css .chart-stage): its viewBox
+// too, so more fits (Speed to win's rows, Matchups' grid, the scatter's dots).
+const CHART_TALL_H = 420;
+const _tallMq = matchMedia('(max-width: 600px)');
+const _chartTall = () => _tallMq.matches;
+_tallMq.addEventListener('change', () => _rerender());
+
 async function _rerender() {
   const c = CHARTS.find(x => x.id === _selected);
   if (!c) return;
@@ -649,6 +656,7 @@ async function _rerender() {
     const [all, chars, boxInfo] = await Promise.all([onSolo ? _soloChartGames() : loadOfficialGames(), loadCharacters(), loadBoxInfo()]);
     if (token !== _renderToken) return;
     if (!all) throw new Error('solo games');
+    Charts.setHeight(_chartTall() ? CHART_TALL_H : 280);
     stage.innerHTML = c.render({ games: onSolo ? all : _filterGames(all, { sized: c.sizes !== false }), chars, boxInfo, mode, group: _groupOf(c) });
     const z = stage.querySelector('.ch-zoomable');
     if (z) _attachZoom(z);
@@ -790,7 +798,7 @@ window.addEventListener('resize', () => _zoomApply?.());
 function _attachZoom(svg) {
   const pan = svg.querySelector('.ch-pan');
   if (!pan) return;
-  const FW = 440, FH = 280, MAX = 25;
+  const FW = 440, FH = svg.viewBox.baseVal.height || 280, MAX = 25;
   const L = +pan.dataset.l, R = +pan.dataset.r, T = +pan.dataset.t, B = +pan.dataset.b;
   const PW = FW - L - R, PH = FH - T - B;
   const xlo = +pan.dataset.xlo, xhi = +pan.dataset.xhi, ylo = +pan.dataset.ylo, yhi = +pan.dataset.yhi;

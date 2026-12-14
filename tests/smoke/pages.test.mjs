@@ -59,7 +59,7 @@ for (const base of ['', '/beta']) {
 async function walkTour(page, start) {
   // The steps that must show: all but those marked optional (Install, hidden
   // where it can't help).
-  const must = await page.evaluate(start => { window[start](); return _tour.steps.flatMap((st, i) => st.optional ? [] : [i]); }, start);
+  const must = await page.evaluate(async start => { await window[start](); return _tour.steps.flatMap((st, i) => st.optional ? [] : [i]); }, start);
   const seen = [];
   for (let k = 0; k < 50; k++) {
     const i = await page.evaluate(() => (_tour ? _tour.i : null)).catch(() => null);
@@ -72,7 +72,7 @@ async function walkTour(page, start) {
   return { must, seen: seen.filter(i => must.includes(i)) };
 }
 
-for (const [file, start] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour']]) {
+for (const [file, start] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour']]) {
   test(`the ${file} tour shows every step`, async () => {
     const { page, errors, close } = await open(`${server.url}/${file}`, 'en');
     const { must, seen } = await walkTour(page, start);

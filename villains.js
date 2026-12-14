@@ -92,7 +92,7 @@ async function renderRosterPage(scrollBox) {
 // 📦 by box, 🚦 by pace, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
 function _rosterViewSegHTML() {
   const btn = (v, icon, name) => `<button class="seg-btn menu-order-btn ${csRosterView === v ? 'on' : ''}" type="button" data-view="${v}" onclick="csSetRosterView('${v}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`;
-  return `<div class="seg cs-roster-seg">${btn('box', '📦', 'Box')}${btn('pace', '🚦', 'Pace')}</div>`;
+  return `<div class="seg seg-sm cs-roster-seg">${btn('box', '📦', 'Box')}${btn('pace', '🚦', 'Pace')}</div>`;
 }
 
 // Flip the grouping without reloading: re-render only the groups + seg state.

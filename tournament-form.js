@@ -59,7 +59,6 @@ async function tnOpenForm(tour) {
   const draft = _tnFillPool(tour);
   // The players: two empty rows, or the tournament's (a default name shows as
   // the empty row's placeholder; a claimed one as its nickname).
-  document.getElementById('tnFormPlayersLabel').textContent = t('Players');
   const meId = getCurrentUser()?.id;
   tnFormPlayers = tour
     ? tnPlayers.map(p => ({ id: p.id, stored: p.name, name: _tnIsDefaultName(p.name) ? '' : p.name, userId: p.user_id, isMe: !!meId && p.user_id === meId }))
@@ -635,6 +634,7 @@ function _tnRenderFormPlayers() {
     </div>`;
   }).join('');
   document.getElementById('tnAddRowBtn').disabled = n >= max;
+  document.getElementById('tnRemoveRowBtn').disabled = n <= min;
 }
 
 function tnSetPlayerCount(n) {
