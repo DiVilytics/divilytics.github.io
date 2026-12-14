@@ -29,7 +29,7 @@ jobs:
         run: node tools/check-data.mjs
       - name: Unit tests
         if: success() || failure()
-        run: node --test tests/unit/
+        run: node --test tests/unit/*.test.mjs
 
   smoke:
     runs-on: ubuntu-latest
