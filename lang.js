@@ -132,8 +132,11 @@ function _dict(name) {
 // Interface text: t('Save game') → "Salva partita" in Italian, the English text
 // itself when there's no translation. `{name}` placeholders are filled from
 // `vars`: t('{n} games', { n: 3 }).
+// A key can carry a context after '#' when one English word needs two
+// translations ('Redraw#villains': Ripesca, 'Redraw': Risorteggia); English
+// shows the part before it.
 function t(text, vars) {
-  let s = _dict('ui')[text] || text;
+  let s = _dict('ui')[text] || text.replace(/(.)#[a-z]+$/, '$1');
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   return s;
 }

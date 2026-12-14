@@ -70,7 +70,7 @@ async function renderRosterPage(scrollBox) {
   root.className = '';
   root.innerHTML =
     `<div class="cs-roster-controls">
-       <span class="cs-roster-controls-lbl">${t('Group by')}</span>
+       <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
        ${_rosterViewSegHTML()}
      </div>
      <div id="csGroups">${_rosterGroupsHTML(csAllChars)}</div>`;
@@ -89,9 +89,10 @@ async function renderRosterPage(scrollBox) {
   }
 }
 
+// 📦 by box, 🚦 by pace, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
 function _rosterViewSegHTML() {
-  const btn = (v, label) => `<button class="seg-btn ${csRosterView === v ? 'on' : ''}" type="button" data-view="${v}" onclick="csSetRosterView('${v}')">${label}</button>`;
-  return `<div class="seg cs-roster-seg">${btn('box', t('Box'))}${btn('pace', t('Pace'))}</div>`;
+  const btn = (v, icon, name) => `<button class="seg-btn menu-order-btn ${csRosterView === v ? 'on' : ''}" type="button" data-view="${v}" onclick="csSetRosterView('${v}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`;
+  return `<div class="seg cs-roster-seg">${btn('box', '📦', 'Box')}${btn('pace', '🚦', 'Pace')}</div>`;
 }
 
 // Flip the grouping without reloading: re-render only the groups + seg state.

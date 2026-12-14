@@ -88,8 +88,9 @@ const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
 function menuOrderSegHTML(place, fn) {
   const on = menuOrder(place);
-  return `<div class="menu-order"><span class="menu-order-label">${t('Menus:')}</span><div class="seg seg-sm">${[['box', 'Box'], ['pace', 'Pace']].map(([id, name]) =>
-    `<button class="seg-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')">${t(name)}</button>`).join('')}</div></div>`;
+  // 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
+  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span><div class="seg seg-sm">${[['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, icon, name]) =>
+    `<button class="seg-btn menu-order-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`).join('')}</div></div>`;
 }
 
 // Shared pill-grid builder. Pass `activeClass` to control which CSS class

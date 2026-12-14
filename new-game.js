@@ -445,7 +445,17 @@ function _initLegend() {
 
 function _onLegendResize() {
   clearTimeout(_legendResizeId);
-  _legendResizeId = setTimeout(_layoutLegend, 150);
+  _legendResizeId = setTimeout(() => { _layoutLegend(); _fitLineupRow(); }, 150);
+}
+
+// 🎲 Villains, 🔀 Order and Groups: 📦 | 🚦 share a row; when they don't fit
+// (Solo's level picker, a narrow screen, Large text), the switch wraps under
+// the buttons.
+function _fitLineupRow() {
+  const row = document.querySelector('#formContent .lineup-label');
+  if (!row) return;
+  row.classList.remove('wrap');
+  if (row.scrollWidth > row.clientWidth) row.classList.add('wrap');
 }
 
 // ── SLOT MANAGEMENT ──────────────────────────────────────────────────────────
@@ -518,6 +528,9 @@ function _syncSoloUI() {
   document.getElementById('orderSlots')?.classList.toggle('solo', soloMode);
   const levelEl = document.getElementById('soloLevelNg');
   if (levelEl) { levelEl.innerHTML = soloMode ? soloLevelSegHTML(soloLevel, 'setSoloLevel') : ''; setVisible('soloLevelNg', soloMode); }
+  // The level's rounds and Fate under the rows, by the legend: the level picker's row keeps room for Groups.
+  const ruleEl = document.getElementById('soloRuleNg');
+  if (ruleEl) { ruleEl.innerHTML = soloMode ? soloLevelRuleHTML(soloLevel).replace('<br>', ' · ') : ''; setVisible('soloRuleNg', soloMode); }
   const hint = document.getElementById('soloHintNg');
   if (hint) { hint.innerHTML = soloMode ? soloHintHTML() : ''; setVisible('soloHintNg', soloMode); }
   setVisible('shuffleOrderBtn', !soloMode);
@@ -823,7 +836,7 @@ function renderOrderSlots() {
     const nameTxt   = s.char ? villainNameHTML(s.char) : `<span class="order-slot-empty">${t('Pick villain')}</span>`;
     const meTitle   = isAuthed ? t('My villain') : t('Sign in to mark your villain');
     return `
-      <div class="order-slot" data-id="${s.id}">
+      <div class="order-slot${s.isWinner ? ' winner' : ''}${s.isMe ? ' self' : ''}" data-id="${s.id}">
         <div class="drag-handle">
           <span class="drag-dots">⠿</span><span class="row-num">${orderUnknown ? '–' : `${i + 1}.`}</span>
           <span class="order-slot-pic">
@@ -874,10 +887,14 @@ function _updateActionBtns() {
     if (drawAllBtn) drawAllBtn.disabled = true;
     document.querySelectorAll('.order-slot .pf-btn.rand').forEach(b => { b.disabled = true; });
   } else if (drawAllBtn) {
-    // 🎲 Villains (as the tournament's draw); what it does in its tooltip.
-    const label = { all: t('Draw villains'), rest: t('Draw the rest'), redraw: t('Redraw all') }[_drawMode()];
+    // What it draws, on the button: 🎲 Villains (every row empty), 🎲 Missing
+    // (the empty rows, the villains chosen kept), 🎲 Redraw (every row full: all
+    // of them again; short, so it keeps to one line on a phone); the long form
+    // in its tooltip.
+    const mode  = _drawMode();
+    const label = { all: t('Draw villains'), rest: t('Draw the rest'), redraw: t('Redraw all') }[mode];
     const can   = !chars.length || _canDrawAll();   // chars still loading: don't flash it disabled
-    _setBtnLabel(drawAllBtn, `🎲 ${t('Villains')}`);
+    _setBtnLabel(drawAllBtn, `🎲 ${{ all: t('Villains'), rest: t('Missing'), redraw: t('Redraw#villains') }[mode]}`);
     drawAllBtn.disabled = animating || !can;
     drawAllBtn.title    = can ? label : t('Not enough villains in the draw pool');
   }
@@ -897,6 +914,7 @@ function _updateActionBtns() {
   }
   const orderBtn = document.getElementById('orderToggle');
   if (orderBtn) _setBtnLabel(orderBtn, orderUnknown ? t('In order') : t('Unknown order'));
+  _fitLineupRow();   // the 🎲 label may have changed
   // Start lights up once the lineup is complete, every player has a different
   // character and "me" is marked. Save additionally needs the winner marked.
   // Until then they gray out (with the reason as a tooltip). Date/sign-in are
@@ -905,6 +923,12 @@ function _updateActionBtns() {
   // Solo: no 👑 is a lost game.
   const hasWinner = soloMode || orderSlots.some(s => s.isWinner);
   const saveErr   = lineupErr || (hasWinner ? null : t('Mark the winner with 👑.'));
+  // Signed out: both on, and they lead to sign-in (the game kept), so it's
+  // clear what comes next.
+  if (!isLikelySignedIn()) {
+    for (const b of [startBtn, submitBtn]) if (b) { b.disabled = animating; b.title = animating ? '' : t('Sign in first: your game is kept'); }
+    return;
+  }
   if (startBtn)  { startBtn.disabled  = animating || !!lineupErr; startBtn.title  = animating ? '' : (lineupErr || ''); }
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
 }
@@ -943,6 +967,7 @@ function _renderOdds(animating = false) {
   const wraps = show && [...(box?.querySelectorAll('.order-slot-name') || [])]
     .some(n => n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.5);
   box?.classList.toggle('has-odds', show && wraps);
+  box?.classList.toggle('thermo', show && !wraps);
   orderSlots.forEach((s, i) => {
     const el = document.querySelector(`.ng-odds[data-odds="${s.id}"]`);
     if (!el) return;
@@ -967,7 +992,7 @@ function _renderOdds(animating = false) {
       const left = br.right - x0 - 2;   // tucked under the badge's round end
       bar.style.left = `${left}px`;
       bar.style.width = `${ir.right - x0 - left}px`;
-      bar.style.bottom = '4px';   // just above the row's bottom border, by the badge's lower half
+      bar.style.bottom = `${y1 - br.bottom}px`;   // its bottom on the badge's: the badge the bulb, the bar its stem
     }
   });
 }
@@ -1226,10 +1251,10 @@ function _renderRules() {
 
 // − / + a player and the player count menu.
 function _syncPlayerCount() {
-  // − grayed out in Solo (the fewest; from 2 it goes there), + at 6 players (a game's most).
+  // − gone in Solo (the fewest; from 2 it goes there), + grayed out at 6 players (a game's most).
   const add = document.getElementById('orderAddBtn'), rem = document.getElementById('orderRemoveBtn');
   if (add) { add.disabled = !soloMode && orderSlots.length >= 6; add.title = add.disabled ? t('6 players at most') : t('Add player'); }
-  if (rem) { rem.disabled = soloMode; rem.title = soloMode ? '' : orderSlots.length <= 2 ? t('Solo') : t('Remove the last player'); }
+  if (rem) { rem.hidden = soloMode; rem.title = orderSlots.length <= 2 ? t('Solo') : t('Remove the last player'); }   // Solo: no fewer, and the menu's "Solo" needs the room
   const pcSel = document.getElementById('playerCountSel');
   if (pcSel) pcSel.value = soloMode ? 'solo' : String(orderSlots.length);
   _renderRules();   // Competitive only at 2; none in Solo
@@ -1252,6 +1277,7 @@ function _validateLineup() {
 function startLive() {
   clearError('err');
   if (pastGame) return;
+  if (!getCurrentUser() && !isLikelySignedIn()) return goToSignIn();   // the draft kept (onBeforeSignIn)
   const err = _validateLineup();
   if (err) return showErr(err);
 
@@ -1496,6 +1522,7 @@ async function submitForm() {
   const place    = document.getElementById('fLocation').value.trim() || null;   // not `location`: that would hide window.location
   const btn      = document.getElementById('submitBtn');
 
+  if (!getCurrentUser() && !isLikelySignedIn()) return goToSignIn();   // first: the game kept (onBeforeSignIn)
   if (date.error) return showErr(date.error);
   if (!pastGame && !liveGame.hasSession) return showErr(t('Start the game first, or pick Past game.'));
 
@@ -1504,7 +1531,7 @@ async function submitForm() {
   // Signed out: to the sign-in page and back (the game kept: onBeforeSignIn
   // saves the draft, the game in progress keeps itself), then Save game again.
   // While the session still loads, the message.
-  if (!user)    return isLikelySignedIn() ? showErr(t('Sign in to save the game.')) : goToSignIn();
+  if (!user)    return showErr(t('Sign in to save the game.'));   // the session still loading
   if (!profile) { _openNicknameModal(); return; }
 
   const lineupErr = _validateLineup();
