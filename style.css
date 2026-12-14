@@ -912,29 +912,15 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .pf-friend-nick  { flex: 1; min-width: 0; font-size: calc(14px * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-friend-count { flex-shrink: 0; font-size: calc(13px * var(--ts)); color: var(--dim); }
 
-/* Character detail: "Rivalries", three side-by-side columns (beaten most, lost
-   to most, faced most) of opponent portrait + value, like the monthly report. */
-.cs-adv { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-group); margin-bottom: var(--sp-block); }
+/* A villain's deck columns (its cards by type): a card each, a title on top. */
 .cs-adv-col { min-width: 0; background: var(--s1); border-radius: var(--r); overflow: hidden; }
 .cs-adv-title {
   padding: 8px 10px;
   font-size: calc(10px * var(--ts)); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
   color: var(--muted);
-  /* One line, cut short with … where a column is too narrow (Più affrontati). */
+  /* One line, cut short with … where a column is too narrow. */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* Large text: a little less room around the titles, so "Lost to most" fits a
-   small phone's column. */
-:root[data-text="large"] .cs-adv .cs-adv-title { padding: 8px 6px; letter-spacing: 0.02em; }
-.cs-adv-row {
-  display: flex; align-items: center; gap: 6px;
-  padding: 6px 10px; text-decoration: none; color: var(--text);
-  border-top: 1px solid var(--border);
-}
-.cs-adv-row .char-portrait { width: 28px; height: 28px; flex-shrink: 0; }
-.cs-adv-count { margin-left: auto; flex-shrink: 0; font-size: calc(13px * var(--ts)); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.cs-adv-empty { padding: 4px 10px 12px; color: var(--dim); font-size: calc(13px * var(--ts)); }
-.cs-adv-seg .seg-btn { padding: 0 12px; }
 
 /* Character detail: Villain deck, Fate deck and extras, one column per card
    type, colored like the physical cards' type banner. */
@@ -2984,15 +2970,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    never mistaken for the official game. The Solo pill (size-filter.js, the
    villain page), solo game cards, the FAQ's solo section and its entries. */
 .pill-solo, .pill-solo.on { border-style: dashed; }
-/* A villain page: the ranking switch, and the All / Solo menu flush right. */
-.cs-mode-row { display: flex; align-items: flex-start; gap: var(--sp-group); }
-.cs-mode-row > .controls { flex: 1 0 0; }   /* the switch takes the room the menu leaves */
-.cs-mode-row > .cs-solo-menu { margin-left: auto; flex: 0 1 auto; min-width: 0; position: relative; display: inline-flex; align-items: center; }
-.cs-solo-menu .players-count-select { width: 100%; min-width: 0; text-overflow: ellipsis; }
-/* Still too tight (a phone narrower than an iPhone SE): the menu goes on its
-   own line, flush right, whole. */
-.cs-mode-row.wrap { flex-wrap: wrap; row-gap: 8px; }
-.cs-mode-row.wrap > .cs-solo-menu { flex-shrink: 0; }
 /* Only when the row is too tight (villains.js): the switch's short labels
    (% Vitt.; in English the same ones) and the least padding. */
 .stat-lbl-short { display: none; }
@@ -3042,12 +3019,11 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 .live-end-note.solo { border-style: dashed; }
 /* The villain page's table (villains.js): a row shows its numbers in the boxes
-   on top when tapped; the selected one is marked. Solo sits under it, dashed. */
+   on top when tapped; the selected one is marked. Solo is its last row,
+   dashed as Solo is everywhere. */
 .cs-row { cursor: pointer; }
 .cs-table .lb-row.on { background: var(--s3); box-shadow: inset 3px 0 0 var(--muted); }
-.cs-solo-table { margin-top: 12px; border-style: dashed; }
-/* The selected level's name in its color (solo.js). */
-.cs-solo-table .cs-row.on .row-label { color: var(--lvl); }
+.cs-table .lb-row:has(+ .cs-row-solo) { border-bottom: 1px dashed var(--s4); }
 
 /* Small square ‹ › buttons (the avatar builder's part rows). */
 .cs-month-nav {
@@ -3072,6 +3048,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .cs-roster-controls-lbl { font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 
 .char-roster-group { margin-bottom: var(--sp-section); scroll-margin-top: 70px; }
+#csDeck { scroll-margin-top: 70px; }   /* Cards › (villains.js) lands under the nav */
 
 .char-roster-group-name {
   font-size: calc(11px * var(--ts));
@@ -3650,7 +3627,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .pf-since-link:hover                      { text-decoration: underline; text-underline-offset: 2px; color: var(--muted); }
   .pf-friend:hover                          { background: var(--s2); }
   .pf-friend:hover .pf-friend-nick          { text-decoration: underline; }
-  .cs-adv-row:hover                         { background: var(--s2); }
   .home-ack-card a:hover                    { text-decoration: underline; }
   .tut-link:hover                           { text-decoration: underline; }
   .back-link:hover, .faq-title-link:hover,

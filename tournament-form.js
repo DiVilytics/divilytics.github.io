@@ -613,7 +613,7 @@ function _tnRenderFormPlayers() {
   const sel = document.getElementById('tnPlayerCount');
   const min = _tnFormMin();
   sel.innerHTML = Array.from({ length: Math.max(max, n) - 1 }, (_, i) => i + 2)
-    .map(k => `<option value="${k}"${k === n ? ' selected' : ''}${k > max || k < min ? ' disabled' : ''}>${k}p</option>`).join('');
+    .map(k => `<option value="${k}"${k === n ? ' selected' : ''}${k > max || k < min ? ' disabled' : ''}>${k}P</option>`).join('');
   const signedIn = !!getCurrentUser();
   document.getElementById('tnFormRows').innerHTML = tnFormPlayers.map((p, i) => {
     const nick = _tnRowNick(p);

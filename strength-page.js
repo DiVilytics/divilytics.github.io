@@ -92,7 +92,7 @@ function _playersHTML(fit, nick, all) {
 function _seatsTable(fit) {
   const rows = [2, 3, 4, 5, 6].map(k => {
     const es = fit.seat[k].map(Math.exp), sum = es.reduce((a, b) => a + b, 0);
-    return `<tr><td>${k}p</td>${es.map(e => `<td class="st-sub">${(100 * e / sum).toFixed(0)}%</td>`).join('')}${'<td></td>'.repeat(6 - k)}</tr>`;
+    return `<tr><td>${k}P</td>${es.map(e => `<td class="st-sub">${(100 * e / sum).toFixed(0)}%</td>`).join('')}${'<td></td>'.repeat(6 - k)}</tr>`;
   }).join('');
   return `<div class="st-table-wrap"><table class="st-table st-seats">
       <thead><tr><th></th>${[1, 2, 3, 4, 5, 6].map(s => `<th>${s}</th>`).join('')}</tr></thead>

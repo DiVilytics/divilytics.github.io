@@ -4,11 +4,13 @@
 let csMode    = 'chance';   // 'chance' (Δ Wins, as on the villains' Leaderboard) | 'pct' | 'count' | 'games'
 let csChar    = null;      // character record from DB
 let csBuckets = null;      // computed stats per player count
-let csAdversaries = [];    // head-to-head rows from the character_adversary_stats RPC
-let csRivalMode   = 'pct';   // rivalries metric (also the ranking key): 'pct' (% dominance) | 'count' (# wins/losses)
-// A head-to-head record needs at least this many shared games to count as a
-// rivalry; a 1-2 game sample would otherwise top "Beaten most" at 100% by luck.
-const MIN_GAMES_FOR_RIVALRY = 5;
+// Matchups (as on the Leaderboard): every official game (loadOfficialGames,
+// loaded after the numbers; null until then, false if it couldn't), and the
+// order of the opponents: 'score' in the Leaderboard's groups (Winning, Even,
+// Losing, Too few), or all in one grid by 'w' its wins or 'n' the games
+// together.
+let csGames  = null;
+let csMuSort = 'score';
 let csAllChars  = [];        // full character list for search
 let csBoxInfo   = {};        // loadBoxInfo(), used to order box groups by release date
 
@@ -23,7 +25,7 @@ let csLoading   = false;     // stats requested but not in yet: render() draws t
 // by difficulty, Easy, Medium and Hard (solo.js: this villain's solo games,
 // never counted in Overall). Tapping a row shows its numbers in the boxes on
 // top; Overall at first.
-let csRow       = 'all';     // 'all' | 2…6 | 'easy' | 'medium' | 'hard'
+let csRow       = 'all';     // 'all' | 2…6 | 'solo' (every solo game)
 let csSolo      = null;      // this villain's solo games, { games, players }; null until loaded or if they couldn't load
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
@@ -38,8 +40,8 @@ async function init() {
 
   // A language switch brings back the grouping and the switches (lang.js).
   const saved = takeViewState();
-  if (saved) { csMode = saved.mode; csRivalMode = saved.rivalMode; csRow = saved.row ?? 'all'; }
-  keepViewState(() => ({ rosterView: csRosterView, mode: csMode, rivalMode: csRivalMode, row: csRow }));
+  if (saved) { csMode = saved.mode; if (['score', 'w', 'n'].includes(saved.muSort)) csMuSort = saved.muSort; csRow = SOLO_LEVEL_IDS.includes(saved.row) ? 'solo' : saved.row ?? 'all'; }
+  keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow }));
 
   if (charName) { await renderDetailPage(charName); return; }
 
@@ -182,7 +184,7 @@ async function renderDetailPage(charName) {
   // seg and table rows) so nothing shifts when the numbers arrive. Rivalries,
   // decks and the FAQ link only go in afterwards, below, so they never get
   // pushed down by content loading above them.
-  csBuckets = _foldBuckets([]); csAdversaries = []; csAvg = {}; csSolo = null;
+  csBuckets = _foldBuckets([]); csAvg = {}; csSolo = null;
   csLoading = true;
   render();
   const renderExtras = () => { renderDeck(charName); renderFaqLink(charName); };
@@ -201,16 +203,14 @@ async function renderDetailPage(charName) {
 
   // Avg duration / rounds of every official game this character was played in
   // (one row per game, with its number of seats, so each table size gets its
-  // own), its head-to-head record vs every other character (one RPC) and its
-  // solo games. Fetched together. _fetchAllRows pages past the ~1000-row cap so
+  // own) and its solo games. Fetched together. _fetchAllRows pages past the ~1000-row cap so
   // a heavily-played character's averages aren't computed from a truncated sample.
-  const [{ rows: dgames }, { data: adv }, solo] = await Promise.all([
+  const [{ rows: dgames }, solo] = await Promise.all([
     _fetchAllRows(() => db
       .from('game_players')
       .select('games!inner(duration_minutes, num_turns, game_players(count))')
       .eq('character', charName)
       .is('games.variant', null)),   // official games only
-    db.rpc('character_adversary_stats', { char_name: charName }),
     loadSoloGames(),
   ]);
   const bySize = {};   // 'all' | size → { dur: [], turns: [] }
@@ -222,9 +222,6 @@ async function renderDetailPage(charName) {
     }
   }
   csAvg = Object.fromEntries(Object.entries(bySize).map(([k, b]) => [k, { dur: avg(b.dur), turns: avg(b.turns) }]));
-  csAdversaries = (adv || []).map(a => ({
-    opponent: a.opponent, wins: Number(a.wins), losses: Number(a.losses), games: Number(a.games),
-  }));
   if (solo) {
     const seats = solo.players.filter(p => p.character === charName);
     const ids   = new Set(seats.map(p => p.game_id));
@@ -234,20 +231,27 @@ async function renderDetailPage(charName) {
   csLoading = false;
   render();
   renderExtras();
+  // Then the matchups, from every official game (the Leaderboard's, cached).
+  try { csGames = await loadOfficialGames(); } catch (_) { csGames = false; }
+  render();
 }
 
 async function _renderCharIdentity() {
-  const [objectives, guides] = await Promise.all([loadObjectives(), loadVillainGuides()]);
+  const [objectives, guides, decks] = await Promise.all([loadObjectives(), loadVillainGuides(), loadVillainDecks()]);
   // The objective lives in the guide sheet; every villain with an objective or a
   // guide gets the link, even if the sheet holds only the objective for now.
   const guideLink  = objectives[csChar.name] || guides[csChar.name]
     ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openGuide()">${t('Villain guide')} ›</button>`
     : '';
+  // Its cards, further down the page (renderDeck): a jump to them.
+  const cardsLink  = decks[csChar.name]
+    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="document.getElementById('csDeck').scrollIntoView({ behavior: 'smooth' })">${t('Cards')} ›</button>`
+    : '';
   const paceDot    = csChar.pace
     ? `<a class="pace-dot ${csChar.pace}" href="villains.html?pace=${csChar.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(csChar.pace[0].toUpperCase() + csChar.pace.slice(1)) }))}"></a>`
     : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
   document.getElementById('csIdentity').innerHTML =
-    `<div class="pf-identity"><img class="char-portrait identity-portrait zoomable" src="${charImgSrc(csChar.name)}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(csChar.name)}</span>${csChar.box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(csChar.box)}" title="${_esc(t('View {box} villains', { box: csChar.box }))}">${_boxLabelHTML(csChar.box)}</a>` : ''}</span>${moverImgHTML(csChar.name, 'cs-mover')}</div><p class="char-meta">${t('Pace')}: ${paceDot}${guideLink}</p>`;
+    `<div class="pf-identity"><img class="char-portrait identity-portrait zoomable" src="${charImgSrc(csChar.name)}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(csChar.name)}</span>${csChar.box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(csChar.box)}" title="${_esc(t('View {box} villains', { box: csChar.box }))}">${_boxLabelHTML(csChar.box)}</a>` : ''}</span>${moverImgHTML(csChar.name, 'cs-mover')}</div><p class="char-meta">${t('Pace')}: ${paceDot}${guideLink}${cardsLink}</p>`;
 }
 
 // Each row's games and wins, and for Δ Wins (chanceDelta, stats-table.js) the
@@ -278,23 +282,14 @@ function csSetMode(m) {
   render();
 }
 
-function csSetRivalMode(m) {
-  csRivalMode = m;
+function csSetMuSort(k) {
+  csMuSort = k;
   render();
 }
 
 // A row of the table: its numbers go in the boxes on top.
 function csSelectRow(key) {
   csRow = key;
-  render();
-}
-
-// All / Solo (the menu above the numbers): Solo shows the solo table (from the
-// level with this villain's most solo games) in place of the official one and
-// the rivalries; All goes back to Overall.
-function csSetSolo(on) {
-  if (on === SOLO_LEVEL_IDS.includes(csRow)) return;
-  csRow = on ? SOLO_LEVEL_IDS.reduce((a, id) => _soloStats(id).games > _soloStats(a).games ? id : a, SOLO_LEVEL_IDS[0]) : 'all';
   render();
 }
 
@@ -337,25 +332,22 @@ function render() {
   const root = document.getElementById('csRoot');
   root.className = '';
 
+  // Overall, a row per table size, then Solo (every solo game, whatever its
+  // level), dashed as Solo is everywhere; the sizes as everywhere: 2P.
   const rows = [
     { label: t('Overall'), key: 'all' },
-    { label: '2p', key: 2 },
-    { label: '3p', key: 3 },
-    { label: '4p', key: 4 },
-    { label: '5p', key: 5 },
-    { label: '6p', key: 6 },
+    ...[2, 3, 4, 5, 6].map(n => ({ label: `${n}P`, key: n })),
   ];
-  const solo   = Object.fromEntries(SOLO_LEVEL_IDS.map(id => [id, _soloStats(id)]));
-  const isSolo = key => key in solo;
-  const stats  = key => isSolo(key) ? solo[key] : csBuckets[key];
-  const keys   = [...rows.map(r => r.key), ...SOLO_LEVEL_IDS];
-  // One table at a time: the official one, or with Solo the solo one (then
-  // without the rivalries, which are official games only). Solo has no Δ Wins
-  // (the Phantom isn't a player with the same chance): % Wins in its place, as
-  // on the Leaderboard, and Δ Wins again back on All.
+  const soloRow = { label: t('Solo'), key: 'solo' };
+  const solo   = { solo: _soloStats('all') };
+  const isSolo = key => key === 'solo';
+  const stats  = key => isSolo(key) ? solo.solo : csBuckets[key];
+  const keys   = [...rows.map(r => r.key), 'solo'];
+  // Solo has no Δ Wins (the Phantom isn't a player with the same chance): its
+  // row shows - there, its % and counts otherwise.
   const soloOn = isSolo(csRow);
-  const shown  = soloOn ? SOLO_LEVEL_IDS : rows.map(r => r.key);
-  const mode   = soloOn && csMode === 'chance' ? 'pct' : csMode;
+  const shown  = keys;
+  const mode   = csMode;
   // The bars scale to the largest official row, as everywhere (Δ Wins's from
   // the middle, to the largest distance from 0); the solo rows have none
   // (they're not measured against the official games).
@@ -377,7 +369,7 @@ function render() {
   const rowHTML = (label, key) => {
     const b       = stats(key);
     const barW    = b.games ? statBarWidth(b, mode, maxVal) : 0;
-    const dispVal = b.games ? statCellHTML(b, mode) : '-';
+    const dispVal = b.games && !(isSolo(key) && mode === 'chance') ? statCellHTML(b, mode) : '-';
     const gold    = typeof key === 'number' && b.games && !few(b) && best > 0 && statValue(b, mode) === best;
     const bar     = isSolo(key) ? '' : mode === 'chance' ? (b.games ? chanceBarHTML(b, maxAbs, gold) : '<div class="bar-bg bar-diverge"></div>') : `
           <div class="bar-bg">
@@ -385,7 +377,7 @@ function render() {
           </div>`;
     const arg     = typeof key === 'number' ? key : `'${key}'`;
     return `
-      <div class="lb-row cs-row${isSolo(key) ? ` lvl-${key}` : ''}${csRow === key ? ' on' : ''}${!csLoading && few(b) ? ' lb-row-unranked' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
+      <div class="lb-row cs-row${isSolo(key) ? ' cs-row-solo' : ''}${csRow === key ? ' on' : ''}${!csLoading && few(b) ? ' lb-row-unranked' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
            onclick="csSelectRow(${arg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();csSelectRow(${arg})}">
         <div class="row-label">${label}</div>
         <div class="bar-cell">${bar}</div>
@@ -393,134 +385,49 @@ function render() {
       </div>`;
   };
 
-  // All / Solo, New Game's menu (its player count), flush right on the
-  // switch's row; dashed on Solo, as Solo is everywhere. On a narrow phone its
-  // label gives way first (…), the row stays one.
-  const soloMenu = `
-      <span class="count-select-wrap cs-solo-menu">
-        <select class="players-count-select${soloOn ? ' solo' : ''}" aria-label="${_esc(t('Solo'))}" onchange="csSetSolo(this.value === 'solo'); this.blur()">
-          <option value="all"${soloOn ? '' : ' selected'}>${_esc(t('All'))}</option>
-          <option value="solo"${soloOn ? ' selected' : ''}>${_esc(t('Solo'))}</option>
-        </select>
-        <span class="chevron" aria-hidden="true">▼</span>
-      </span>`;
   root.innerHTML = `
     <div class="summary">
       ${csLoading
         ? summaryBoxesHTML({ games: '-', wins: '-', solo: isSolo(csRow) })
         : summaryBoxesHTML({ games: sel.games, wins: sel.wins, dur: avgs.dur, turns: avgs.turns, solo: isSolo(csRow), chance: fmtChance(chanceDelta(sel)) })}
     </div>
-    <div class="cs-mode-row">
-      ${statModeSegHTML(mode, 'csSetMode', { chance: !soloOn })}
-      ${soloMenu}
-    </div>
+    ${statModeSegHTML(mode, 'csSetMode', { chance: true })}
     ${mode === 'chance' ? chanceHintHTML(t('Each row of the table counts only its own games; Overall counts them all.')) : ''}
     ${!csLoading && shown.some(k => few(stats(k))) ? `<p class="results-hint">${t('Grayed out: fewer than {n} games.', { n: MIN_GAMES_FOR_PCT })}</p>` : ''}
-    ${soloOn ? `
-    <div class="lb-table cs-table cs-solo-table mb-1-25" style="${widths}">
-      <div class="lb-head">
-        <span>${t('Solo')}</span>
-        <span></span>
-        <span class="text-right">${statValueLabel(mode)}</span>
-      </div>
-      ${SOLO_LEVEL_IDS.map(id => rowHTML(soloLevelName(id), id)).join('')}
-    </div>
-    ${soloHintHTML()}` : `
     <div class="lb-table cs-table mb-1-25" style="${widths}">
       <div class="lb-head">
         <span>${t('Players')}</span>
         <span></span>
         <span class="text-right">${statValueLabel(mode)}</span>
       </div>
-      ${rows.map(r => rowHTML(r.label, r.key)).join('')}
+      ${[...rows, soloRow].map(r => rowHTML(r.label, r.key)).join('')}
     </div>
-    ${_adversariesSectionHTML()}`}`;
-  _fitModeRow();
+    ${soloOn ? soloHintHTML() : ''}
+    ${_matchupsSectionHTML()}`;
 }
 
-// Too tight for the switch's full labels and the whole All / Solo menu (a
-// narrow phone, Italian, Large text): the switch takes its short labels
-// (% Vitt.), each option only as wide as its label; only if even that isn't
-// enough (a phone narrower than an iPhone SE) the menu goes on its own line.
-function _fitModeRow() {
-  const row = document.querySelector('.cs-mode-row');
-  const sel = row?.querySelector('select');
-  if (!sel) return;
-  row.classList.remove('seg-short', 'wrap');
-  // A menu doesn't report a cut label: compare it with an unconstrained copy
-  // holding only the option shown (a menu is as wide as its longest option).
-  const copy = sel.cloneNode(false);
-  copy.appendChild(sel.options[sel.selectedIndex].cloneNode(true));
-  copy.style.cssText = 'position:absolute;visibility:hidden;width:auto;min-width:0';
-  sel.parentNode.appendChild(copy);
-  const natural = copy.getBoundingClientRect().width;
-  copy.remove();
-  const cut = () => sel.getBoundingClientRect().width < natural - 1;
-  if (cut()) row.classList.add('seg-short');
-  if (cut()) row.classList.add('wrap');
-}
-window.addEventListener('resize', _fitModeRow);
 
-// "Rivalries": the opponents this character has beaten most / lost to most,
-// from the character_adversary_stats RPC. Top-5 per column (a character can
-// appear in both: a close rivalry). The %/# seg ranks AND labels each column by
-// win/loss rate or raw count; the selected metric shows first, the other after
-// a "|". Only opponents with at least MIN_GAMES_FOR_RIVALRY shared games count.
-// Empty when there is no such record yet (or the RPC is not installed).
-function _adversariesSectionHTML() {
-  const adversaries = csAdversaries.filter(a => a.games >= MIN_GAMES_FOR_RIVALRY);
-  if (!adversaries.length) return '';
-
-  // Beaten / Lost to: % = wins or losses / games vs that opponent (third-player
-  // wins mean win% + loss% can be < 100%); the seg also picks the ranking key.
-  // Faced most: always ranked by games together; % = share of this villain's
-  // games with that opponent at the table (sums past 100% with 3+ players).
-  const pct     = (n, g) => g ? Math.round((n / g) * 100) : 0;
-  const total   = csBuckets.all.games;
-  const isPct   = csRivalMode === 'pct';
-  const winKey  = a => isPct ? pct(a.wins,   a.games) : a.wins;
-  const lossKey = a => isPct ? pct(a.losses, a.games) : a.losses;
-  const top5    = (list, key, tie) => list.slice()
-    .sort((a, b) => key(b) - key(a) || tie(b) - tie(a) || a.opponent.localeCompare(b.opponent)).slice(0, 5);
-
-  const byWins  = top5(adversaries.filter(a => a.wins > 0),   winKey,  a => a.wins);
-  const byLoss  = top5(adversaries.filter(a => a.losses > 0), lossKey, a => a.losses);
-  const byGames = top5(adversaries, a => a.games, a => a.games);
-
-  // Rows show only the opponent's portrait and the selected value; the name
-  // and both values are in the tooltip.
-  const winsCol  = a => ({ val: isPct ? `${pct(a.wins, a.games)}%`   : a.wins,   tip: t('{wins} in {games} games ({pct}%)', { wins: tn(a.wins, '{n} win', '{n} wins'), games: a.games, pct: pct(a.wins, a.games) }) });
-  const lossCol  = a => ({ val: isPct ? `${pct(a.losses, a.games)}%` : a.losses, tip: t('{wins} in {games} games ({pct}%)', { wins: tn(a.losses, '{n} loss', '{n} losses'), games: a.games, pct: pct(a.losses, a.games) }) });
-  const gamesCol = a => ({ val: isPct ? `${pct(a.games, total)}%`    : a.games,  tip: t('{games} of {total} games ({pct}%)', { games: a.games, total, pct: pct(a.games, total) }) });
-  const seg = `<div class="seg cs-adv-seg">
-    <button class="seg-btn ${isPct  ? 'on' : ''}" type="button" onclick="csSetRivalMode('pct')" title="${t('Show and rank by %')}">%</button>
-    <button class="seg-btn ${!isPct ? 'on' : ''}" type="button" onclick="csSetRivalMode('count')" title="${t('Show and rank by count')}">${t('#')}</button>
-  </div>`;
-  const row = (a, fmt) => {
-    const { val, tip } = fmt(a);
-    return `
-      <a class="cs-adv-row" href="villains.html?vil=${encodeURIComponent(a.opponent)}" title="${_esc(`${villainName(a.opponent)}: ${tip}`)}">
-        <img class="char-portrait" src="${charImgSrc(a.opponent)}" onerror="this.src='asset/players/default.svg'" alt="${_esc(villainName(a.opponent))}">
-        <span class="cs-adv-count">${val}</span>
-      </a>`;
-  };
-  const col = (title, list, fmt) => `
-    <div class="cs-adv-col">
-      <div class="cs-adv-title" title="${title}">${title}</div>
-      ${list.length ? list.map(a => row(a, fmt)).join('') : '<div class="cs-adv-empty">-</div>'}
-    </div>`;
-
-  return `
+// Matchups, as on the Leaderboard (stats-table.js matchupsOf): this villain
+// against every other, Winning, Even, Losing and Too few games, in the games
+// of the table size picked in the table (Overall and Solo: every official
+// game). Its score on top; the opponents in the groups (Score) or in one grid
+// by its wins or the games together.
+function _matchupsSectionHTML() {
+  const name = csChar?.name;
+  if (!name || csGames === false) return '';
+  const size = typeof csRow === 'number' ? csRow : 'all';
+  const head = `
     <div class="pf-games-header">
-      <span class="pf-games-title">${t('Rivalries')}</span>
-      ${seg}
+      <span class="pf-games-title">${t('Matchups')}${size === 'all' ? '' : ` | ${size}P`}</span>
     </div>
-    <p class="results-hint">${t('Only opponents faced in at least {n} games.', { n: MIN_GAMES_FOR_RIVALRY })}</p>
-    <div class="cs-adv">
-      ${col(t('Beaten most'),  byWins,  winsCol)}
-      ${col(t('Lost to most'), byLoss,  lossCol)}
-      ${col(t('Faced most'),   byGames, gamesCol)}
-    </div>`;
+    <div class="controls mode-switch"><div class="seg stat-mode-seg cs-mu-sort">${[['score', 'Score'], ['w', 'Wins'], ['n', 'Games']].map(([k, l]) =>
+      `<button class="seg-btn${csMuSort === k ? ' on' : ''}" type="button" onclick="csSetMuSort('${k}')">${t(l)}</button>`).join('')}</div></div>`;
+  if (!csGames) return head + `<p class="results-hint">${t('Loading…')}</p>`;
+  const m = matchupsOf(pairRecords(gamesIn(csGames, {}, size)), name, csAllChars);
+  return head + `
+    <p class="results-hint"><strong>${t('Score')}</strong> <span class="mu-score">${statValueDisplay({ mu: { win: m.win.length, lose: m.lose.length } }, 'matchups')}</span> (${muCountsHTML({ win: m.win.length, even: m.even.length, lose: m.lose.length, few: m.few.length })}) <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>
+    <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent. Games won by a third villain don\'t count.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
+    <div class="cs-mu">${csMuSort === 'score' ? matchupGroupsHTML(name, m) : matchupListHTML(name, m, csMuSort)}</div>`;
 }
 
 // ── DECKS ─────────────────────────────────────────────────────────────────────

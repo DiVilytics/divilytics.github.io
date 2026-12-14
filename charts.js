@@ -369,7 +369,7 @@ const CHARTS = [
         });
       }
       const maxSeat = 6;
-      const rowLabels = TABLE_SIZES.map(s => `${s}p`);
+      const rowLabels = TABLE_SIZES.map(s => `${s}P`);
       const colLabels = Array.from({ length: maxSeat }, (_, i) => t('Seat {n}', { n: i + 1 }));
       return Charts.heatmap(rowLabels, colLabels, (ri, ci) => {
         const s = TABLE_SIZES[ri], seat = ci + 1;  // seats are 1-based (ranked play order)
@@ -449,7 +449,7 @@ const CHARTS = [
       const total = games.length || 1;
       const segs = TABLE_SIZES.map(n => {
         const c = games.filter(g => g.seats.length === n).length;
-        return { label: `${n}p`, value: c, meta: `${tn(c, '{n} game', '{n} games')} | ${Math.round(c / total * 100)}%` };
+        return { label: `${n}P`, value: c, meta: `${tn(c, '{n} game', '{n} games')} | ${Math.round(c / total * 100)}%` };
       });
       // In the hole: how many games, and how many players a game on average.
       const avg = games.reduce((a, g) => a + g.seats.length, 0) / total;

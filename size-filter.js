@@ -54,7 +54,7 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
     sel.classList.toggle('on', sized);
     sel.innerHTML =
       `<option value="" hidden${sized ? '' : ' selected'}>${_esc(t('Players'))}</option>` +
-      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}p</option>`).join('');
+      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}P</option>`).join('');
     if (!solo) return;
     soloBtn.classList.toggle('on', value === 'solo' && !leveled);
     lvlSel.classList.toggle('on', leveled);

@@ -209,7 +209,7 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
     fmtDuration(g.duration_minutes),
     gameRoundsLabel(g, gp),
     locationPart,
-    level ? (soloLabel ? t('Solo') : null) : `${gp.length}p`,
+    level ? (soloLabel ? t('Solo') : null) : `${gp.length}P`,
     level ? soloLevelTagHTML(level) : null,
     gameRulesTagHTML(g.rules) || null,
   ].filter(Boolean);

@@ -106,6 +106,45 @@ function matchupClass({ n, w, l }) {
   const d = pairDelta(w, l);
   return d > MATCHUP_CLEAR ? 'win' : d < -MATCHUP_CLEAR ? 'lose' : 'even';
 }
+// A villain's matchups against every other villain in `chars`, from
+// pairRecords: { win, even, lose, few }, each a list of { name, n, w, l }
+// (the Leaderboard's Matchups, a villain's page).
+function matchupsOf(rec, name, chars) {
+  const m = { win: [], even: [], lose: [], few: [] };
+  for (const b of chars) {
+    if (b.name === name) continue;
+    const r = pairRecord(rec, name, b.name);
+    m[matchupClass(r)].push({ name: b.name, ...r });
+  }
+  return m;
+}
+// The opponents as portraits with the record under each (its wins - theirs),
+// each a link to that villain: in its four groups (matchupGroupsHTML), the
+// clearest first, or all in one grid (matchupListHTML). `sort`: 'delta' the
+// clearest first, 'w' its wins, 'n' the games together.
+const _MU_SORT = {
+  delta: (a, b) => pairDelta(b.w, b.l) - pairDelta(a.w, a.l) || b.n - a.n,
+  w: (a, b) => b.w - a.w || a.l - b.l || b.n - a.n,
+  n: (a, b) => b.n - a.n || b.w - a.w,
+};
+const _muOppHTML = (name, o, cls = '') => `
+      <a class="mu-opp" href="villains.html?vil=${encodeURIComponent(o.name)}" title="${_esc(`${villainName(o.name)}: ${t('{a} won {w}, {b} won {l}', { a: villainName(name), w: o.w, b: villainName(o.name), l: o.l })} | ${tn(o.n, '{n} game together', '{n} games together')}`)}">
+        ${charImgHTML(o.name)}<span${cls ? ` class="${cls}"` : ''}>${o.w}–${o.l}</span>
+      </a>`;
+// Every opponent in one grid, sorted by `sort` ('w', 'n'), each record
+// in its group's color (a villain's page, sorted by Wins or Games).
+function matchupListHTML(name, m, sort) {
+  const all = ['win', 'even', 'lose', 'few'].flatMap(k => m[k].map(o => ({ ...o, k })));
+  return `<div class="mu-grid">${all.sort(_MU_SORT[sort]).map(o => _muOppHTML(name, o, `mu-${o.k}`)).join('')}</div>`;
+}
+function matchupGroupsHTML(name, m, sort = 'delta') {
+  const group = (key, label, list) => `
+    <div class="section-label"><span class="mu-${key}">${label}</span> (${list.length})</div>
+    ${list.length ? `<div class="mu-grid">${list.slice().sort(_MU_SORT[sort]).map(o => _muOppHTML(name, o)).join('')}</div>` : '<p class="results-hint">-</p>'}`;
+  return group('win', t('Winning'), m.win) + group('even', t('Even'), m.even) +
+    group('lose', t('Losing'), m.lose) + group('few', t('Too few games'), m.few);
+}
+
 // Ranked by winning minus losing matchups; level, by more even ones (steady
 // beats swingy: 3 won and 3 lost is no better than 6 even, and more even is
 // more measured), then by the lean of those (`lean`: even ones above +1 minus
@@ -114,6 +153,18 @@ function matchupClass({ n, w, l }) {
 // under a divider until its few matchups say something.
 const MIN_MATCHUPS  = 10;
 const MATCHUP_LEAN  = 1;
+// How Matchups is computed (How it's computed ›: the Leaderboard, a villain's page).
+function openMatchupsInfo() {
+  const body = infoSheet('muInfoOverlay', t('Matchups'));
+  const p = s => `<p class="modal-hint">${s}</p>`;
+  body.innerHTML =
+    p(t('Each villain against every other villain, in the games one of the two won (a game won by a third villain counts for neither).')) +
+    p(t('<b>Winning</b>: it clearly beats them, the pair\'s Δ Wins above +{d}, rare by chance alone (about 1 in 20). <b>Losing</b>: they clearly beat it, below −{d}. <b>Even</b>: in between, no clear winner yet. <b>Too few</b>: fewer than {n} games won by one of the two.', { d: MATCHUP_CLEAR, n: MIN_PAIR_GAMES })) +
+    p(t('<b>Ranking</b>: winning minus losing matchups. Ties are broken by the number of even matchups, then by their quality: the even ones leaning to winning (Δ above +{lean}) minus those leaning to losing (below −{lean}), then by games.', { lean: MATCHUP_LEAN })) +
+    p(t('Ranked only with at least {n} matchups that aren\'t too few: a newer villain waits under the divider until it has the games.', { n: MIN_MATCHUPS }));
+  openOverlay('muInfoOverlay');
+}
+
 const _muNet      = r => r.mu ? r.mu.win - r.mu.lose : 0;
 const _muComplete = r => r.mu ? r.mu.win + r.mu.even + r.mu.lose : 0;
 const _muKey      = r => [_muNet(r), r.mu?.even ?? 0, r.mu?.lean ?? 0];
@@ -192,7 +243,7 @@ function statGamesWidth(rows, mode) {
 // Matchups first (the villains' Leaderboard), `chance: true` Δ Wins after them
 // (both Leaderboards, a villain's page). Each label also has a short form ('% Wins:short' in
 // i18n: "% Vitt."), shown only where a row is too tight for the full ones
-// (.seg-short on a parent: the villain page with its All / Solo menu, and any
+// (.seg-short on a parent: any
 // switch of five tabs, as on the Leaderboard); without one, the full label.
 const _statShortLabel = key => { const s = t(key + ':short'); return s.endsWith(':short') ? t(key) : s; };
 function statModeSegHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {

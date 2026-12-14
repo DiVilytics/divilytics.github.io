@@ -263,28 +263,8 @@ async function _addMatchups(data) {
   let all;
   try { all = await loadOfficialGames(); } catch (_) { return false; }
   const rec = pairRecords(gamesIn(all, period.range(), size.value()));
-  data.mu = {};
-  for (const a of lbChars) {
-    const m = data.mu[a.name] = { win: [], even: [], lose: [], few: [] };
-    for (const b of lbChars) {
-      if (b.name === a.name) continue;
-      const r = pairRecord(rec, a.name, b.name);
-      m[matchupClass(r)].push({ name: b.name, ...r });
-    }
-  }
+  data.mu = Object.fromEntries(lbChars.map(a => [a.name, matchupsOf(rec, a.name, lbChars)]));
   return true;
-}
-
-// How Matchups is computed (How it's computed ›, under the switch).
-function openMatchupsInfo() {
-  const body = infoSheet('muInfoOverlay', t('Matchups'));
-  const p = s => `<p class="modal-hint">${s}</p>`;
-  body.innerHTML =
-    p(t('Each villain against every other villain, in the games one of the two won (a game won by a third villain counts for neither).')) +
-    p(t('<b>Winning</b>: it clearly beats them, the pair\'s Δ Wins above +{d}, rare by chance alone (about 1 in 20). <b>Losing</b>: they clearly beat it, below −{d}. <b>Even</b>: in between, no clear winner yet. <b>Too few</b>: fewer than {n} games won by one of the two.', { d: MATCHUP_CLEAR, n: MIN_PAIR_GAMES })) +
-    p(t('<b>Ranking</b>: winning minus losing matchups. Ties are broken by the number of even matchups, then by their quality: the even ones leaning to winning (Δ above +{lean}) minus those leaning to losing (below −{lean}), then by games.', { lean: MATCHUP_LEAN })) +
-    p(t('Ranked only with at least {n} matchups that aren\'t too few: a newer villain waits under the divider until it has the games.', { n: MIN_MATCHUPS }));
-  openOverlay('muInfoOverlay');
 }
 
 // A villain's matchups (its row's numbers, tapped): its opponents in the four
@@ -293,18 +273,10 @@ let _lbMu = {};
 function openMatchups(name) {
   const m = _lbMu[name];
   if (!m) return;
-  const order = list => list.slice().sort((a, b) => pairDelta(b.w, b.l) - pairDelta(a.w, a.l) || b.n - a.n);
-  const group = (key, label, list) => `
-    <div class="section-label"><span class="mu-${key}">${label}</span> (${list.length})</div>
-    ${list.length ? `<div class="mu-grid">${order(list).map(o => `
-      <a class="mu-opp" href="villains.html?vil=${encodeURIComponent(o.name)}" title="${_esc(`${villainName(o.name)}: ${t('{a} won {w}, {b} won {l}', { a: villainName(name), w: o.w, b: villainName(o.name), l: o.l })} | ${tn(o.n, '{n} game together', '{n} games together')}`)}">
-        ${charImgHTML(o.name)}<span>${o.w}–${o.l}</span>
-      </a>`).join('')}</div>` : '<p class="results-hint">-</p>'}`;
   document.getElementById('muTitle').textContent = villainName(name);
   document.getElementById('muBody').innerHTML =
     `<p class="modal-hint">${t('Under each opponent: wins of {villain} – wins of the opponent. Games won by a third villain don\'t count.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>` +
-    group('win',  t('Winning'), m.win) + group('even', t('Even'), m.even) +
-    group('lose', t('Losing'),  m.lose) + group('few', t('Too few games'), m.few);
+    matchupGroupsHTML(name, m);
   openOverlay('muOverlay');
 }
 
