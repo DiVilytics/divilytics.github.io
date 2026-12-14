@@ -661,12 +661,7 @@ function pfLoadMoreRecorded() {
   _renderGamesList();
 }
 function buildProfileCard(g, gp) {
-  const role    = gameUserRole(g, gp, getCurrentUser());
-  const actions = role.isParticipant ? `
-    <div class="card-actions">
-      <a class="btn btn-ghost btn-sm" href="claim.html?game=${g.id}" onclick="pfRememberReturn('${g.id}')">${t('Open')}</a>
-      ${role.isCreator ? `<button class="btn btn-danger btn-sm" onclick="pfDeleteGame('${g.id}')">${t('Delete')}</button>` : ''}
-    </div>` : '';
+  const actions = gameCardActionsHTML(g, gp, { onOpen: 'pfRememberReturn', onDeleted: 'load' });   // game-card.js
   const me = getCurrentUser();
   const card = buildGameCard(g, gp, { isSelf: p => me && p.user_id === me.id, actions, onLocationClick: pfSetLocationFilter, layout: 'rows', soloLabel: !_pfSolo() });
   card.id = `pf-game-${g.id}`;   // so we can scroll back to it after opening a game
@@ -678,23 +673,6 @@ function buildProfileCard(g, gp) {
 // Remember which game we're opening so we can scroll back to it on return.
 function pfRememberReturn(id) {
   try { sessionStorage.setItem('pfReturnGameId', id); } catch (_) {}
-}
-
-function pfDeleteGame(id) {
-  openConfirmSheet({
-    id:           'pfDeleteGameOverlay',
-    title:        t('Delete game?'),
-    bodyHTML:     `<p class="confirm-text">${t('This will permanently delete the game and all player records. This action cannot be undone.')}</p>`,
-    confirmLabel: t('Delete game'),
-    danger:       true,
-    onConfirm:    () => _pfDeleteGame(id),
-  });
-}
-
-async function _pfDeleteGame(id) {
-  const { error } = await db.from('games').delete().eq('id', id);
-  if (error) { alert(error.message); return; }
-  await load();
 }
 
 // ── SHARE PROFILE QR ─────────────────────────────────────────────────────────

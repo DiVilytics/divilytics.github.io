@@ -607,23 +607,8 @@ function deleteGame() {
   const user = getCurrentUser();
   if (!claimGame || !user || claimGame.created_by !== user.id) return;
   const others = claimPlayers.filter(p => p.user_id && p.user_id !== user.id && p.nickname).map(p => p.nickname);
-  const names  = new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(others.map(_esc));
-  openConfirmSheet({
-    id:           'deleteGameOverlay',
-    title:        t('Delete game?'),
-    bodyHTML:     `<p class="confirm-text">${t('This will permanently delete the game and all player records. This action cannot be undone.')}</p>`
-                + (others.length ? `<p class="confirm-text">${tn(others.length, '{names} claimed a villain in it: the game will disappear from their profile too.', '{names} claimed a villain in it: the game will disappear from their profiles too.', { names: `<strong class="text-emph">${names}</strong>` })}</p>` : ''),
-    confirmLabel: t('Delete game'),
-    danger:       true,
-    onConfirm:    _doDeleteGame,
-  });
-}
-
-async function _doDeleteGame() {
-  const { error } = await db.from('games').delete().eq('id', claimGame.id);
-  if (error) { _showClaimRowError(error.message); return; }
-  // A fresh load of where the ← link goes, so the game isn't shown there anymore.
-  location.replace(backLinkTarget(_claimBack()).href);
+  // Then a fresh load of where the ← link goes, so the game isn't shown there anymore.
+  confirmDeleteGame(claimGame.id, () => location.replace(backLinkTarget(_claimBack()).href), others, _showClaimRowError);   // game-card.js
 }
 
 // Surface a claim/release failure as a banner at the top of the page.

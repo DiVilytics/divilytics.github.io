@@ -6,6 +6,12 @@ let glChars        = [];   // character list from DB
 let glBoxInfo      = {};   // loadBoxInfo(), used to order box groups by release date
 
 let glFilterLocation = null;
+// The player filter: the games these nicknames played together (?player=,
+// one per name), and My games (?mine=1, signed in): alone, yours played or
+// recorded; with players, yours played with them. 6 at most, you included.
+let glFilterPlayers = [];
+let glMyGames       = false;
+const GL_MAX_PLAYERS = 6;   // the largest table
 
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js): any change reloads. Solo lists the
@@ -62,8 +68,14 @@ async function init() {
   await initAuth(async () => {
     await pace.loadOwnedBoxes();
     pace.updatePaceUI();
+    _syncMyGamesBtn();
+    if (glMyGames && !getCurrentUser()) { glMyGames = false; _syncPlayerUrl(); load(true); return; }   // signed out
     render();
   });
+  const params = new URLSearchParams(location.search);
+  glFilterPlayers = [...new Set(params.getAll('player').filter(Boolean))].slice(0, GL_MAX_PLAYERS);
+  glMyGames       = params.get('mine') === '1' && !!getCurrentUser();
+  _syncMyGamesBtn();
   [glChars, glBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   await pace.loadOwnedBoxes();
   buildExcludeGrid(
@@ -83,7 +95,6 @@ async function init() {
     size.set(saved.count);
     size.setLevel(saved.level);
     glFilterLocation = saved.location;
-    if (glFilterLocation) document.getElementById('locationSearchInput').value = glFilterLocation;
     period.set(saved.period);
     glCharMode    = saved.charMode;
     _onlySnapshot = saved.onlySnapshot;
@@ -92,14 +103,15 @@ async function init() {
     srf.set(saved.srf);
   }
   keepViewState(() => ({
-    count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
+    count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),   // the player: in the address
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
     srf: srf.get(),
     loaded: glGames.length,
   }));
   srf.setHidden(size.isSolo());
-  await Promise.all([loadLocationOptions(), _probeWithMode(), period.load()]);
+  _attachSearch();
+  await Promise.all([_probeWithMode(), period.load()]);
   await load();
   // Load more until as many games are listed as before (stops if one fails).
   for (let n = -1; saved && _hasMore && glGames.length < saved.loaded && glGames.length > n; ) {
@@ -139,7 +151,7 @@ async function load(reset = true) {
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
   // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
-  Object.assign(filters, srf.params());
+  Object.assign(filters, srf.params(), _playerParams());
   const suffix  = withArr ? '_with' : '';
   const [{ data: newGames, error }, { data: total }] = await Promise.all([
     db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),
@@ -193,8 +205,12 @@ async function _loadSolo(reset, token) {
   const included  = new Set(glChars.filter(c => !pace.excluded.has(c.name)).map(c => c.name));
   const villainOk = v => glCharMode === 'with' ? !included.size || included.has(v) : included.has(v);
   const villainOf = Object.fromEntries(solo.players.map(p => [p.game_id, p.character]));
+  const { player_filter: nicks, creator_filter: by } = _playerParams();
+  const nicksOf   = {};
+  for (const p of solo.players) (nicksOf[p.game_id] ||= new Set()).add(p.nickname);
+  const playerOk  = g => !nicks && !by || nicks && nicks.every(n => nicksOf[g.id]?.has(n)) || by && g.created_by === by;
   const games = soloOfLevel(soloInPeriod(solo, period.isAll() ? {} : period.range()), size.level()).games.filter(g =>
-    (!glFilterLocation || g.location === glFilterLocation) && villainOk(villainOf[g.id]));
+    (!glFilterLocation || g.location === glFilterLocation) && villainOk(villainOf[g.id]) && playerOk(g));
 
   glGames   = games.slice(0, reset ? PAGE_SIZE : glGames.length + PAGE_SIZE);
   const ids = new Set(glGames.map(g => g.id));
@@ -345,48 +361,103 @@ function applyCharFilter() {
   if (document.getElementById('charFilterPanel').classList.contains('open')) toggleCharFilter();
 }
 
-function setLocationFilter(value) {
-  glFilterLocation = value || null;
-  load(true);
-}
-
 function clearLocationFilter() {
   glFilterLocation = null;
-  const input = document.getElementById('locationSearchInput');
-  if (input) input.value = '';
   load(true);
 }
 
-async function loadLocationOptions() {
-  // The box is in the page from the start (disabled, so the header doesn't
-  // jump); hide it only if no game has a location yet (cheap count-only request,
-  // no rows transferred), otherwise enable it.
-  const { count } = await db.from('games')
-    .select('location', { count: 'exact', head: true })
-    .not('location', 'is', null);
-  if (!count) { setVisible('locationSearch', false); return; }
+// The header's search: players (as the profile's search) and locations
+// (search_locations does the DISTINCT + LIMIT server-side), asked per
+// keystroke. A pick becomes a pill over the list and the box empties.
+function _attachSearch() {
   document.getElementById('locationSearchInput').disabled = false;
-
-  // Same strategy as the player search: query the DB per keystroke. The
-  // search_locations(q) RPC does the DISTINCT + LIMIT server-side, so we never
-  // pull every game's location into the browser (and never hit the row cap).
   attachSearchBox({
     inputId:    'locationSearchInput',
     dropdownId: 'locationDropdown',
     debounceMs: 200,
-    fetchOptions: dbSearchSource(q => db.rpc('search_locations', { q })),
-    renderOption: l => `<div class="cs-option" data-loc="${_esc(l)}">${_esc(l)}</div>`,
-    onSelect:     opt => _applyLocationOption(opt.dataset.loc),
-    onEmpty:      () => { if (glFilterLocation) { glFilterLocation = null; load(true); } },
+    fetchOptions: async q => {
+      const [players, locs] = await Promise.all([
+        db.from('profiles').select('nickname, avatar_url, default_avatar').ilike('nickname', `${q}%`).not('nickname', 'is', null).limit(5),
+        db.rpc('search_locations', { q }),
+      ]);
+      const picked = new Set(_pickedNicks());
+      return [...(players.data || []).filter(p => !picked.has(p.nickname)), ...(locs.data || []).slice(0, 5).map(l => ({ location: l }))];
+    },
+    renderOption: o => o.location != null
+      ? `<div class="cs-option" data-loc="${_esc(o.location)}"><span class="gl-opt-ico" aria-hidden="true">📍</span><span>${_esc(o.location)}</span></div>`
+      : `<div class="cs-option" data-nick="${_esc(o.nickname)}">${playerAvatarHTML(resolveAvatar(o))}<span>${_esc(o.nickname)}</span></div>`,
+    onSelect: opt => opt.dataset.nick != null ? _applyPlayer(opt.dataset.nick) : _applyLocationOption(opt.dataset.loc),
   });
+}
+
+function _closeSearch() {
+  document.getElementById('locationSearchInput').value = '';
+  document.getElementById('locationDropdown').classList.remove('open');
 }
 
 function _applyLocationOption(loc) {
   glFilterLocation = loc;
-  document.getElementById('locationSearchInput').value = loc;
-  document.getElementById('locationDropdown').classList.remove('open');
+  _closeSearch();
   load(true);
 }
+
+// ── PLAYER FILTER ─────────────────────────────────────────────────────────────
+
+// Every nickname the games must have at the table: you (My games) first.
+const _myNick = () => glMyGames && getCurrentUser() ? getCurrentProfile()?.nickname || null : null;
+const _pickedNicks = () => [...new Set([_myNick(), ...glFilterPlayers].filter(Boolean))];
+
+// What the database gets (get_game_page's player_filter, a list played
+// together, and creator_filter): My games alone are yours played or recorded
+// (the ones you can open or delete); with players, the games you played with them.
+function _playerParams() {
+  const me = getCurrentUser(), nicks = _pickedNicks();
+  if (glMyGames && me && !glFilterPlayers.length) return { player_filter: nicks.length ? nicks : null, creator_filter: me.id };
+  return nicks.length ? { player_filter: nicks } : {};
+}
+
+function _applyPlayer(nick) {
+  _closeSearch();
+  if (_pickedNicks().includes(nick) || _pickedNicks().length >= GL_MAX_PLAYERS) return;
+  glFilterPlayers = [...glFilterPlayers, nick];
+  _syncPlayerUrl();
+  load(true);
+}
+
+function clearPlayerFilter(i) {
+  glFilterPlayers = glFilterPlayers.filter((_, j) => j !== i);
+  _syncPlayerUrl();
+  load(true);
+}
+
+function glToggleMyGames() {
+  glMyGames = !glMyGames;
+  if (glMyGames) glFilterPlayers = glFilterPlayers.filter(n => n !== getCurrentProfile()?.nickname);   // you're in already
+  _syncPlayerUrl();
+  load(true);
+}
+
+function _syncMyGamesBtn() {
+  const btn = document.getElementById('glMyGamesBtn');
+  if (!btn) return;
+  setVisible(btn, !!getCurrentUser());
+  btn.classList.toggle('on', glMyGames);
+  btn.setAttribute('aria-pressed', glMyGames);
+}
+
+// The player in the address, so the page can be linked and comes back as it was.
+function _syncPlayerUrl() {
+  _syncMyGamesBtn();
+  const p = new URLSearchParams(location.search);
+  p.delete('player'); p.delete('mine');
+  if (glMyGames) p.set('mine', '1');
+  for (const n of glFilterPlayers) p.append('player', n);
+  const q = p.toString();
+  history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash);
+}
+
+// Open: the filters, the games loaded and the scroll are kept for the ← back (lang.js).
+function glRememberOpen() { saveViewState(); }
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 
@@ -397,13 +468,14 @@ function render() {
 
   const hint         = document.getElementById('resultsHint');
   const solo         = size.isSolo();
-  const filterActive = (size.value() !== 'all' && !solo) || size.level() !== 'all' || _charFilterActive() || glFilterLocation !== null || !period.isAll();
+  const filterActive = (size.value() !== 'all' && !solo) || size.level() !== 'all' || _charFilterActive() || glFilterLocation !== null || !period.isAll()
+                     || glFilterPlayers.length > 0 || glMyGames;
   const root         = document.getElementById('root');
 
   const pillArea = document.getElementById('locationPillArea');
-  if (pillArea) pillArea.innerHTML = glFilterLocation
-    ? locationFilterPillHTML(glFilterLocation, 'clearLocationFilter')
-    : '';
+  if (pillArea) pillArea.innerHTML =
+    glFilterPlayers.map((n, i) => filterPillHTML(`👤 ${n}`, `clearPlayerFilter(${i})`)).join('')
+    + (glFilterLocation ? locationFilterPillHTML(`📍 ${glFilterLocation}`, 'clearLocationFilter') : '');
 
   // Solo: what it is, above its games.
   const soloHint = solo ? soloHintHTML() : '';
@@ -452,6 +524,7 @@ function buildCard(g, gp) {
   const me = getCurrentUser();
   return buildGameCard(g, gp, {
     isSelf: p => me && p.user_id === me.id,
+    actions: gameCardActionsHTML(g, gp, { onOpen: 'glRememberOpen', onDeleted: 'load' }),   // game-card.js
     onLocationClick: loc => _applyLocationOption(loc),
     layout: 'rows',
     soloLabel: !size.isSolo(),   // a list of solo games only: no need to say it

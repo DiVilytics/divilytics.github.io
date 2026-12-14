@@ -73,12 +73,19 @@ function switchBeta() {
 function setLang(lang) {
   if (!LANGS.includes(lang) || lang === LANG) return;
   try { localStorage.setItem('lang', lang); } catch (_) {}
+  saveViewState();
+  location.reload();
+}
+
+// Keep what the page shows for when it loads again in this browser tab: before
+// a language switch, or before leaving for a page whose ← comes back (the Game
+// Log's Open). See THE PAGE ACROSS A SWITCH.
+function saveViewState() {
   let state = null;
   try { state = _viewStateSave ? _viewStateSave() : null; } catch (_) {}
   try {
     sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({ page: _viewPage(), state, scroll: Math.round(scrollY) }));
   } catch (_) {}
-  location.reload();
 }
 
 // ── THE PAGE ACROSS A SWITCH ──────────────────────────────────────────────────
@@ -93,10 +100,15 @@ const VIEW_STATE_KEY = 'viewState';
 const _viewPage = () => location.pathname + location.search;
 let _viewStateSave = null;
 let _viewSaved = null;   // { page, state, scroll }, from the switch that reloaded this page
+// Another page (the game opened) leaves it stored; the same page takes it once,
+// coming back (← or the browser's back) or reloaded, never from a link.
 try {
   _viewSaved = JSON.parse(sessionStorage.getItem(VIEW_STATE_KEY) || 'null');
-  sessionStorage.removeItem(VIEW_STATE_KEY);
   if (_viewSaved && _viewSaved.page !== _viewPage()) _viewSaved = null;
+  else {
+    sessionStorage.removeItem(VIEW_STATE_KEY);
+    if (performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') _viewSaved = null;
+  }
 } catch (_) { _viewSaved = null; }
 
 function keepViewState(save) { _viewStateSave = save; }
@@ -132,8 +144,11 @@ function _dict(name) {
 // Interface text: t('Save game') → "Salva partita" in Italian, the English text
 // itself when there's no translation. `{name}` placeholders are filled from
 // `vars`: t('{n} games', { n: 3 }).
+// A key can carry a context after '#' when one English word needs two
+// translations ('Redraw#villains': Ripesca, 'Redraw': Risorteggia); English
+// shows the part before it.
 function t(text, vars) {
-  let s = _dict('ui')[text] || text;
+  let s = _dict('ui')[text] || text.replace(/(.)#[a-z]+$/, '$1');
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   return s;
 }

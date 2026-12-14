@@ -308,7 +308,7 @@ const CHARTS = [
     // the bottom, faded: a bar for 1 or 2, none for 0.
     // The id stays 'speed'; it was Rounds to win, rounds only.
     id: 'speed', icon: '🏁', label: 'Speed to win',
-    modes: _MINUTES_ROUNDS,
+    modes: _MINUTES_ROUNDS, defaultMode: 'rounds',   // the switch in Game length's order, Rounds on first
     groups: [{ id: 'pace', label: 'Pace' }, { id: 'box', label: 'Boxes' }],
     desc: {
       minutes: 'The minutes each villain\'s wins take, per player (the length over the players): the box is their middle half, the gap the median (fastest first), the whiskers the other wins, rings the unusual ones. Dashed and shaded: all wins. Under 3 wins, a dot each, at the bottom.',
@@ -575,15 +575,16 @@ function _renderPicker() {
 }
 
 // Each chart's mode (its switch) and grouping (a second switch on the same
-// row, flush right: Matchups' Villains | Boxes), the first one until picked.
+// row, flush right: Matchups' Villains | Boxes), until picked the chart's
+// `defaultMode` (Speed to win: Rounds) or else the first one.
 const _modes = {}, _groups = {};
-const _pick = (opts, saved) => opts ? (opts.some(m => m.id === saved) ? saved : opts[0].id) : null;
+const _pick = (opts, saved, dflt) => opts ? (opts.some(m => m.id === saved) ? saved : opts.some(m => m.id === dflt) ? dflt : opts[0].id) : null;
 // On Solo (a chart that reads solo games, not one by table size) there's no
 // Δ Wins: one player against the game shares the chances with nobody. Its
 // switch goes, as on the Leaderboard, and % Wins shows (the pick is kept for All).
 const _onSolo  = c => size.isSolo() && c.sizes !== false;
 const _modesOf = c => _onSolo(c) && c.modes ? c.modes.filter(m => m.id !== 'chance') : c.modes;
-const _modeOf  = c => _pick(_modesOf(c), _modes[c.id]);
+const _modeOf  = c => _pick(_modesOf(c), _modes[c.id], c.defaultMode);
 const _groupOf = c => _pick(c.groups, _groups[c.id]);
 
 // The switches, on one row. A chart without one keeps its place, empty, so

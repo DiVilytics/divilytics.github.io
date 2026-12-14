@@ -227,8 +227,10 @@ function sortStatRows(rows, mode) {
   return sorted.sort((a, b) => {
     const pa = a.games ? a.wins / a.games : 0;
     const pb = b.games ? b.wins / b.games : 0;
-    // Tiebreak by wins then games, so e.g. 0% with games ranks above 0 games.
-    return pb - pa || b.wins - a.wins || b.games - a.games;
+    // The same share: more wins first (3/3 over 1/1); the same wins, so none,
+    // fewer games first (0/1 over 0/5: each game lost weighs it down); a row
+    // without games last.
+    return pb - pa || b.wins - a.wins || (b.games > 0) - (a.games > 0) || a.games - b.games;
   });
 }
 

@@ -88,8 +88,9 @@ const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
 function menuOrderSegHTML(place, fn) {
   const on = menuOrder(place);
-  return `<div class="menu-order"><span class="menu-order-label">${t('Menus:')}</span><div class="seg seg-sm">${[['box', 'Box'], ['pace', 'Pace']].map(([id, name]) =>
-    `<button class="seg-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')">${t(name)}</button>`).join('')}</div></div>`;
+  // 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
+  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span><div class="seg seg-sm">${[['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, icon, name]) =>
+    `<button class="seg-btn menu-order-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')" title="${t(name)}" aria-label="${t(name)}">${icon}</button>`).join('')}</div></div>`;
 }
 
 // Shared pill-grid builder. Pass `activeClass` to control which CSS class
@@ -872,7 +873,11 @@ function updateFilterPills(selector, value) {
 // The active location-filter pill ("<loc> | Clear"), shared by the game log and
 // the player profile. `onClear` is the global handler name the button calls.
 function locationFilterPillHTML(loc, onClear) {
-  return `<button class="pill on" type="button" onclick="${onClear}()">${_esc(loc)} | ${t('Clear')}</button>`;
+  return filterPillHTML(loc, `${onClear}()`);
+}
+// An active filter as a pill: its label, and tapping it clears it (onclick: a call).
+function filterPillHTML(label, onclick) {
+  return `<button class="pill on" type="button" onclick="${onclick}">${_esc(label)} | ${t('Clear')}</button>`;
 }
 
 // The stat table (renderStatTableHTML + statBoxesHTML + sort/rank/bar helpers)

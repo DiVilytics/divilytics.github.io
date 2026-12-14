@@ -58,6 +58,8 @@
   <div id="liveContent" class="hidden">
     <div class="live-status" data-i18n>Game in progress</div>
     <div class="live-info" id="liveInfo"></div>
+    <!-- Signed out: the game plays on; saving it will need a sign-in (new-game.js). -->
+    <p class="live-hint live-signin hidden" id="liveSignIn" role="status"><span data-i18n>To save it and mark your villain (👤), you'll need to sign in.</span> <a href="#" onclick="goToSignIn(); return false;" data-i18n>Sign in now ›</a></p>
     <!-- The movers at the table, in play order (new-game.js): tap the winner's
          to end the game; the hint right under them. -->
     <div class="live-movers" id="liveMovers"></div>
@@ -136,8 +138,7 @@
       </div>
     </div>
 
-    <!-- The villain menus by box or pace (ui.js menuOrderSegHTML, new-game.js). -->
-    <div class="section-label section-label-row"><span data-i18n>Villains and Players</span><span id="ngMenuOrder"></span></div>
+    <div class="section-label" data-i18n>Villains and Players</div>
     <div class="draw-mode-row">
       <!-- Past game: Unknown order | In order, where Play now has the draw pool. -->
       <div class="header-actions hidden" id="orderBtns">
@@ -155,12 +156,13 @@
       <button class="live-btn ng-count-btn" id="orderRemoveBtn" type="button" onclick="removeLastSlot()" aria-label="−"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <span class="count-select-wrap draw-mode-count">
         <select id="playerCountSel" class="players-count-select" onchange="setPlayerCount(this.value)">
+          <!-- Solo first, as − / + go (− from 2 is Solo); 2p stays the default. -->
+          <option value="solo" data-i18n>Solo</option>
           <option value="2">2p</option>
           <option value="3">3p</option>
           <option value="4">4p</option>
           <option value="5">5p</option>
           <option value="6">6p</option>
-          <option value="solo" data-i18n>Solo</option>
         </select>
         <span class="chevron" aria-hidden="true">▼</span>
       </span>
@@ -198,9 +200,15 @@
 
       <!-- Solo (solo.js): the difficulty level, where the two buttons above stand otherwise. -->
       <div class="hidden" id="soloLevelNg"></div>
-      <span class="players-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
+      <!-- The villain menus by box or pace (ui.js menuOrderSegHTML, new-game.js), at the row's end. -->
+      <span id="ngMenuOrder"></span>
     </div>
     <div id="orderSlots"></div>
+    <!-- Under the rows: in Solo the level's rounds and Fate (left), then what the rows' buttons are (right). -->
+    <div class="ng-under-rows">
+      <span class="solo-level-rule hidden" id="soloRuleNg"></span>
+      <span class="players-legend ng-legend" id="playersLegend"><span class="sep-item" data-i18n>🎲 = draw</span> | <span class="sep-item" data-i18n>👤 = you</span> | <span class="sep-item" data-i18n>👑 = winner</span></span>
+    </div>
     <!-- Solo (solo.js): what the variant is. -->
     <div class="hidden" id="soloHintNg"></div>
 
