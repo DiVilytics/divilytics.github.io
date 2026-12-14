@@ -137,7 +137,7 @@ async function init() {
   updateExcludeUI();   // show the pool size from the start
   _initDrag();
   attachLocationAutocomplete('fLocation', 'fLocationDropdown');
-  if (IS_BETA) _loadOdds();   // after the form: nothing waits on it
+  _loadOdds();   // after the form: nothing waits on it
   // Show me around (the Tutorial's link): the tour, once the page is ready.
   if (new URLSearchParams(location.search).has('tour')) {
     history.replaceState(null, '', location.pathname);
@@ -178,8 +178,8 @@ function startNewGameTour() {
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
     { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Order</b> then shuffles the seats.') },
     { el: ['.ng-count', '#orderSlots'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+</b> and <b>−</b> by the player count add a row and take the last one away; swipe a row left to remove that one.') },
-    // Beta: the chances to win (_renderOdds), shown on the demo's rows.
-    ...(IS_BETA ? [{ el: '#orderSlots', prep: form, text: t('The badge on each portrait is that villain\'s <b>chance to win</b>, with its bar: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.') }] : []),
+    // The chances to win (_renderOdds), shown on the demo's rows.
+    { el: '#orderSlots', prep: form, text: t('The badge on each portrait is that villain\'s <b>chance to win</b>, with its bar: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.') },
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
     { el: '#liveMovers', prep: live(), text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
@@ -934,7 +934,7 @@ function _updateActionBtns() {
   if (submitBtn) { submitBtn.disabled = animating || !!saveErr;   submitBtn.title = animating ? '' : (saveErr   || ''); }
 }
 
-// ── CHANCES TO WIN (beta) ────────────────────────────────────────────────────
+// ── CHANCES TO WIN ─────────────────────────────────────────────────────────
 // Each villain's chance beside its row, from the villains and the play order
 // (oddsFit / oddsAt, strength.js), once every row has a villain. Only while
 // setting up a game to play: not in Solo, Past game, or a game in progress.
