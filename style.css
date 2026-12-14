@@ -1975,7 +1975,7 @@ select:disabled {
 }
 .box-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 10px;
   padding: 4px 0 8px;
 }
@@ -2040,8 +2040,8 @@ select:disabled {
 .box-detail-marks { display: flex; gap: 10px; font-size: calc(13px * var(--ts)); flex-shrink: 0; }
 .box-detail-marks span:not(.on) { color: var(--dim); }
 
-.box-option-name { font-size: calc(12px * var(--ts)); font-weight: 600; text-align: center; line-height: 1.2; }
-.box-option-year { font-size: calc(11px * var(--ts)); }
+.box-option-name { font-size: calc(11px * var(--ts)); font-weight: 600; text-align: center; line-height: 1.2; }
+.box-option-year { font-size: calc(10px * var(--ts)); }
 .box-option.selected { color: var(--text); }
 .box-option.selected img { filter: none; opacity: 1; }
 .ach-grid {
@@ -3667,9 +3667,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .cs-table .lb-head, .cs-table .lb-row { grid-template-columns: 68px 1fr calc(90px * var(--ts)); }   /* the numbers grow with the text, the bar gives way */
   .form-row input { font-size: calc(13px * var(--ts)); }
   .form-row input[type="datetime-local"] { font-size: calc(13px * min(var(--ts), 1.125)); }   /* as above */
-  /* Tighter box picker: lets 3 columns fit instead of 2, keeping cover art
-     a comfortable size on phones. */
-  .box-picker { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+  /* Tighter box picker: 4 columns on an iPhone SE, the names on two lines. */
+  .box-picker { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
   /* Charts scale down on phones, so bump the in-SVG text up to stay legible. */
   .ch-ax, .ch-axlbl, .ch-cellval { font-size: 12.5px; }
   .ch-lbl                        { font-size: 13.5px; }
@@ -3692,7 +3691,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .draw-mode-row                  { gap: 4px; }
   .filter-bulk-row .pace-colors   { gap: 2px; }
   .draw-mode-row .exclude-toggle.exclude-toggle-inline { padding: 0 6px; font-size: calc(11px * var(--ts)); }
-  .box-picker { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+  .box-picker { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
 }
 
 /* Table headers with a short form (Italian "% Vitt."): full text, the short
