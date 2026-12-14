@@ -1,4 +1,18 @@
 {
+  "2026-12-14": {
+    "title": "Each villain's chance, and players in the Game Log",
+    "items": [
+      "New Game: each villain's chance of winning, from the villains at the table and the play order, as a percentage and a bar under its name; and a game can start without signing in (you sign in to save it).",
+      "Game Log: search a player as well as a location; pick more than one to see the games they played together, combined with every other filter.",
+      "Game Log: My games, when signed in, shows the games you played or recorded, with Open and Delete on each; add players to see the games you played with them."
+    ]
+  },
+  "2026-12-07": {
+    "title": "Every card's errata and clarifications",
+    "items": [
+      "F.A.Q.: every card's errata and clarifications, with its full text, copies, cost and strength, and what changed (Clarified, Updated or Reworded)."
+    ]
+  },
   "2026-11-30": {
     "title": "Game rules, invitations and a new draw",
     "items": [
