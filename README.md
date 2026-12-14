@@ -6,6 +6,25 @@ An unofficial companion web app for the *Disney Villainous* board game: record y
 
 This repository is the open-source **front-end client**. The backend runs on [Supabase](https://supabase.com) (Postgres, auth, and queries) and is **not** part of this repository.
 
+## Branches and releases
+
+- **`beta`** is where the work happens. Every push to it publishes [divilytics.github.io/beta](https://divilytics.github.io/beta/), the next version, which anyone can try (and join from the Account page, so the release opens the beta in that browser).
+- **`main`** is the release, at [divilytics.github.io](https://divilytics.github.io). It only ever moves forward to `beta`: `git merge --ff-only beta`, never a commit of its own, so `git log main..beta` is what the beta has that the release doesn't yet.
+- Since a release takes the whole beta, `beta` is always ready to ship: what isn't ready for everyone runs on the beta only, behind `IS_BETA` (`lang.js`).
+- **What's new** (`asset/data/changelog.json` and `.it.json`) is one file for both: a week marked `"beta": true` shows on the beta only; releasing it means removing the mark.
+- **Deploy:** one GitHub Pages workflow (`.github/workflows/pages.yml`) runs on a push to either branch and publishes both together, `main` at the root and `beta` under `/beta/`, each with its own version stamped on its scripts and data (`.github/stamp.py`). No build step.
+
+## Checks and tests
+
+The **Checks** workflow runs at every push to `main` or `beta` (a failure doesn't stop the deploy, but it turns the run red):
+
+- `node tools/check-i18n.mjs`: interface text with no Italian translation, translations no longer used, placeholders that differ.
+- `node tools/check-data.mjs`: the data files, What's new and its translation, no em dashes.
+- `node --test tests/unit/*.test.mjs`: the site's logic in Node, nothing to install.
+- `cd tests && npm ci && npx playwright install chromium && npm run smoke`: every page in a phone-sized browser, in English and Italian, as the release and as the beta, and the guided tours step by step.
+
+See [tests/README.md](tests/README.md). Any user-facing text goes through `t()` (or `data-i18n` in HTML) with its Italian in `i18n/it.js`.
+
 ## Issues & Feedback
 
 Found a bug or have a feature idea? Please [open an issue](https://github.com/DiVilytics/divilytics.github.io/issues).
