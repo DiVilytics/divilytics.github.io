@@ -399,16 +399,22 @@ a.chip {
 .pf-since-link { color: inherit; text-decoration: none; cursor: pointer; }
 
 /* Under the villain's name: "Pace: ● | Villain guide ›". */
-.char-meta { margin: 10px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
+.char-meta { margin: 8px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .char-meta .pace-dot { margin: 0 0 0 2px; }
 .char-guide-link {
   padding: 0; border: none; background: none;
   font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
 }
 a.char-guide-link { text-decoration: none; }   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
-/* A villain's "Pace: ● | Villain guide › | Decks › | F.A.Q. ›": each item
+/* A villain's page: a bigger portrait beside its three lines (name, box,
+   pace's dot). */
+#csIdentity .identity-portrait { width: calc(60px * var(--ts)); height: calc(60px * var(--ts)); }
+#csIdentity .pf-since { line-height: 1.4; min-height: 1.4em; }   /* the same drawn ahead (villains.html) and loaded */
+.cs-pace { display: flex; align-items: center; }
+.cs-pace .pace-dot { margin: 0 0 0 4px; }
+/* Its links under it, "Villain guide › | Decks › | F.A.Q. ›": each item
    with its bar on its left, the row pulled left by one bar and clipped, so a
-   line never starts (or ends) with a bar when it wraps (large text). */
+   line never starts (or ends) with a bar when it wraps. */
 .char-meta { overflow: hidden; --meta-sep: 1.1em; }
 .char-meta-row { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: calc(-1 * var(--meta-sep)); }
 .char-meta-item { white-space: nowrap; }
