@@ -417,9 +417,8 @@ function _matchupsSectionHTML() {
   const head = `
     <div class="pf-games-header">
       <span class="pf-games-title">${t('Matchups')}${size === 'all' ? '' : ` | ${size}P`}</span>
-    </div>
-    <div class="controls mode-switch">${segHTML([['score', 'Score'], ['w', 'Wins'], ['n', 'Games']].map(([id, l]) => ({ id, label: t(l) })),
-      csMuSort, k => `csSetMuSort('${k}')`, { cls: 'stat-mode-seg cs-mu-sort' })}</div>`;
+      ${pillSelectHTML([['score', 'Score'], ['w', 'Wins'], ['n', 'Games']], csMuSort, 'csSetMuSort', t('Sort by'))}
+    </div>`;
   // Loading: the final layout with '-' for the numbers, every other villain
   // in one grid, so the page doesn't jump when the games arrive.
   if (!csGames) return head + `
@@ -758,7 +757,10 @@ async function renderFaqLink(charName) {
       <div class="home-section-text">
         <span class="home-section-name">${t('Rules F.A.Q.')}</span>
         <span class="home-section-desc">${_esc(rules.some(it => it.card)
-          ? tn(rules.filter(it => it.card).length, 'Errata and clarifications: {n} card of {villain}.', 'Errata and clarifications: all {n} cards of {villain}.', { villain: villainName(base) })
+          // The errata document (English only) goes card by card, with no count:
+          // its entries aren't the decks' cards (Queen of Hearts: Card Guard in
+          // its four suits, and the four Wickets, in no deck).
+          ? t('Errata and clarifications, card by card, for {villain}.', { villain: villainName(base) })
           : tn(rules.length, '{n} clarification for {villain}.', '{n} clarifications for {villain}.', { villain: villainName(base) }))}</span>
       </div>
     </a>`;

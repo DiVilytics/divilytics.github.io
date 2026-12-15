@@ -119,9 +119,10 @@ function matchupsOf(rec, name, chars) {
   return m;
 }
 // The opponents as portraits with the record under each (its wins - theirs),
-// each a link to that villain: in its four groups (matchupGroupsHTML), the
-// clearest first, or all in one grid (matchupListHTML). `sort`: 'delta' the
-// clearest first, 'w' its wins, 'n' the games together.
+// each a link to that villain: in its four groups (matchupGroupsHTML), best to
+// worst, or all in one grid (matchupListHTML). `sort`: 'delta' best to worst
+// by the pair's Δ Wins (the record weighed by its games), 'w' its wins, 'n'
+// the games together.
 const _MU_SORT = {
   delta: (a, b) => pairDelta(b.w, b.l) - pairDelta(a.w, a.l) || b.n - a.n,
   w: (a, b) => b.w - a.w || a.l - b.l || b.n - a.n,
@@ -132,7 +133,7 @@ const _muOppHTML = (name, o, cls = '') => `
         ${charImgHTML(o.name)}<span${cls ? ` class="${cls}"` : ''}>${o.w}–${o.l}</span>
       </a>`;
 // Every opponent in one grid, sorted by `sort` ('w', 'n'), each record
-// in its group's color (a villain's page, sorted by Wins or Games).
+// in its group's color (a villain's page, sorted by Wins or Games: its menu).
 function matchupListHTML(name, m, sort) {
   const all = ['win', 'even', 'lose', 'few'].flatMap(k => m[k].map(o => ({ ...o, k })));
   return `<div class="mu-grid">${all.sort(_MU_SORT[sort]).map(o => _muOppHTML(name, o, `mu-${o.k}`)).join('')}</div>`;
@@ -240,9 +241,14 @@ const _statShortLabel = key => { const s = t(key + ':short'); return s.endsWith(
 function statModeSelectHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {
   const opts = [xp && ['xp', 'XP'], matchups && ['matchups', 'Matchups'], chance && ['chance', 'Δ Wins'],
     ['pct', '% Wins'], ['count', '# Wins'], ['games', '# Games']].filter(Boolean);
-  return `<span class="period-pill-wrap lb-head-menu">
-    <select class="period-pill on" aria-label="${_esc(t('Rank by'))}" onchange="${fn}(this.value)">
-      ${opts.map(([id, key]) => `<option value="${id}"${id === mode ? ' selected' : ''}>${_esc(t(key))}</option>`).join('')}
+  return pillSelectHTML(opts, mode, fn, t('Rank by'), 'lb-head-menu');
+}
+// A menu as the period's pill (.period-pill, the ▼ after it): `opts` [id, i18n
+// key], `fn` the global function called with the id picked; `cls` on its wrap.
+function pillSelectHTML(opts, value, fn, label, cls = '') {
+  return `<span class="period-pill-wrap${cls ? ' ' + cls : ''}">
+    <select class="period-pill on" aria-label="${_esc(label)}" onchange="${fn}(this.value)">
+      ${opts.map(([id, key]) => `<option value="${id}"${id === value ? ' selected' : ''}>${_esc(t(key))}</option>`).join('')}
     </select><span class="chevron" aria-hidden="true">▼</span></span>`;
 }
 

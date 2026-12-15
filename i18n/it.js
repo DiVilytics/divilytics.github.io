@@ -1113,6 +1113,7 @@ window.I18N.it = {
     "Click anywhere or press Esc to close.": "Clicca ovunque o premi Esc per chiudere.",
     "All time": "Sempre",
     "Rank by": "Classifica per",
+    "Sort by": "Ordina per",
     "Month": "Mese",
     "Year": "Anno",
     "What's new": "Novità",

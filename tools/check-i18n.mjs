@@ -44,7 +44,7 @@ const SAME = new Set(['DiVilytics', 'F.A.Q.', 'OK', 'QR', 'CSV', 'ID', 'Digital 
 const EN_ONLY = new Set([
   'Important', 'Note', 'Setup', 'Note: {note}', 'Updated card (later printing)',
   'Card wording, Strength, actions, game variants and notes ({n} entries)',
-  'Errata and clarifications: {n} card of {villain}.', 'Errata and clarifications: all {n} cards of {villain}.',
+  'Errata and clarifications, card by card, for {villain}.',
 ]);
 
 // ── The dictionary ────────────────────────────────────────────────────────────
