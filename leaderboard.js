@@ -44,22 +44,31 @@ const _lbKey = () => `${lbTab}:${size.value()}:${size.level()}:${period.id()}`;
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
+// Opening: everything from the copies kept on the device when there are some
+// (keptData, db.js: the board of this tab, size and period, the players'
+// avatars, the oldest game; your profile, shared.js), so the board is there and
+// works at once; each is fetched again behind it and the board drawn again only
+// if something changed. The first time, as before: it waits for them.
 async function init() {
   setActiveNav('leaderboard.html');
-  const view = keptView(['summary', 'lb']);   // the last board at once (ui.js)
-  await initAuth();
+  const [chars, kept] = await Promise.all([loadCharacters(), keptData('profiles'), initAuth()]);
+  lbChars      = chars;
+  lbCharBoxMap = Object.fromEntries(chars.map(c => [c.name, c.box]));
 
-  const [chars, profiles] = await Promise.all([
-    loadCharacters(),
-    fetchAllProfiles(),
-    period.load(),
-  ]);
-
-  lbChars         = chars;
-  lbCharBoxMap    = Object.fromEntries(chars.map(c => [c.name, c.box]));
-  lbNickAvatarMap = Object.fromEntries(
-    profiles.filter(p => p.nickname).map(p => [p.nickname, resolveAvatar(p)])
-  );
+  // The players' avatars (and the registered players without games, on the
+  // Players board): the kept ones, then the fresh ones, the board redrawn
+  // only when they changed.
+  const fresh = freshData('profiles', async () => {
+    const { rows, error } = await _fetchAllRows(() => db.from('profiles').select('nickname, avatar_url, default_avatar'));
+    return error ? null : rows.filter(p => p.nickname).sort((a, b) => a.nickname < b.nickname ? -1 : 1);
+  }, kept).then(rows => {
+    if (!rows) return;
+    _setProfiles(rows);
+    const shown = _lbCache[_lbKey()];
+    if (kept && _lbShown && shown) render(shown);
+  });
+  if (kept) _setProfiles(kept.value);
+  await Promise.all([period.load(), kept ? null : fresh]);
 
   // The tab is kept in the address (?tab=players), so a reload or a link
   // reopens it; a language switch also brings back the rankings, the table size,
@@ -82,8 +91,13 @@ async function init() {
     filter: size.value(), level: size.level(), period: period.get(), limit: lbDisplayLimit,
   }));
   await loadAndRender();
-  view.keep();
   _loadXpLedger();   // in the background, so the Players tab opens at once
+}
+
+let _lbShown = false;   // a board is drawn: new avatars draw it again
+
+function _setProfiles(rows) {
+  lbNickAvatarMap = Object.fromEntries(rows.map(p => [p.nickname, resolveAvatar(p)]));
 }
 
 // ── CONTROLS ──────────────────────────────────────────────────────────────────
@@ -131,30 +145,56 @@ async function loadAndRender() {
   const lb      = document.getElementById('lb');
   const summary = document.getElementById('summary');
 
-  if (!_lbCache[key]) {
+  // Also clears the dimming an older, overtaken fetch left on.
+  const shown = async (data, tok = token) => {
+    summary.className = 'summary';
+    lb.className = '';
+    _lbCache[key] = data;
+    _lbShown = true;
+    await _show(data, tok);
+  };
+  if (_lbCache[key]) return shown(_lbCache[key]);
+
+  // This board as kept on the device: drawn at once (keptData, db.js); then
+  // fetched again, and drawn again only if it changed.
+  const kept = await keptData('lb:' + key);
+  if (token !== _lbLoadToken) return;
+  if (kept) await shown(kept.value);
+  else {
     lb.classList.add('lb-loading');
     summary.classList.add('lb-loading');
-    const data = await (size.isSolo() ? _fetchSolo() : period.isAll() ? _fetchAllTime() : _fetchPeriod());
-    if (token !== _lbLoadToken) return;
-    if (!data) {
-      summary.className = 'summary';
-      summary.innerHTML = '';
-      lb.className = '';
-      lb.innerHTML = loadErrorHTML(t("Couldn't load the leaderboard"));
-      return;
-    }
-    // The Villains tab lists every villain, also those without games here.
-    if (lbTab === 'characters') {
-      const present = new Set(data.rows.map(r => r.character));
-      data.rows = data.rows.concat(lbChars.filter(c => !present.has(c.name)).map(c => ({ character: c.name, games: 0, wins: 0 })));
-    }
-    _lbCache[key] = data;
   }
-
-  // Also clears the dimming an older, overtaken fetch left on.
+  const fresh = await freshData('lb:' + key, _fetchBoard, kept);
+  // Another board asked for since (a size, a period): this one's late. A
+  // ranking or Show more picked meanwhile is the same board: it takes the
+  // fresh data, drawn as picked.
+  if (_lbKey() !== key) return;
+  if (fresh) return shown(fresh, ++_lbLoadToken);
+  if (token !== _lbLoadToken) return;
+  if (kept) return;   // the same (or it couldn't load: the kept one stays)
   summary.className = 'summary';
+  summary.innerHTML = '';
   lb.className = '';
-  await _show(_lbCache[key], token);
+  lb.innerHTML = loadErrorHTML(t("Couldn't load the leaderboard"));
+}
+
+// The board's data for the tab, size and period: { rows, summary, mu }, its rows
+// in name order (the database gives them in none; the table sorts them),
+// every villain on the Villains tab, also those without games here; null if
+// it couldn't load.
+async function _fetchBoard() {
+  const data = await (size.isSolo() ? _fetchSolo() : period.isAll() ? _fetchAllTime() : _fetchPeriod());
+  if (!data) return null;
+  if (lbTab === 'characters') {
+    const present = new Set(data.rows.map(r => r.character));
+    data.rows = data.rows.concat(lbChars.filter(c => !present.has(c.name)).map(c => ({ character: c.name, games: 0, wins: 0 })));
+  }
+  const name = r => r.character ?? r.nickname ?? '';
+  data.rows.sort((a, b) => name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0);
+  // The Villains board keeps its Matchups too (its first view): drawn at once
+  // with the rest, not after every game is read again.
+  if (lbTab === 'characters' && !size.isSolo()) await _addMatchups(data);
+  return data;
 }
 
 // Draws the board, Matchups' games first when it shows them and they aren't

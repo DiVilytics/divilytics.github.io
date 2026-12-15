@@ -144,7 +144,20 @@ async function initAuth(onChange) {
   _authResolved = true;
   if (session?.user) {
     _currentUser = session.user;
-    await _loadProfile();
+    // Your kept profile at once, checked in the background: a change (another
+    // device) redraws the menu and tells the page, as a sign-in would.
+    const kept = _keptProfile(session.user.id);
+    if (kept) {
+      _currentProfile = kept;
+      _loadProfile().then(p => {
+        if (_profileLoadFailed) { _currentProfile = kept; return; }   // offline: the kept one stays
+        if (JSON.stringify(p) === JSON.stringify(kept)) return;
+        _updateAuthUI();
+        if (_authChangeHook) _authChangeHook(_currentUser, _currentProfile);
+      });
+    } else {
+      await _loadProfile();
+    }
     refreshNotificationCount();   // no wait: the page goes on
   } else {
     _setCachedNavAvatar(null);   // not logged in, drop any stale cached avatar
@@ -159,7 +172,7 @@ async function initAuth(onChange) {
       await _loadProfile();
       refreshNotificationCount();
     }
-    if (!_currentUser) { _currentProfile = null; _setCachedNavAvatar(null); }
+    if (!_currentUser) { _currentProfile = null; _setCachedNavAvatar(null); _keepProfile(null); }
 
     _updateAuthUI();
 
@@ -197,8 +210,26 @@ async function _loadProfile() {
   } else {
     _profileLoadFailed = false;
     _currentProfile = data || null;
+    if (data) _keepProfile(data);
   }
   return _currentProfile;
+}
+
+// Your profile kept on the device (localStorage, with your id): a page opens
+// signed in at once, without waiting for it (initAuth), and checks it after.
+// Dropped on sign-out.
+const PROFILE_LS = 'divilytics_profile' + STORAGE_SCOPE;
+function _keepProfile(p) {
+  try {
+    if (p) localStorage.setItem(PROFILE_LS, JSON.stringify(p));
+    else   localStorage.removeItem(PROFILE_LS);
+  } catch (_) {}
+}
+function _keptProfile(userId) {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROFILE_LS) || 'null');
+    return p?.id === userId ? p : null;
+  } catch (_) { return null; }
 }
 
 function getCurrentUser()    { return _currentUser; }
@@ -243,6 +274,8 @@ function goToSignIn() {
 async function signOut() {
   await db.auth.signOut();
   idbDeletePrefix(KEPT_VIEW_PREFIX);   // the pages kept for a quick open (keptView, ui.js)
+  idbDeletePrefix(KEPT_DATA_PREFIX);   // and their data (keptData, db.js)
+  _keepProfile(null);
   _currentUser    = null;
   _currentProfile = null;
   _updateAuthUI();

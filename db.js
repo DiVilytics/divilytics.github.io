@@ -249,6 +249,35 @@ async function idbSet(key, value) {
   if (!d) return;
   try { d.transaction('kv', 'readwrite').objectStore('kv').put(value, key); } catch (_) {}
 }
+// ── KEPT DATA ─────────────────────────────────────────────────────────────────
+// What a page fetched, kept on the device (IndexedDB, `data:` + key, as JSON),
+// so its next opening draws it at once and works with it, while the page
+// fetches it again: drawn again only when it differs.
+//   const kept = await keptData(key);              { value, json } or null
+//   const fresh = await freshData(key, fetch, kept);
+// freshData: fetch()'s value when it differs from the copy (stored for next
+// time), null when it's the same or fetch() failed (gave null or threw); so
+// without a copy, null means it couldn't load. Rows the database returns in
+// no set order go in a set one first (or the same data would look new).
+// Dropped on sign-out (shared.js), with the views.
+const KEPT_DATA_PREFIX = 'data:';
+
+async function keptData(key) {
+  const json = await idbGet(KEPT_DATA_PREFIX + key);
+  if (typeof json !== 'string') return null;
+  try { return { value: JSON.parse(json), json }; } catch (_) { return null; }
+}
+
+async function freshData(key, fetch, kept = null) {
+  let value = null;
+  try { value = await fetch(); } catch (e) { console.warn(`Couldn't load ${key}:`, e); }
+  if (value == null) return null;
+  const json = JSON.stringify(value);
+  if (json === kept?.json) return null;
+  idbSet(KEPT_DATA_PREFIX + key, json);
+  return value;
+}
+
 // Drops every key starting with `prefix` (the views kept on sign-out, ui.js).
 async function idbDeletePrefix(prefix) {
   const d = await _idbOpen();

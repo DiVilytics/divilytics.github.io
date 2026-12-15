@@ -10,7 +10,8 @@
 //
 // createPeriodFilter(rootId, { onChange }) builds the controls into #rootId,
 // calls onChange() on every change, and returns:
-//   load()  : reads the site's oldest dated game; call once at page init
+//   load()  : reads the site's oldest dated game; call once at page init (the
+//             kept one at once when there is one, keptData, db.js; checked after)
 //   setFirst(iso) : starts the menus from this date instead (a player page: that
 //             player's first dated game; null = this month)
 //   range() : { from_ts, to_ts }, ISO strings for the RPCs ([from, to), local
@@ -110,11 +111,15 @@ function createPeriodFilter(rootId, { onChange }) {
 
   return {
     async load() {
-      const { data } = await db.from('games').select('played_at').not('played_at', 'is', null)
-        .order('played_at', { ascending: true }).limit(1);
-      const oldest = data?.[0]?.played_at;
-      if (oldest) { const d = new Date(oldest); first = new Date(d.getFullYear(), d.getMonth(), 1); }
-      render();
+      const use = oldest => { const d = new Date(oldest); first = new Date(d.getFullYear(), d.getMonth(), 1); render(); };
+      const kept = await keptData('oldest_game');
+      if (kept) use(kept.value);
+      const fresh = freshData('oldest_game', async () => {
+        const { data, error } = await db.from('games').select('played_at').not('played_at', 'is', null)
+          .order('played_at', { ascending: true }).limit(1);
+        return error ? null : data?.[0]?.played_at || null;
+      }, kept).then(oldest => { if (oldest) use(oldest); });
+      if (!kept) await fresh;
     },
     setFirst(iso) {
       const d = iso ? new Date(iso) : now;
