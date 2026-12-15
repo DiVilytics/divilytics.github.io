@@ -3,7 +3,7 @@
 // before tournament-form.js, which reads tnTouring.
 
 // ── TOUR (organizers) ─────────────────────────────────────────────────────────
-// Show me around (ⓘ by the intro, or the Tutorial's link): New tournament's
+// Show me around (ⓘ by the intro, or a ?tour link): New tournament's
 // form, then a tournament's page, over a demo (tour.js). Nothing is saved or
 // loaded while it runs (tnTouring: no draft, no refresh, no database call),
 // and the page reloads at the end, as it was. Signed out, a stand-in organizer.

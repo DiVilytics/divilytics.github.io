@@ -142,7 +142,7 @@ async function init() {
   _initDrag();
   attachLocationAutocomplete('fLocation', 'fLocationDropdown');
   _loadOdds();   // after the form: nothing waits on it
-  // Show me around (the Tutorial's link): the tour, once the page is ready.
+  // Show me around from a link (?tour): the tour, once the page is ready.
   if (new URLSearchParams(location.search).has('tour')) {
     history.replaceState(null, '', location.pathname);
     startNewGameTour();
@@ -150,7 +150,7 @@ async function init() {
 }
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
-// Show me around (ⓘ by the intro, or the Tutorial's link): a few steps over a
+// Show me around (ⓘ by the intro, or a ?tour link): a few steps over a
 // demo game (tour.js). The demo is never saved (_touring stops the draft and
 // the live state), and the page reloads at the end, so your form and draw
 // pool come back as they were. Not over a game in progress.

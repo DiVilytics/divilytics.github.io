@@ -42,7 +42,7 @@ async function init() {
   await initAuth(() => _tnAuthChanged());
   [tnChars, tnBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
-  if (params.has('tour')) { history.replaceState(null, '', location.pathname); return startTournamentTour(); }   // the Tutorial's Show me around
+  if (params.has('tour')) { history.replaceState(null, '', location.pathname); return startTournamentTour(); }   // a ?tour link's Show me around
   if (params.has('new')) return tnOpenForm(null);
   const id = params.get('t');
   if (id) {

@@ -22,7 +22,7 @@ let tnSaveTimer = null;
 async function init() {
   setActiveNav('tournaments.html');
   await initAuth(() => {});
-  // Show me around from a link (the Tutorial, a tournament's Your game): the
+  // Show me around from a link (a tournament's Your game): the
   // tour over a demo game, whatever runs here; at the end, back to the link.
   if (new URLSearchParams(location.search).has('tour')) {
     history.replaceState(null, '', location.pathname);
@@ -270,11 +270,11 @@ function tnDiscardGame() {
 }
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
-// Show me around (ⓘ by the title, the Tutorial's link, or Your game's on the
+// Show me around (ⓘ by the title, or Your game's on the
 // tournament page): the table's game
 // over a demo (tour.js), a few placements set by each step. Nothing is saved
 // (_tnPersist), no timer runs, and the page reloads at the end (or goes back
-// to the Tutorial), so a real game on this phone is as it was.
+// where the link was), so a real game on this phone is as it was.
 let tgTouring = false;
 
 function startTableTour({ fromLink = false } = {}) {
