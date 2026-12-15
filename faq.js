@@ -143,6 +143,15 @@ function _villainNames() {
 function _menuHTML() {
   const generalCount = _countItems(faqData.general);
   return `
+    <a class="home-section-link faq-general-link" href="${_faqHref(FAQ_GENERAL)}">
+      <span class="home-section-icon">⚖️</span>
+      <div class="home-section-text">
+        <span class="home-section-name">${t('General')}</span>
+        <span class="home-section-desc">${faqData.errata
+          ? t('Card wording, Strength, actions, game variants and notes ({n} entries)', { n: generalCount })
+          : t('Core rules and cards that work the same way across villains ({n} entries)', { n: generalCount })}</span>
+      </div>
+    </a>
     ${Object.entries(_rulebooks()).map(([id, rb]) => `
       <a class="home-section-link faq-rulebook-link" href="${_faqHref(id)}">
         <span class="home-section-icon">${RULEBOOK_ICONS[id] || '📗'}</span>
@@ -159,15 +168,6 @@ function _menuHTML() {
         <span class="home-section-desc">${_esc(faqData.solo.desc)} (${tn(_countItems(faqData.solo.groups), '{n} entry', '{n} entries')})</span>
       </div>
     </a>` : ''}
-    <a class="home-section-link faq-general-link" href="${_faqHref(FAQ_GENERAL)}">
-      <span class="home-section-icon">⚖️</span>
-      <div class="home-section-text">
-        <span class="home-section-name">${t('General')}</span>
-        <span class="home-section-desc">${faqData.errata
-          ? t('Card wording, Strength, actions, game variants and notes ({n} entries)', { n: generalCount })
-          : t('Core rules and cards that work the same way across villains ({n} entries)', { n: generalCount })}</span>
-      </div>
-    </a>
     <h2 class="home-faq-title">${t('Villains')}</h2>
     <div class="cs-roster-controls">
       <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
