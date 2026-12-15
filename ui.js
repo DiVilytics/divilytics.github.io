@@ -502,11 +502,29 @@ function layoutSeparatedRows(host, items, maxW = host.getBoundingClientRect().wi
 }
 
 // ── BACK LINKS ────────────────────────────────────────────────────────────────
-// A page's ← link names where it goes. Back to the page you came from when
-// that page lists this one (`from`: its file names; null, any page of ours),
-// with the browser's back, so its scroll and filters come back; otherwise up
-// to the page's `parent` ({ href, label }): opened from a QR code, another
-// site, or a page of its own (a villain's guide), never round in a loop.
+// One rule (2026-12-15). A page about one thing (a game, a player, a villain, a
+// tournament, a tournament's game, an F.A.Q. topic) has a ← link; a page of
+// the menu never does. Opened from a page of ours, ← is the browser's back (its
+// scroll and filters come back), named after that page (its own name, setPageName,
+// else its kind: _pageName). Opened from elsewhere (a QR code, a shared link, a
+// new tab), ← goes up to the page's `parent` ({ href, label }) and takes this
+// page's place in the history, so the phone's back doesn't return here. `up`
+// (the F.A.Q.'s topics): ← always names the parent, the browser's back only
+// when you came from it, else a link to it.
+
+// This page's own name, for the ← of the pages opened from it (a tournament's
+// name, an F.A.Q. topic's), kept for this tab by its address.
+const _PAGE_NAMES = 'divilytics_page_names';
+function setPageName(name) {
+  try {
+    const m = JSON.parse(sessionStorage.getItem(_PAGE_NAMES) || '{}');
+    m[location.pathname + location.search] = name;
+    sessionStorage.setItem(_PAGE_NAMES, JSON.stringify(m));
+  } catch (_) {}
+}
+function _keptPageName(url) {
+  try { return JSON.parse(sessionStorage.getItem(_PAGE_NAMES) || '{}')[url.pathname + url.search] || null; } catch (_) { return null; }
+}
 
 // The name a page of ours goes by in a back link; null for one with none (a form).
 function _pageName(url) {
@@ -526,38 +544,41 @@ function _pageName(url) {
   }
 }
 
-// Where the link goes: { href, label, back } (back: the browser's back).
-function backLinkTarget({ parent, from = null }) {
+// Where the link goes: { href, label, back, replace } (back: the browser's
+// back; replace: this page's place in the history).
+function backLinkTarget({ parent, up = false }) {
   let ref = null;
   try { if (document.referrer) ref = new URL(document.referrer); } catch (_) {}
   const dir  = u => u.pathname.replace(/[^/]*$/, '');   // the release and the beta apart
   const file = u => u.pathname.split('/').pop() || 'index.html';
-  if (ref && ref.origin === location.origin && dir(ref) === dir(location) && history.length > 1
-      && (file(ref) !== file(location) || ref.search !== location.search)) {
-    // The parent itself (the same query): its own name.
-    const up = new URL(parent.href, location.href);
-    if (file(ref) === file(up) && ref.search === up.search) return { href: ref.href, label: parent.label, back: true };
-    const name = !from || from.includes(file(ref)) ? _pageName(ref) : null;
+  const ours = !!ref && ref.origin === location.origin && dir(ref) === dir(location) && history.length > 1
+    && (file(ref) !== file(location) || ref.search !== location.search);
+  if (ours) {
+    const top = new URL(parent.href, location.href);
+    if (file(ref) === file(top) && ref.search === top.search) return { href: ref.href, label: parent.label, back: true };
+    const name = up ? null : _keptPageName(ref) || _pageName(ref);
     if (name) return { href: ref.href, label: name, back: true };
   }
-  return { href: parent.href, label: parent.label, back: false };
+  return { href: parent.href, label: parent.label, back: false, replace: !ours };
 }
 
 // Points a page's ← link (an element, or its id) where it goes, and shows it.
 function setBackLink(target, opts) {
   const el = _resolveEl(target);
   if (!el) return;
-  const { href, label, back } = backLinkTarget(opts);
+  const { href, label, back, replace } = backLinkTarget(opts);
   el.href = href;
   el.textContent = `← ${label}`;
-  el.onclick = back ? e => { e.preventDefault(); history.back(); } : null;
+  el.onclick = back ? e => { e.preventDefault(); history.back(); }
+    : replace ? e => { e.preventDefault(); location.replace(href); } : null;
   setVisible(el, true);
 }
 
 // The same link as HTML, for a page drawn as a string (the F.A.Q.).
 function backLinkHTML(opts) {
-  const { href, label, back } = backLinkTarget(opts);
-  return `<a class="back-link" href="${_esc(href)}"${back ? ' onclick="history.back(); return false;"' : ''}>← ${_esc(label)}</a>`;
+  const { href, label, back, replace } = backLinkTarget(opts);
+  const click = back ? 'history.back(); return false;' : replace ? 'location.replace(this.href); return false;' : '';
+  return `<a class="back-link" href="${_esc(href)}"${click ? ` onclick="${click}"` : ''}>← ${_esc(label)}</a>`;
 }
 
 // ── BUTTON LINES ──────────────────────────────────────────────────────────────

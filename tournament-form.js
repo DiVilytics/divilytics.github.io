@@ -35,15 +35,9 @@ async function tnOpenForm(tour) {
   clearTimeout(tnPollTimer);
   setVisible('tnRoot', false);
   setVisible('tnForm', true);
-  if (tour) {
-    const back = document.getElementById('tnBack');
-    back.href = `tournaments.html?t=${tour.id}`;
-    back.textContent = `← ${tour.name}`;
-    back.onclick = e => { e.preventDefault(); tnCloseForm(); };
-    setVisible(back, true);
-  } else {
-    _tnSetBack();
-  }
+  // Edit tournament: no ←, Cancel goes back to it.
+  if (tour) setVisible('tnBack', false);
+  else _tnSetBack();
   // New tournament only: an open tournament has its ⓘ next to Options.
   setVisible('tnIntroHelp', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');

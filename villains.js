@@ -123,15 +123,12 @@ function _showCsEmpty(html) {
   el.innerHTML = html;
 }
 
-// A villain page's ← link: back to the page that listed it (the roster, the
-// Leaderboard, Charts, a player, a game, another villain's rivalries…), else up
-// to the roster, at the villain's box once known (ui.js). Not to its guide in
-// the F.A.Q., a page of its own.
+// A villain page's ← link (ui.js): back to the page you opened it from, else
+// up to the roster, at the villain's box once known.
 function _setVillainBack() {
   document.getElementById('csBack').style.visibility = '';   // its room was kept (villains.html)
   setBackLink('csBack', {
     parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains') },
-    from:   ['villains.html', 'leaderboard.html', 'charts.html', 'players.html', 'game-log.html', 'claim.html', 'tournaments.html'],
   });
 }
 

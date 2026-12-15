@@ -179,9 +179,9 @@ function _menuHTML() {
       : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`}`;
 }
 
-// A topic's ← link: back to the page you came from (the topic menu, a
-// villain's Rules F.A.Q. link, a Solo rules link…), else up to the topic menu (ui.js).
-const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' } });
+// A topic's ← link: always to the F.A.Q. (ui.js `up`), the browser's back
+// when you came from there (its search and scroll come back).
+const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, up: true });
 
 function _groupsHTML(groups, solo = false) {
   return groups.map(g => `
@@ -217,7 +217,7 @@ function _topicHeadHTML(topic) {
   if (topic === FAQ_SOLO || _rulebooks()[topic]) return `${_backHTML()}<h2 class="faq-rulebook-title">${_esc(_topicName(topic))}</h2>`;
   // A villain: ← to the F.A.Q. (its own page is its name, right under it),
   // then its identity as on its page (ui.js), the name a link there.
-  return `${backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, from: ['faq.html'] })}
+  return `${_backHTML()}
     <div class="faq-identity">${villainIdentityHTML(faqBoxes.chars?.[topic] || { name: topic }, faqBoxes.info, { nameHref: `villains.html?vil=${encodeURIComponent(topic)}` })}</div>`;
 }
 function _topicGroups(topic) {
@@ -335,6 +335,7 @@ async function init() {
   else if (faqTopic === FAQ_SOLO) document.title = `DiVilytics | F.A.Q. | ${faqData.solo.title}`;
   else if (_rulebooks()[faqTopic]) document.title = `DiVilytics | F.A.Q. | ${_rulebooks()[faqTopic].title}`;
   else if (faqTopic)            document.title = `DiVilytics | F.A.Q. | ${villainName(faqTopic)}`;
+  if (faqTopic) setPageName(`F.A.Q. ${_topicName(faqTopic)}`);   // the ← of a page opened from it (ui.js)
 
   const input = document.getElementById('faqSearchInput');
   input.disabled = false;

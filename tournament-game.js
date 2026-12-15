@@ -35,7 +35,7 @@ async function init() {
   root.className = '';
   if (!saved?.tournament || saved.tournament.tableId !== table) {
     // Not this phone's game: back to the tournaments.
-    setBackLink('tgBack', { parent: { href: 'tournaments.html', label: t('Tournaments') }, from: [] });
+    setBackLink('tgBack', { parent: { href: 'tournaments.html', label: t('Tournaments') } });
     root.innerHTML = emptyStateHTML('🏟️', t("This game isn't running on this phone"),
       t('Start it from its table on the tournament page.'),
       `<a class="btn btn-primary btn-sm" href="tournaments.html">${t('All tournaments')}</a>`);
@@ -45,8 +45,8 @@ async function init() {
   tnGame = saved.tournament;
   liveGame.restoreFrom(saved);
   if (liveGame.turns < 1) liveGame.setTurns(1);
-  // ← its tournament (ui.js; the browser's back when it came from there).
-  setBackLink('tgBack', { parent: { href: `tournaments.html?t=${tnGame.tourId}`, label: tnGame.tourName }, from: [] });
+  // ← back to where it was started from (its tournament), else up to it (ui.js).
+  setBackLink('tgBack', { parent: { href: `tournaments.html?t=${tnGame.tourId}`, label: tnGame.tourName } });
   document.getElementById('fLocation').value = tnGame.tourName;
   setVisible('tnLive', true);
   if (liveGame.isRunning) liveTimerId = setInterval(tickLive, 1000);
