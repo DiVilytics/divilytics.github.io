@@ -60,3 +60,15 @@ test('a villain with no games counts as average', () => {
   const p = s.oddsAt(odds, ['Ursula', 'Mickey']);
   assert.ok(Math.abs(p[0] - p[1]) < 0.1, JSON.stringify(p));
 });
+
+test("the fit's fingerprint: the same for the same code, another for changed code", () => {
+  const m = s.oddsModel();
+  assert.match(m, /^[0-9a-z]+$/);
+  assert.equal(load(['strength.js']).oddsModel(), m);
+  // The night's chances come from the release's code: a change in the fit
+  // (here one of its defaults) gives another fingerprint, so a page with it
+  // fits its own instead.
+  const other = load(['strength.js']);
+  other.STRENGTH_DEFAULTS.__changed = 1;
+  assert.notEqual(other.oddsModel(), m);
+});

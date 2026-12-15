@@ -141,7 +141,7 @@ async function fetchGamesWithPlayers(ids, opts = {}) {
 let _officialGames = null;
 let _gamesVersion  = null;   // a promise: { added, changed } or null
 const _GAMES_SEL   = 'id, played_at, created_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament_tables(id), game_players(character, user_id, position, is_winner)';
-const _GAMES_KEY   = 'official_games_1' + STORAGE_SCOPE;   // the number: the games' shape
+const _GAMES_KEY   = 'official_games_2' + STORAGE_SCOPE;   // the number: the games' shape (2: from games_compact, dates as ISO in UTC)
 const _GAMES_BACK  = 10 * 60 * 1000;
 
 function gamesVersion() {
@@ -173,21 +173,35 @@ async function _fetchOfficialGames(since = null) {
   }));
 }
 
+// The same in one call (games_compact(), migration 20261216120000): each game
+// an array, its seats arrays, the dates in milliseconds. Without the function
+// (the migration not run yet), the pages above.
+async function _fetchCompactGames(since = null) {
+  const { data, error } = await db.rpc('games_compact', since ? { since } : {});
+  if (error || data?.v !== 1) return _fetchOfficialGames(since);
+  const iso = ms => ms == null ? null : new Date(ms).toISOString();
+  return data.games.map(([id, played, created, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament, seats]) => ({
+    id, played_at: iso(played), created_at: iso(created), time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament,
+    seats: seats.map(([character, user_id, position, is_winner]) => ({ character, user_id, position, is_winner })),
+    at: played,
+  }));
+}
+
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
     const v = await gamesVersion();
-    if (!v) return _fetchOfficialGames();
+    if (!v) return _fetchCompactGames();
     const kept = await idbGet(_GAMES_KEY);
     let games;
     if (kept?.changed === v.changed && kept.added === v.added && Array.isArray(kept.games)) {
       games = kept.games;
     } else if (kept?.changed === v.changed && Array.isArray(kept.games) && kept.latest) {
-      const fresh = await _fetchOfficialGames(new Date(Date.parse(kept.latest) - _GAMES_BACK).toISOString());
+      const fresh = await _fetchCompactGames(new Date(Date.parse(kept.latest) - _GAMES_BACK).toISOString());
       const byId = new Map(kept.games.map(g => [g.id, g]));
       for (const g of fresh) byId.set(g.id, g);
       games = [...byId.values()];
     } else {
-      games = await _fetchOfficialGames();
+      games = await _fetchCompactGames();
     }
     if (games !== kept?.games) {
       const latest = games.reduce((m, g) => (g.created_at && (!m || g.created_at > m) ? g.created_at : m), null);

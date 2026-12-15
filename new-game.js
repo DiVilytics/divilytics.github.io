@@ -940,9 +940,10 @@ function _updateActionBtns() {
 // Each villain's chance beside its row, from the villains and the play order
 // (oddsFit / oddsAt, strength.js), once every row has a villain. Only while
 // setting up a game to play: not in Solo, Past game, or a game in progress.
-// The fit is kept (localStorage) until the games change: with the games'
-// version (gamesVersionKey, db.js), fitted again after any new or edited game;
-// without it, once a day.
+// Fitted each night by the Sync repo (odds_snapshot(), a few KB): read from
+// there when it was fitted by this same code (oddsModel, strength.js), else
+// fitted here from every game. Kept (localStorage) until the games change:
+// with the games' version (gamesVersionKey, db.js); without it, once a day.
 let _odds = null;
 const ODDS_LS = 'divilytics_odds' + STORAGE_SCOPE;
 
@@ -953,10 +954,20 @@ async function _loadOdds() {
     if (c?.key === key && c.odds) { _odds = c.odds; _renderOdds(); return; }
   } catch (_) {}
   try {
-    _odds = oddsFit(await loadOfficialGames());
+    _odds = await _nightlyOdds() || oddsFit(await loadOfficialGames());
     try { localStorage.setItem(ODDS_LS, JSON.stringify({ key, odds: _odds })); } catch (_) {}
     _renderOdds();
   } catch (e) { console.error('Chances to win failed:', e); }
+}
+
+// The night's chances, when fitted by this code; null otherwise (or before
+// the migration that adds them).
+async function _nightlyOdds() {
+  try {
+    const { data, error } = await db.rpc('odds_snapshot');
+    const row = !error && data?.[0];
+    return row && row.model === oddsModel() && row.odds?.villains ? row.odds : null;
+  } catch (_) { return null; }
 }
 
 function _renderOdds(animating = false) {

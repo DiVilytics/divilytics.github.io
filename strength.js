@@ -327,6 +327,18 @@ function oddsFit(games) {
   return { games: data.G.length, villains: Object.fromEntries(fit.villains.map(v => [v.name, v.u])), seat: fit.seat };
 }
 
+// The fit's fingerprint: a hash of the code that computes it (STRENGTH_DEFAULTS,
+// strengthPrepare, strengthFit, oddsFit and their constants). The chances
+// fitted each night (the Sync repo's odds_snapshot.mjs, on the release's
+// strength.js) carry it: a page whose code differs (the beta, a new release
+// before the night) fits its own.
+function oddsModel() {
+  const src = [JSON.stringify(STRENGTH_DEFAULTS), _DAY, [...ODDS_UNTRUSTED_ORDER].join(','), strengthPrepare, strengthFit, oddsFit].join('\n');
+  let h = 5381;
+  for (let i = 0; i < src.length; i++) h = (h * 33 + src.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
 // villains: the table's, in play order. Each one's chance (a villain with no
 // games counts as average).
 function oddsAt(odds, villains) {
@@ -336,4 +348,4 @@ function oddsAt(odds, villains) {
   return es.map(e => e / sum);
 }
 
-if (typeof module !== 'undefined') module.exports = { STRENGTH_DEFAULTS, strengthPrepare, strengthFit, strengthNow, strengthP4, strengthTest, ODDS_UNTRUSTED_ORDER, oddsFit, oddsAt };
+if (typeof module !== 'undefined') module.exports = { STRENGTH_DEFAULTS, strengthPrepare, strengthFit, strengthNow, strengthP4, strengthTest, ODDS_UNTRUSTED_ORDER, oddsFit, oddsModel, oddsAt };
