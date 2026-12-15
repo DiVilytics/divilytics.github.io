@@ -303,10 +303,11 @@ function _playedAsHTML(seat, solo) {
 
 // ── NAV / SHARE ───────────────────────────────────────────────────────────────
 
-// The ← link (ui.js): back to the page you opened the game from, else up to
-// its tournament, or the Game Log.
+// The ← link (ui.js): up to its tournament, or the Game Log.
 const _claimBack = () => ({
-  parent: claimGame?.tournament ? { href: `tournaments.html?t=${claimGame.tournament.id}`, label: claimGame.tournament.name } : { href: 'game-log.html', label: t('Game Log') },
+  parent: claimGame?.tournament
+    ? { href: `tournaments.html?t=${claimGame.tournament.id}`, label: claimGame.tournament.name }
+    : { href: 'game-log.html', label: t('Game Log'), is: (u, f) => f === 'game-log.html' },
 });
 
 function shareGame() {

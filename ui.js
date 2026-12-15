@@ -504,49 +504,18 @@ function layoutSeparatedRows(host, items, maxW = host.getBoundingClientRect().wi
 // ── BACK LINKS ────────────────────────────────────────────────────────────────
 // One rule (2026-12-15). A page about one thing (a game, a player, a villain, a
 // tournament, a tournament's game, an F.A.Q. topic) has a ← link; a page of
-// the menu never does. Opened from a page of ours, ← is the browser's back (its
-// scroll and filters come back), named after that page (its own name, setPageName,
-// else its kind: _pageName). Opened from elsewhere (a QR code, a shared link, a
-// new tab), ← goes up to the page's `parent` ({ href, label }) and takes this
-// page's place in the history, so the phone's back doesn't return here. `up`
-// (the F.A.Q.'s topics): ← always names the parent, the browser's back only
-// when you came from it, else a link to it.
-
-// This page's own name, for the ← of the pages opened from it (a tournament's
-// name, an F.A.Q. topic's), kept for this tab by its address.
-const _PAGE_NAMES = 'divilytics_page_names';
-function setPageName(name) {
-  try {
-    const m = JSON.parse(sessionStorage.getItem(_PAGE_NAMES) || '{}');
-    m[location.pathname + location.search] = name;
-    sessionStorage.setItem(_PAGE_NAMES, JSON.stringify(m));
-  } catch (_) {}
-}
-function _keptPageName(url) {
-  try { return JSON.parse(sessionStorage.getItem(_PAGE_NAMES) || '{}')[url.pathname + url.search] || null; } catch (_) { return null; }
-}
-
-// The name a page of ours goes by in a back link; null for one with none (a form).
-function _pageName(url) {
-  const p = url.searchParams;
-  switch (url.pathname.split('/').pop() || 'index.html') {
-    case 'index.html':       return t('Home');
-    case 'new-game.html':    return t('New Game');
-    case 'game-log.html':    return t('Game Log');
-    case 'leaderboard.html': return t('Leaderboard');
-    case 'charts.html':      return t('Charts');
-    case 'villains.html':    return p.get('vil') ? villainName(p.get('vil')) : t('Villains');
-    case 'players.html':     return p.get('nick') || getCurrentProfile()?.nickname || t('Player');
-    case 'claim.html':       return t('Game');
-    case 'faq.html':         return 'F.A.Q.';
-    case 'tournaments.html': return p.get('t') ? t('Tournament') : p.has('new') ? null : t('Tournaments');
-    default:                 return null;
-  }
-}
+// the menu never does. ← always goes up to the page's section, its `parent`
+// ({ href, label, is? }), and is named after it: the same wherever you came
+// from (where you came from is the phone's or the browser's back). Came from
+// that section (`is(url)`: the parent's page, whatever its filters; without
+// it, the parent's address): the browser's back, so its scroll and filters
+// come back. Came from another page of ours: a link to it. Came from
+// elsewhere (a QR code, a shared link, a new tab): a link that takes this
+// page's place in the history, so the phone's back doesn't return here.
 
 // Where the link goes: { href, label, back, replace } (back: the browser's
 // back; replace: this page's place in the history).
-function backLinkTarget({ parent, up = false }) {
+function backLinkTarget({ parent }) {
   let ref = null;
   try { if (document.referrer) ref = new URL(document.referrer); } catch (_) {}
   const dir  = u => u.pathname.replace(/[^/]*$/, '');   // the release and the beta apart
@@ -555,9 +524,8 @@ function backLinkTarget({ parent, up = false }) {
     && (file(ref) !== file(location) || ref.search !== location.search);
   if (ours) {
     const top = new URL(parent.href, location.href);
-    if (file(ref) === file(top) && ref.search === top.search) return { href: ref.href, label: parent.label, back: true };
-    const name = up ? null : _keptPageName(ref) || _pageName(ref);
-    if (name) return { href: ref.href, label: name, back: true };
+    const fromParent = parent.is ? parent.is(ref, file(ref)) : file(ref) === file(top) && ref.search === top.search;
+    if (fromParent) return { href: ref.href, label: parent.label, back: true };
   }
   return { href: parent.href, label: parent.label, back: false, replace: !ours };
 }

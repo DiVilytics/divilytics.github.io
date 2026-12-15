@@ -179,9 +179,8 @@ function _menuHTML() {
       : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`}`;
 }
 
-// A topic's ← link: always to the F.A.Q. (ui.js `up`), the browser's back
-// when you came from there (its search and scroll come back).
-const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, up: true });
+// A topic's ← link (ui.js): up to the F.A.Q.'s menu.
+const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.', is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 function _groupsHTML(groups, solo = false) {
   return groups.map(g => `
@@ -335,7 +334,6 @@ async function init() {
   else if (faqTopic === FAQ_SOLO) document.title = `DiVilytics | F.A.Q. | ${faqData.solo.title}`;
   else if (_rulebooks()[faqTopic]) document.title = `DiVilytics | F.A.Q. | ${_rulebooks()[faqTopic].title}`;
   else if (faqTopic)            document.title = `DiVilytics | F.A.Q. | ${villainName(faqTopic)}`;
-  if (faqTopic) setPageName(`F.A.Q. ${_topicName(faqTopic)}`);   // the ← of a page opened from it (ui.js)
 
   const input = document.getElementById('faqSearchInput');
   input.disabled = false;

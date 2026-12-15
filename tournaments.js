@@ -58,10 +58,10 @@ async function init() {
   tnLoadList();
 }
 
-// The ← link (ui.js): a tournament (or New tournament) goes back to the page
-// it was opened from, else up to the list. Edit tournament has none: Cancel.
+// The ← link (ui.js): a tournament (or New tournament) up to the list. Edit
+// tournament has none: Cancel.
 function _tnSetBack() {
-  setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments') } });
+  setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments'), is: (u, f) => f === 'tournaments.html' && !u.searchParams.has('t') && !u.searchParams.has('new') } });
 }
 
 // Back to a tournament, from a table's game or another page (the browser's
@@ -442,7 +442,6 @@ function _tnBusy() {
 }
 
 function tnRenderTournament() {
-  setPageName(tnTour.name);   // the ← of a page opened from it (ui.js)
   const root = document.getElementById('tnRoot');
   root.className = '';
   const user  = getCurrentUser();

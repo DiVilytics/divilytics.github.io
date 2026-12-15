@@ -123,12 +123,13 @@ function _showCsEmpty(html) {
   el.innerHTML = html;
 }
 
-// A villain page's ← link (ui.js): back to the page you opened it from, else
-// up to the roster, at the villain's box once known.
+// A villain page's ← link (ui.js): up to the roster, at the villain's box once
+// known.
 function _setVillainBack() {
   document.getElementById('csBack').style.visibility = '';   // its room was kept (villains.html)
   setBackLink('csBack', {
-    parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains') },
+    parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains'),
+              is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') },
   });
 }
 

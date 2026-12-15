@@ -45,7 +45,7 @@ async function init() {
   tnGame = saved.tournament;
   liveGame.restoreFrom(saved);
   if (liveGame.turns < 1) liveGame.setTurns(1);
-  // ← back to where it was started from (its tournament), else up to it (ui.js).
+  // ← up to its tournament (ui.js).
   setBackLink('tgBack', { parent: { href: `tournaments.html?t=${tnGame.tourId}`, label: tnGame.tourName } });
   document.getElementById('fLocation').value = tnGame.tourName;
   setVisible('tnLive', true);

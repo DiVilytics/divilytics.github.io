@@ -60,9 +60,9 @@ async function init() {
 
   const params = new URLSearchParams(location.search);
   pfNick = (params.get('nick') || '').trim();
-  // ← (ui.js) on a player's page opened from a link (the Leaderboard, a game,
-  // a tournament…); not on your own from 👤 in the menu (no nickname in it).
-  if (pfNick) setBackLink('pfBack', { parent: { href: 'leaderboard.html?tab=players', label: t('Leaderboard') } });
+  // ← (ui.js) up to the Leaderboard's Players, on a player's page opened from
+  // a link; not on your own from 👤 in the menu (no nickname in it).
+  if (pfNick) setBackLink('pfBack', { parent: { href: 'leaderboard.html?tab=players', label: t('Leaderboard'), is: (u, f) => f === 'leaderboard.html' } });
 
   // The nickname in the link is enough for the name, Share and the filters: they
   // show at once, the avatar as soon as the profile arrives, the stats last. Your
