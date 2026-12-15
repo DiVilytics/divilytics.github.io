@@ -223,6 +223,31 @@
   </div>
 </div>
 
+<!-- The QR share sheet, as on the game's page (claim.html): shown by the tour's
+     last step, a demo (new-game.js startNewGameTour). -->
+<div class="overlay" id="qrOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="qrTitle" data-i18n>Share with players</h3>
+      <button class="sheet-close" onclick="closeOverlay('qrOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <p id="qrBlurb" class="modal-hint" data-i18n>Other players can scan this to claim their villain in this game.</p>
+      <div class="qr-wrap">
+        <div id="qrCode"></div>
+      </div>
+      <div class="qr-url-row">
+        <div class="qr-url" id="qrUrlText"></div>
+        <button class="pf-btn" onclick="copyQrUrl()" title="Copy link" data-i18n-attr="title">⎘</button>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" onclick="closeOverlay('qrOverlay')" data-i18n>Done</button>
+    </div>
+  </div>
+</div>
+
 <script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -238,6 +263,7 @@
 <script src="pace-filter.js"></script>
 <script src="solo.js"></script>
 <script src="tour.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="strength.js"></script>
 <script src="new-game-live.js"></script>
 <script src="new-game.js"></script>

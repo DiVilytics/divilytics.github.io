@@ -171,10 +171,15 @@ function startNewGameTour() {
   renderOrderSlots();
   _layoutLegend();
   // Each step sets the form or the demo game it shows (also going Back).
-  const past = on => () => { _tourLive(false); _tourPaused(false); if (pastGame !== on) setPastGame(on); };
-  const form = () => { _tourLive(false); _tourPaused(false); };
-  const live = (lock = false) => () => { _tourPaused(false); _tourLive(true); setVisible('tapResume', lock); };
-  const paused = () => { _tourLive(false); _tourPaused(true); };
+  // The QR sheet only on its step (Back from it closes it).
+  const noQR = () => closeOverlay('qrOverlay');
+  const past = on => () => { noQR(); _tourLive(false); _tourPaused(false); if (pastGame !== on) setPastGame(on); };
+  const form = () => { noQR(); _tourLive(false); _tourPaused(false); };
+  const live = (lock = false) => () => { noQR(); _tourPaused(false); _tourLive(true); setVisible('tapResume', lock); };
+  const paused = () => { noQR(); _tourLive(false); _tourPaused(true); };
+  // The demo's QR: it opens the game page's own tour, so scanning it shows
+  // what the others will see (claim.html?tour).
+  const qr = () => { _tourLive(false); _tourPaused(true); showQRModal(shareUrl('claim.html?tour'), 'qrCode', 'qrOverlay'); };
   startTour([
     { el: '#ngModeSeg', prep: past(false), text: t('<b>Play now</b> is for a game about to start: the timer sets its date and how long it lasted. <b>Past game</b> records one played earlier. Switching keeps the villains, the players and their order.') },
     { el: ['#rulesToggle', '#rulesSummary'], prep: past(false), text: t('<b>Rules</b> (folded, what\'s set on the line under it): The Worst Takes It All (the original box), Introduction to Evil, or Competitive for 2 players. The next game starts with the same.') },
@@ -189,7 +194,8 @@ function startNewGameTour() {
     { el: '#liveMovers', prep: live(), text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
     { el: '.tap-resume-card', prep: live(true), text: t('Lock the phone and the game keeps going: the lock-screen controls, headphones and Bluetooth clickers run it (⏯ pause, ⏭ next round, ⏮ previous). After a reload this screen asks for one tap to turn them back on.') },
     { el: '#footerLive', prep: live(), text: t('<b>Pause game</b> stops the timer: from there you save the game, or start it again.') },
-    { el: '#footerDefault', prep: paused, text: t('Paused: <b>Resume game</b> starts the timer again; <b>Save game</b> saves the game with its duration and rounds (Edit details fixes them later), then you share it so the others claim their villains.') },
+    { el: '#footerDefault', prep: paused, text: t('Paused: <b>Resume game</b> starts the timer again; <b>Save game</b> saves the game with its duration and rounds (Edit details fixes them later).') },
+    { el: '#qrOverlay .qr-wrap', prep: qr, text: t('Saved, the game\'s page opens with its <b>QR code</b>: pass the phone around, the others scan it and claim their villain, so the game goes on their profile too. It\'s on the game\'s page whenever you need it again.') },
   ], { id: 'new-game', onEnd: () => location.replace(location.pathname) });
 }
 
