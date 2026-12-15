@@ -22,6 +22,7 @@ function _renderLiveInfo() {
 
 function setLiveUI(on) {
   setVisible('formContent',   !on);
+  setVisible('ngModeSeg',     !on);
   setVisible('liveContent',    on);
   setVisible('footerDefault', !on);
   setVisible('footerLive',     on);
@@ -318,6 +319,7 @@ function _checkResume() {
       `<a class="btn btn-primary btn-sm" href="tournament-game.html?table=${g.tableId}">${t('Open it')}</a>`);
     document.getElementById('formContent').before(card);
     setVisible('formContent', false);
+    setVisible('ngModeSeg', false);
     setVisible('footerDefault', false);
     return;
   }

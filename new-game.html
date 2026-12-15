@@ -47,6 +47,14 @@
 <main>
   <div class="page-header">
     <h2><span class="page-ico" aria-hidden="true">⚔️</span><span data-i18n>New Game</span></h2>
+    <!-- Play now (a game about to start: the timer sets its date, duration and
+         rounds, and the order is played) or Past game (an earlier one: typed
+         in, the date and the order may be unknown), top right as the
+         Leaderboard's tabs; hidden with the form (new-game.js). -->
+    <div class="seg" id="ngModeSeg">
+      <button class="seg-btn on" id="ngModePlay" type="button" onclick="setPastGame(false)" data-i18n>Play now</button>
+      <button class="seg-btn" id="ngModePast" type="button" onclick="setPastGame(true)" data-i18n>Past game</button>
+    </div>
   </div>
   <!-- ⓘ: Show me around, a tour over a demo game (startNewGameTour, tour.js). -->
   <p class="page-intro"><span data-i18n>Play a game with the timer or record a past one, then save and share it.</span>
@@ -79,15 +87,6 @@
 
   <!-- FORM CONTENT, hidden while a live game is running -->
   <div id="formContent">
-    <!-- Play now (a game about to start: the timer sets its date, duration and
-         rounds, and the order is played) or Past game (an earlier one: typed
-         in, the date and the order may be unknown). new-game.js. -->
-    <div class="controls mb-1 ng-mode-row">
-      <div class="seg ng-mode-seg" id="ngModeSeg">
-        <button class="seg-btn on" id="ngModePlay" type="button" onclick="setPastGame(false)" data-i18n>Play now</button>
-        <button class="seg-btn" id="ngModePast" type="button" onclick="setPastGame(true)" data-i18n>Past game</button>
-      </div>
-    </div>
     <!-- The game ended from the live panel: won (a mover tapped) or, in Solo,
          lost (+ after the last round). new-game.js. -->
     <p class="live-end-note hidden" id="liveEndNote" role="status"></p>
