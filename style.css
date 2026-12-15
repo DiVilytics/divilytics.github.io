@@ -2993,6 +2993,15 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   /* The title's switch (Leaderboard's Villains | Players) beside the title. */
   .page-header > .seg .seg-btn { padding: 0 6px; font-size: calc(11px * var(--ts)); }
 }
+/* New Game's Play now | Past game, longer than the Leaderboard's: on phones
+   the shrunk switch already, and the title on one line; where even so they
+   don't fit (Large text, a narrow phone) the switch goes under it, right. */
+@media (max-width: 600px) {
+  .page-header > #ngModeSeg .seg-btn { padding: 0 6px; font-size: calc(11px * var(--ts)); }
+}
+.page-header:has(> #ngModeSeg) { flex-wrap: wrap; column-gap: var(--sp-group); }
+.page-header:has(> #ngModeSeg) h2 { white-space: nowrap; }
+#ngModeSeg { margin-left: auto; }
 .game-card.solo { border-style: dashed; border-color: var(--s4); }
 .home-section-link.faq-solo-link, .home-faq-item.faq-solo { border: 1px dashed var(--s4); }
 /* New Game: Solo picked in the players menu. */
