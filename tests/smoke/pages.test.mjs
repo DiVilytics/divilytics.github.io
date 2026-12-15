@@ -15,9 +15,7 @@ import { chromium } from 'playwright';
 import { serve } from './server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-// Stubs that only forward elsewhere (characters, join, player) aren't pages.
-const FORWARDS = new Set(['characters.html', 'join.html', 'player.html']);
-const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !FORWARDS.has(f)).sort();
+const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
 // A page opened with what it needs in its address, else its empty state.
 const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula' };
 
