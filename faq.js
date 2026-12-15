@@ -16,6 +16,7 @@ const FAQ_SOLO    = 'solo';
 const RULEBOOK_ICONS = { rules: '📗', 'rules-i2e': '📘' };
 
 let faqData  = null;
+let faqBoxes = {};     // villain → its box, and box → its year (loadCharacters, loadBoxInfo): under a villain's name
 let faqTopic = null;   // null = menu | rulebook id | FAQ_GENERAL | FAQ_SOLO | villain name | undefined = unknown
 
 function _faqHref(topic) {
@@ -221,13 +222,16 @@ function _soloResultsHTML(q) {
     </div>`).join('');
 }
 
+// The villain's name to its page, its box under it (to the box's villains),
+// as on the villain's page.
 function _villainHTML(v) {
+  const box = faqBoxes.chars?.[v], year = faqBoxes.info?.[box]?.year;
   return `${_backHTML()}
     <div class="pf-identity faq-identity">
       <img class="char-portrait identity-portrait" src="${charImgSrc(v)}" alt="" onerror="this.src='asset/players/default.svg'">
       <span class="pf-name-block">
-        <span class="pf-nick">${villainNameInline(v)}</span>
-        <a class="pf-since pf-since-link" href="villains.html?vil=${encodeURIComponent(v)}">${t('View stats')}</a>
+        <a class="pf-nick pf-since-link" href="villains.html?vil=${encodeURIComponent(v)}">${villainNameInline(v)}</a>
+        ${box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(box)}">${_esc(box)}${year ? ` <span class="cs-box-year">(${year})</span>` : ''}</a>` : ''}
       </span>
     </div>
     ${_villainEntriesHTML(faqData.villains[v])}`;
@@ -291,7 +295,9 @@ async function init() {
   setActiveNav('faq.html');
   initAuth();
 
-  faqData = await loadFaq();
+  let chars, info;
+  [faqData, chars, info] = await Promise.all([loadFaq(), loadCharacters().catch(() => []), loadBoxInfo().catch(() => ({}))]);
+  faqBoxes = { chars: Object.fromEntries((chars || []).map(c => [c.name, c.box])), info: info || {} };
   if (!faqData.general || !faqData.villains) {
     const root = document.getElementById('faqRoot');
     root.className = '';
