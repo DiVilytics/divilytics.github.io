@@ -932,35 +932,56 @@ function copyQrUrl() {
 // A page's main parts as they were drawn the last time it opened (their HTML,
 // kept in IndexedDB by address and language), painted while the page loads,
 // then drawn over by the page itself. Each part only while the page hasn't
-// drawn it yet; inert until the page draws into it (a tap waits for that).
-// The Leaderboard, the Game Log, a player and a villain. Dropped on sign-out
-// (shared.js).
+// drawn it yet. The Leaderboard, the Game Log, a player and a villain.
+// Dropped on sign-out (shared.js).
+//
+// Tapping the copy: its links work at once (a villain's name, Open: another
+// page, which loads its own); anything else (a button acting on this page,
+// whose data isn't in yet) waits, until the page draws into that part or its
+// first full drawing is in (keep()), whichever comes first.
 //
 // No flash when nothing changed: an image the page draws again just as it was
 // (the same tag) is swapped back for the copy's own, already loaded and shown,
-// so it doesn't blink while the new one loads (an iPhone's would); until the
-// first full drawing (keep()).
+// so it doesn't blink while the new one loads (an iPhone's would).
 //   const view = keptView(['lb']);   at the start of init
-//   view.showing()                   true while a kept part is on screen
+//   view.showing()                   true while the first part shows the copy
 //   view.keep()                      after the first full drawing: stores it
 const KEPT_VIEW_PREFIX = 'view:';
-const _KEPT_IMG_MS     = 30000;   // a page that never calls keep(): images as always after this
+const _KEPT_MS         = 30000;   // a page that never calls keep(): all as always after this
+
+// A tap on a copy's part: through on a link, held anywhere else.
+function _keptTap(e) {
+  if (e.target.closest?.('a[href]')) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
 
 function keptView(ids) {
   const key   = `${KEPT_VIEW_PREFIX}${location.pathname}${location.search}:${LANG}`;
   const els   = ids.map(id => document.getElementById(id)).filter(Boolean);
   const first = els.map(el => el.innerHTML);
-  const painted = [];
-  const imgs = new Map();   // an image's tag → the copy's images with it
+  const held  = new Set();   // the parts showing the copy, taps held
+  const imgs  = new Map();   // an image's tag → the copy's images with it
+  const old   = new Set();   // all of them: never swapped again once back
   let watch = null;
-  const release = () => { watch?.disconnect(); watch = null; imgs.clear(); };
+  const free = el => {
+    if (!held.delete(el)) return;
+    el.removeEventListener('click', _keptTap, true);
+    el.classList.remove('kept-view');
+  };
+  const release = () => {
+    for (const el of [...held]) free(el);
+    watch?.disconnect(); watch = null;
+    imgs.clear(); old.clear();
+  };
   // The page's new images: each one the copy had, the copy's own instead.
   const reuse = records => {
     for (const r of records) for (const n of r.addedNodes) {
-      if (n.nodeType !== 1) continue;
+      if (n.nodeType !== 1 || old.has(n)) continue;
       for (const img of n.tagName === 'IMG' ? [n] : n.querySelectorAll('img')) {
-        const old = imgs.get(img.outerHTML)?.find(o => !o.isConnected);
-        if (old) img.replaceWith(old);
+        if (old.has(img)) continue;
+        const was = imgs.get(img.outerHTML)?.find(o => !o.isConnected);
+        if (was) img.replaceWith(was);
       }
     }
   };
@@ -971,27 +992,34 @@ function keptView(ids) {
       el.removeAttribute('data-i18n');   // its "Loading…", else translated over the copy (applyI18n, lang.js)
       el.className = kept[i].cls;
       el.innerHTML = kept[i].html;
-      el.inert = true;
-      painted.push(el);
+      el.classList.add('kept-view');
+      el.addEventListener('click', _keptTap, true);
+      held.add(el);
       for (const img of el.querySelectorAll('img')) {
         const tag = img.outerHTML;
         imgs.set(tag, [...(imgs.get(tag) || []), img]);
+        old.add(img);
       }
-      // Something drawn into it: the page's own now, tappable.
-      new MutationObserver((_, o) => { el.inert = false; o.disconnect(); }).observe(el, { childList: true, subtree: true });
     });
-    if (!painted.length) return;
-    watch = new MutationObserver(reuse);
-    for (const el of painted) watch.observe(el, { childList: true, subtree: true });
-    setTimeout(release, _KEPT_IMG_MS);
+    if (!held.size) return;
+    watch = new MutationObserver(records => {
+      reuse(records);
+      // Drawn into by the page (not one of our own swaps): its own now.
+      for (const r of records) {
+        if ([...r.addedNodes, ...r.removedNodes].every(n => old.has(n))) continue;
+        for (const el of held) if (el.contains(r.target) || el === r.target) free(el);
+      }
+    });
+    for (const el of held) watch.observe(el, { childList: true, subtree: true });
+    setTimeout(release, _KEPT_MS);
   });
   return {
-    showing: () => painted.some(el => el.inert),
+    showing: () => held.has(els[0]),
     async keep() {
       await ready;
       if (watch) reuse(watch.takeRecords());
       release();
-      idbSet(key, els.map(el => ({ cls: el.className, html: el.innerHTML })));
+      idbSet(key, els.map(el => ({ cls: el.className.replace(/\s*\bkept-view\b/g, ''), html: el.innerHTML })));
     },
   };
 }
