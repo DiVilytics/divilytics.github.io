@@ -81,7 +81,7 @@ _initChangelogCard();
 // ── TOUR ─────────────────────────────────────────────────────────────────────
 // Show me around (ⓘ by the tagline): Install and Share (made for the
 // table), the menu's icons one by one, each with its section card's line,
-// then signing in or your account (avatar, boxes) and the tutorial (tour.js). The ⓘ
+// then signing in or your account (avatar, boxes) (tour.js). The ⓘ
 // glows until the tour is opened, as every tour's; signed in for the first
 // time after that, it glows again (tour id 'home-account': the account step
 // says something else signed in).
@@ -102,7 +102,6 @@ function startHomeTour() {
     { el: '#navAuth', text: signedIn
       ? t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
       : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.') },
-    { el: '.home-tutorial-link', text: t('The <b>tutorial</b> goes step by step. ⓘ shows this tour again.') },
   ], { id: 'home' });
   if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }
   _homeTourBtn();

@@ -3251,57 +3251,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .install-steps strong { font-weight: 600; }
 .install-ico { display: inline-block; vertical-align: -2px; color: var(--accent); }
 
-.home-steps-title {
-  font-size: calc(13px * var(--ts));
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 0 0 8px 2px;
-}
-
-.home-steps {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-group);
-  margin-bottom: var(--sp-section);
-}
-
-.home-step {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  background: var(--s1);
-  border-radius: var(--r);
-  padding: 14px 16px;
-}
-
-.home-step-num {
-  font-size: calc(18px * var(--ts));
-  font-weight: 700;
-  color: var(--dim);
-  line-height: 1;
-  flex-shrink: 0;
-  width: 20px;
-}
-
-.home-step-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: calc(12px * var(--ts));
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-/* A paragraph of its own in a step (the beta's, apart from the step's text). */
-.home-step-body .tut-more { margin-top: 14px; }
-.home-step-body strong {
-  font-size: calc(13px * var(--ts));
-  font-weight: 600;
-  color: var(--text);
-}
-
 .home-section-link {
   display: flex;
   align-items: center;
@@ -3348,13 +3297,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .home-faq-title.home-start-title { margin-top: var(--sp-section); }
 .home-start { display: flex; flex-direction: column; gap: var(--sp-group); }
 .home-tour-btn { margin-left: 2px; }   /* right after the tagline */
-
-.home-tutorial-link { background: var(--accent-d); border: 1px solid rgba(124, 106, 247, 0.28); }
-.home-tutorial-link .home-section-name { color: var(--accent); font-weight: 600; }
-
-.home-faq {
-  margin-top: var(--sp-section);
-}
 
 .home-faq-title {
   font-size: calc(13px * var(--ts));
@@ -3424,7 +3366,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .cl-title { margin: 4px 0 0; font-size: calc(16px * var(--ts)); font-weight: 700; color: var(--text); }
 .cl-list  { margin: 10px 0 0; padding-left: 20px; font-size: calc(14px * var(--ts)); line-height: 1.5; color: var(--text); }
 .cl-list li + li { margin-top: 4px; }
-/* New since the last visit: the Tutorial card's purple (.home-tutorial-link). */
+/* New since the last visit: the accent's purple. */
 .cl-entry.cl-unseen { background: var(--accent-d); border-color: rgba(124, 106, 247, 0.28); }
 .cl-unseen .cl-date { color: var(--accent); }
 
@@ -3459,17 +3401,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .faq-meta { font-size: calc(11px * var(--ts)); color: var(--dim); }
 .faq-note { margin-top: 2px; font-size: calc(11.5px * var(--ts)); color: var(--muted); font-style: italic; }
 .faq-src a { color: var(--accent); text-decoration: none; }
-
-/* ── TUTORIAL PAGE ───────────────────────────────────────────────── */
-/* Reuses the home page's steps / FAQ cards; only the inline links are its own. */
-.tut-link { color: var(--accent); text-decoration: none; }
-.tut-open { margin-top: 4px; font-size: calc(12px * var(--ts)); font-weight: 600; align-self: flex-start; }
-/* Button / label names (<em>) read as semibold upright text, not italics: the
-   site font only ships upright, and its synthesized slant eats the following space. */
-.tutorial em { font-style: normal; font-weight: 600; color: var(--text); }
-/* Inline emoji (button icons): some emoji fonts draw wider than their advance and
-   collide with the next word, so give them explicit breathing room. */
-.tut-ico { display: inline-block; margin-right: 0.2em; }
 
 /* ── ACCOUNT PAGE ────────────────────────────────────────────────── */
 
@@ -3689,7 +3620,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .pf-friend:hover                          { background: var(--s2); }
   .pf-friend:hover .pf-friend-nick          { text-decoration: underline; }
   .home-ack-card a:hover                    { text-decoration: underline; }
-  .tut-link:hover                           { text-decoration: underline; }
   .back-link:hover, .faq-title-link:hover,
   .faq-credit a:hover                       { text-decoration: underline; }
   .acct-nick-link:hover                     { text-decoration: underline; text-underline-offset: 2px; }
@@ -3720,7 +3650,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .cs-deck-row:hover                        { background: var(--s2); }
   .cs-option:hover                          { background: var(--s3); }
   .home-section-link:hover                  { background: var(--s2); }
-  .home-tutorial-link:hover                 { background: rgba(124, 106, 247, 0.2); }
 }
 
 /* ── RESPONSIVE ───────────────────────────────────────────────────────────────
@@ -3742,7 +3671,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .filter-actions { flex-wrap: nowrap; align-items: stretch; }
   .filter-actions .btn { height: auto; min-height: var(--h-chip); padding: 1px 6px; font-size: calc(11px * var(--ts)); line-height: 1.18; white-space: normal; text-align: center; justify-content: center; flex: 0 1 auto; min-width: min-content; }   /* 25px, or 30px on two lines */
   .filter-actions { gap: 4px; }   /* five actions (Include all and Exclude all both) on one line */
-  .home-steps    { grid-template-columns: 1fr; }
   /* New Game rows: a smaller portrait leaves the villain name more room. */
   .order-slot-portrait { width: 26px; height: 26px; }
   .btn.btn-lineup { font-size: calc(11px * var(--ts)); }
@@ -3903,8 +3831,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    around it, the size a finger needs; nothing moves or grows on screen. A
    box that clips its content (overflow) clips the area too. */
 @media (pointer: coarse) {
-  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .tut-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp) { position: relative; }
-  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .tut-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp)::after {
+  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp) { position: relative; }
+  :is(.pill, .btn-sm, .seg-sm .seg-btn, .pf-btn, .char-guide-link, .pace-color, .char-pill, .sheet-close, .box-name, .mu-opp)::after {
     content: ''; position: absolute; left: 50%; top: 50%;
     width: max(calc(100% + 8px), 44px); height: max(100%, 44px);
     transform: translate(-50%, -50%);

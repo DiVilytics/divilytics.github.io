@@ -464,12 +464,11 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home, Tutorial and F.A.Q. on top, then (after a gap) the
+// In the help list: Home and F.A.Q. on top, then (after a gap) the
 // pages in the nav's order; Account is listed with the settings, as in the
 // avatar menu.
 const _KBD_PAGES = [
   ['h', 'index.html',       'Home'],
-  ['!', 'tutorial.html',    'Tutorial'],
   ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
   ['n', 'new-game.html',    'New Game'],
   ['t', 'tournaments.html', 'Tournaments'],
