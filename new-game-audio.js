@@ -76,7 +76,7 @@ function _updatePositionState() {
   if (!liveGame.isRunning) return;
   const position = liveGame.elapsedMs / 1000;
   navigator.mediaSession.setPositionState({
-    duration: position,  // duration = position does not seem to be a problem!
+    duration: Math.max(1, Math.ceil(position / 60)) * 60,   // the minutes played, rounded up (42:10 shows 43:00)
     playbackRate: 1,
     position,
   });
