@@ -171,12 +171,14 @@ function _endLive(winnerId, note) {
   window.scrollTo(0, 0);
 }
 
-// The lock screen's two lines (new-game-audio.js): the round, and the
-// villains in play order (in Solo, the Phantom's last roll once there is
-// one). The location is its third line; the time, its bar.
+// The lock screen's two lines (new-game-audio.js adds the minutes to the
+// first): the round, and "location: the villains in play order" (in Solo, the
+// Phantom's last roll once there is one).
 function liveMediaLines() {
   const round    = t('Round {n}', { n: liveGame.turns });
-  const villains = orderSlots.filter(s => s.char).map(s => villainName(s.char)).join(', ');
+  const location = document.getElementById('fLocation')?.value.trim();
+  const names    = orderSlots.filter(s => s.char).map(s => villainName(s.char)).join(', ');
+  const villains = location ? `${location}: ${names}` : names;
   const roll     = soloMode ? _soloRolls[liveGame.turns] : null;
   if (!soloMode) return { title: round, artist: villains };
   return {

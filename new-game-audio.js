@@ -57,17 +57,26 @@ function _updateMediaMetadata() {
   const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const icon = dark ? 'asset/logos/logo-b.png' : 'asset/logos/logo-w.png';
   // const icon = new URL(dark ? 'asset/logos/logo-b.png' : 'asset/logos/logo-w.png', location.href).href;  // not working for some reason!
-  const location = document.getElementById('fLocation')?.value.trim();
-  const lines = liveMediaLines();   // the round, and the villains (Solo: the last roll; new-game-live.js)
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title:  lines.title,
-    artist: lines.artist,
-    album:  location ? `DiVilytics | ${t('Playing at {location}', { location })}` : `DiVilytics | ${t('New Game')}`,
-    artwork: [
-      { src: icon, sizes: '96x96',  type: 'image/png' },
-      { src: icon, sizes: '512x512', type: 'image/png' },
-    ]
-  });
+  const lines = liveMediaLines();   // the round; the location: the villains (Solo: the last roll; new-game-live.js)
+  // After the round, the minutes played rounded up (0:10 is 1m, 42:10 is 43m;
+  // paused, the time it stopped at). Set again only when a line changes, so
+  // once a minute at most.
+  const ms = liveGame.isRunning ? liveGame.elapsedMs : liveGame.exactDurMs || 0;
+  const title = `${lines.title} | ${fmtDuration(Math.max(1, Math.ceil(ms / 60000)))}`;
+  const album = `DiVilytics | ${t('New Game')}`;
+  const key = [title, lines.artist, album, icon].join('\n');
+  if (key !== _metaKey) {
+    _metaKey = key;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title,
+      artist: lines.artist,
+      album,
+      artwork: [
+        { src: icon, sizes: '96x96',  type: 'image/png' },
+        { src: icon, sizes: '512x512', type: 'image/png' },
+      ]
+    });
+  }
   _updatePositionState();
 }
 
@@ -76,7 +85,7 @@ function _updatePositionState() {
   if (!liveGame.isRunning) return;
   const position = liveGame.elapsedMs / 1000;
   navigator.mediaSession.setPositionState({
-    duration: Math.max(1, Math.ceil(position / 60)) * 60,   // the minutes played, rounded up (42:10 shows 43:00)
+    duration: position,  // duration = position does not seem to be a problem! (the bar full, -0:00 left)
     playbackRate: 1,
     position,
   });
@@ -85,6 +94,7 @@ function _updatePositionState() {
 function _setupMediaSession() {
   if (!('mediaSession' in navigator)) return;
   _mediaReady = true;
+  _metaKey = null;
   _updateMediaMetadata();
   _registerMediaHandlers();
 }
@@ -121,20 +131,21 @@ function _syncBackHandlers() {
 
 // ── GAME EVENT HOOKS ──────────────────────────────────────────────────────────
 
-let _metaInterval = null;
+let _metaInterval = null;   // every second while running: the bar, and the title's minutes
+let _metaKey = null;        // the lines last set (_updateMediaMetadata)
 
 liveGame.on('start', () => {
   _syncBackHandlers();
   if (liveGame.isRunning) {
     _audioPlay();
-    if (!_metaInterval) _metaInterval = setInterval(_updatePositionState, 1000);
+    if (!_metaInterval) _metaInterval = setInterval(_updateMediaMetadata, 1000);
   }
 });
 
 liveGame.on('stop', () => {
   _audioPause();
   clearInterval(_metaInterval); _metaInterval = null;
-  _updatePositionState();
+  _updateMediaMetadata();
 });
 
 liveGame.on('turnBump', () => {
