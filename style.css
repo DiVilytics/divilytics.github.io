@@ -1047,7 +1047,9 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .chart-switches .seg-btn { padding: 0 clamp(3px, 2.6vw - 5px, 14px); }
 .chart-note { color: var(--muted); font-size: calc(13px * var(--ts)); text-align: center; padding: 0 16px; }
 .chart-note code { background: var(--s3); padding: 1px 6px; border-radius: 4px; font-size: calc(12px * var(--ts)); }
-.chart-caption { margin-top: 10px; min-height: 18px; font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--text); text-align: center; }
+.chart-caption { margin-top: 10px; min-height: 18px; font-size: calc(13px * var(--ts)); color: var(--text); text-align: center; line-height: 1.45; }
+.chart-caption-name { font-weight: 600; }   /* then a line per detail (charts.js) */
+.chart-caption-line { color: var(--muted); font-variant-numeric: tabular-nums; }
 .chart-caption-link { color: var(--accent); text-decoration: none; }
 
 /* SVG chart primitives (charts.js) */

@@ -274,8 +274,8 @@ const CHARTS = [
       return _matchupsHTML({ games, chars, boxInfo, group, cell: ({ pct, w, l }) => {
         const d = pairDelta(w, l);
         return chance
-          ? { heat: (d + 3) / 6, label: fmtChance(d), meta: `${t('Δ Wins')} ${fmtChance(d)} | ${Math.round(pct * 100)}%` }
-          : { heat: (pct - 0.25) / 0.5, label: Math.round(pct * 100), meta: `${Math.round(pct * 100)}%` };
+          ? { heat: (d + 3) / 6, label: fmtChance(d), meta: `${t('Δ Wins')} ${fmtChance(d)} | ${t('{pct}% win', { pct: Math.round(pct * 100) })}` }
+          : { heat: (pct - 0.25) / 0.5, label: Math.round(pct * 100), meta: t('{pct}% win', { pct: Math.round(pct * 100) }) };
       } });
     },
   },
@@ -991,14 +991,23 @@ async function init() {
       a.textContent = text;
       return a;
     };
-    const nodes = [
+    // The name on top (Matchups: the two, joined by " vs ", data-join; else
+    // the name | its box), then each part of the meta on a line of its own.
+    const names = [
       part(hit.getAttribute('data-name'), hit.getAttribute('data-href')),
       part(hit.getAttribute('data-box'), hit.getAttribute('data-boxhref')),   // scatter's secondary box link
-      part(hit.getAttribute('data-meta'), null),
     ].filter(Boolean);
-    // Matchups join their two names with " vs " (data-join); the rest with " | ".
     const join = hit.getAttribute('data-join');
-    nodes.forEach((n, i) => { if (i) cap.append(i === 1 && join ? join : ' | '); cap.append(n); });
+    const top = document.createElement('div');
+    top.className = 'chart-caption-name';
+    names.forEach((n, i) => { if (i) top.append(join || ' | '); top.append(n); });
+    cap.append(top);
+    for (const line of (hit.getAttribute('data-meta') || '').split(' | ').filter(Boolean)) {
+      const d = document.createElement('div');
+      d.className = 'chart-caption-line';
+      d.textContent = line[0].toUpperCase() + line.slice(1);   // a line of its own starts with a capital
+      cap.append(d);
+    }
   });
   // A language switch brings back the chart being shown, its mode and the
   // filters (lang.js).
