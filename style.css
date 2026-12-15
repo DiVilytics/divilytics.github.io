@@ -640,7 +640,11 @@ main {
 input[type="datetime-local"]:disabled::-webkit-datetime-edit,
 input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visibility: hidden; }
 .date-field-row input, .date-field-row .date-mode-seg { flex: 0 0 calc((100% - var(--sp-group)) / 2); min-width: 0; box-sizing: border-box; }
-.date-mode-seg .seg-btn { flex: 1 1 auto; min-width: 0; height: auto; padding: 0 3px; justify-content: center; white-space: normal; line-height: 1.1; text-align: center; }
+.date-mode-seg .seg-btn, .order-seg .seg-btn { flex: 1 1 auto; min-width: 0; height: auto; padding: 0 3px; justify-content: center; white-space: normal; line-height: 1.1; text-align: center; }
+/* New Game's order switch (Past game): the draw pool's place, height and text
+   size (its width: #lineupBtns, #orderBtns). */
+#orderBtns { height: var(--h-ctl); flex-shrink: 0; box-sizing: border-box; }
+#orderBtns .seg-btn { flex: 1 1 0; font-size: calc(12px * var(--ts)); font-weight: 600; }
 .btn.btn-lineup { height: auto; min-height: var(--h-ctl); border-radius: var(--rs); padding: 2px 8px; font-size: calc(12px * var(--ts)); line-height: 1.15;
   flex: 1 1 0; min-width: 0; white-space: nowrap; justify-content: center; text-align: center;
   background: var(--s3); border: 1px solid var(--border); color: var(--muted); }

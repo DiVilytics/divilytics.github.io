@@ -101,7 +101,7 @@ async function init() {
   }
   _syncDateToggle();
   _checkResume();   // a game in progress shows right away, not after an empty form
-  const lines = () => _initButtonLines(['#lineupBtns', '#orderBtns', '#footerDefault']);   // ui.js
+  const lines = () => _initButtonLines(['#lineupBtns', '#footerDefault']);   // ui.js
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lines, { once: true });
   else lines();
 
@@ -340,9 +340,10 @@ function _syncModeUI() {
   setVisible('submitBtn', pastGame || session);
 }
 
-// Unknown order | In order (orderUnknown): the rows lose or get back their numbers.
-function toggleOrderUnknown() {
-  orderUnknown = !orderUnknown;
+// The switch In order | Unknown (orderUnknown): the rows get back or lose their numbers.
+function setOrderUnknown(on) {
+  if (orderUnknown === on) return;
+  orderUnknown = on;
   renderOrderSlots();
   _saveLiveState();
   _saveDraft();
@@ -915,8 +916,7 @@ function _updateActionBtns() {
     shuffleBtn.disabled = animating || filled < 2 || orderUnknown;
     shuffleBtn.title    = orderUnknown ? t('The play order is unknown') : filled < 2 && !animating ? t('Pick at least 2 villains first') : t('Random order');
   }
-  const orderBtn = document.getElementById('orderToggle');
-  if (orderBtn) _setBtnLabel(orderBtn, orderUnknown ? t('In order') : t('Unknown order'));
+  for (const b of document.querySelectorAll('#orderBtns .seg-btn')) b.classList.toggle('on', (b.dataset.unknown === '1') === orderUnknown);
   _fitLineupRow();   // the 🎲 label may have changed
   // Start lights up once the lineup is complete, every player has a different
   // character and "me" is marked. Save additionally needs the winner marked.
