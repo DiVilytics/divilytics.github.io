@@ -78,7 +78,7 @@
       back.classList.remove('hidden');
       const src = dir => (dir + name.replace(/ /g, '_')).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
       document.getElementById('csIdentity').innerHTML =
-        `<div class="pf-identity"><img class="char-portrait identity-portrait" src="${src('asset/characters/')}.webp" alt="" onerror="this.src='asset/players/default.svg'"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(name)}</span><span class="pf-since">&nbsp;</span><span class="pf-since cs-pace">${t('Pace')}:</span></span><img class="mover cs-mover" src="${src('asset/movers/')}.png" alt="" onerror="this.remove()"></div><p class="char-meta" style="visibility:hidden"><span class="char-meta-row"><span class="char-meta-item">${t('Villain guide')} ›</span></span></p>`;
+        `<div class="pf-identity vil-identity"><img class="char-portrait identity-portrait" src="${src('asset/characters/')}.webp" alt="" onerror="this.src='asset/players/default.svg'"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(name)}</span><span class="pf-since">&nbsp;</span><span class="pf-since cs-pace">${t('Pace')}:</span></span><img class="mover cs-mover" src="${src('asset/movers/')}.png" alt="" onerror="this.remove()"></div><p class="char-meta" style="visibility:hidden"><span class="char-meta-row"><span class="char-meta-item">${t('Villain guide')} ›</span></span></p>`;
     })();
   </script>
 

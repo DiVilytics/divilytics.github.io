@@ -406,10 +406,10 @@ a.chip {
   font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
 }
 a.char-guide-link { text-decoration: none; }   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
-/* A villain's page: a bigger portrait beside its three lines (name, box,
+/* A villain's identity (its page, its F.A.Q. topic: villainIdentityHTML): a bigger portrait beside its three lines (name, box,
    pace's dot). */
-#csIdentity .identity-portrait { width: calc(60px * var(--ts)); height: calc(60px * var(--ts)); }
-#csIdentity .pf-since { line-height: 1.4; min-height: 1.4em; }   /* the same drawn ahead (villains.html) and loaded */
+.vil-identity .identity-portrait { width: calc(60px * var(--ts)); height: calc(60px * var(--ts)); }
+.vil-identity .pf-since { line-height: 1.4; min-height: 1.4em; }   /* the same drawn ahead (villains.html) and loaded */
 .cs-pace { display: flex; align-items: center; }
 .cs-pace .pace-dot { margin: 0 0 0 4px; }
 /* Its links under it, "Villain guide › | Decks › | F.A.Q. ›": each item

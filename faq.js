@@ -16,7 +16,7 @@ const FAQ_SOLO    = 'solo';
 const RULEBOOK_ICONS = { rules: '📗', 'rules-i2e': '📘' };
 
 let faqData  = null;
-let faqBoxes = {};     // villain → its box, and box → its year (loadCharacters, loadBoxInfo): under a villain's name
+let faqBoxes = {};     // villain → its character (box, pace), and box → its year (loadCharacters, loadBoxInfo): a villain's identity
 let faqTopic = null;   // null = menu | rulebook id | FAQ_GENERAL | FAQ_SOLO | villain name | undefined = unknown
 
 function _faqHref(topic) {
@@ -222,18 +222,12 @@ function _soloResultsHTML(q) {
     </div>`).join('');
 }
 
-// The villain's name to its page, its box under it (to the box's villains),
-// as on the villain's page.
+// A villain's topic: ← back to the F.A.Q. (the villain's own page is its name,
+// right under it), then its identity as on its page (ui.js), the name a link
+// there.
 function _villainHTML(v) {
-  const box = faqBoxes.chars?.[v], year = faqBoxes.info?.[box]?.year;
-  return `${_backHTML()}
-    <div class="pf-identity faq-identity">
-      <img class="char-portrait identity-portrait" src="${charImgSrc(v)}" alt="" onerror="this.src='asset/players/default.svg'">
-      <span class="pf-name-block">
-        <a class="pf-nick pf-since-link" href="villains.html?vil=${encodeURIComponent(v)}">${villainNameInline(v)}</a>
-        ${box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(box)}">${_esc(box)}${year ? ` <span class="cs-box-year">(${year})</span>` : ''}</a>` : ''}
-      </span>
-    </div>
+  return `${backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, from: ['faq.html'] })}
+    <div class="faq-identity">${villainIdentityHTML(faqBoxes.chars?.[v] || { name: v }, faqBoxes.info, { nameHref: `villains.html?vil=${encodeURIComponent(v)}` })}</div>
     ${_villainEntriesHTML(faqData.villains[v])}`;
 }
 
@@ -297,7 +291,7 @@ async function init() {
 
   let chars, info;
   [faqData, chars, info] = await Promise.all([loadFaq(), loadCharacters().catch(() => []), loadBoxInfo().catch(() => ({}))]);
-  faqBoxes = { chars: Object.fromEntries((chars || []).map(c => [c.name, c.box])), info: info || {} };
+  faqBoxes = { chars: Object.fromEntries((chars || []).map(c => [c.name, c])), info: info || {} };
   if (!faqData.general || !faqData.villains) {
     const root = document.getElementById('faqRoot');
     root.className = '';

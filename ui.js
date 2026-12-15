@@ -22,6 +22,27 @@ function moverImgHTML(name, cls = '') {
   return `<img class="mover${cls ? ` ${cls}` : ''}" src="${moverImgSrc(name)}" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
 }
 
+// A villain's identity, the same on its page and its F.A.Q. topic: the
+// portrait (bigger, tap to zoom) beside three lines, its name (`nameHref`: a
+// link to its page), its box (to the box's villains, with its year) and
+// Pace: ● (to the villains of that pace); its mover on the right. `c` a
+// character ({ name, box, pace }), `boxInfo` loadBoxInfo()'s.
+function villainIdentityHTML(c, boxInfo = {}, { nameHref = null } = {}) {
+  const name = villainNameInline(c.name);
+  const year = c.box && boxInfo[c.box]?.year;
+  const box  = c.box
+    ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(c.box)}" title="${_esc(t('View {box} villains', { box: c.box }))}">${_esc(c.box)}${year ? ` <span class="cs-box-year">(${year})</span>` : ''}</a>`
+    : '<span class="pf-since">&nbsp;</span>';
+  const dot  = c.pace
+    ? `<a class="pace-dot ${c.pace}" href="villains.html?pace=${c.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(c.pace[0].toUpperCase() + c.pace.slice(1)) }))}"></a>`
+    : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
+  return `<div class="pf-identity vil-identity">`
+    + `<img class="char-portrait identity-portrait zoomable" src="${_esc(charImgSrc(c.name))}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')">`
+    + `<span class="pf-name-block">${nameHref ? `<a class="pf-nick pf-since-link" href="${_esc(nameHref)}">${name}</a>` : `<span class="pf-nick">${name}</span>`}${box}`
+    + `<span class="pf-since cs-pace">${t('Pace')}: ${dot}</span></span>`
+    + `${moverImgHTML(c.name, 'cs-mover')}</div>`;
+}
+
 // Avatar helpers (resolveAvatar, the builder recipe model, avatarHTML,
 // playerAvatarHTML and the lightbox) live in avatar.js.
 

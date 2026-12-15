@@ -319,14 +319,10 @@ async function _renderCharIdentity() {
   const faqLink    = faq.villains?.[csChar.name]?.length
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : '';
-  const paceDot    = csChar.pace
-    ? `<a class="pace-dot ${csChar.pace}" href="villains.html?pace=${csChar.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(csChar.pace[0].toUpperCase() + csChar.pace.slice(1)) }))}"></a>`
-    : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
-  // Under the portrait: the name, the box, the pace's dot; then the links, on
-  // a line of their own.
+  // The identity (ui.js), then the links on a line of their own.
   const links = guideLink + cardsLink + faqLink;
   document.getElementById('csIdentity').innerHTML =
-    `<div class="pf-identity"><img class="char-portrait identity-portrait zoomable" src="${charImgSrc(csChar.name)}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(csChar.name)}</span>${csChar.box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(csChar.box)}" title="${_esc(t('View {box} villains', { box: csChar.box }))}">${_boxLabelHTML(csChar.box)}</a>` : '<span class="pf-since">&nbsp;</span>'}<span class="pf-since cs-pace">${t('Pace')}: ${paceDot}</span></span>${moverImgHTML(csChar.name, 'cs-mover')}</div>${links ? `<p class="char-meta"><span class="char-meta-row">${links}</span></p>` : ''}`;
+    villainIdentityHTML(csChar, csBoxInfo) + (links ? `<p class="char-meta"><span class="char-meta-row">${links}</span></p>` : '');
 }
 
 // Each row's games and wins, and for Δ Wins (chanceDelta, stats-table.js) the
