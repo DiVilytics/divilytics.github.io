@@ -1,10 +1,10 @@
 {
   "2026-12-14": {
-    "title": "Each villain's chance, and players in the Game Log",
+    "title": "Each villain's chance and its matchups, players in the Game Log",
     "items": [
       "New Game: each villain's chance of winning, from the villains at the table and the play order, as a percentage and a bar under its name; and a game can start without signing in (you sign in to save it).",
-      "Game Log: search a player as well as a location; pick more than one to see the games they played together, combined with every other filter.",
-      "Game Log: My games, when signed in, shows the games you played or recorded, with Open and Delete on each; add players to see the games you played with them."
+      "Game Log: search players as well as locations (pick more than one for the games they played together), and My games, when signed in, with Open and Delete on each.",
+      "Villain page: its matchups, as on the Leaderboard, sorted by score, wins or games, and a Solo row in its table. Charts and matchups open almost at once after the first visit."
     ]
   },
   "2026-12-07": {
