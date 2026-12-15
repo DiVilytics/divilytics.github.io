@@ -906,7 +906,7 @@ function _tnTableActionHTML(tb) {
   if (tb.saved_at) {
     if (!tb.game_id) return '';
     const isOrg = _tnIsOrg(getCurrentUser());
-    return `<a class="btn btn-ghost" href="claim.html?game=${tb.game_id}">${t('Open game')}</a>`
+    return `<a class="btn btn-ghost" href="claim.html?game=${tb.game_id}">${t('Open')}</a>`
       + (isOrg ? `<button class="btn btn-ghost" type="button" onclick="tnEditTable('${tb.id}')">${t('Edit result')}</button>` : '');
   }
   const saved = _tnSavedGame();
