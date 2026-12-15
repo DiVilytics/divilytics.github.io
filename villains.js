@@ -44,7 +44,7 @@ async function init() {
   // Detail view: the way back shows before any data loads (to its box once
   // known); the portrait and the name are already drawn (villains.html).
   if (charName) _setVillainBack();
-  const view = charName ? keptView(['csRoot', 'csFaq']) : null;   // the last page at once (ui.js)
+  const view = charName ? keptView(['csRoot']) : null;   // the last page at once (ui.js)
   await initAuth();
 
   // A language switch brings back the grouping and the switches (lang.js).
@@ -244,13 +244,13 @@ async function renderDetailPage(charName, view) {
   _attachCharSearch();
 
   // While the stats load, draw their final layout with '-' values (same boxes,
-  // seg and table rows) so nothing shifts when the numbers arrive. Rivalries,
-  // decks and the FAQ link only go in afterwards, below, so they never get
+  // seg and table rows) so nothing shifts when the numbers arrive. Rivalries
+  // and decks only go in afterwards, below, so they never get
   // pushed down by content loading above them.
   csBuckets = _foldBuckets([]); csAvg = {}; csSolo = null;
   csLoading = true;
   if (!view.showing()) render();
-  const renderExtras = () => { renderDeck(charName); renderFaqLink(charName); };
+  const renderExtras = () => renderDeck(charName);
 
   // Load bucketed stats via server-side aggregation (one RPC, no row-limit risk)
   const { data: buckets, error } = await db.rpc('character_bucket_stats', { char_name: charName });
@@ -303,21 +303,27 @@ async function renderDetailPage(charName, view) {
 }
 
 async function _renderCharIdentity() {
-  const [objectives, guides, decks] = await Promise.all([loadObjectives(), loadVillainGuides(), loadVillainDecks()]);
+  const [objectives, guides, decks, faq] = await Promise.all([loadObjectives(), loadVillainGuides(), loadVillainDecks(), loadFaq()]);
   // The objective lives in the guide sheet; every villain with an objective or a
   // guide gets the link, even if the sheet holds only the objective for now.
   const guideLink  = objectives[csChar.name] || guides[csChar.name]
-    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openGuide()">${t('Villain guide')} ›</button>`
+    ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openGuide()">${t('Villain guide')} ›</button></span>`
     : '';
   // Its decks, in their sheet (renderDeck, openDecks).
   const cardsLink  = decks[csChar.name]
-    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openDecks()">${t('Decks')} ›</button>`
+    ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openDecks()">${t('Decks')} ›</button></span>`
+    : '';
+  // Its rules clarifications, its topic on faq.html, when it has any. [TAG]
+  // reworks (e.g. "Ursula [I2E]") are villains of their own: only entries
+  // filed under their full name.
+  const faqLink    = faq.villains?.[csChar.name]?.length
+    ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : '';
   const paceDot    = csChar.pace
     ? `<a class="pace-dot ${csChar.pace}" href="villains.html?pace=${csChar.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(csChar.pace[0].toUpperCase() + csChar.pace.slice(1)) }))}"></a>`
     : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
   document.getElementById('csIdentity').innerHTML =
-    `<div class="pf-identity"><img class="char-portrait identity-portrait zoomable" src="${charImgSrc(csChar.name)}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(csChar.name)}</span>${csChar.box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(csChar.box)}" title="${_esc(t('View {box} villains', { box: csChar.box }))}">${_boxLabelHTML(csChar.box)}</a>` : ''}</span>${moverImgHTML(csChar.name, 'cs-mover')}</div><p class="char-meta">${t('Pace')}: ${paceDot}${guideLink}${cardsLink}</p>`;
+    `<div class="pf-identity"><img class="char-portrait identity-portrait zoomable" src="${charImgSrc(csChar.name)}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(csChar.name)}</span>${csChar.box ? `<a class="pf-since pf-since-link" href="villains.html?box=${boxAnchorId(csChar.box)}" title="${_esc(t('View {box} villains', { box: csChar.box }))}">${_boxLabelHTML(csChar.box)}</a>` : ''}</span>${moverImgHTML(csChar.name, 'cs-mover')}</div><p class="char-meta"><span class="char-meta-row"><span class="char-meta-item">${t('Pace')}: ${paceDot}</span>${guideLink}${cardsLink}${faqLink}</span></p>`;
 }
 
 // Each row's games and wins, and for Δ Wins (chanceDelta, stats-table.js) the
@@ -840,32 +846,6 @@ document.addEventListener('click', e => {
   const i = _deckCards.findIndex(c => c.name === b.dataset.card);
   if (i >= 0) openCardSheet(i);
 });
-
-// ── RULES FAQ LINK ────────────────────────────────────────────────────────────
-
-// The villain's rules clarifications live on faq.html; link there when it has
-// any. [TAG] reworks (e.g. "Ursula [I2E]") are separate villains: they only
-// get entries filed under their own full name.
-async function renderFaqLink(charName) {
-  const el = document.getElementById('csFaq');
-  if (!el) return;
-  const base  = charName;
-  const rules = (await loadFaq()).villains?.[base] || [];
-  if (!rules.length) { el.innerHTML = ''; return; }
-  el.innerHTML = `
-    <a class="home-section-link mt-1-5" href="faq.html?topic=${encodeURIComponent(base)}">
-      <span class="home-section-icon">📜</span>
-      <div class="home-section-text">
-        <span class="home-section-name">${t('Rules F.A.Q.')}</span>
-        <span class="home-section-desc">${_esc(rules.some(it => it.card)
-          // The errata document (English only) goes card by card, with no count:
-          // its entries aren't the decks' cards (Queen of Hearts: Card Guard in
-          // its four suits, and the four Wickets, in no deck).
-          ? t('Errata and clarifications, card by card, for {villain}.', { villain: villainName(base) })
-          : tn(rules.length, '{n} clarification for {villain}.', '{n} clarifications for {villain}.', { villain: villainName(base) }))}</span>
-      </div>
-    </a>`;
-}
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 init();

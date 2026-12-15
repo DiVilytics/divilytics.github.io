@@ -401,11 +401,18 @@ a.chip {
 /* Under the villain's name: "Pace: ● | Villain guide ›". */
 .char-meta { margin: 10px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .char-meta .pace-dot { margin: 0 0 0 2px; }
-.char-meta-sep { margin: 0 4px; color: var(--dim); }
 .char-guide-link {
   padding: 0; border: none; background: none;
   font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
 }
+a.char-guide-link { text-decoration: none; }   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
+/* A villain's "Pace: ● | Villain guide › | Decks › | F.A.Q. ›": each item
+   with its bar on its left, the row pulled left by one bar and clipped, so a
+   line never starts (or ends) with a bar when it wraps (large text). */
+.char-meta { overflow: hidden; --meta-sep: 1.1em; }
+.char-meta-row { display: flex; flex-wrap: wrap; align-items: baseline; margin-left: calc(-1 * var(--meta-sep)); }
+.char-meta-item { white-space: nowrap; }
+.char-meta-item::before { content: '|'; display: inline-block; width: var(--meta-sep); text-align: center; color: var(--dim); }
 
 /* The XP table (leaderboard.js): one game's XP by claims, lost in purple, won
    in gold. */
