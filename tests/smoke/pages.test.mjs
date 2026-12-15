@@ -72,9 +72,12 @@ async function walkTour(page, start) {
   return { must, seen: seen.filter(i => must.includes(i)) };
 }
 
-for (const [file, start] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour']]) {
+// [page, its tour, what it waits for first (a tour over the page's own data)]
+for (const [file, start, ready] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour'],
+                                    ['game-log.html', 'startGameLogTour', '#root .game-card']]) {
   test(`the ${file} tour shows every step`, async () => {
     const { page, errors, close } = await open(`${server.url}/${file}`, 'en');
+    if (ready) await page.waitForSelector(ready, { timeout: 20000 });
     const { must, seen } = await walkTour(page, start);
     assert.deepEqual(seen, must);
     assert.deepEqual(errors, []);

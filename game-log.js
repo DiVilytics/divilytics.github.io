@@ -590,4 +590,19 @@ function buildCard(g, gp) {
 // back/forward cache (Safari keeps it as you left it) is loaded again.
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the intro): the search, the filters, your games and a
+// game's card, on the list as it is (tour.js); nothing changes.
+function startGameLogTour() {
+  startTour([
+    { el: '#locationSearch', text: t('Search a <b>player or a place</b>: each one you pick is a pill over the list, which keeps the games with all of them. × on a pill drops it.') },
+    { el: ['.fp-btn', '#resultsHint'], text: IS_BETA
+      ? t('The <b>filters</b>: the number of players (or Solo), the year or the month, the villains (<b>Among these</b>: only them at the table; <b>With these</b>: all of them in the game), the sources and the rules. The line beside sums up what\'s on.')
+      : t('The <b>filters</b>: the number of players (or Solo), the year or the month, the villains (<b>Among these</b>: only them at the table; <b>With these</b>: all of them in the game). The line beside sums up what\'s on.') },
+    { el: '#glMyGamesBtn', optional: true, text: t('<b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
+    { el: '#root .game-card', text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
+    { el: '#root .card-actions', optional: true, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },
+  ], { id: 'game-log' });
+}
+
 init();

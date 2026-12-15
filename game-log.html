@@ -53,7 +53,9 @@
       <div class="cs-dropdown" id="locationDropdown"></div>
     </div>
   </div>
-  <p class="page-intro" data-i18n>Every recorded game, newest first.</p>
+  <!-- ⓘ: Show me around (startGameLogTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Every recorded game, newest first.</span>
+    <button class="tn-info" id="glTourBtn" data-tour="game-log" type="button" onclick="startGameLogTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <div class="err" id="err"></div>
 
@@ -123,6 +125,7 @@
 <script src="source-rules-filter.js"></script>
 <script src="filter-panel.js"></script>
 <script src="solo.js"></script>
+<script src="tour.js"></script>
 <script src="game-log.js"></script>
 
 </body>
