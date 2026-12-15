@@ -55,6 +55,7 @@ let pfRecordedLimit  = PAGE_SIZE;   // the games they recorded without playing
 
 async function init() {
   setActiveNav('players.html');
+  const view = keptView(['pfRoot']);   // the last page at once (ui.js)
   const authReady = initAuth();
   _attachPlayerSearch();
 
@@ -120,6 +121,7 @@ async function init() {
     pfDisplayLimit = saved.limit;
     _renderGamesList();
   }
+  view.keep();
 }
 
 // Avatar, nickname, "Since" with their total XP, and Share. Called first

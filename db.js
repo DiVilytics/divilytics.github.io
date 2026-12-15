@@ -249,6 +249,12 @@ async function idbSet(key, value) {
   if (!d) return;
   try { d.transaction('kv', 'readwrite').objectStore('kv').put(value, key); } catch (_) {}
 }
+// Drops every key starting with `prefix` (the views kept on sign-out, ui.js).
+async function idbDeletePrefix(prefix) {
+  const d = await _idbOpen();
+  if (!d) return;
+  try { d.transaction('kv', 'readwrite').objectStore('kv').delete(IDBKeyRange.bound(prefix, prefix + '\uffff')); } catch (_) {}
+}
 
 // Those of a period ({ from_ts, to_ts }, period-filter.js; none: all time) and
 // a table size (2-6, or 'all').
@@ -526,20 +532,31 @@ async function loadCharacterExtraBoxes() {
 
 // ── CHARACTER CACHE ───────────────────────────────────────────────────────────
 
+// Kept on the device for the release (ASSET_VERSION): a page uses the copy at
+// once and fetches the table in the background for the next one, so a villain
+// added to the table shows from the visit after. No copy: the table, as before.
 let _chars = null;
+const _CHARS_KEY = 'characters_1' + STORAGE_SCOPE;
+
+async function _fetchCharacters() {
+  const { data, error } = await db.from('characters').select('*').order('sort_order');
+  if (error) {
+    console.error('Failed to load characters:', error.message);
+    return null;
+  }
+  idbSet(_CHARS_KEY, { v: ASSET_VERSION, rows: data || [] });
+  return data || [];
+}
 
 async function loadCharacters() {
   if (_chars) return _chars;
-  const [{ data, error }, extraBoxes] = await Promise.all([
-    db.from('characters').select('*').order('sort_order'),
-    loadCharacterExtraBoxes(),
-  ]);
-  if (error) {
-    console.error('Failed to load characters:', error.message);
-    return [];
-  }
+  const kept = await idbGet(_CHARS_KEY);
+  const fresh = kept?.v === ASSET_VERSION && Array.isArray(kept.rows) ? null : _fetchCharacters();
+  const [rows, extraBoxes] = await Promise.all([fresh || kept.rows, loadCharacterExtraBoxes()]);
+  if (!fresh) _fetchCharacters();   // the next visit's copy
+  if (!rows) return [];
   // `extraBoxes` decorates every character with the additional boxes it's
   // reprinted into (character-extra-boxes.json), so callers get it for free.
-  _chars = (data || []).map(c => ({ ...c, extraBoxes: extraBoxes[c.name] || [] }));
+  _chars ||= rows.map(c => ({ ...c, extraBoxes: extraBoxes[c.name] || [] }));
   return _chars;
 }

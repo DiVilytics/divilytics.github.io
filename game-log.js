@@ -66,6 +66,7 @@ let _loadToken      = 0;
 
 async function init() {
   setActiveNav('game-log.html');
+  const view = keptView(['resultsHint', 'locationPillArea', 'root']);   // the last list at once (ui.js)
   await initAuth(async () => {
     await pace.loadOwnedBoxes();
     pace.updatePaceUI();
@@ -122,6 +123,7 @@ async function init() {
   updateFilterUI();      // show the included-character count from the start
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
   filters.refresh();     // the funnel's count, once the Villains' summary is drawn
+  view.keep();
 }
 
 // Sources and Rules (beta, source-rules-filter.js): the list reloads when a

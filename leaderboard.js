@@ -46,6 +46,7 @@ const _lbKey = () => `${lbTab}:${size.value()}:${size.level()}:${period.id()}`;
 
 async function init() {
   setActiveNav('leaderboard.html');
+  const view = keptView(['summary', 'lb']);   // the last board at once (ui.js)
   await initAuth();
 
   const [chars, profiles] = await Promise.all([
@@ -81,6 +82,7 @@ async function init() {
     filter: size.value(), level: size.level(), period: period.get(), limit: lbDisplayLimit,
   }));
   await loadAndRender();
+  view.keep();
   _loadXpLedger();   // in the background, so the Players tab opens at once
 }
 
@@ -152,7 +154,7 @@ async function loadAndRender() {
   // Also clears the dimming an older, overtaken fetch left on.
   summary.className = 'summary';
   lb.className = '';
-  _show(_lbCache[key], token);
+  await _show(_lbCache[key], token);
 }
 
 // Draws the board, Matchups' games first when it shows them and they aren't
@@ -303,43 +305,58 @@ function openMatchups(name) {
 // The ledger, { nickname: [{ at, size, xp, ach }] } (ach: the part of xp from
 // achievements), is built once from every game with a claim; null if it
 // couldn't load.
+//
+// Kept on the device with the games' version (gamesVersionKey, db.js; any
+// change to a game or a seat moves it), the release and the villains' paces
+// and boxes: the same, the copy, without loading a game.
 let _xpLedger = null;
+const _XP_KEY = 'xp_ledger_1' + STORAGE_SCOPE;
 
 function _loadXpLedger() {
   return _xpLedger ||= (async () => {
-    const { rows, error } = await _fetchAllRows(() => db.from('game_players').select('game_id').not('nickname', 'is', null));
-    if (error) return null;
-    const ids = [...new Set(rows.map(r => r.game_id))];
-    const [{ games, players }, boxInfo] = await Promise.all([fetchGamesWithPlayers(ids), loadBoxInfo()]);
-
-    const gameById = Object.fromEntries(games.map(g => [g.id, g]));
-    const seats    = {};   // game id → its seats
-    for (const p of players) (seats[p.game_id] ||= []).push(p);
-    const claims = id => seats[id].filter(p => p.nickname).length;
-    // Play order; games without a date first (they never fall in a period).
-    const at = id => gameById[id]?.played_at ? new Date(gameById[id].played_at).getTime() : -Infinity;
-
-    const mineByNick = {};
-    for (const p of players) if (p.nickname) (mineByNick[p.nickname] ||= []).push(p);
-
-    const ledger = {};
-    for (const [nick, mine] of Object.entries(mineByNick)) {
-      mine.sort((a, b) => at(a.game_id) - at(b.game_id) || (a.game_id < b.game_id ? -1 : 1));
-      const isMine = p => p.nickname === nick;
-      const sofar  = [];
-      let achBefore = 0;
-      ledger[nick] = mine.map(p => {
-        sofar.push(p);
-        const global   = computeGlobalAchievements(sofar.map(s => gameById[s.game_id]), sofar.flatMap(s => seats[s.game_id]), isMine, lbChars);
-        const achAfter = achievementXp(computeCharacterAchievements(sofar), lbChars, boxInfo, global);
-        const ach = achAfter - achBefore;
-        achBefore = achAfter;
-        const c = claims(p.game_id);
-        return { at: gameById[p.game_id]?.played_at || null, size: seats[p.game_id].length, xp: gameXp(c, p.is_winner) + ach, ach };
-      });
-    }
+    const vk = await gamesVersionKey();
+    const fp = vk && [vk, ASSET_VERSION, ...lbChars.map(c => `${c.name}:${c.pace}:${c.box}`)].join('|');
+    const kept = fp && await idbGet(_XP_KEY);
+    if (kept?.fp === fp && kept.ledger) return kept.ledger;
+    const ledger = await _buildXpLedger();
+    if (ledger && fp) idbSet(_XP_KEY, { fp, ledger });
     return ledger;
   })().then(l => { if (!l) _xpLedger = null; return l; });   // a failed load is retried
+}
+
+async function _buildXpLedger() {
+  const { rows, error } = await _fetchAllRows(() => db.from('game_players').select('game_id').not('nickname', 'is', null));
+  if (error) return null;
+  const ids = [...new Set(rows.map(r => r.game_id))];
+  const [{ games, players }, boxInfo] = await Promise.all([fetchGamesWithPlayers(ids), loadBoxInfo()]);
+
+  const gameById = Object.fromEntries(games.map(g => [g.id, g]));
+  const seats    = {};   // game id → its seats
+  for (const p of players) (seats[p.game_id] ||= []).push(p);
+  const claims = id => seats[id].filter(p => p.nickname).length;
+  // Play order; games without a date first (they never fall in a period).
+  const at = id => gameById[id]?.played_at ? new Date(gameById[id].played_at).getTime() : -Infinity;
+
+  const mineByNick = {};
+  for (const p of players) if (p.nickname) (mineByNick[p.nickname] ||= []).push(p);
+
+  const ledger = {};
+  for (const [nick, mine] of Object.entries(mineByNick)) {
+    mine.sort((a, b) => at(a.game_id) - at(b.game_id) || (a.game_id < b.game_id ? -1 : 1));
+    const isMine = p => p.nickname === nick;
+    const sofar  = [];
+    let achBefore = 0;
+    ledger[nick] = mine.map(p => {
+      sofar.push(p);
+      const global   = computeGlobalAchievements(sofar.map(s => gameById[s.game_id]), sofar.flatMap(s => seats[s.game_id]), isMine, lbChars);
+      const achAfter = achievementXp(computeCharacterAchievements(sofar), lbChars, boxInfo, global);
+      const ach = achAfter - achBefore;
+      achBefore = achAfter;
+      const c = claims(p.game_id);
+      return { at: gameById[p.game_id]?.played_at || null, size: seats[p.game_id].length, xp: gameXp(c, p.is_winner) + ach, ach };
+    });
+  }
+  return ledger;
 }
 
 // Players only: each nickname's XP for the current table size and period, a

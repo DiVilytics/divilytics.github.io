@@ -65,6 +65,22 @@
   <a class="back-link hidden" id="csBack" href="villains.html"></a>
 
   <div id="csIdentity"></div>
+  <script>
+    // A villain's page: the ← link's room, the portrait and the name before
+    // anything loads (from the address, escaped), so nothing below moves when
+    // the rest comes (villains.js draws the whole identity).
+    (() => {
+      const name = (new URLSearchParams(location.search).get('vil') || '').trim();
+      if (!name) return;
+      const back = document.getElementById('csBack');
+      back.textContent = '\u00a0';
+      back.style.visibility = 'hidden';
+      back.classList.remove('hidden');
+      const src = dir => (dir + name.replace(/ /g, '_')).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+      document.getElementById('csIdentity').innerHTML =
+        `<div class="pf-identity"><img class="char-portrait identity-portrait" src="${src('asset/characters/')}.webp" alt="" onerror="this.src='asset/players/default.svg'"><span class="pf-name-block"><span class="pf-nick">${villainNameInline(name)}</span><span class="pf-since">&nbsp;</span></span><img class="mover cs-mover" src="${src('asset/movers/')}.png" alt="" onerror="this.remove()"></div><p class="char-meta" style="visibility:hidden">${t('Pace')}: <span class="pace-dot gray"></span></p>`;
+    })();
+  </script>
 
   <!-- A villain's filters: moved into the filter panel (filter-panel.js), on
        their line above the summary. -->
@@ -117,6 +133,7 @@
   </div>
 </div>
 
+<script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="db.js"></script>

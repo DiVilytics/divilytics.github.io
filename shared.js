@@ -242,6 +242,7 @@ function goToSignIn() {
 
 async function signOut() {
   await db.auth.signOut();
+  idbDeletePrefix(KEPT_VIEW_PREFIX);   // the pages kept for a quick open (keptView, ui.js)
   _currentUser    = null;
   _currentProfile = null;
   _updateAuthUI();

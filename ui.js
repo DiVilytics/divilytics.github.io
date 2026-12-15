@@ -927,3 +927,41 @@ function copyQrUrl() {
 
 // The game card (buildGameCard / buildGameCardHTML) and the gameUserRole helper
 // live in game-card.js.
+
+// ── THE LAST VIEW, AT ONCE ────────────────────────────────────────────────────
+// A page's main parts as they were drawn the last time it opened (their HTML,
+// kept in IndexedDB by address and language), painted while the page loads,
+// then replaced by its own drawing. Each part only while the page hasn't drawn
+// it yet; inert until the page's first full drawing is in (a tap waits for
+// it: any drawing of the page's own into a part frees it). The Leaderboard,
+// the Game Log, a player and a villain. Dropped on sign-out (shared.js).
+//   const view = keptView(['lb']);   at the start of init
+//   view.showing()                   true while a kept part is on screen
+//   view.keep()                      after the first full drawing: stores it
+const KEPT_VIEW_PREFIX = 'view:';
+
+function keptView(ids) {
+  const key   = `${KEPT_VIEW_PREFIX}${location.pathname}${location.search}:${LANG}`;
+  const els   = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const first = els.map(el => el.innerHTML);
+  const painted = [];
+  const ready = idbGet(key).then(kept => {
+    if (!Array.isArray(kept)) return;
+    els.forEach((el, i) => {
+      if (!kept[i] || el.innerHTML !== first[i]) return;   // drawn already
+      el.removeAttribute('data-i18n');   // its "Loading…", else translated over the copy (applyI18n, lang.js)
+      el.className = kept[i].cls;
+      el.innerHTML = kept[i].html;
+      el.inert = true;
+      painted.push(el);
+      new MutationObserver((_, o) => { el.inert = false; o.disconnect(); }).observe(el, { childList: true });
+    });
+  });
+  return {
+    showing: () => painted.some(el => el.inert),
+    async keep() {
+      await ready;
+      idbSet(key, els.map(el => ({ cls: el.className, html: el.innerHTML })));
+    },
+  };
+}

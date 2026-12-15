@@ -41,16 +41,18 @@ async function init() {
   setActiveNav('villains.html');
   const params   = new URLSearchParams(location.search);
   const charName = (params.get('vil') || '').trim();
-  await initAuth();
-  // Detail view: the way back shows before any data loads (to its box once known).
+  // Detail view: the way back shows before any data loads (to its box once
+  // known); the portrait and the name are already drawn (villains.html).
   if (charName) _setVillainBack();
+  const view = charName ? keptView(['csRoot', 'csFaq']) : null;   // the last page at once (ui.js)
+  await initAuth();
 
   // A language switch brings back the grouping and the switches (lang.js).
   const saved = takeViewState();
   if (saved) { csMode = saved.mode; if (['score', 'w', 'n'].includes(saved.muSort)) csMuSort = saved.muSort; csRow = SOLO_LEVEL_IDS.includes(saved.row) ? 'solo' : saved.row ?? 'all'; }
   keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow, period: csPeriod?.get(), srf: csSrf?.get() }));
 
-  if (charName) { _csCreateFilters(saved); await renderDetailPage(charName); return; }
+  if (charName) { _csCreateFilters(saved); await renderDetailPage(charName, view); return; }
 
   // ?pace= opens the roster straight into pace view, scrolled to that band
   // (mirrors how ?box= scrolls to a box group).
@@ -164,6 +166,7 @@ function _showCsEmpty(html) {
 // to the roster, at the villain's box once known (ui.js). Not to its guide in
 // the F.A.Q., a page of its own.
 function _setVillainBack() {
+  document.getElementById('csBack').style.visibility = '';   // its room was kept (villains.html)
   setBackLink('csBack', {
     parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains') },
     from:   ['villains.html', 'leaderboard.html', 'charts.html', 'players.html', 'game-log.html', 'claim.html', 'tournaments.html'],
@@ -221,7 +224,9 @@ function _csSoloIn() {
   return { games, players: csSolo.players.filter(p => ids.has(p.game_id)) };
 }
 
-async function renderDetailPage(charName) {
+// `view` (keptView, ui.js): the page as last drawn stays until the numbers are
+// in, instead of the '-' layout.
+async function renderDetailPage(charName, view) {
   document.title = `DiVilytics | ${villainName(charName)}`;
 
   [csAllChars, csBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
@@ -229,6 +234,7 @@ async function renderDetailPage(charName) {
   _setVillainBack();
 
   if (!csChar) {
+    document.getElementById('csIdentity').innerHTML = '';
     _showCsEmpty(emptyStateHTML('⚠️', t('Villain not found'), t('“{name}” isn\'t a villain on DiVilytics.', { name: _esc(charName) })));
     return;
   }
@@ -243,7 +249,7 @@ async function renderDetailPage(charName) {
   // pushed down by content loading above them.
   csBuckets = _foldBuckets([]); csAvg = {}; csSolo = null;
   csLoading = true;
-  render();
+  if (!view.showing()) render();
   const renderExtras = () => { renderDeck(charName); renderFaqLink(charName); };
 
   // Load bucketed stats via server-side aggregation (one RPC, no row-limit risk)
@@ -291,6 +297,7 @@ async function renderDetailPage(charName) {
   // Then the matchups, from every official game (the Leaderboard's, cached).
   try { csGames = await loadOfficialGames(); } catch (_) { csGames = false; }
   render();
+  view.keep();
 }
 
 async function _renderCharIdentity() {

@@ -2978,6 +2978,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .period-pill:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-d); }
 /* While another period (or filter) loads, the current numbers stay and dim. */
 .lb-loading { opacity: 0.45; transition: opacity 0.1s; }
+.lb-loading[inert] { opacity: 1; }   /* the last board, kept (keptView, ui.js): shown as is */
 
 /* Solo, the unofficial variant (solo.js): dashed wherever it shows, so it's
    never mistaken for the official game. The Solo pill (size-filter.js, the
