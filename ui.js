@@ -90,7 +90,7 @@ function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_men
 // Also the Villains page's roster (villains.js).
 const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, label, name]) => ({ id, label, title: t(name) }));
 function menuOrderSegHTML(place, fn) {
-  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`)}</div>`;   // full size, as the buttons beside it
+  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
 }
 
 // ── SWITCHES ──
