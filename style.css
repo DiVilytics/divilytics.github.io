@@ -3034,6 +3034,13 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    so it never reads as part of Overall. */
 .cs-table:has(+ .cs-solo-table) { margin-bottom: var(--sp-group); }
 .cs-solo-table { border-style: dashed; border-color: var(--s4); }
+/* Its row: the three levels side by side over the bar's and the value's
+   columns, each its name (plain: all three named) over its number. */
+.cs-solo-lvls { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-group); text-align: right; }
+.cs-solo-lvl { display: flex; flex-direction: column; min-width: 0; }
+.cs-solo-lvl-name { font-size: calc(11px * var(--ts)); color: var(--muted); }
+.cs-solo-lvl-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-solo-lvl-val .sv-games { min-width: 0; margin-left: 2px; }
 
 /* Small square ‹ › buttons (the avatar builder's part rows). */
 .cs-month-nav {

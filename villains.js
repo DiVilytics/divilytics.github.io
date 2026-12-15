@@ -438,6 +438,22 @@ function render() {
             <div class="bar-fill${gold ? ' gold' : ''}" style="width:${barW}%"></div>
           </div>`;
     const arg     = typeof key === 'number' ? key : `'${key}'`;
+    // Solo: its three levels side by side, in place of the bar and the value,
+    // each its % Wins (Solo has no Δ Wins), wins or games, its games after.
+    if (isSolo(key)) {
+      const m = mode === 'chance' ? 'pct' : mode;
+      const lvls = SOLO_LEVEL_IDS.map(id => {
+        const l = _soloStats(id);
+        const v = loading || !l.games ? '-' : `${statValueDisplay(l, m)}${m === 'games' ? '' : ` <span class="sv-games">(${l.games})</span>`}`;
+        return `<span class="cs-solo-lvl"><span class="cs-solo-lvl-name">${_esc(soloLevelName(id))}</span><span class="cs-solo-lvl-val">${v}</span></span>`;
+      }).join('');
+      return `
+      <div class="lb-row cs-row${csRow === key ? ' on' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
+           onclick="csSelectRow(${arg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();csSelectRow(${arg})}">
+        <div class="row-label">${label}</div>
+        <div class="cs-solo-lvls">${lvls}</div>
+      </div>`;
+    }
     return `
       <div class="lb-row cs-row${csRow === key ? ' on' : ''}${!loading && few(b) ? ' lb-row-unranked' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
            onclick="csSelectRow(${arg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();csSelectRow(${arg})}">
