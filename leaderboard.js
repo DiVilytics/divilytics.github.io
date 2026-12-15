@@ -19,13 +19,15 @@ const size = createSizeFilter('lbSize', {
 const period = createPeriodFilter('lbPeriod', {
   onChange: () => { lbDisplayLimit = LB_PAGE_SIZE; loadAndRender(); },
 });
-// Both in the filter panel, its funnel beside the summary (filter-panel.js).
+// Both in the filter panel (filter-panel.js), its funnel on a line of its own
+// above the summary, saying which filters are on.
 const filters = createFilterPanel({
   sections: [
-    { label: t('Players'), el: document.getElementById('lbSize'),   active: () => fpSizeWords(size) },
-    { label: t('Period'),  el: document.getElementById('lbPeriod'), active: () => fpPeriodWords(period) },
+    { label: t('Players'), el: document.getElementById('lbSize'),   active: () => fpSizeWords(size),     idle: t('All games') },
+    { label: t('Period'),  el: document.getElementById('lbPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
   ],
   onReset: () => { size.set('all'); period.set(null); lbDisplayLimit = LB_PAGE_SIZE; loadAndRender(); },
+  inline: true,
 });
 filters.attach(document.getElementById('summary'));
 
@@ -458,13 +460,10 @@ function render(data) {
 
   document.getElementById('lb').innerHTML = `
     ${soloHint}
-    ${statModeSegHTML(mode, 'setMode', { xp: !isChar && !solo, chance: !solo, matchups: isChar && !solo })}
     ${statModeHintHTML(mode, { minGames, picks: isChar })}
     ${mode === 'chance' ? chanceHintHTML(t('With a number of players picked, only its games count.')) : ''}
     ${mode === 'chance' && !isChar && hasUnranked ? `<p class="results-hint">${t('Ranked only with at least {n} games.', { n: minGames })}</p>` : ''}
-    ${mode === 'matchups' ? `<p class="results-hint">${t('Score: winning matchups minus losing ones. Tap the numbers for the opponents.')} <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>
-      ${hasUnranked ? `<p class="results-hint">${t('Ranked only with at least {n} matchups.', { n: MIN_MATCHUPS })}</p>` : ''}
-      <p class="results-hint"><strong>${t('Score')}</strong> (${muCountsHTML({ win: t('Winning'), even: t('Even'), lose: t('Losing'), few: t('Too few') })})</p>` : ''}
+    ${mode === 'matchups' ? `<p class="results-hint mu-legend"><span><strong>${t('Score')}</strong> (${muCountsHTML({ win: t('Winning'), even: t('Even'), lose: t('Losing'), few: t('Too few') })})</span> <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>` : ''}
     ${mode === 'xp' ? `<p class="results-hint">${t('XP for every game where you claimed your villain and for the achievements.')} <button class="char-guide-link" type="button" onclick="openXpTable()">${t('XP table')} ›</button></p>` : ''}
     ${renderStatTableHTML(rows, {
       mode,
@@ -475,6 +474,8 @@ function render(data) {
       selfKey,
       minGames,
       valAction:   mode === 'matchups' ? 'openMatchups' : undefined,
+      // What ranks them: a menu in the value column's header.
+      modeSelect:  statModeSelectHTML(mode, 'setMode', { xp: !isChar && !solo, chance: !solo, matchups: isChar && !solo }),
       getKey:      r   => isChar ? r.character : r.nickname,
       getHref:     key => isChar
         ? `villains.html?vil=${encodeURIComponent(key)}`

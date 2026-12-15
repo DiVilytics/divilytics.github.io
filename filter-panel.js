@@ -9,10 +9,14 @@
 // as Draw pool's) and a line under the row says which ("3 players | 2025").
 // Depends on t (lang.js).
 //
-//   const fp = createFilterPanel({ sections, onReset })
-//     sections: [{ label?, el, active }]: el the filter's element (moved into
-//               the panel), active() the words for what it filters, [] when off
+//   const fp = createFilterPanel({ sections, onReset, inline })
+//     sections: [{ label?, el, active, idle? }]: el the filter's element (moved
+//               into the panel), active() the words for what it filters, []
+//               when off; idle the words when off, for an inline line
 //     onReset(): set every filter back to none and redraw the page once
+//     inline:   the line and the funnel make a row of their own above the
+//               anchor, the line always shown, every section in it ("3
+//               players | All time"): the Leaderboard's summary
 //   fp.attach(anchor)  puts the funnel at the right of `anchor` (an element of
 //                      the page), the line and the panel under it; again after
 //                      a render that drew a new anchor (a player page)
@@ -25,7 +29,7 @@
 
 const _FUNNEL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/></svg>';
 
-function createFilterPanel({ sections, onReset }) {
+function createFilterPanel({ sections, onReset, inline = false }) {
   const row = document.createElement('div');
   row.className = 'fp-row';
   const btn = document.createElement('button');
@@ -62,8 +66,9 @@ function createFilterPanel({ sections, onReset }) {
     badge.classList.toggle('visible', words.length > 0);
     btn.classList.toggle('on', words.length > 0);
     btn.classList.toggle('open', isOpen());
-    line.textContent = words.join(' | ');
-    line.classList.toggle('hidden', !words.length || isOpen());
+    // Inline: each section's words, or its `idle` ones when it's off.
+    line.textContent = (inline ? sections.flatMap(s => { const w = s.active() || []; return w.length ? w : s.idle ? [s.idle] : []; }) : words).join(' | ');
+    line.classList.toggle('hidden', !inline && (!words.length || isOpen()));
     reset.disabled = !words.length;
   }
   function setOpen(open) {
@@ -90,6 +95,16 @@ function createFilterPanel({ sections, onReset }) {
   return {
     attach(anchor) {
       if (!anchor) return;
+      // Inline: a row of its own above the anchor, the line on its left, the
+      // panel under it.
+      if (inline) {
+        anchor.before(row);
+        row.classList.add('fp-row-line');
+        row.replaceChildren(line, btn);
+        row.after(panel);
+        refresh();
+        return;
+      }
       anchor.before(row);
       row.replaceChildren(anchor, btn);
       row.after(line, panel);

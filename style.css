@@ -1659,6 +1659,12 @@ select:disabled {
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+/* The rank menu in the value column's header (the Leaderboard): a pill, as the
+   period's, not the header's small gray capitals. */
+.lb-head .lb-head-val { text-transform: none; letter-spacing: 0; overflow: visible; }
+.lb-head .lb-head-menu { justify-content: flex-end; max-width: 100%; }
+.lb-head .lb-head-menu .chevron { text-transform: none; letter-spacing: 0; }
+.lb-head .lb-head-menu select { max-width: 100%; }
 
 .lb-row {
   border-bottom: 1px solid var(--border);
@@ -2573,6 +2579,14 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .fp-row > .summary + .fp-btn { align-self: start; width: calc(var(--h-ctl) + 12px); border-radius: var(--r); }   /* as tall as the first row of boxes (filter-panel.js) */
 .fp-row > .chart-picker + .fp-btn, .fp-row > .list-header + .fp-btn { align-self: start; height: var(--h-ctl); }
 .fp-btn.on, .fp-btn.open { color: var(--accent); border-color: var(--accent); }
+/* The line and the funnel on a row of their own (the Leaderboard). */
+.fp-row-line { align-items: center; margin-bottom: var(--sp-group); }
+/* Matchups' legend (the Leaderboard): the counts' colors, How it's computed on the right. */
+.mu-legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-group); flex-wrap: wrap;; row-gap: 0; }
+.mu-legend > .char-guide-link { margin-left: auto; }   /* on the right, also on a line of its own (a phone) */
+.fp-row-line .fp-line { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-row-line .fp-btn { height: var(--h-ctl); }
+.fp-row-line + .fp-panel { margin: 0 0 var(--sp-block); }
 .fp-btn .badge { position: absolute; top: -7px; right: -7px; }
 .fp-line { margin: calc(var(--sp-group) - var(--sp-block)) 0 var(--sp-block); }
 .fp-panel { border-top: 1px solid var(--border); border-radius: var(--rs); margin: calc(var(--sp-group) - var(--sp-block)) 0 var(--sp-block); }

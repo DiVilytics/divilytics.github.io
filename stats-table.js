@@ -157,11 +157,15 @@ const MATCHUP_LEAN  = 1;
 function openMatchupsInfo() {
   const body = infoSheet('muInfoOverlay', t('Matchups'));
   const p = s => `<p class="modal-hint">${s}</p>`;
+  // Δ Wins, the first time it's named: a link to its own sheet, opened over
+  // this one (last in the page, so on top), so closing it comes back here.
+  const delta = `<button class="char-guide-link" type="button" onclick="openChanceInfo(); document.body.appendChild(document.getElementById('chanceOverlay'))">${t('Δ Wins')}</button>`;
   body.innerHTML =
     p(t('Each villain against every other villain, in the games one of the two won (a game won by a third villain counts for neither).')) +
-    p(t('<b>Winning</b>: it clearly beats them, the pair\'s Δ Wins above +{d}, rare by chance alone (about 1 in 20). <b>Losing</b>: they clearly beat it, below −{d}. <b>Even</b>: in between, no clear winner yet. <b>Too few</b>: fewer than {n} games won by one of the two.', { d: MATCHUP_CLEAR, n: MIN_PAIR_GAMES })) +
+    p(t('<b>Winning</b>: it clearly beats them, the pair\'s Δ Wins above +{d}, rare by chance alone (about 1 in 20). <b>Losing</b>: they clearly beat it, below −{d}. <b>Even</b>: in between, no clear winner yet. <b>Too few</b>: fewer than {n} games won by one of the two.', { d: MATCHUP_CLEAR, n: MIN_PAIR_GAMES }).replace(t('Δ Wins'), delta)) +
     p(t('<b>Ranking</b>: winning minus losing matchups. Ties are broken by the number of even matchups, then by their quality: the even ones leaning to winning (Δ above +{lean}) minus those leaning to losing (below −{lean}), then by games.', { lean: MATCHUP_LEAN })) +
-    p(t('Ranked only with at least {n} matchups that aren\'t too few: a newer villain waits under the divider until it has the games.', { n: MIN_MATCHUPS }));
+    p(t('Ranked only with at least {n} matchups that aren\'t too few: a newer villain waits under the divider until it has the games.', { n: MIN_MATCHUPS })) +
+    p(t('In the Leaderboard, tap a villain\'s numbers for its opponents.'));
   openOverlay('muInfoOverlay');
 }
 
@@ -251,6 +255,18 @@ function statModeSegHTML(mode, fn, { xp = false, chance = false, matchups = fals
   const opts = [xp && opt('xp', 'XP'), matchups && opt('matchups', 'Matchups'), chance && opt('chance', 'Δ Wins'),
     opt('pct', '% Wins'), opt('count', '# Wins'), opt('games', '# Games')].filter(Boolean);
   return `<div class="controls mode-switch${xp + chance + matchups >= 2 ? ' seg-short' : ''}">${segHTML(opts, mode, m => `${fn}('${m}')`, { cls: 'stat-mode-seg' })}</div>`;
+}
+
+// The same choice as a menu in the value column's header (the Leaderboard):
+// the period's pill (.period-pill) with the full names. renderStatTableHTML's
+// modeSelect puts it there, in place of the column's label.
+function statModeSelectHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {
+  const opts = [xp && ['xp', 'XP'], matchups && ['matchups', 'Matchups'], chance && ['chance', 'Δ Wins'],
+    ['pct', '% Wins'], ['count', '# Wins'], ['games', '# Games']].filter(Boolean);
+  return `<span class="period-pill-wrap lb-head-menu">
+    <select class="period-pill on" aria-label="${_esc(t('Rank by'))}" onchange="${fn}(this.value)">
+      ${opts.map(([id, key]) => `<option value="${id}"${id === mode ? ' selected' : ''}>${_esc(t(key))}</option>`).join('')}
+    </select><span class="chevron" aria-hidden="true">▼</span></span>`;
 }
 
 // The line under the switch for % Wins, # Wins and # Games (Δ Wins, Matchups and
@@ -391,13 +407,15 @@ function boxAnchorId(box) {
 //                   so the viewer always sees their standing for the current sort.
 //   valAction(key): optional, a global function's name: the value cell becomes
 //                   a button calling it with the row's key (Matchups' sheet).
+//   modeSelect    : optional, statModeSelectHTML's menu in place of the value
+//                   column's label (the Leaderboard).
 //   minGames      : optional; rows with fewer games aren't ranked: they follow
 //                   the others under a "Fewer than {n} games" divider, dimmed and
 //                   with no position (for % Wins, where 1-2 games can sit at 100%
 //                   by luck).
 function renderStatTableHTML(rows, opts) {
   const { mode, headLabel, getKey, getName = k => k, getNameHTML, getHref, getIdentity, getSub, getSubHref,
-          wrapClass = '', limit = Infinity, selfKey = null, minGames = 0, valAction } = opts;
+          wrapClass = '', limit = Infinity, selfKey = null, minGames = 0, valAction, modeSelect } = opts;
   const all      = sortStatRows(rows, mode);
   const ranked   = all.filter(r =>  statRanked(r, mode, minGames));
   const unranked = all.filter(r => !statRanked(r, mode, minGames));
@@ -455,7 +473,7 @@ function renderStatTableHTML(rows, opts) {
       <div class="lb-head">
         <span>#</span>
         <span>${headLabel}</span>
-        <span class="text-right">${statValueLabel(mode)}</span>
+        ${modeSelect ? `<span class="text-right lb-head-val">${modeSelect}</span>` : `<span class="text-right">${statValueLabel(mode)}</span>`}
       </div>
       ${body}
     </div>`;
