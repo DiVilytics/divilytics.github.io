@@ -520,7 +520,7 @@ function closeLineup() {
   closeOverlay('lineupOverlay');
 }
 
-// The switch In order | Unknown, as in New Game: the rows go unnumbered (–), and the
+// The switch In order | No order, as in New Game: the rows go unnumbered (–), and the
 // game is saved without a play order; In order saves the rows as listed.
 let lineupNoOrder    = false;
 let _lineupDragReady = false;

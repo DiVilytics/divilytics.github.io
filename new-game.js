@@ -340,7 +340,7 @@ function _syncModeUI() {
   setVisible('submitBtn', pastGame || session);
 }
 
-// The switch In order | Unknown (orderUnknown): the rows get back or lose their numbers.
+// The switch In order | No order (orderUnknown): the rows get back or lose their numbers.
 function setOrderUnknown(on) {
   if (orderUnknown === on) return;
   orderUnknown = on;
