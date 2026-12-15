@@ -46,7 +46,9 @@
 
 <main>
   <div class="page-header">
-    <h2><span class="page-ico" aria-hidden="true">⚔️</span><span id="claimTitle" data-i18n>Claim your villain</span></h2>
+    <!-- ⓘ: Show me around, a tour over a demo game (startClaimTour, tour.js). -->
+    <h2><span class="page-ico" aria-hidden="true">⚔️</span><span id="claimTitle" data-i18n>Claim your villain</span>
+      <button class="tn-info" id="claimTourBtn" data-tour="game" type="button" onclick="startClaimTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></h2>
   </div>
   <a class="back-link hidden" id="claimBack" href="game-log.html"></a>
   <div id="claimRoot" class="spinner" data-i18n>Loading…</div>
@@ -184,6 +186,7 @@
   <script src="game-card.js"></script>
   <script src="shared.js"></script>
 <script src="solo.js"></script>
+<script src="tour.js"></script>
 <script src="claim.js"></script>
 </body>
 </html>

@@ -72,7 +72,7 @@ async function walkTour(page, start) {
   return { must, seen: seen.filter(i => must.includes(i)) };
 }
 
-for (const [file, start] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour']]) {
+for (const [file, start] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour']]) {
   test(`the ${file} tour shows every step`, async () => {
     const { page, errors, close } = await open(`${server.url}/${file}`, 'en');
     const { must, seen } = await walkTour(page, start);

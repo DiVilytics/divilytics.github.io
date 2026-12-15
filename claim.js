@@ -70,6 +70,8 @@ async function init() {
 
   const params = new URLSearchParams(location.search);
   const gameId = params.get('game');
+  // Show me around from a link (claim.html?tour): the tour, no game needed.
+  if (params.has('tour')) return startClaimTour({ fromLink: true });
 
   if (!gameId) {
     return showClaimError(t('Game not found'), t("This link doesn't point to a game."));
@@ -109,8 +111,8 @@ async function init() {
 
 function render() {
   const root    = document.getElementById('claimRoot');
-  const user    = getCurrentUser();
-  const profile = getCurrentProfile();
+  const user    = claimTouring ? _claimDemoMe : getCurrentUser();
+  const profile = claimTouring ? { nickname: _claimDemoMe.nickname } : getCurrentProfile();
 
   root.className = '';
 
@@ -194,6 +196,51 @@ function render() {
     ${claimGame.tournament && !myClaim ? `<p class="results-hint">${t('This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.')}</p>` : ''}
     ${solo ? soloHintHTML() : ''}
     ${role.isCreator ? `<div class="claim-delete-row"><button class="btn btn-danger" onclick="deleteGame()">${t('Delete game')}</button></div>` : ''}`;
+}
+
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the title, or claim.html?tour): a few steps over a
+// demo game, never saved (tour.js): first as a player who scanned its QR, then
+// as the one who recorded it. Signed in or not, you're "You" in it. The page
+// comes back as it was at the end (or goes back where the link came from).
+let claimTouring = false;
+let _claimDemoMe = null;
+
+function startClaimTour({ fromLink = false } = {}) {
+  if (claimTouring) return;
+  claimTouring = true;
+  const back = location.href;
+  _claimDemoMe = { id: 'tour-me', nickname: t('You') };
+  // Its "Loading…" no longer translated over the demo (lang.js applyI18n).
+  document.getElementById('claimRoot').removeAttribute('data-i18n');
+  document.getElementById('claimTitle').textContent = t('Claim your villain');
+  const seat = (i, character, extra = {}) => ({ id: `tour-${i}`, game_id: 'tour', position: i, character, is_winner: false, user_id: null, nickname: null, ...extra });
+  // whoAmI: 'scanned' (nothing claimed yet), 'claimed' (Ursula yours), 'recorder' (yours, nobody else's claimed).
+  const state = whoAmI => () => {
+    const recorder = whoAmI === 'recorder';
+    claimGame = {
+      id: 'tour', played_at: new Date(Date.now() - 3600e3).toISOString(), time_unknown: false,
+      duration_minutes: 52, num_turns: 9, location: t('Forbidden Mountain'), rules: null, variant: null, source: null,
+      created_by: recorder ? 'tour-me' : 'tour-ada',
+    };
+    const me = whoAmI === 'scanned' ? {} : { user_id: 'tour-me', nickname: t('You') };
+    claimPlayers = [
+      seat(0, 'Maleficent', recorder ? {} : { user_id: 'tour-ada', nickname: 'Ada' }),
+      seat(1, 'Ursula', me),
+      seat(2, 'Jafar', { is_winner: true }),
+      seat(3, 'Hades'),
+    ];
+    claimPending = {}; claimInvites = {};
+    render();
+  };
+  startTour([
+    { el: '.claim-game-info', prep: state('scanned'), text: t('A game\'s page: when and where it was played, how long it lasted and its rounds. The QR code\'s icon shows its code again, for whoever hasn\'t scanned it yet.') },
+    { el: '.claim-rows', prep: state('scanned'), text: t('Scanned the QR code? Find the villain you played and tap <b>Claim</b>: the game goes on your profile and into your stats. 👑 marks the winner.') },
+    { el: ['.claim-rows', '.claim-success'], prep: state('claimed'), text: t('Your villain now has your name. Picked the wrong one? <b>Release</b> it and claim the right one.') },
+    { el: '.claim-share-row', prep: state('recorder'), text: t('Whoever recorded the game: <b>Edit details</b> fixes the date, the duration, the rounds and the place; <b>Edit villains and winner</b> works until another player claims a villain.') },
+    { el: '.claim-who-btn', prep: state('recorder'), optional: true, text: t('<b>Who played?</b> names a seat\'s player: if they\'re on DiVilytics they get an invitation, anyone else claims it with the QR code.') },
+    { el: '.claim-delete-row', prep: state('recorder'), text: t('<b>Delete game</b> removes it for everyone: only whoever recorded it can.') },
+  ], { id: 'game', onEnd: () => fromLink ? (history.length > 1 ? history.back() : location.replace('index.html')) : location.replace(back) });
 }
 
 // ── WHO PLAYED? (beta) ──────────────────────────────────────────────────────
