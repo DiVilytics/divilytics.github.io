@@ -141,7 +141,7 @@ async function fetchGamesWithPlayers(ids, opts = {}) {
 let _officialGames = null;
 let _gamesVersion  = null;   // a promise: { added, changed } or null
 const _GAMES_SEL   = 'id, played_at, created_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament_tables(id), game_players(character, user_id, position, is_winner)';
-const _GAMES_KEY   = 'official_games_2' + STORAGE_SCOPE;   // the number: the games' shape (2: from games_compact, dates as ISO in UTC)
+const _GAMES_KEY   = 'official_games_2' + STORAGE_SCOPE;   // the number: the games' shape (2: with its fmt, from games_compact)
 const _GAMES_BACK  = 10 * 60 * 1000;
 
 function gamesVersion() {
@@ -173,39 +173,46 @@ async function _fetchOfficialGames(since = null) {
   }));
 }
 
-// The same in one call (games_compact(), migration 20261216120000): each game
-// an array, its seats arrays, the dates in milliseconds. Without the function
-// (the migration not run yet), the pages above.
+// The same in one call (games_compact(), migrations 20261216120000 and
+// 130000): each game an array, its seats arrays. Format 2 (1 until the second
+// migration): a game's id is its first 12 characters (enough to tell them
+// apart), the dates in seconds (1: the whole id, milliseconds). Without the
+// function (the migration not run yet), the pages above. { games, fmt }: a
+// copy is only merged with games of its own format (the ids must match).
 async function _fetchCompactGames(since = null) {
   const { data, error } = await db.rpc('games_compact', since ? { since } : {});
-  if (error || data?.v !== 1) return _fetchOfficialGames(since);
-  const iso = ms => ms == null ? null : new Date(ms).toISOString();
-  return data.games.map(([id, played, created, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament, seats]) => ({
+  if (error || (data?.v !== 1 && data?.v !== 2)) return { games: await _fetchOfficialGames(since), fmt: 'rows' };
+  const unit = data.v === 2 ? 1000 : 1;
+  const ms = x => x == null ? null : x * unit;
+  const iso = x => x == null ? null : new Date(x * unit).toISOString();
+  return { fmt: 'compact' + data.v, games: data.games.map(([id, played, created, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament, seats]) => ({
     id, played_at: iso(played), created_at: iso(created), time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament,
     seats: seats.map(([character, user_id, position, is_winner]) => ({ character, user_id, position, is_winner })),
-    at: played,
-  }));
+    at: ms(played),
+  })) };
 }
 
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
     const v = await gamesVersion();
-    if (!v) return _fetchCompactGames();
+    if (!v) return (await _fetchCompactGames()).games;
     const kept = await idbGet(_GAMES_KEY);
-    let games;
+    let games, fmt = kept?.fmt;
     if (kept?.changed === v.changed && kept.added === v.added && Array.isArray(kept.games)) {
       games = kept.games;
     } else if (kept?.changed === v.changed && Array.isArray(kept.games) && kept.latest) {
       const fresh = await _fetchCompactGames(new Date(Date.parse(kept.latest) - _GAMES_BACK).toISOString());
-      const byId = new Map(kept.games.map(g => [g.id, g]));
-      for (const g of fresh) byId.set(g.id, g);
-      games = [...byId.values()];
+      if (fresh.fmt === kept.fmt) {
+        const byId = new Map(kept.games.map(g => [g.id, g]));
+        for (const g of fresh.games) byId.set(g.id, g);
+        games = [...byId.values()];
+      } else ({ games, fmt } = await _fetchCompactGames());   // another format since the copy: every game
     } else {
-      games = await _fetchCompactGames();
+      ({ games, fmt } = await _fetchCompactGames());
     }
     if (games !== kept?.games) {
       const latest = games.reduce((m, g) => (g.created_at && (!m || g.created_at > m) ? g.created_at : m), null);
-      idbSet(_GAMES_KEY, { ...v, latest, games });   // in the background; a failure only means no copy
+      idbSet(_GAMES_KEY, { ...v, fmt, latest, games });   // in the background; a failure only means no copy
     }
     return games;
   })().catch(e => { _officialGames = null; throw e; });
