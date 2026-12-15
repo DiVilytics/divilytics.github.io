@@ -42,7 +42,7 @@ function createFilterPanel({ sections, onReset, inline = false }) {
   btn.setAttribute('aria-expanded', 'false');
   btn.innerHTML = `${_FUNNEL_SVG}<span class="badge"></span>`;
   const line = document.createElement('p');
-  line.className = 'modal-hint fp-line hidden';
+  line.className = 'results-hint fp-line hidden';
   const panel = document.createElement('div');
   panel.className = 'exclude-body fp-panel';
   panel.innerHTML = `<div class="fp-head"><span class="fp-lbl"></span><span class="fp-acts">

@@ -689,7 +689,7 @@ window.I18N.it = {
     "round": "round",
     "When a villain wins, tap their mover: the game stops, with the winner and the duration filled in. A round ends when every player has had their turn: tap + when the first player is up again.": "Quando un cattivo vince, tocca la sua pedina: la partita si ferma, con il vincitore e la durata già inseriti. Un round finisce quando tutti i giocatori hanno fatto il proprio turno: tocca + quando tocca di nuovo al primo giocatore.",
     "Date &amp; time": "Data e ora",
-    "Villains and Players": "Cattivi e giocatori",
+    "Players and Villains": "Giocatori e cattivi",
     "Draw pool": "Riserva cattivi",
     "Missing": "Mancanti",
     "Redraw#villains": "Ripesca",
