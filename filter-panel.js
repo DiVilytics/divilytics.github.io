@@ -13,7 +13,8 @@
 //   const fp = createFilterPanel({ sections, onReset, inline })
 //     sections: [{ label?, el, active, idle? }]: el the filter's element (moved
 //               into the panel), active() the words for what it filters, []
-//               when off; idle the words when off, for an inline line
+//               when off; idle the words when off, for an inline line;
+//               lineOrder its place in that line (a villain: sources first)
 //     onReset(): set every filter back to none and redraw the page once
 //     inline:   the line and the funnel make a row of their own above the
 //               anchor, the line always shown, every section in it ("3
@@ -68,8 +69,10 @@ function createFilterPanel({ sections, onReset, inline = false }) {
     badge.classList.toggle('visible', words.length > 0);
     btn.classList.toggle('on', words.length > 0);
     btn.classList.toggle('open', isOpen());
-    // Inline: each section's words, or its `idle` ones when it's off.
-    line.textContent = (inline ? sections.flatMap(s => { const w = s.active() || []; return w.length ? w : s.idle ? [s.idle] : []; }) : words).join(' | ');
+    // Inline: each section's words, or its `idle` ones when it's off, in
+    // `lineOrder` (default 0, then the panel's order).
+    const lineSecs = [...sections].sort((a, b) => (a.lineOrder ?? 0) - (b.lineOrder ?? 0));
+    line.textContent = (inline ? lineSecs.flatMap(s => { const w = s.active() || []; return w.length ? w : s.idle ? [s.idle] : []; }) : words).join(' | ');
     line.classList.toggle('hidden', !inline && (!words.length || isOpen()));
     reset.disabled = !words.length;
   }

@@ -3030,7 +3030,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    dashed as Solo is everywhere. */
 .cs-row { cursor: pointer; }
 .cs-table .lb-row.on { background: var(--s3); box-shadow: inset 3px 0 0 var(--muted); }
-.cs-table .lb-row:has(+ .cs-row-solo) { border-bottom: 1px dashed var(--s4); }
+/* Solo in a table of its own under the others, dashed as Solo is everywhere,
+   so it never reads as part of Overall. */
+.cs-table:has(+ .cs-solo-table) { margin-bottom: var(--sp-group); }
+.cs-solo-table { border-style: dashed; border-color: var(--s4); }
 
 /* Small square ‹ › buttons (the avatar builder's part rows). */
 .cs-month-nav {

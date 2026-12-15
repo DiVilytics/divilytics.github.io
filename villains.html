@@ -66,6 +66,15 @@
 
   <div id="csIdentity"></div>
 
+  <!-- A villain's filters: moved into the filter panel (filter-panel.js), on
+       their line above the summary. -->
+  <div class="fp-src">
+    <!-- Period: All time / Year / Month (period-filter.js) -->
+    <div id="csPeriod"></div>
+    <!-- Sources and Rules (source-rules-filter.js), as in the Game Log. -->
+    <div class="srf" id="csSrf"></div>
+  </div>
+
   <div id="csRoot" class="spinner" data-i18n>Loading…</div>
   <div id="csDeck"></div>
   <div id="csFaq"></div>
@@ -107,6 +116,9 @@
   <script src="search.js"></script>
   <script src="game-card.js"></script>
   <script src="shared.js"></script>
+<script src="period-filter.js"></script>
+<script src="source-rules-filter.js"></script>
+<script src="filter-panel.js"></script>
 <script src="solo.js"></script>
 <script src="villains.js"></script>
 </body>

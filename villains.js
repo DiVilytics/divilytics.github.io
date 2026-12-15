@@ -27,6 +27,13 @@ let csLoading   = false;     // stats requested but not in yet: render() draws t
 // top; Overall at first.
 let csRow       = 'all';     // 'all' | 2…6 | 'solo' (every solo game)
 let csSolo      = null;      // this villain's solo games, { games, players }; null until loaded or if they couldn't load
+// The filters (a villain's page only, renderDetailPage): the period and
+// Sources and Rules, in the filter panel. With none on, the numbers are the
+// server's (csBuckets, csAvg); with some, they're counted from every official
+// game (csGames, once loaded: '-' until then). The period also narrows Solo;
+// Sources and Rules don't (solo games have neither).
+let csPeriod = null, csSrf = null, csFilters = null;
+const _csFiltered = () => !!csPeriod && (!csPeriod.isAll() || !!csSrf.get());
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
@@ -41,9 +48,9 @@ async function init() {
   // A language switch brings back the grouping and the switches (lang.js).
   const saved = takeViewState();
   if (saved) { csMode = saved.mode; if (['score', 'w', 'n'].includes(saved.muSort)) csMuSort = saved.muSort; csRow = SOLO_LEVEL_IDS.includes(saved.row) ? 'solo' : saved.row ?? 'all'; }
-  keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow }));
+  keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow, period: csPeriod?.get(), srf: csSrf?.get() }));
 
-  if (charName) { await renderDetailPage(charName); return; }
+  if (charName) { _csCreateFilters(saved); await renderDetailPage(charName); return; }
 
   // ?pace= opens the roster straight into pace view, scrolled to that band
   // (mirrors how ?box= scrolls to a box group).
@@ -161,6 +168,57 @@ function _setVillainBack() {
     parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains') },
     from:   ['villains.html', 'leaderboard.html', 'charts.html', 'players.html', 'game-log.html', 'claim.html', 'tournaments.html'],
   });
+}
+
+// The period and Sources and Rules, in the filter panel on their line above
+// the summary (render attaches it); a change redraws the page.
+function _csCreateFilters(saved) {
+  csPeriod = createPeriodFilter('csPeriod', { onChange: () => render() });
+  csSrf    = createSourceRulesFilter('csSrf', { onChange: () => render() });
+  csFilters = createFilterPanel({
+    sections: [
+      { label: t('Period'), el: document.getElementById('csPeriod'), active: () => fpPeriodWords(csPeriod), idle: t('All time') },
+      { el: document.getElementById('csSrf'), active: () => fpSrfWords(csSrf), idle: t('All games'), lineOrder: -1 },
+    ],
+    onReset: () => { csPeriod.set(null); csSrf.set({ sources: [], rules: [], tour: false }); render(); },
+    inline: true,
+  });
+  if (saved) { csPeriod.set(saved.period); csSrf.set(saved.srf); }
+  csPeriod.load();
+}
+
+// The numbers with the filters on, from every official game: the rows' as
+// _foldBuckets's and the averages as renderDetailPage's; null until the games
+// are in.
+function _csFilteredStats() {
+  if (!csGames) return null;
+  const name = csChar.name;
+  const zero = () => ({ games: 0, wins: 0, exp: 0, vari: 0 });
+  const buckets = { all: zero(), 2: zero(), 3: zero(), 4: zero(), 5: zero(), 6: zero() };
+  const bySize = {};
+  for (const g of gamesIn(csGames, csPeriod.range()).filter(csSrf.matches)) {
+    const seat = g.seats.find(s => s.character === name);
+    if (!seat) continue;
+    const n = g.seats.length, w = seat.is_winner ? 1 : 0;
+    for (const k of n >= 2 && n <= 6 ? ['all', n] : ['all']) {
+      const b = buckets[k];
+      b.games++; b.wins += w;
+      if (n >= 2 && n <= 6) { b.exp += 1 / n; b.vari += 1 / n * (1 - 1 / n); }
+      const a = bySize[k] ||= { dur: [], turns: [] };
+      a.dur.push(g.duration_minutes); a.turns.push(g.num_turns);
+    }
+  }
+  return { buckets, avg: Object.fromEntries(Object.entries(bySize).map(([k, b]) => [k, { dur: avg(b.dur), turns: avg(b.turns) }])) };
+}
+
+// This villain's solo games in the period picked.
+function _csSoloIn() {
+  if (!csSolo || !csPeriod || csPeriod.isAll()) return csSolo;
+  const { from_ts, to_ts } = csPeriod.range();
+  const from = Date.parse(from_ts), to = Date.parse(to_ts);
+  const games = csSolo.games.filter(g => { const at = g.played_at && Date.parse(g.played_at); return at && at >= from && at < to; });
+  const ids = new Set(games.map(g => g.id));
+  return { games, players: csSolo.players.filter(p => ids.has(p.game_id)) };
 }
 
 async function renderDetailPage(charName) {
@@ -295,8 +353,9 @@ function csSelectRow(key) {
 // A solo level's numbers: { games, wins, dur, turns }, the rounds those of
 // the games won (a lost one runs to its last round).
 function _soloStats(level) {
-  if (!csSolo) return { games: 0, wins: 0 };
-  const { games, players } = soloOfLevel(csSolo, level);
+  const solo = _csSoloIn();
+  if (!solo) return { games: 0, wins: 0 };
+  const { games, players } = soloOfLevel(solo, level);
   const won = soloWonIds(players);
   return {
     games: players.length, wins: won.size,
@@ -340,7 +399,11 @@ function render() {
   const soloRow = { label: t('Solo'), key: 'solo' };
   const solo   = { solo: _soloStats('all') };
   const isSolo = key => key === 'solo';
-  const stats  = key => isSolo(key) ? solo.solo : csBuckets[key];
+  // With filters on, the numbers counted here ('-' until the games are in).
+  const fil     = _csFiltered() ? _csFilteredStats() : null;
+  const loading = csLoading || (_csFiltered() && !fil);
+  const buckets = fil?.buckets || csBuckets, avgBy = fil?.avg || csAvg;
+  const stats  = key => isSolo(key) ? solo.solo : buckets[key];
   const keys   = [...rows.map(r => r.key), 'solo'];
   // Solo has no Δ Wins (the Phantom isn't a player with the same chance): its
   // row shows - there, its % and counts otherwise.
@@ -364,7 +427,7 @@ function render() {
 
   // The boxes on top: the selected row's numbers.
   const sel  = stats(csRow);
-  const avgs = isSolo(csRow) ? solo[csRow] : (csAvg[csRow] || {});
+  const avgs = isSolo(csRow) ? solo[csRow] : (avgBy[csRow] || {});
   const rowHTML = (label, key) => {
     const b       = stats(key);
     const barW    = b.games ? statBarWidth(b, mode, maxVal) : 0;
@@ -376,39 +439,45 @@ function render() {
           </div>`;
     const arg     = typeof key === 'number' ? key : `'${key}'`;
     return `
-      <div class="lb-row cs-row${isSolo(key) ? ' cs-row-solo' : ''}${csRow === key ? ' on' : ''}${!csLoading && few(b) ? ' lb-row-unranked' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
+      <div class="lb-row cs-row${csRow === key ? ' on' : ''}${!loading && few(b) ? ' lb-row-unranked' : ''}" role="button" tabindex="0" aria-pressed="${csRow === key}"
            onclick="csSelectRow(${arg})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();csSelectRow(${arg})}">
         <div class="row-label">${label}</div>
         <div class="bar-cell">${bar}</div>
-        <div class="row-val">${csLoading ? '-' : dispVal}</div>
+        <div class="row-val">${loading ? '-' : dispVal}</div>
       </div>`;
   };
 
   root.innerHTML = `
+    <div class="fp-anchor" data-fp-anchor></div>
     <div class="summary">
-      ${csLoading
+      ${loading
         ? summaryBoxesHTML({ games: '-', wins: '-', solo: isSolo(csRow) })
         : summaryBoxesHTML({ games: sel.games, wins: sel.wins, dur: avgs.dur, turns: avgs.turns, solo: isSolo(csRow), chance: fmtChance(chanceDelta(sel)) })}
     </div>
     ${mode === 'chance' ? chanceHintHTML(t('Each row of the table counts only its own games; Overall counts them all.')) : ''}
-    ${!csLoading && shown.some(k => few(stats(k))) ? `<p class="results-hint">${t('Grayed out: fewer than {n} games.', { n: MIN_GAMES_FOR_PCT })}</p>` : ''}
+    ${!loading && shown.some(k => few(stats(k))) ? `<p class="results-hint">${t('Grayed out: fewer than {n} games.', { n: MIN_GAMES_FOR_PCT })}</p>` : ''}
     <div class="lb-table cs-table mb-1-25" style="${widths}">
       <div class="lb-head">
         <span>${t('Players')}</span>
         <span></span>
         <span class="text-right lb-head-val">${statModeSelectHTML(mode, 'csSetMode', { chance: true })}</span>
       </div>
-      ${[...rows, soloRow].map(r => rowHTML(r.label, r.key)).join('')}
+      ${rows.map(r => rowHTML(r.label, r.key)).join('')}
+    </div>
+    <!-- Solo apart, dashed as Solo is everywhere: never part of Overall. -->
+    <div class="lb-table cs-table cs-solo-table mb-1-25" style="${widths}">
+      ${rowHTML(soloRow.label, soloRow.key)}
     </div>
     ${soloOn ? soloHintHTML() : ''}
     ${_matchupsSectionHTML()}`;
+  csFilters?.attach(root.querySelector('[data-fp-anchor]'));
 }
 
 
 // Matchups, as on the Leaderboard (stats-table.js matchupsOf): this villain
 // against every other, Winning, Even, Losing and Too few games, in the games
 // of the table size picked in the table (Overall and Solo: every official
-// game). Its score on top; the opponents in the groups (Score) or in one grid
+// game), and of the filters. Its score on top; the opponents in the groups (Score) or in one grid
 // by its wins or the games together.
 function _matchupsSectionHTML() {
   const name = csChar?.name;
@@ -426,7 +495,7 @@ function _matchupsSectionHTML() {
     <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
     <div class="cs-mu"><div class="mu-grid cs-mu-loading">${csAllChars.filter(c => c.name !== name).map(c =>
       `<span class="mu-opp">${charImgHTML(c.name)}<span>-</span></span>`).join('')}</div></div>`;
-  const m = matchupsOf(pairRecords(gamesIn(csGames, {}, size)), name, csAllChars);
+  const m = matchupsOf(pairRecords(gamesIn(csGames, csPeriod?.range() || {}, size).filter(g => !csSrf || csSrf.matches(g))), name, csAllChars);
   return head + `
     <p class="results-hint"><strong>${t('Score')}</strong> <span class="mu-score">${statValueDisplay({ mu: { win: m.win.length, lose: m.lose.length } }, 'matchups')}</span> (${muCountsHTML({ win: m.win.length, even: m.even.length, lose: m.lose.length, few: m.few.length })}) <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>
     <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
