@@ -409,12 +409,12 @@ function tnRenderTournament() {
   const state = _tnState(mine);
 
   // The QR code's icon at the box's top right, as sharing is everywhere. An
-  // organizer's (purple): Sign-up QR (the tournament with its claim code, for
+  // organizer's: Sign-up QR (the tournament with its claim code, for
   // the players to claim their names), its sheet's switch going to the
   // organizers' (to become one). Everyone else's: Tournament QR, the page only.
   const qr = `
     <div class="tn-box-qr">
-      ${isOrg ? qrBtnHTML('tnShareSignup()', t('Sign-up QR'), 'btn-primary') : qrBtnHTML('tnShare()', t('Tournament QR'))}
+      ${isOrg ? qrBtnHTML('tnShareSignup()', t('Sign-up QR')) : qrBtnHTML('tnShare()', t('Tournament QR'))}
     </div>`;
 
   const ctx  = { user, isOrg, lobby, mine };
@@ -757,9 +757,11 @@ async function tnShareOrganizers() {
   _tnQR(t('Organizer QR'), t('Whoever scans this, signed in, can become an organizer, with everything you can do. Share it only with people you trust.'), `&o=${encodeURIComponent(data.code)}`);
 }
 
-// An organizer's QR sheet: the switch Players | Organizers on top (null: none).
+// An organizer's QR sheet: the switch Players | Organizers on top (null: none);
+// with Organizers on, Done turns gold as the switch.
 function _tnQrSeg(on) {
   setVisible('qrSeg', !!on);
+  document.getElementById('qrDone')?.classList.toggle('btn-gold', on === 'org');
   for (const b of document.querySelectorAll('#qrSeg .seg-btn')) b.classList.toggle('on', b.dataset.q === on);
 }
 

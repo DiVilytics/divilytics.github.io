@@ -3217,6 +3217,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .qr-seg { margin: 0 auto 12px; width: fit-content; }
 .qr-seg .seg-btn[data-q="signup"].on { background: var(--accent); color: #fff; }
 .qr-seg .seg-btn[data-q="org"].on    { background: var(--gold); color: #fff; }
+.btn.btn-gold { background: var(--gold); color: #fff; }   /* Done, with Organizers on */
 /* Install / Share: their own row under the tagline, so the title keeps the full width. */
 .home-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
 .home-actions .qr-btn { margin-left: auto; }
