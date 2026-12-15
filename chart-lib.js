@@ -116,7 +116,35 @@ const Charts = (() => {
   // as many bars as there are (a row per villain): they scroll inside the
   // chart's box (.ch-scroll, as Matchups' grid), the axis's numbers pinned at
   // its bottom and the ref's text at its top.
-  function barsH(data, { axisFmt = v => v, labelW = 96, color = 'var(--accent)', diverging = false, ref = null, rowH: fixedRow = null, dimLabel = '', steps = null } = {}) {
+  // The labels' width, measured in the font they're drawn in (.ch-lbl, its
+  // size in the chart's units; a phone's is larger): a canvas measures, a
+  // hidden probe reads the CSS.
+  let _measureCtx = null;
+  function _labelFont() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'chart-svg');
+    svg.style.cssText = 'position:absolute;visibility:hidden;width:0;height:0';
+    svg.innerHTML = '<text class="ch-lbl">x</text>';
+    document.body.appendChild(svg);
+    const cs = getComputedStyle(svg.firstChild), font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    svg.remove();
+    return font;
+  }
+  function _textW(s, font) {
+    _measureCtx ||= document.createElement('canvas').getContext('2d');
+    _measureCtx.font = font;
+    return _measureCtx.measureText(s).width;
+  }
+  // A label too long for `room`: shortened with "…", its tag ("[I2E]") kept.
+  function _fitLabel(s, room, font) {
+    if (_textW(s, font) <= room) return s;
+    const m = s.match(/^(.*?)(\s\[[^\]]+\])$/), tail = m ? m[2] : '';
+    let head = m ? m[1] : s;
+    while (head.length > 1 && _textW(head.trimEnd() + '…' + tail, font) > room) head = head.slice(0, -1);
+    return head.trimEnd() + '…' + tail;
+  }
+
+  function barsH(data, { axisFmt = v => v, labelMax = 200, color = 'var(--accent)', diverging = false, ref = null, rowH: fixedRow = null, dimLabel = '', steps = null } = {}) {
     if (!data.length) return empty();
     // Box plots: the axis from a tick under the smallest value to one over the largest.
     const boxes = data.some(d => d.box || d.points);
@@ -138,7 +166,12 @@ const Charts = (() => {
     }
     const scroll = !!fixedRow;
     const top = scroll ? 2 : ref ? 24 : 10, B = 24, RM = 12;   // RM: right margin so the last tick label is not clipped
-    const rowH = fixedRow || Math.min(36, (H - top - B) / data.length), bw = W - labelW - RM;
+    const rowH = fixedRow || Math.min(36, (H - top - B) / data.length);
+    // The labels' room: the longest one's, up to labelMax (then shortened).
+    const pic = data.some(d => d.img) ? rowH - 4 : 0, font = _labelFont();
+    const pad = 8 + (pic ? pic + 4 : 0);
+    const labelW = Math.ceil(Math.min(labelMax, pad + Math.max(...data.map(d => _textW(d.label, font))) + 2));
+    const bw = W - labelW - RM;
     const sx = v => labelW + (v - lo) / (max - lo) * bw;
     // The dimmed rows after the others, a row's height lower (room for their line and label).
     const firstDim = data.findIndex(d => d.dim), gap = firstDim >= 0 ? rowH : 0;
@@ -158,10 +191,11 @@ const Charts = (() => {
       const name = d.name != null ? d.name : d.label;
       const meta = d.meta != null ? d.meta : String(d.value);
       const pic = d.img ? rowH - 4 : 0, px = labelW - 4 - pic;   // the portrait's size and left
+      const label = _fitLabel(d.label, labelW - 8 - (pic ? pic + 4 : 0), font);
       return `${d.dim ? '<g class="ch-dim">' : ''}${d.img ? `
         <clipPath id="chp${i}"><circle cx="${px + pic / 2}" cy="${y + rowH / 2 - 2}" r="${pic / 2}"/></clipPath>
         <image href="${_esc(d.img)}" x="${px}" y="${y + rowH / 2 - 2 - pic / 2}" width="${pic}" height="${pic}" clip-path="url(#chp${i})" preserveAspectRatio="xMidYMid slice"/>` : ''}
-        <text x="${labelW - 8 - (pic ? pic + 4 : 0)}" y="${y + rowH / 2}" class="ch-lbl" text-anchor="end" dominant-baseline="middle">${_esc(d.label)}</text>
+        <text x="${labelW - 8 - (pic ? pic + 4 : 0)}" y="${y + rowH / 2}" class="ch-lbl" text-anchor="end" dominant-baseline="middle">${_esc(label)}</text>
         ${boxes ? _boxRow(d, y, rowH, sx, labelW, bw, hit(name, meta, d.href), titleText(name, meta), d.color || color)
         : `<rect${hit(name, meta, d.href)} x="${x0.toFixed(1)}" y="${has ? y + 5 : y}" width="${len.toFixed(1)}" height="${has ? rowH - 14 : rowH}" rx="3" fill="${has ? d.color || color : 'transparent'}"><title>${titleText(name, meta)}</title></rect>`}${d.dim ? '</g>' : ''}`;
     }).join('');
@@ -453,19 +487,20 @@ const Charts = (() => {
           out += `<rect x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(chh - 2).toFixed(1)}" rx="3" class="ch-cell-empty"/>`;
         } else {
           const meta = d.meta != null ? d.meta : (d.title || '');
-          out += `<rect${hit(d.name, meta, d.href)} x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(chh - 2).toFixed(1)}" rx="3" fill="${heatColor(d.value)}"><title>${titleText(d.name, meta)}</title></rect>` +
+          out += `<rect${hit(d.name, meta, d.href)} x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(chh - 2).toFixed(1)}" rx="3" style="fill:${heatColor(d.value)}"><title>${titleText(d.name, meta)}</title></rect>` +
                  `<text x="${(x + cw / 2).toFixed(1)}" y="${(y + chh / 2).toFixed(1)}" class="ch-cellval" text-anchor="middle" dominant-baseline="middle">${_esc(d.label || '')}</text>`;
         }
       });
     });
     return wrap(out);
   }
-  // value 0..1 -> ramp from a dim blue (cool/low) to the accent purple (hot/high).
+  // value 0..1, 0.5 even -> red below (losing), the accent purple above
+  // (winning), the neutral surface at 0.5; as the villain page's matchups
+  // (.mu-lose, .mu-win). A CSS color: set it with style, not the fill attribute.
   function heatColor(t) {
     t = Math.max(0, Math.min(1, t));
-    const lo = [38, 56, 110], hi = [124, 106, 247];
-    const c = lo.map((l, i) => Math.round(l + (hi[i] - l) * t));
-    return `rgb(${c[0]},${c[1]},${c[2]})`;
+    const pct = Math.round(Math.abs(t - 0.5) * 200);
+    return `color-mix(in srgb, var(${t < 0.5 ? '--red' : '--accent'}) ${pct}%, var(--s3))`;
   }
 
   return { barsH, barsV, scatter, histogram, line, donut, heatmap, heatColor, PALETTE, setHeight };

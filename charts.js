@@ -192,9 +192,9 @@ function _byBoxHTML({ games, chars, boxInfo, mode }) {
     })
     .filter(d => d.games > 0)
     .sort((a, b) => b.value - a.value);
-  return mode === 'chance' ? Charts.barsH(data, { axisFmt: _fmtDeltaAxis, labelW: 152, diverging: true })
-    : mode === 'picks' ? Charts.barsH(data, { labelW: 152 })
-    : Charts.barsH(data, { axisFmt: v => `${v}%`, labelW: 152, ref: _overallRef(_villainStats(games, chars)) });
+  return mode === 'chance' ? Charts.barsH(data, { axisFmt: _fmtDeltaAxis, diverging: true })
+    : mode === 'picks' ? Charts.barsH(data)
+    : Charts.barsH(data, { axisFmt: v => `${v}%`, ref: _overallRef(_villainStats(games, chars)) });
 }
 
 function _byPaceHTML({ games, chars, mode }) {
@@ -213,8 +213,8 @@ function _byPaceHTML({ games, chars, mode }) {
     return { label: t(b[0].toUpperCase() + b.slice(1)), value, games: sum.games, color: `var(--pace-${b})`, href: `villains.html?pace=${b}`, meta };
   }).filter(d => d.games > 0);
   return mode === 'chance'
-    ? Charts.barsH(data, { axisFmt: _fmtDeltaAxis, labelW: 80, diverging: true })
-    : Charts.barsH(data, { axisFmt: v => `${v}%`, labelW: 80, ref: mode === 'pct' ? _overallRef(cs) : null });
+    ? Charts.barsH(data, { axisFmt: _fmtDeltaAxis, diverging: true })
+    : Charts.barsH(data, { axisFmt: v => `${v}%`, ref: mode === 'pct' ? _overallRef(cs) : null });
 }
 
 // ── CHART REGISTRY ─────────────────────────────────────────────────────────────
@@ -266,8 +266,8 @@ const CHARTS = [
     groups: [{ id: 'villains', label: 'Villains' }, { id: 'boxes', label: 'Boxes' }],
     modes: _CHANCE_PCT,
     desc: {
-      chance: "Each pair of villains, or boxes, that met: the row's Δ Wins against the column, when one of the two won (0: even). Warmer cells win more; gray under 5 games won by one of the two.",
-      pct:    "Each pair of villains, or boxes, that met: how often the row won, when one of the two did. Warmer cells win more; gray under 5 games won by one of the two. Scroll the grid.",
+      chance: "Each pair of villains, or boxes, that met: the row's Δ Wins against the column, when one of the two won (0: even). Purple cells win more, red ones less; empty under 5 games won by one of the two.",
+      pct:    "Each pair of villains, or boxes, that met: how often the row won, when one of the two did. Purple cells win more, red ones less; empty under 5 games won by one of the two. Scroll the grid.",
     },
     render({ games, chars, boxInfo, group, mode }) {
       const chance = mode === 'chance';
@@ -345,7 +345,7 @@ const CHARTS = [
       if (!all.length) return Charts.barsH([]);
       // Every win's round (also those of villains left out): its median, its middle half shaded.
       const [q1, mid, q3] = [0.25, 0.5, 0.75].map(q => _quantile(all, q));
-      const chart = Charts.barsH(data, { labelW: 178, rowH: _chartTall() ? 30 : 22, axisFmt: mins ? (v, last) => last ? `${v} min` : String(v) : v => v, steps: mins ? _MINUTE_STEPS : null, dimLabel: t('Fewer than {n} wins', { n: _SPEED_MIN }), ref: { value: mid, lo: q1, hi: q3,
+      const chart = Charts.barsH(data, { rowH: _chartTall() ? 30 : 22, axisFmt: mins ? (v, last) => last ? `${v} min` : String(v) : v => v, steps: mins ? _MINUTE_STEPS : null, dimLabel: t('Fewer than {n} wins', { n: _SPEED_MIN }), ref: { value: mid, lo: q1, hi: q3,
         text: t('All wins: median {m} | middle half {a}-{b}', { m: _fmtRound(mid), a: _fmtRound(q1), b: _fmtRound(q3) }) } });
       return byBox ? chart + _boxLegendHTML(boxInfo, new Set(data.map(d => d.boxName).filter(Boolean))) : chart;
     },
@@ -356,8 +356,8 @@ const CHARTS = [
     sizes: false,
     modes: _CHANCE_PCT,
     desc: {
-      chance: "Δ Wins of each seat in play order (seat 1 plays first) by number of players: how far its wins are from its fair share. Warmer cells win more. Recorded play order only.",
-      pct:    "Win rate of each seat in play order (seat 1 plays first) by number of players. Warmer cells are above the fair share (1 / players); the cell shows the win rate. Recorded-seating games only.",
+      chance: "Δ Wins of each seat in play order (seat 1 plays first) by number of players: how far its wins are from its fair share. Purple cells win more, red ones less. Recorded play order only.",
+      pct:    "Win rate of each seat in play order (seat 1 plays first) by number of players. Purple cells are above the fair share (1 / players), red ones below; the cell shows the win rate. Recorded-seating games only.",
     },
     render({ games, mode }) {
       // Only games with a recorded play order (every seat its own position) and
@@ -385,7 +385,7 @@ const CHARTS = [
         const d = chanceDelta({ wins: cell.wins, exp: cell.games * fair, vari: cell.games * fair * (1 - fair) });
         const chance = mode === 'chance';
         const heat = chance ? ((d ?? 0) + 3) / 6        // -3..+3 -> 0..1 on the ramp
-                            : (pct / fair - 0.5) / 1.5; // 0.5x..2x of fair -> 0..1
+                            : 0.5 + Math.log2(pct / fair) / 2; // half the fair share..twice it -> 0..1, fair in the middle
         return {
           value: heat,
           label: chance ? fmtChance(d) : `${Math.round(pct * 100)}%`,

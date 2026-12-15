@@ -336,17 +336,17 @@ nav {
    guest), framed like the switches under it. */
 .settings-account {
   display: flex; align-items: center; gap: var(--sp-group); width: 100%;
-  height: 30px; padding: 0 10px 0 3px;
+  height: var(--h-ctl); padding: 0 10px 0 5px;
   background: var(--s2); border: 1px solid var(--border); border-radius: var(--rs);
   font-family: inherit; font-size: calc(12px * var(--ts)); font-weight: 600;
   color: var(--text); text-decoration: none; cursor: pointer;
 }
-.settings-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.settings-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .settings-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .settings-go { color: var(--muted); }
 /* Notifications (beta), under the account: the bell, the count, to their page. */
 #settingsNotif:empty { display: none; }
-.settings-notif-ico { width: 22px; text-align: center; flex-shrink: 0; }
+.settings-notif-ico { width: 26px; text-align: center; flex-shrink: 0; }
 
 /* Clickable chip (profile link from game card / leaderboard) */
 a.chip {
@@ -1023,7 +1023,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .vs-wrap, .ch-scroll { flex: 1; min-height: 0; overflow: auto; border-radius: 8px; overscroll-behavior: contain; }
 .vs-grid { border-collapse: separate; border-spacing: 0; font-size: 10px; font-weight: 600; margin: 0 auto; }   /* centered when narrower than the chart (Boxes); scrolls when wider */
 .vs-grid td, .vs-grid th { width: 28px; min-width: 28px; height: 28px; padding: 0; text-align: center; border: 1px solid var(--s1); box-sizing: border-box; }
-.vs-grid td { color: #fff; }
+.vs-grid td { color: var(--text); }
 .vs-grid .vs-head { position: sticky; top: 0; z-index: 2; background: var(--s1); }
 .vs-grid .vs-side { left: 0; top: auto; z-index: 1; }
 .vs-grid .vs-corner { position: sticky; top: 0; left: 0; z-index: 3; background: var(--s1); }
@@ -1078,7 +1078,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .ch-outlier { fill: none; stroke: var(--muted); stroke-width: 1.2; }
 .ch-donut-big { font-size: 17px; font-weight: 700; fill: var(--text); }
 .ch-spread-txt { fill: var(--text); }
-.ch-cellval { font-size: 10px; font-weight: 600; fill: #fff; }
+.ch-cellval { font-size: 10px; font-weight: 600; fill: var(--text); }
 .ch-cell-empty { fill: var(--s2); }
 .ch-empty { font-size: 12px; fill: var(--muted); }
 .ch-hit { cursor: pointer; }
