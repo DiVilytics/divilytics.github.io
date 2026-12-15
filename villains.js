@@ -300,9 +300,9 @@ async function _renderCharIdentity() {
   const guideLink  = objectives[csChar.name] || guides[csChar.name]
     ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openGuide()">${t('Villain guide')} ›</button>`
     : '';
-  // Its decks, further down the page (renderDeck): a jump to them.
+  // Its decks, in their sheet (renderDeck, openDecks).
   const cardsLink  = decks[csChar.name]
-    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="document.getElementById('csDeck').scrollIntoView({ behavior: 'smooth' })">${t('Decks')} ›</button>`
+    ? `<span class="char-meta-sep"> | </span><button class="char-guide-link" type="button" onclick="openDecks()">${t('Decks')} ›</button>`
     : '';
   const paceDot    = csChar.pace
     ? `<a class="pace-dot ${csChar.pace}" href="villains.html?pace=${csChar.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(csChar.pace[0].toUpperCase() + csChar.pace.slice(1)) }))}"></a>`
@@ -744,6 +744,13 @@ async function renderDeck(charName) {
         note: e.note, unit: /^Tiles?$/.test(e.title) ? 'tile' : 'card', keepOrder: true, banner: e.banner,
       })).join('');
   _balanceDecks(el);
+}
+
+// The decks in their sheet, as the guide's (Decks ›): balanced once shown, as
+// the columns' heights are only known then.
+function openDecks() {
+  openOverlay('decksOverlay');
+  _balanceDecks(document.getElementById('csDeck'));
 }
 
 // ── VILLAIN GUIDE ─────────────────────────────────────────────────────────────

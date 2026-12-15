@@ -76,7 +76,6 @@
   </div>
 
   <div id="csRoot" class="spinner" data-i18n>Loading…</div>
-  <div id="csDeck"></div>
   <div id="csFaq"></div>
 </main>
 
@@ -90,6 +89,19 @@
       <button class="sheet-close" onclick="closeOverlay('guideOverlay')">×</button>
     </div>
     <div class="sheet-body" id="guideBody"></div>
+  </div>
+</div>
+
+<!-- The decks sheet (Decks ›, by the guide's link), before the card sheet so a
+     card opened from it stacks on top of it -->
+<div class="overlay" id="decksOverlay" onclick="if(event.target===this) closeOverlay('decksOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n>Decks</h3>
+      <button class="sheet-close" onclick="closeOverlay('decksOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="csDeck"></div>
   </div>
 </div>
 

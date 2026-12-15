@@ -3065,7 +3065,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .cs-roster-controls-lbl { font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 
 .char-roster-group { margin-bottom: var(--sp-section); scroll-margin-top: 70px; }
-#csDeck { scroll-margin-top: 70px; }   /* Decks › (villains.js) lands under the nav */
+#csDeck > .pf-games-header:first-child { margin-top: 0; padding-top: 0; border-top: none; }   /* the decks' sheet: the first deck at its top */
 
 .char-roster-group-name {
   font-size: calc(11px * var(--ts));
