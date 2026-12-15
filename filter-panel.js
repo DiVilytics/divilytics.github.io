@@ -11,7 +11,8 @@
 // Depends on t (lang.js).
 //
 //   const fp = createFilterPanel({ sections, onReset, inline })
-//     sections: [{ label?, el, active, idle? }]: el the filter's element (moved
+//     sections: [{ label?, el, active, idle? }] (every section its label: Players,
+//     Period, More filters for Villains, Sources and Rules): el the filter's element (moved
 //               into the panel), active() the words for what it filters, []
 //               when off; idle the words when off, for an inline line;
 //               lineOrder its place in that line (a villain: sources first)

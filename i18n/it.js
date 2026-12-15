@@ -865,6 +865,7 @@ window.I18N.it = {
     "vs AI": "vs IA",
     "Historical": "Storiche",
     "Sources": "Fonti",
+    "More filters": "Altri filtri",
     "Tournament games only": "Solo partite di torneo",
     "Tournaments": "Tornei",
     "Only the games played with the rules picked. None picked: every game.": "Solo le partite giocate con le regole scelte. Nessuna scelta: tutte le partite.",

@@ -133,7 +133,7 @@ const filters = createFilterPanel({
   sections: [
     { label: t('Players'), el: document.getElementById('glSize'),   active: () => fpSizeWords(size) },
     { label: t('Period'),  el: document.getElementById('glPeriod'), active: () => fpPeriodWords(period) },
-    { el: document.querySelector('.fp-src .filter-row'),
+    { label: t('More filters'), el: document.querySelector('.fp-src .filter-row'),
       active: () => [...(_charFilterActive() ? [`${t('Villains')} ${document.getElementById('charFilterSummary').textContent.replace(/^\s*\|\s*/, '')}`] : []), ...fpSrfWords(srf)] },
   ],
   onReset: () => {

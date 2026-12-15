@@ -21,7 +21,7 @@ const filters = createFilterPanel({
   sections: [
     { label: t('Players'), el: document.getElementById('chartSize'),   active: () => fpSizeWords(size) },
     { label: t('Period'),  el: document.getElementById('chartPeriod'), active: () => fpPeriodWords(period) },
-    { el: document.getElementById('chartSrf'), active: () => fpSrfWords(srf) },
+    { label: t('More filters'), el: document.getElementById('chartSrf'), active: () => fpSrfWords(srf) },
   ],
   onReset: () => { size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false }); _rerender(); },
 });

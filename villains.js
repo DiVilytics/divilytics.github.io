@@ -178,7 +178,7 @@ function _csCreateFilters(saved) {
   csFilters = createFilterPanel({
     sections: [
       { label: t('Period'), el: document.getElementById('csPeriod'), active: () => fpPeriodWords(csPeriod), idle: t('All time') },
-      { el: document.getElementById('csSrf'), active: () => fpSrfWords(csSrf), idle: t('All games'), lineOrder: -1 },
+      { label: t('More filters'), el: document.getElementById('csSrf'), active: () => fpSrfWords(csSrf), idle: t('All games'), lineOrder: -1 },
     ],
     onReset: () => { csPeriod.set(null); csSrf.set({ sources: [], rules: [], tour: false }); render(); },
     inline: true,
