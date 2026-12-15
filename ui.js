@@ -36,7 +36,7 @@ function villainIdentityHTML(c, boxInfo = {}, { nameHref = null } = {}) {
   const dot  = c.pace
     ? `<a class="pace-dot ${c.pace}" href="villains.html?pace=${c.pace}" title="${_esc(t('View {pace} pace villains', { pace: t(c.pace[0].toUpperCase() + c.pace.slice(1)) }))}"></a>`
     : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
-  return `<div class="pf-identity vil-identity">`
+  return `<div class="pf-identity identity-lg">`
     + `<img class="char-portrait identity-portrait zoomable" src="${_esc(charImgSrc(c.name))}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')">`
     + `<span class="pf-name-block">${nameHref ? `<a class="pf-nick pf-since-link" href="${_esc(nameHref)}">${name}</a>` : `<span class="pf-nick">${name}</span>`}${box}`
     + `<span class="pf-since cs-pace">${t('Pace')}: ${dot}</span></span>`
@@ -81,35 +81,63 @@ function groupByBox(chars, boxInfo, includeExtra = false) {
   return sorted;
 }
 
-// A villain menu's options, grouped by box (in the boxes' order) or by pace
-// (green, yellow, orange, red, then gray: those without one; by name in each).
+// Villains in groups, the same wherever they're listed (the menus, the
+// Villains roster, the F.A.Q.'s), by `order`: 'box' (the boxes' order, its
+// year), 'pace' (green, yellow, orange, red, then gray: those without one; by
+// name in each) or 'az' (one group with no name, by name, in the current
+// language). Each group: { id (an anchor), label (text, for a menu), header
+// (HTML, for a roster), chars }; no empty ones.
 const MENU_PACES = [['green', '🟢', 'Green'], ['yellow', '🟡', 'Yellow'], ['orange', '🟠', 'Orange'], ['red', '🔴', 'Red']];
+const byVillainName = cs => cs.slice().sort((a, b) => villainName(a.name).localeCompare(villainName(b.name), LOCALE));
+function villainGroups(chars, boxInfo = {}, order = 'box') {
+  if (order === 'az') return [{ id: 'az', label: '', header: '', chars: byVillainName(chars) }];
+  if (order === 'pace') {
+    return [...MENU_PACES, ['gray', '⚪', 'Gray']].map(([id, dot, name]) => ({
+      id: `pace-${id}`, label: `${dot} ${t(name)}`, header: `<span class="pace-dot ${id}"></span>${t(name)}`,
+      chars: byVillainName(chars.filter(c => id === 'gray' ? !MENU_PACES.some(([p]) => p === c.pace) : c.pace === id)),
+    })).filter(g => g.chars.length);
+  }
+  return Object.entries(groupByBox(chars, boxInfo)).map(([box, cs]) => {
+    const year = boxInfo[box]?.year;
+    return { id: boxAnchorId(box), label: box, header: `${_esc(box)}${year ? ` <span class="cs-box-year">(${year})</span>` : ''}`, chars: cs };
+  });
+}
+
+// Villain portraits in their groups (villainGroups), each a link (href(c)),
+// `sub(c)` an optional line under the name: the Villains roster, the F.A.Q.'s.
+function villainRosterHTML(groups, href, sub = null) {
+  return groups.map(g => `
+    <div class="char-roster-group" id="${g.id}">
+      ${g.header ? `<div class="char-roster-group-name">${g.header}</div>` : ''}
+      <div class="char-roster">${g.chars.map(c => `
+        <a class="char-roster-item" href="${_esc(href(c))}">
+          <img class="char-roster-portrait" src="${_esc(charImgSrc(c.name))}" alt="" onerror="this.src='asset/players/default.svg'">
+          <div class="char-roster-name">${villainNameInline(c.name)}</div>${sub ? `
+          <div class="faq-roster-sub">${sub(c)}</div>` : ''}
+        </a>`).join('')}</div>
+    </div>`).join('');
+}
+
+// A villain menu's options, in the groups of `order` (villainGroups).
 function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
-  const groups = order === 'pace'
-    ? [...MENU_PACES.map(([id, dot, name]) => [`${dot} ${t(name)}`, chars.filter(c => c.pace === id)]),
-       [`⚪ ${t('Gray')}`, chars.filter(c => !MENU_PACES.some(([id]) => id === c.pace))]]
-        .map(([label, cs]) => [label, cs.slice().sort((a, b) => villainName(a.name).localeCompare(villainName(b.name), LOCALE))])
-    : Object.entries(groupByBox(chars, boxInfo));
+  const option = c => `<option value="${c.name}"${c.name === selected ? ' selected' : ''}>${_esc(villainName(c.name))}</option>`;
   let html = `<option value="">${t('Pick villain')}</option>`;
-  for (const [label, cs] of groups) {
-    if (!cs.length) continue;
-    html += `<optgroup label="${_esc(label)}">`;
-    for (const c of cs) {
-      html += `<option value="${c.name}"${c.name === selected ? ' selected' : ''}>${_esc(villainName(c.name))}</option>`;
-    }
-    html += '</optgroup>';
+  for (const g of villainGroups(chars, boxInfo, order)) {
+    html += g.label ? `<optgroup label="${_esc(g.label)}">${g.chars.map(option).join('')}</optgroup>` : g.chars.map(option).join('');
   }
   return html;
 }
 
-// The villain menus' order of one place (New Game, Edit draw): 'box' or
-// 'pace', remembered on this browser; menuOrderSegHTML draws its Box | Pace
-// switch, fn(order) the page's handler.
-const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_order_${place}`) === 'pace' ? 'pace' : 'box'; } catch (_) { return 'box'; } };
+// The villain menus' order of one place (New Game, Edit draw, the F.A.Q.):
+// 'box', 'pace' or 'az', remembered on this browser; menuOrderSegHTML draws
+// its Box | Pace | A-Z switch, fn(order) the page's handler.
+const MENU_ORDERS = ['box', 'pace', 'az'];
+const menuOrder = place => { try { const o = localStorage.getItem(`divilytics_menu_order_${place}`); return MENU_ORDERS.includes(o) ? o : 'box'; } catch (_) { return 'box'; } };
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
-// 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
-// Also the Villains page's roster (villains.js).
-const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, label, name]) => ({ id, label, title: t(name) }));
+// 📦 by box, 🚦 by pace (its green-to-red colors), 🔤 by name (not a group:
+// all in one list); the words in the tooltip. Also the Villains page's roster
+// (villains.js).
+const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace'], ['az', '🔤', 'A-Z']].map(([id, label, name]) => ({ id, label, title: t(name) }));
 function menuOrderSegHTML(place, fn) {
   return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
 }

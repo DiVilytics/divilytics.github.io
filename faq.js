@@ -3,10 +3,12 @@
 // in Italian, MetaCross's errata in English (errata.json, see loadFaq). faq.html shows
 // the topic menu, ?topic=<rulebook id> a rulebook (e.g. ?topic=rules),
 // ?topic=general the general rules and ?topic=<villain> one villain's entries.
-// The search box filters every entry across all topics; clearing it goes back
-// to that view. ?topic=solo is the unofficial solo variant (solo.js), dashed:
-// apart from the rest, its entries are searched only from its own page, where
-// the box searches only them.
+// The search box searches where you are: from the menu every entry (but the
+// solo variant's), from a topic only that topic's (a villain's, General, a
+// rulebook, the solo variant), with a way to search them all when nothing
+// there matches (faq.html?q=…). Clearing it goes back to that view.
+// ?topic=solo is the unofficial solo variant (solo.js), dashed: apart from the
+// rest, its entries are searched only from its own page.
 
 const FAQ_GENERAL = 'general';
 const FAQ_SOLO    = 'solo';
@@ -116,6 +118,23 @@ function _listHTML(items, re, solo = false) {
   return `<div class="home-faq-list">${items.map(it => _entryHTML(it, re, solo)).join('')}</div>`;
 }
 
+// The villains with entries in the F.A.Q.'s Groups (by box, pace or name: the
+// villain menus', ui.js villainGroups), remembered on this browser; each with
+// its count of cards or entries.
+function _rosterHTML() {
+  const chars = Object.keys(faqData.villains).map(v => faqBoxes.chars?.[v] || { name: v });
+  return villainRosterHTML(villainGroups(chars, faqBoxes.info, menuOrder('faq')), c => _faqHref(c.name),
+    c => faqData.errata
+      ? tn(faqData.villains[c.name].filter(it => it.card).length, '{n} card', '{n} cards')
+      : tn(faqData.villains[c.name].length, '{n} entry', '{n} entries'));
+}
+function faqRosterOrder(order) {
+  setMenuOrder('faq', order);
+  document.getElementById('faqRoster').innerHTML = _rosterHTML();
+  document.querySelectorAll('.cs-roster-seg .seg-btn')
+    .forEach(b => { b.classList.toggle('on', b.dataset.id === order); b.setAttribute('aria-pressed', b.dataset.id === order); });
+}
+
 // The villains with entries, sorted by their name in the current language.
 function _villainNames() {
   return Object.keys(faqData.villains).sort((a, b) => villainName(a).localeCompare(villainName(b), LOCALE));
@@ -150,16 +169,11 @@ function _menuHTML() {
       </div>
     </a>
     <h2 class="home-faq-title">${t('Villains')}</h2>
-    <div class="char-roster">
-      ${_villainNames().map(v => `
-        <a class="char-roster-item" href="${_faqHref(v)}">
-          <img class="char-roster-portrait" src="${charImgSrc(v)}" alt="" onerror="this.src='asset/players/default.svg'">
-          <div class="char-roster-name">${villainNameInline(v)}</div>
-          <div class="faq-roster-sub">${faqData.errata
-            ? tn(faqData.villains[v].filter(it => it.card).length, '{n} card', '{n} cards')
-            : tn(faqData.villains[v].length, '{n} entry', '{n} entries')}</div>
-        </a>`).join('')}
+    <div class="cs-roster-controls">
+      <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
+      ${segHTML(menuOrderOpts(), menuOrder('faq'), id => `faqRosterOrder('${id}')`, { sm: true, cls: 'cs-roster-seg' })}
     </div>
+    <div id="faqRoster">${_rosterHTML()}</div>
     ${faqData.errata
       ? `<p class="faq-credit">${t('General and villains: from {title} by {author} (version {version}), an unofficial compilation from designer statements, updated cards, the community wiki and community consensus. Every card is shown with its full text; its labels say whether it was clarified, updated or reworded. The document doesn\'t name a source card by card: a card updated in a later printing says so.', { title: `<a href="${_esc(faqData.errata.url)}" target="_blank" rel="noopener"><em>${_esc(faqData.errata.title)}</em></a>`, author: _esc(faqData.errata.author), version: _esc(faqData.errata.version) })}</p>`
       : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`}`;
@@ -172,22 +186,73 @@ const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q
 function _groupsHTML(groups, solo = false) {
   return groups.map(g => `
     <div class="faq-group">
-      <h2 class="home-faq-title">${_esc(g.title)}</h2>
+      ${g.title ? `<h2 class="home-faq-title">${_esc(g.title)}</h2>` : ''}
       ${g.intro ? `<p class="faq-group-intro">${_esc(g.intro)}</p>` : ''}
       ${_listHTML(g.items, null, solo)}
     </div>`).join('');
 }
 
 function _generalHTML() {
-  return _backHTML() + _groupsHTML(faqData.general);
+  return _topicHeadHTML(FAQ_GENERAL) + _groupsHTML(faqData.general);
 }
 
 function _rulebookHTML(id) {
   const rb = _rulebooks()[id];
-  return `${_backHTML()}
-    <h2 class="faq-rulebook-title">${_esc(rb.title)}</h2>
+  return `${_topicHeadHTML(id)}
     ${rb.intro ? `<p class="faq-rulebook-intro">${_esc(rb.intro)}</p>` : ''}
     ${_groupsHTML(rb.groups)}`;
+}
+
+// ── A TOPIC ──
+// Its name (the search box's "Search in …"), the top of its page (← and its
+// title, a villain's identity) and its entries in their groups (a villain's
+// errata by their group, else one group with no title).
+function _topicName(topic) {
+  if (topic === FAQ_GENERAL) return t('General');
+  if (topic === FAQ_SOLO)    return faqData.solo.title;
+  return _rulebooks()[topic]?.title ?? villainName(topic);
+}
+function _topicHeadHTML(topic) {
+  if (topic === FAQ_GENERAL) return _backHTML();
+  if (topic === FAQ_SOLO || _rulebooks()[topic]) return `${_backHTML()}<h2 class="faq-rulebook-title">${_esc(_topicName(topic))}</h2>`;
+  // A villain: ← to the F.A.Q. (its own page is its name, right under it),
+  // then its identity as on its page (ui.js), the name a link there.
+  return `${backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, from: ['faq.html'] })}
+    <div class="faq-identity">${villainIdentityHTML(faqBoxes.chars?.[topic] || { name: topic }, faqBoxes.info, { nameHref: `villains.html?vil=${encodeURIComponent(topic)}` })}</div>`;
+}
+function _topicGroups(topic) {
+  if (topic === FAQ_GENERAL) return faqData.general;
+  if (topic === FAQ_SOLO)    return faqData.solo.groups;
+  if (_rulebooks()[topic])   return _rulebooks()[topic].groups;
+  const items = faqData.villains[topic];
+  if (!items.some(it => it.group)) return [{ title: '', items }];
+  const groups = [];
+  for (const it of items) {
+    if (!groups.length || groups.at(-1).title !== it.group) groups.push({ title: t(it.group), items: [] });
+    groups.at(-1).items.push(it);
+  }
+  return groups;
+}
+
+// Searching from a topic: its entries only, under its head; when none match,
+// a way to search the whole F.A.Q. (the solo variant's stay apart).
+function _topicResultsHTML(q) {
+  const terms = _searchTerms(q);
+  const re    = _termsRegex(terms);
+  const solo  = faqTopic === FAQ_SOLO;
+  const name  = _topicName(faqTopic);
+  const groups = _topicGroups(faqTopic)
+    .map(g => ({ title: g.title, items: g.items.filter(it => _matches(it, `${name} ${g.title}`, terms)) }))
+    .filter(g => g.items.length);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  const head  = _topicHeadHTML(faqTopic);
+  if (!total) return head + emptyStateHTML('🔍', t('No results'), t('Nothing in {topic} matches “{query}”.', { topic: _esc(name), query: _esc(q.trim()) }),
+    solo ? '' : `<a class="btn btn-primary" href="faq.html?q=${encodeURIComponent(q.trim())}">${t('Search the whole F.A.Q.')}</a>`);
+  return `${head}<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => `
+    <div class="faq-group">
+      ${g.title ? `<h2 class="home-faq-title">${_esc(g.title)}</h2>` : ''}
+      ${_listHTML(g.items, re, solo)}
+    </div>`).join('');
 }
 
 // The solo variant: its entries dashed, then who made it and for which site, linked.
@@ -198,49 +263,15 @@ function _soloCreditHTML() {
 
 function _soloHTML() {
   const sv = faqData.solo;
-  return `${_backHTML()}
-    <h2 class="faq-rulebook-title">${_esc(sv.title)}</h2>
+  return `${_topicHeadHTML(FAQ_SOLO)}
     <p class="faq-rulebook-intro">${_esc(sv.intro)}</p>
     ${_groupsHTML(sv.groups, true)}
     ${_soloCreditHTML()}`;
 }
 
-// Searching from the solo page: its entries only.
-function _soloResultsHTML(q) {
-  const terms = _searchTerms(q);
-  const re    = _termsRegex(terms);
-  const groups = faqData.solo.groups
-    .map(g => ({ title: g.title, items: g.items.filter(it => _matches(it, `${faqData.solo.title} ${g.title}`, terms)) }))
-    .filter(g => g.items.length);
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
-  const head  = `${_backHTML()}<h2 class="faq-rulebook-title">${_esc(faqData.solo.title)}</h2>`;
-  if (!total) return head + emptyStateHTML('🔍', t('No results'), t('Nothing in the solo rules matches “{query}”.', { query: _esc(q.trim()) }));
-  return `${head}<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => `
-    <div class="faq-group">
-      <h2 class="home-faq-title">${_esc(g.title)}</h2>
-      ${_listHTML(g.items, re, true)}
-    </div>`).join('');
-}
-
-// A villain's topic: ← back to the F.A.Q. (the villain's own page is its name,
-// right under it), then its identity as on its page (ui.js), the name a link
-// there.
+// A villain's topic: its head (← and its identity), then its entries.
 function _villainHTML(v) {
-  return `${backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.' }, from: ['faq.html'] })}
-    <div class="faq-identity">${villainIdentityHTML(faqBoxes.chars?.[v] || { name: v }, faqBoxes.info, { nameHref: `villains.html?vil=${encodeURIComponent(v)}` })}</div>
-    ${_villainEntriesHTML(faqData.villains[v])}`;
-}
-
-// A villain's entries; the errata's come in groups (Setup, its special rules,
-// Villain deck, Fate deck, Notes), each under its heading.
-function _villainEntriesHTML(items) {
-  if (!items.some(it => it.group)) return _listHTML(items, null);
-  const groups = [];
-  for (const it of items) {
-    if (!groups.length || groups.at(-1).title !== it.group) groups.push({ title: it.group, items: [] });
-    groups.at(-1).items.push(it);
-  }
-  return _groupsHTML(groups.map(g => ({ ...g, title: t(g.title) })));
+  return _topicHeadHTML(v) + _groupsHTML(_topicGroups(v));
 }
 
 function _resultsHTML(q) {
@@ -274,7 +305,7 @@ function render() {
   const root = document.getElementById('faqRoot');
   root.className = '';
   const q = document.getElementById('faqSearchInput').value;
-  if (q.trim())                   root.innerHTML = faqTopic === FAQ_SOLO ? _soloResultsHTML(q) : _resultsHTML(q);
+  if (q.trim())                   root.innerHTML = faqTopic ? _topicResultsHTML(q) : _resultsHTML(q);
   else if (faqTopic === null)     root.innerHTML = _menuHTML();
   else if (faqTopic === FAQ_GENERAL) root.innerHTML = _generalHTML();
   else if (faqTopic === FAQ_SOLO)    root.innerHTML = _soloHTML();
@@ -307,9 +338,10 @@ async function init() {
 
   const input = document.getElementById('faqSearchInput');
   input.disabled = false;
-  if (faqTopic === FAQ_SOLO) input.placeholder = t('Search the solo rules…');
-  // A language switch brings back the search (lang.js).
-  input.value = takeViewState()?.search || '';
+  if (faqTopic) input.placeholder = t('Search in {topic}…', { topic: _topicName(faqTopic) });
+  // A language switch brings back the search (lang.js); ?q= from a topic's
+  // "Search the whole F.A.Q.".
+  input.value = takeViewState()?.search || (faqTopic ? '' : new URLSearchParams(location.search).get('q') || '');
   keepViewState(() => ({ search: input.value }));
   input.addEventListener('input', render);
   input.addEventListener('keydown', e => {

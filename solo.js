@@ -9,7 +9,7 @@
 //
 // Solo games never count with the official ones: the database's statistics
 // skip them, and so does fetchGamesWithPlayers (db.js). The pages show them
-// only behind their own dashed Solo pill (size-filter.js, the villain page),
+// only behind their own dashed Solo (the Players menu, size-filter.js; the villain page),
 // with statistics computed here from all of them. Depends on db, _fetchAllRows
 // (db.js), t (lang.js).
 

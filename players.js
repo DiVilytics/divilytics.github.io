@@ -124,22 +124,21 @@ async function init() {
   view.keep();
 }
 
-// Avatar, nickname, "Since" with their total XP, and Share. Called first
-// without the profile: an empty circle holds the avatar's place and a blank
-// line the date's, so nothing moves when they arrive. A name without a profile
-// gets the default avatar and keeps the blank line (its XP, once known).
+// The avatar (bigger, as a villain's portrait: .identity-lg) beside three
+// lines, the nickname, "Since" and their total XP; then Share. Called first
+// without the profile: an empty circle holds the avatar's place and blank
+// lines the others', so nothing moves when they arrive. A name without a
+// profile gets the default avatar and a blank "Since".
 function _renderIdentity(profile) {
   pfProfile = profile;
   const avatar = profile === undefined
     ? '<span class="player-avatar-lg pf-avatar-ph"></span>'
     : avatarHTML(resolveAvatar(profile), { cls: 'player-avatar-lg', extraClass: `zoomable${pfOnFire ? ' on-fire' : ''}`, id: 'pfAvatar', lightbox: true });
-  const since = [
-    profile?.created_at ? t('Since {date}', { date: fmtDateShort(profile.created_at) }) : null,
-    pfXp ? `<span class="pf-xp">${t('{n} XP', { n: pfXp })}</span>` : null,
-  ].filter(Boolean).join(' | ') || '&nbsp;';
+  const since = profile?.created_at ? t('Since {date}', { date: fmtDateShort(profile.created_at) }) : '&nbsp;';
+  const xp    = pfXp ? `<span class="pf-xp">${t('{n} XP', { n: pfXp })}</span>` : '&nbsp;';
   document.getElementById('pfIdentity').innerHTML =
     `<div class="pf-identity-row">
-      <span class="pf-identity">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span></span></span>
+      <span class="pf-identity identity-lg">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span><span class="pf-since">${xp}</span></span></span>
       ${qrBtnHTML('showProfileQR()', t('Share'))}
     </div>`;
 }

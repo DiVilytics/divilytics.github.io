@@ -1,19 +1,19 @@
 // ── TABLE SIZE FILTER ─────────────────────────────────────────────────────────
 // The table size filter of the Leaderboard, the Game Log and a player page,
 // drawn like the period filter under it (period-filter.js): All (every official
-// game), a Players menu (2p…6p; it reads "Players" until a size is picked, then
-// the size), then Solo and a Difficulty menu, dashed: the unofficial solo
-// variant (solo.js), whose games are never counted with the others, so it's a
-// world of its own rather than a size. Solo is every solo game; the Difficulty
-// menu works like Players: it reads "Difficulty" until a level is picked (Easy,
-// Medium or Hard), then the level, and only that level's solo games count.
-// All and Players sit on the left, Solo and Difficulty on the right. The row
-// never wraps: on a screen too narrow for it, the Difficulty menu
-// gives way, its label cut short (style.css .size-row). Depends on t (lang.js), _esc (db.js), SOLO_LEVELS, SOLO_LEVEL_IDS and
-// soloLevelName (solo.js).
+// game) and a Players menu (2P…6P, then Solo; it reads "Players" until one is
+// picked, then it). Solo is the unofficial solo variant (solo.js), whose games
+// are never counted with the others: picked, the menu reads Solo, dashed, and
+// a Difficulty menu shows beside it, dashed too, as Month beside a Year: it
+// reads "Difficulty" (every level) until a level is picked (Easy, Medium or
+// Hard), then the level in its color, and only that level's solo games count;
+// picking Difficulty again widens back to every level. The row never wraps: on
+// a screen too narrow for it, the Difficulty menu gives way, its label cut
+// short (style.css .size-row). Depends on t (lang.js), _esc (db.js),
+// SOLO_LEVELS, SOLO_LEVEL_IDS and soloLevelName (solo.js).
 //
 // createSizeFilter(rootId, { onChange, solo }) builds the controls into
-// #rootId (without Solo and Difficulty when `solo` is false: the Charts page),
+// #rootId (without Solo when `solo` is false: the Charts page),
 // calls onChange() on every change, and returns:
 //   value()      : 'all' | 2…6 | 'solo'
 //   set(v)       : picks v without calling onChange (a language switch)
@@ -37,31 +37,32 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
       <select class="period-pill" data-menu="size" aria-label="${t('Players')}"></select>
       <span class="chevron" aria-hidden="true">▼</span>
     </span>${solo ? `
-    <button class="pill pill-solo" type="button" data-size="solo">${t('Solo')}</button>
-    <span class="period-pill-wrap">
+    <span class="period-pill-wrap" data-wrap="level" hidden>
       <select class="period-pill pill-solo" data-menu="level" aria-label="${t('Difficulty')}"></select>
       <span class="chevron" aria-hidden="true">▼</span>
     </span>` : ''}`;
   const allBtn  = root.querySelector('[data-size="all"]');
-  const soloBtn = root.querySelector('[data-size="solo"]');
   const sel     = root.querySelector('[data-menu="size"]');
   const lvlSel  = root.querySelector('[data-menu="level"]');
 
   function render() {
-    const sized   = typeof value === 'number';
-    const leveled = value === 'solo' && level !== 'all';
+    const sized   = value !== 'all';
+    const isSolo  = value === 'solo';
+    const leveled = isSolo && level !== 'all';
     allBtn.classList.toggle('on', value === 'all');
     sel.classList.toggle('on', sized);
+    sel.classList.toggle('pill-solo', isSolo);
     sel.innerHTML =
       `<option value="" hidden${sized ? '' : ' selected'}>${_esc(t('Players'))}</option>` +
-      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}P</option>`).join('');
+      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}P</option>`).join('') +
+      (solo ? `<option value="solo"${isSolo ? ' selected' : ''}>${_esc(t('Solo'))}</option>` : '');
     if (!solo) return;
-    soloBtn.classList.toggle('on', value === 'solo' && !leveled);
+    lvlSel.parentElement.hidden = !isSolo;
     lvlSel.classList.toggle('on', leveled);
     // The picked level in its color, as wherever a level is the one in effect.
     for (const id of SOLO_LEVEL_IDS) lvlSel.classList.toggle(`lvl-${id}`, leveled && id === level);
     lvlSel.innerHTML =
-      `<option value="" hidden${leveled ? '' : ' selected'}>${_esc(t('Difficulty'))}</option>` +
+      `<option value=""${leveled ? '' : ' selected'}>${_esc(t('Difficulty'))}</option>` +
       SOLO_LEVEL_IDS.map(id => `<option value="${id}"${leveled && id === level ? ' selected' : ''}>${_esc(soloLevelName(id))}</option>`).join('');
   }
 
@@ -74,8 +75,7 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
     onChange();
   };
   allBtn.addEventListener('click', () => pick('all'));
-  soloBtn?.addEventListener('click', () => pick('solo'));
-  sel.addEventListener('change', () => pick(sel.value ? +sel.value : 'all'));
+  sel.addEventListener('change', () => pick(sel.value === 'solo' ? 'solo' : sel.value ? +sel.value : 'all'));
   lvlSel?.addEventListener('change', () => pick('solo', lvlSel.value || 'all'));
 
   // Picked with a tap or a click, a menu lets go of the focus (no ring left on

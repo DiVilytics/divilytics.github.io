@@ -13,12 +13,6 @@ let csGames  = null;
 let csMuSort = 'score';
 let csAllChars  = [];        // full character list for search
 let csBoxInfo   = {};        // loadBoxInfo(), used to order box groups by release date
-
-// "Box name (year)" for display, the year from box-info.json when known.
-function _boxLabelHTML(box) {
-  const year = csBoxInfo[box]?.year;
-  return `${_esc(box)}${year ? ` <span class="cs-box-year">(${year})</span>` : ''}`;
-}
 let csAvg       = {};        // avg duration / rounds per table size: { all: { dur, turns }, 2: …, … }
 let csLoading   = false;     // stats requested but not in yet: render() draws the layout with '-' values
 // The tables' rows: Overall and 2p…6p and, in a dashed table under them, Solo
@@ -61,13 +55,15 @@ async function init() {
     csRosterView = 'pace';
     await renderRosterPage(`pace-${pace}`);
   } else {
-    if (saved) csRosterView = saved.rosterView;
-    await renderRosterPage((params.get('box') || '').trim());
+    const box = (params.get('box') || '').trim();
+    if (box) csRosterView = 'box';   // to that box's group
+    else if (saved) csRosterView = saved.rosterView;
+    await renderRosterPage(box);
   }
 }
 
-// Roster grouping mode: 'box' (the curated default) or 'pace' (by the four
-// objective paces). The seg in the controls row flips between them.
+// Roster grouping mode: 'box' (the curated default), 'pace' (by the four
+// objective paces) or 'az' (by name). The seg in the controls row flips them.
 let csRosterView = 'box';
 
 async function renderRosterPage(scrollBox) {
@@ -100,7 +96,7 @@ async function renderRosterPage(scrollBox) {
   }
 }
 
-// 📦 by box, 🚦 by pace, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
+// 📦 by box, 🚦 by pace, 🔤 by name, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
 function _rosterViewSegHTML() {
   return segHTML(menuOrderOpts(), csRosterView, v => `csSetRosterView('${v}')`, { sm: true, cls: 'cs-roster-seg' });
 }
@@ -115,44 +111,11 @@ function csSetRosterView(v) {
     .forEach(b => { b.classList.toggle('on', b.dataset.id === v); b.setAttribute('aria-pressed', b.dataset.id === v); });
 }
 
+// The roster in its groups (villainGroups, ui.js; primary box only: reprint
+// boxes such as Darkness Brewing don't get a group of their own here).
 function _rosterGroupsHTML(chars) {
-  const groups = csRosterView === 'pace' ? _rosterPaceGroups(chars) : _rosterBoxGroups(chars);
-  return groups.map(g => `
-    <div class="char-roster-group" id="${g.id}">
-      <div class="char-roster-group-name">${g.header}</div>
-      <div class="char-roster">${g.chars.map(_rosterItemHTML).join('')}</div>
-    </div>`).join('');
-}
-
-// Primary box only: reprint boxes (e.g. Darkness Brewing, which only repackages
-// villains listed elsewhere) don't get a group of their own here.
-function _rosterBoxGroups(chars) {
-  return Object.entries(groupByBox(chars, csBoxInfo)).map(([box, cs]) => ({
-    id: boxAnchorId(box), header: _boxLabelHTML(box), chars: cs,
-  }));
-}
-
-// Group by the four paces (in pace order); any character without a recognized
-// pace falls into a trailing "Gray" group rather than vanishing.
-function _rosterPaceGroups(chars) {
-  const paces = [['green', t('Green')], ['yellow', t('Yellow')], ['orange', t('Orange')], ['red', t('Red')]];
-  const groups = paces.map(([pace, name]) => ({
-    id: `pace-${pace}`,
-    header: `<span class="pace-dot ${pace}"></span>${name}`,
-    chars: chars.filter(c => c.pace === pace),
-  })).filter(g => g.chars.length);
-  const known = new Set(paces.map(p => p[0]));
-  const rest = chars.filter(c => !known.has(c.pace));
-  if (rest.length) groups.push({ id: 'pace-gray', header: `<span class="pace-dot gray"></span>${t('Gray')}`, chars: rest });
-  return groups;
-}
-
-function _rosterItemHTML(c) {
-  return `
-    <a class="char-roster-item" href="villains.html?vil=${encodeURIComponent(c.name)}">
-      <img class="char-roster-portrait" src="${charImgSrc(c.name)}" alt="" onerror="this.src='asset/players/default.svg'">
-      <div class="char-roster-name">${villainNameInline(c.name)}</div>
-    </a>`;
+  return villainRosterHTML(villainGroups(chars, csBoxInfo, csRosterView),
+    c => `villains.html?vil=${encodeURIComponent(c.name)}`);
 }
 
 function _showCsEmpty(html) {
