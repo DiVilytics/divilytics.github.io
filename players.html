@@ -54,7 +54,9 @@
       <div class="cs-dropdown" id="pfDropdown"></div>
     </div>
   </div>
-  <p class="page-intro" data-i18n>Any player's stats, achievements and games.</p>
+  <!-- ⓘ: Show me around a player's page (startPlayerTour, tour.js): grayed until a player is on it. -->
+  <p class="page-intro"><span data-i18n>Any player's stats, achievements and games.</span>
+    <button class="tn-info" id="pfTourBtn" disabled data-tour="player" type="button" onclick="startPlayerTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <div id="pfIdentity"></div>
 
@@ -128,6 +130,7 @@
 <script src="filter-panel.js"></script>
 <script src="solo.js"></script>
 <script src="tournament-rules.js"></script>
+<script src="tour.js"></script>
 <script src="players.js"></script>
 </body>
 </html>

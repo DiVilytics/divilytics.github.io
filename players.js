@@ -91,6 +91,7 @@ async function init() {
   }
 
   document.title = `DiVilytics | ${pfNick}`;
+  document.getElementById('pfTourBtn').disabled = false;   // a player on the page: its tour
   _renderIdentity();
   setVisible('pfControls', true);
   profileReady.then(_renderIdentity);
@@ -120,6 +121,7 @@ async function init() {
     pfDisplayLimit = saved.limit;
     _renderGamesList();
   }
+  if (params.has('tour')) startPlayerTour({ fromLink: true });
 }
 
 // The avatar (bigger, as a villain's portrait: .identity-lg) beside three
@@ -740,6 +742,29 @@ function closeProfileQR() {
 // The achievement detail overlay handlers (_showAchDetail / _showBoxDetail /
 // _showGlobalDetail / _closeAchOverlay) are shared from achievements.js and read
 // the context set via setAchievementsContext() in render().
+
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the intro, grayed until a player is on the page): the
+// page shown, yours signed in or the one visited (tour.js). ?tour starts it;
+// at its end such a link goes back where it came from.
+function startPlayerTour({ fromLink = false } = {}) {
+  if (!pfNick) return;
+  const showFilters = open => () => filters.show(open);
+  const withHeader = sel => () => { const el = document.querySelector(sel); return el ? [el.previousElementSibling, el] : []; };
+  startTour([
+    { el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') },
+    { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') },
+    { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') },
+    { el: '#pfRoot .summary', prep: showFilters(false), text: t('Their games: how many, how long, their wins (and their longest streak).') },
+    { el: ['#pfRoot .lb-table .lb-head', '#pfRoot .lb-table .lb-row'], prep: showFilters(false), text: t('The villains they played, with their results; the column\'s menu picks the number shown. A villain opens its page.') },
+    { el: withHeader('#pfRoot .pf-friends'), prep: showFilters(false), text: t('Who they played with most. A name opens that player\'s page.') },
+    { el: '#pfAch .pf-games-header', prep: showFilters(false), text: t('<b>Achievements</b>: the ones earned, each worth XP. <b>Show all</b> shows the ones still to earn too.') },
+    { el: () => [document.getElementById('pfGamesList')?.previousElementSibling, document.querySelector('#pfGamesList > *')], prep: showFilters(false), text: t('Their games, newest first; <b>👑 Wins only</b> keeps the ones they won.') },
+  ], { id: 'player', onEnd: () => {
+    filters.show(false);
+    if (fromLink) history.length > 1 ? history.back() : location.replace('players.html');
+  } });
+}
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 init();

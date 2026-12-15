@@ -981,6 +981,7 @@ async function init() {
   // deselects too.
   document.addEventListener('click', e => {
     if (e.target.closest('.chart-caption-link')) return;   // let a caption link navigate
+    if (typeof _tour !== 'undefined' && _tour && e.isTrusted) return;   // a tour on: only its own pick (tour.js)
     const cap = document.getElementById('chartCaption');
     // The click that ends a pan/pinch should still clear any existing selection
     // (it landed inside the chart, same as any other non-dot tap); it should
@@ -1051,6 +1052,26 @@ async function init() {
   keepViewState(() => ({ chart: _selected, modes: _modes, groups: _groups, size: size.value(), level: size.level(), period: period.get(), srf: srf.get() }));
   period.load();
   selectChart(CHARTS.some(c => c.id === saved?.chart) ? saved.chart : CHARTS[0].id);
+}
+
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the intro): the chart's menu, the filters (their panel
+// open, nothing applied), what it measures, how to read it, the chart itself,
+// over the chart shown (tour.js).
+function startChartsTour() {
+  const showFilters = open => () => filters.show(open);
+  // Tapped for you: the chart's first element with a name (its caption below),
+  // or none (a tap on the page clears it).
+  const pick = on => (on ? document.querySelector('#chartStage .ch-hit[data-name]:not([data-name=""])') : document.body)
+    ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  startTour([
+    { el: '.chart-select-wrap', prep: showFilters(false), text: t('Pick a <b>chart</b>: wins against games, matchups, paces and boxes, game length and more.') },
+    { el: ['.fp-btn', '.fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month, the sources and the rules. Every chart follows them.') },
+    { el: '#chartModes', prep: showFilters(false), text: t('What the chart measures, and how it groups the villains.') },
+    { el: '#chartDesc', prep: showFilters(false), text: t('What it shows; <b>How to read it</b> explains it in detail.') },
+    { el: '#chartStage', prep: () => { showFilters(false)(); pick(false); }, text: t('The chart. Pinch or drag to zoom and move, on the ones that allow it.') },
+    { el: ['#chartStage .ch-hit.sel', '#chartCaption'], prep: () => pick(true), text: t('It\'s interactive: tap a dot, a bar or a slice and its numbers show below, with a link to its page. Tap it again, or anywhere else, to clear it.') },
+  ], { id: 'charts', onEnd: () => { filters.show(false); pick(false); } });
 }
 
 init();

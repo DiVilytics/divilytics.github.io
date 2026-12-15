@@ -350,4 +350,23 @@ async function init() {
   render();
 }
 
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the intro): the menu's, or a topic's (tour ids 'faq'
+// and 'faq-topic'), over the page as it is (tour.js).
+function startFaqTour() {
+  if (!faqTopic) return startTour([
+    { el: '.page-header .cs-search', text: t('Search every entry: rules, cards, villains.') },
+    { el: '.faq-general-link', text: t('<b>General</b>: card wording, Strength, actions, the game variants: what holds for every villain.') },
+    { el: () => [...document.querySelectorAll('.faq-rulebook-link')], text: t('The <b>rulebooks</b>, summarized: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).') },
+    { el: ['#faqRoot .home-faq-title', '#faqRoot .cs-roster-controls'], text: t('The <b>villains</b>, grouped by box, by pace or from A to Z.') },
+    { el: '#faqRoster .char-roster-item', text: t('A villain opens its entries: its setup, its cards one by one, the notes.') },
+  ], { id: 'faq' });
+  startTour([
+    { el: '#faqRoot .back-link', text: t('← goes back to the F.A.Q. menu.') },
+    { el: '.page-header .cs-search', text: t('The search looks only in this topic; from there you can search the whole F.A.Q.') },
+    { el: '#faqRoot .faq-identity', text: t('The villain, as on its page: its name opens it, with its guide and its decks.') },
+    { el: '#faqRoot .faq-item', text: t('An entry: its card or rule, the text, the notes. A mark beside the name (Clarified, Updated, Reworded…) says what changed.') },
+  ], { id: 'faq-topic' });
+}
+
 init();

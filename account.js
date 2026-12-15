@@ -616,3 +616,20 @@ async function unlinkIdentity(provider) {
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 init();
+
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the intro): every section of your account, top to
+// bottom, as it is (tour.js); nothing changes.
+function startAccountTour() {
+  const withLabel = sel => () => { const el = document.querySelector(sel); return el ? [el.closest('.acct-section')?.querySelector('.section-label'), el] : []; };
+  startTour([
+    { el: '.acct-identity', text: t('Your nickname opens your player page; <b>Change nickname</b> changes it everywhere.') },
+    { el: '.avatar-tab-row', text: t('Your <b>avatar</b>: one of the <b>Images</b>, or <b>Build</b> your own (body, face, eyes, hair and more over a color). <b>Random</b> shuffles one, <b>Apply</b> saves it, <b>Default</b> puts back the first one.') },
+    { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
+    ...IS_BETA ? [{ el: '#dvSection', text: t('<b>Digital Villainous</b>: link your account with a one-time code, and your online matches join your page.') }] : [],
+    { el: '#betaSection', text: t('The <b>beta</b>: new features before everyone else, with the same account and games.') },
+    { el: withLabel('#identitiesList'), text: t('How you sign in: link both Discord and Google to use either.') },
+    { el: '.acct-actions', text: t('<b>Upload games</b> from a CSV file; <b>download</b> your games and your tournaments; <b>sign out</b>.') },
+    { el: '.acct-danger', text: t('<b>Delete profile</b> removes your account for good: your games stay, without your nickname.') },
+  ], { id: 'account' });
+}

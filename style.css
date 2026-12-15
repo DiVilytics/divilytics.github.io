@@ -1924,8 +1924,9 @@ select:disabled {
 @media (max-width: 430px) {
   .avatar-tab-row { gap: 4px; }
   .avatar-actions { gap: 3px; }
-  .avatar-tab-row .btn-sm  { padding-left: 5px; padding-right: 5px; }
-  .avatar-tab-row .seg-sm .seg-btn { padding-left: 5px; padding-right: 5px; }
+  /* The buttons at the tabs' size, so all five fit at 375px with Large text. */
+  .avatar-tab-row .btn-sm  { padding-left: 4px; padding-right: 4px; font-size: calc(11px * var(--ts)); }
+  .avatar-tab-row .seg-sm .seg-btn { padding-left: 4px; padding-right: 4px; }
 }
 .builder-wrap {
   display: flex;
@@ -2844,6 +2845,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* Custom scoring: one box per place (1st first), the smaller tables under them. */
 /* Tournament options: an ⓘ after the page intro, and one by each option. */
 .tn-info { border: none; background: none; padding: 0 2px; font: inherit; font-size: calc(12px * var(--ts)); color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; }
+/* A tour with nothing to show yet (the player page with no player): grayed, no glow. */
+.tn-info:disabled, .tn-info.tour-new:disabled { color: var(--muted); background: none; animation: none; box-shadow: none; font-weight: inherit; cursor: default; }
 .tn-help-section { margin-bottom: var(--sp-block); }
 .tn-help-section h4 { margin: 0 0 6px; font-size: calc(14px * var(--ts)); }
 .tn-help-section p { margin: 0 0 8px; font-size: calc(13px * var(--ts)); line-height: 1.5; color: var(--muted); }

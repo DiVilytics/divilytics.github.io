@@ -56,7 +56,10 @@
       <input type="text" id="faqSearchInput" placeholder="Search the FAQ…" autocomplete="off" disabled data-i18n-attr="placeholder">
     </div>
   </div>
-  <p class="page-intro" data-i18n>The official rules, plus clarifications, general and villain by villain.</p>
+  <!-- ⓘ: Show me around, the menu's or a topic's (startFaqTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>The official rules, plus clarifications, general and villain by villain.</span>
+    <button class="tn-info" id="faqTourBtn" data-tour="faq" type="button" onclick="startFaqTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
+  <script>if (new URLSearchParams(location.search).has('topic')) document.getElementById('faqTourBtn').dataset.tour = 'faq-topic';   // a topic's own tour</script>
 
   <div id="faqRoot" class="spinner" data-i18n>Loading…</div>
 </main>
@@ -73,6 +76,7 @@
 <script src="search.js"></script>
 <script src="game-card.js"></script>
 <script src="shared.js"></script>
+<script src="tour.js"></script>
 <script src="faq.js"></script>
 </body>
 </html>

@@ -48,7 +48,9 @@
   <div class="page-header">
     <h2><span class="page-ico" aria-hidden="true">🔑</span><span id="acctTitle" data-i18n>Account</span></h2>
   </div>
-  <p class="page-intro" data-i18n>Your avatar, boxes, the beta and sign-in.</p>
+  <!-- ⓘ: Show me around (startAccountTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Your avatar, boxes, the beta and sign-in.</span>
+    <button class="tn-info" id="acctTourBtn" data-tour="account" type="button" onclick="startAccountTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <div id="acctRoot" class="spinner" data-i18n>Loading…</div>
 </main>
@@ -97,6 +99,7 @@
 <script src="solo.js"></script>
 <script src="games-csv.js"></script>
 <script src="dv-link.js"></script>
+<script src="tour.js"></script>
 <script src="account.js"></script>
 </body>
 </html>

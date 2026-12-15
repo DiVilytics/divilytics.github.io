@@ -825,6 +825,28 @@ document.addEventListener('click', e => {
   if (i >= 0) openCardSheet(i);
 });
 
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ by the title): the roster's, or a villain's on its page
+// (tour ids 'villains' and 'villain'), over the page as it is (tour.js).
+function startVillainsTour() {
+  if (!new URLSearchParams(location.search).get('vil')) return startTour([
+    { el: '#csSearchWrap', text: t('Type a name to go straight to a villain.') },
+    { el: '.cs-roster-seg', text: t('<b>Groups</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
+    { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
+    { el: 'main .home-section-link', text: t('The <b>F.A.Q.</b>: the rules and their clarifications, general and villain by villain.') },
+  ], { id: 'villains' });
+  const showFilters = open => () => csFilters?.show(open);
+  startTour([
+    { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
+    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>F.A.Q.</b>') },
+    { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
+    { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },
+    { el: '#csRoot .cs-table', prep: showFilters(false), text: t('Its results by number of players; the column\'s menu picks the number shown. Tap a row: the matchups below are those of that table size.') },
+    { el: ['#csRoot .pf-games-header', '#csRoot .pf-games-header + .results-hint'], prep: showFilters(false), text: t('<b>Matchups</b>: how it does against each other villain, sorted by score, wins or games. The score is the opponents it beats minus those that beat it.') },
+    { el: ['#csRoot .cs-mu > :first-child', '#csRoot .cs-mu .mu-grid'], prep: showFilters(false), text: t('The opponents it beats, the even ones, those that beat it, and those with few games. Under each: its wins against that opponent – the opponent\'s.') },
+  ], { id: 'villain', onEnd: () => csFilters?.show(false) });
+}
+
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 init();
 

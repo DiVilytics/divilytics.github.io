@@ -61,7 +61,9 @@
       <div class="cs-dropdown" id="csDropdown"></div>
     </div>
   </div>
-  <p class="page-intro" data-i18n>Stats, matchups, guides and cards for every villain.</p>
+  <!-- ⓘ: Show me around, the roster's or a villain's (startVillainsTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Stats, matchups, guides and cards for every villain.</span>
+    <button class="tn-info" id="csTourBtn" data-tour="villains" type="button" onclick="startVillainsTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
   <a class="back-link hidden" id="csBack" href="villains.html"></a>
 
   <div id="csIdentity"></div>
@@ -72,6 +74,7 @@
     (() => {
       const name = (new URLSearchParams(location.search).get('vil') || '').trim();
       if (!name) return;
+      document.getElementById('csTourBtn').dataset.tour = 'villain';   // its own tour
       const back = document.getElementById('csBack');
       back.textContent = '\u00a0';
       back.style.visibility = 'hidden';
@@ -149,6 +152,7 @@
 <script src="source-rules-filter.js"></script>
 <script src="filter-panel.js"></script>
 <script src="solo.js"></script>
+<script src="tour.js"></script>
 <script src="villains.js"></script>
 </body>
 </html>

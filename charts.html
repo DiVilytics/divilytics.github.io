@@ -48,7 +48,9 @@
   <div class="page-header">
     <h2><span class="page-ico" aria-hidden="true">📊</span><span data-i18n>Charts</span></h2>
   </div>
-  <p class="page-intro" data-i18n>Interactive charts across every recorded game.</p>
+  <!-- ⓘ: Show me around (startChartsTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Interactive charts across every recorded game.</span>
+    <button class="tn-info" id="chTourBtn" data-tour="charts" type="button" onclick="startChartsTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <!-- The filters: moved into the filter panel (filter-panel.js), the funnel beside the chart picker. -->
   <div class="fp-src">
@@ -88,6 +90,7 @@
   <script src="filter-panel.js"></script>
   <script src="solo.js"></script>
   <script src="chart-lib.js"></script>
+<script src="tour.js"></script>
 <script src="charts.js"></script>
 </body>
 </html>

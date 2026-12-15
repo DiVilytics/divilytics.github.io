@@ -612,7 +612,7 @@ function startGameLogTour() {
     { el: '#glSize', prep: panelOpen(true), text: t('The number of players: <b>All</b>, or 2P to 6P. <b>Solo</b>, the unofficial solo variant, is dashed and has its <b>Difficulty</b> beside it.') },
     { el: '#glPeriod', prep: panelOpen(true), text: t('<b>All time</b>, a year, or a month of that year.') },
     { el: ['#charFilterToggle', '#charFilterPanel .filter-top', '#glFilterHint', '#charFilterPanel .filter-actions'], prep: panelOpen(true, true), text: t('The <b>villains</b>: <b>Among these</b> keeps the games played only among the villains on, <b>With these</b> those with all the picked ones at the table. My boxes and the paces pick many at once.') },
-    ...IS_BETA ? [{ el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>.') }] : [],
+    { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>.') },
     { el: '#glMyGamesBtn', prep: mine, text: t('Signed in, <b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
     { el: '#root .game-card', prep: mine, text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
     { el: '#root .card-actions', prep: mine, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },
