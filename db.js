@@ -192,6 +192,17 @@ async function _fetchCompactGames(since = null) {
   })) };
 }
 
+// The copy on the device as it is, without asking whether it's still current
+// (null without one): a page draws it at once, then loadOfficialGames().
+// officialGamesUnchanged(): true once loadOfficialGames() found that copy
+// current, so a page drawn from it needn't draw again.
+let _officialUnchanged = false;
+async function keptOfficialGames() {
+  const kept = await idbGet(_GAMES_KEY);
+  return Array.isArray(kept?.games) ? kept.games : null;
+}
+const officialGamesUnchanged = () => _officialUnchanged;
+
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
     const v = await gamesVersion();
@@ -200,6 +211,7 @@ function loadOfficialGames() {
     let games, fmt = kept?.fmt;
     if (kept?.changed === v.changed && kept.added === v.added && Array.isArray(kept.games)) {
       games = kept.games;
+      _officialUnchanged = true;
     } else if (kept?.changed === v.changed && Array.isArray(kept.games) && kept.latest) {
       const fresh = await _fetchCompactGames(new Date(Date.parse(kept.latest) - _GAMES_BACK).toISOString());
       if (fresh.fmt === kept.fmt) {
@@ -259,8 +271,10 @@ async function idbSet(key, value) {
 // time), null when it's the same or fetch() failed (gave null or threw); so
 // without a copy, null means it couldn't load. Rows the database returns in
 // no set order go in a set one first (or the same data would look new).
-// Dropped on sign-out (shared.js), with the views.
+// Dropped on sign-out (shared.js).
 const KEPT_DATA_PREFIX = 'data:';
+// The pages' HTML copies of before (view:…, 2026-12): dropped once.
+try { if (!localStorage.getItem('divilytics_views_dropped')) { idbDeletePrefix('view:'); localStorage.setItem('divilytics_views_dropped', '1'); } } catch (_) {}
 
 async function keptData(key) {
   const json = await idbGet(KEPT_DATA_PREFIX + key);

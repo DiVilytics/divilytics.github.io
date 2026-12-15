@@ -38,7 +38,6 @@ async function init() {
   // Detail view: the way back shows before any data loads (to its box once
   // known); the portrait and the name are already drawn (villains.html).
   if (charName) _setVillainBack();
-  const view = charName ? keptView(['csRoot']) : null;   // the last page at once (ui.js)
   await initAuth();
 
   // A language switch brings back the grouping and the switches (lang.js).
@@ -46,7 +45,7 @@ async function init() {
   if (saved) { csMode = saved.mode; if (['score', 'w', 'n'].includes(saved.muSort)) csMuSort = saved.muSort; csRow = SOLO_LEVEL_IDS.includes(saved.row) ? 'solo' : saved.row ?? 'all'; }
   keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow, period: csPeriod?.get(), srf: csSrf?.get() }));
 
-  if (charName) { _csCreateFilters(saved); await renderDetailPage(charName, view); return; }
+  if (charName) { _csCreateFilters(saved); await renderDetailPage(charName); return; }
 
   // ?pace= opens the roster straight into pace view, scrolled to that band
   // (mirrors how ?box= scrolls to a box group).
@@ -187,9 +186,13 @@ function _csSoloIn() {
   return { games, players: csSolo.players.filter(p => ids.has(p.game_id)) };
 }
 
-// `view` (keptView, ui.js): the page as last drawn stays until the numbers are
-// in, instead of the '-' layout.
-async function renderDetailPage(charName, view) {
+// A villain's page: its numbers as kept on the device (keptData, db.js: its
+// stats by table size, its averages, its solo games) and the official games'
+// copy (its matchups) drawn at once, fully working; then both fetched again
+// behind, and drawn again only if they changed. The first time, its final
+// layout with '-' values while they load (same boxes, seg and table rows), so
+// nothing shifts when the numbers arrive; the decks under them.
+async function renderDetailPage(charName) {
   document.title = `DiVilytics | ${villainName(charName)}`;
 
   [csAllChars, csBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
@@ -206,32 +209,53 @@ async function renderDetailPage(charName, view) {
   document.getElementById('csSearchInput').disabled = false;
   _attachCharSearch();
 
-  // While the stats load, draw their final layout with '-' values (same boxes,
-  // seg and table rows) so nothing shifts when the numbers arrive. Rivalries
-  // and decks only go in afterwards, below, so they never get
-  // pushed down by content loading above them.
-  csBuckets = _foldBuckets([]); csAvg = {}; csSolo = null;
-  csLoading = true;
-  if (!view.showing()) render();
-  const renderExtras = () => renderDeck(charName);
+  const key = 'vil:' + charName;
+  const [kept, keptGames] = await Promise.all([keptData(key), keptOfficialGames()]);
+  const show = d => {
+    csBuckets = _foldBuckets(d.buckets);
+    csAvg     = d.avg;
+    csSolo    = d.solo;
+    csLoading = false;
+  };
+  if (kept) {
+    show(kept.value);
+    csGames = keptGames;   // null: its matchups once the games are in
+    render();
+  } else {
+    csBuckets = _foldBuckets([]); csAvg = {}; csSolo = null;
+    csLoading = true;
+    render();
+  }
+  renderDeck(charName);
 
-  // Load bucketed stats via server-side aggregation (one RPC, no row-limit risk)
-  const { data: buckets, error } = await db.rpc('character_bucket_stats', { char_name: charName });
-
-  if (error) {
+  let error = null;
+  const fresh = await freshData(key, async () => {
+    const d = await _fetchVillain(charName);
+    if (d?.error) { error = d.error; return null; }
+    return d;
+  }, kept);
+  if (!fresh && !kept) {
     csLoading = false;
     _showCsEmpty(loadErrorHTML(t("Couldn't load the stats"), error));
-    renderExtras();
     return;
   }
+  if (fresh) show(fresh);
+  // Then the matchups, from every official game (the Leaderboard's, kept).
+  let games;
+  try { games = await loadOfficialGames(); } catch (_) { games = false; }
+  const sameGames = kept && keptGames && officialGamesUnchanged();
+  if (!sameGames) csGames = games;
+  if (fresh || !sameGames) render();
+}
 
-  csBuckets = _foldBuckets(buckets || []);
-
-  // Avg duration / rounds of every official game this character was played in
-  // (one row per game, with its number of seats, so each table size gets its
-  // own) and its solo games. Fetched together. _fetchAllRows pages past the ~1000-row cap so
-  // a heavily-played character's averages aren't computed from a truncated sample.
-  const [{ rows: dgames }, solo] = await Promise.all([
+// A villain's numbers: its stats by table size (one RPC, server-side, no row
+// limit), the average duration and rounds of every official game it was
+// played in (by table size: each game with its number of seats; paged past
+// the row cap so a heavily played villain's aren't from a sample) and its solo
+// games. { error } if the stats can't load.
+async function _fetchVillain(charName) {
+  const [{ data: buckets, error }, { rows: dgames }, solo] = await Promise.all([
+    db.rpc('character_bucket_stats', { char_name: charName }),
     _fetchAllRows(() => db
       .from('game_players')
       .select('games!inner(duration_minutes, num_turns, game_players(count))')
@@ -239,30 +263,24 @@ async function renderDetailPage(charName, view) {
       .is('games.variant', null)),   // official games only
     loadSoloGames(),
   ]);
+  if (error) return { error };
   const bySize = {};   // 'all' | size → { dur: [], turns: [] }
-  for (const { games: g } of dgames) {
+  for (const { games: g } of dgames || []) {
     for (const k of ['all', g?.game_players?.[0]?.count]) {
       const b = bySize[k] ||= { dur: [], turns: [] };
       b.dur.push(g?.duration_minutes);
       b.turns.push(g?.num_turns);
     }
   }
-  csAvg = Object.fromEntries(Object.entries(bySize).map(([k, b]) => [k, { dur: avg(b.dur), turns: avg(b.turns) }]));
+  const avgs = Object.fromEntries(Object.entries(bySize).map(([k, b]) => [k, { dur: avg(b.dur), turns: avg(b.turns) }]));
+  let soloOf = null;
   if (solo) {
     const seats = solo.players.filter(p => p.character === charName);
     const ids   = new Set(seats.map(p => p.game_id));
-    csSolo = { games: solo.games.filter(g => ids.has(g.id)), players: seats };
+    soloOf = { games: solo.games.filter(g => ids.has(g.id)), players: seats };
   }
-
-  csLoading = false;
-  // With the last page showing (keptView), drawn once the matchups are in too,
-  // not first without them (their section would go and come back).
-  if (!view.showing()) render();
-  renderExtras();
-  // Then the matchups, from every official game (the Leaderboard's, cached).
-  try { csGames = await loadOfficialGames(); } catch (_) { csGames = false; }
-  render();
-  view.keep();
+  const order = (b) => JSON.stringify(b);
+  return { buckets: (buckets || []).slice().sort((a, b) => order(a) < order(b) ? -1 : 1), avg: avgs, solo: soloOf };
 }
 
 async function _renderCharIdentity() {

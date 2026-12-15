@@ -55,7 +55,6 @@ let pfRecordedLimit  = PAGE_SIZE;   // the games they recorded without playing
 
 async function init() {
   setActiveNav('players.html');
-  const view = keptView(['pfRoot']);   // the last page at once (ui.js)
   const authReady = initAuth();
   _attachPlayerSearch();
 
@@ -121,7 +120,6 @@ async function init() {
     pfDisplayLimit = saved.limit;
     _renderGamesList();
   }
-  view.keep();
 }
 
 // The avatar (bigger, as a villain's portrait: .identity-lg) beside three
@@ -136,42 +134,82 @@ function _renderIdentity(profile) {
     : avatarHTML(resolveAvatar(profile), { cls: 'player-avatar-lg', extraClass: `zoomable${pfOnFire ? ' on-fire' : ''}`, id: 'pfAvatar', lightbox: true });
   const since = profile?.created_at ? t('Since {date}', { date: fmtDateShort(profile.created_at) }) : '&nbsp;';
   const xp    = pfXp ? `<span class="pf-xp">${t('{n} XP', { n: pfXp })}</span>` : '&nbsp;';
-  document.getElementById('pfIdentity').innerHTML =
+  // Drawn again only when it reads differently (the same avatar not loaded again).
+  const html =
     `<div class="pf-identity-row">
       <span class="pf-identity identity-lg">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span><span class="pf-since">${xp}</span></span></span>
       ${qrBtnHTML('showProfileQR()', t('Share'))}
     </div>`;
+  if (html === _pfIdentityHTML) return;
+  _pfIdentityHTML = html;
+  document.getElementById('pfIdentity').innerHTML = html;
+}
+let _pfIdentityHTML = '';
+
+// The page from the data kept on the device for this player (keptData,
+// db.js): drawn at once, fully working; then fetched again behind, and drawn
+// again only if it changed. The first time, it waits for it.
+async function load() {
+  const me   = getCurrentUser();
+  const own  = !!(me && getCurrentProfile()?.nickname === pfNick);
+  const key  = `pf:${pfNick}:${own ? 'own' : ''}:${LANG}`;   // the tournaments' organizers listed in the language
+  const kept = await keptData(key);
+  if (kept) _showPlayer(kept.value, own);
+  let error = null;
+  const fresh = freshData(key, async () => {
+    const d = await _fetchPlayer(own);
+    if (d?.error) { error = d.error; return null; }
+    return d;
+  }, kept).then(d => {
+    if (d) _showPlayer(d, own);
+    else if (!kept) {
+      setVisible('pfControls', false);
+      document.getElementById('pfRoot').className = '';
+      document.getElementById('pfRoot').innerHTML = loadErrorHTML(t("Couldn't load the games"), error);
+    }
+  });
+  if (!kept) await fresh;
 }
 
-async function load() {
-  // The games this nickname played and the games they recorded, also those
-  // without their villain claimed (no 👤 in New Game, a claim released, a
-  // tournament's they organized): those go in a list of their own (render).
+// Everything the page shows of a player: their profile, the games they played
+// and the games they recorded, also those without their villain claimed (no 👤
+// in New Game, a claim released, a tournament's they organized: those go in a
+// list of their own, render), with their players and tournament tags; their
+// Digital Villainous link (your own page), friends and tournaments. In a set
+// order, so the same data reads the same. { error } if the games can't load.
+async function _fetchPlayer(own) {
   const me        = getCurrentUser();
-  const profile   = getCurrentProfile();
-  const own       = me && profile && profile.nickname === pfNick;
-  const creatorId = own ? me.id : (await fetchProfile({ nickname: pfNick }, 'id'))?.id;
+  const profile   = await fetchProfile({ nickname: pfNick }, 'id, avatar_url, default_avatar, created_at');
+  const creatorId = own ? me.id : profile?.id;
   const [{ rows: myRows, error }, created] = await Promise.all([
     _fetchAllRows(() => db.from('game_players').select('game_id').eq('nickname', pfNick)),
     creatorId ? _fetchAllRows(() => db.from('games').select('id').eq('created_by', creatorId)) : null,
   ]);
-
-  if (error) {
-    setVisible('pfControls', false);
-    document.getElementById('pfRoot').className = '';
-    document.getElementById('pfRoot').innerHTML = loadErrorHTML(t("Couldn't load the games"), error);
-    return;
-  }
+  if (error) return { error };
 
   const gameIds = [...new Set(myRows.map(r => r.game_id).concat((created?.rows || []).map(r => r.id)))];
-
   const all = await fetchGamesWithPlayers(gameIds, { orderByPlayedAtDesc: true, variant: 'any' });
   await attachTournaments(all.games);   // their cards' tournament tag
+  all.players.sort((a, b) => String(a.game_id).localeCompare(String(b.game_id)) || a.position - b.position);
+  let dvLinked = false;
+  if (IS_BETA && own) {
+    const { data } = await db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', me.id).maybeSingle();
+    dvLinked = !!data;
+  }
+  const players = gamesOfVariant(all).players;
+  const [friends, tournaments] = await Promise.all([_loadFriends(players), _loadTournaments(profile?.id)]);
+  for (const x of tournaments.list) x.tour.tournament_organizers?.sort((a, b) => String(a.user_id).localeCompare(String(b.user_id)));
+  return { profile, all, dvLinked, friends, tournaments };
+}
+
+// Draws the page from a player's data (_fetchPlayer).
+function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
+  pfProfile = profile;
   const { games, players } = gamesOfVariant(all);
   pfGames   = games;
   pfPlayers = players;
   pfSolo    = gamesOfVariant(all, 'solo');
-  await _loadDv(all, own);
+  _loadDv(all, dvLinked);
   pfAch     = computeCharacterAchievements(players.filter(p => p.nickname === pfNick));
   pfGlobal  = computeGlobalAchievements(games, players, p => p.nickname === pfNick, pfAllChars);
   // Total XP, all time whatever the filters, as on the Leaderboard: every
@@ -181,7 +219,8 @@ async function load() {
   pfXp = players.filter(p => p.nickname === pfNick).reduce((sum, p) => sum + gameXp(claims[p.game_id], p.is_winner), 0)
        + achievementXp(pfAch, pfAllChars, pfBoxInfo, pfGlobal);
   _renderIdentity(pfProfile);
-  [pfFriends, pfTournaments] = await Promise.all([_loadFriends(), _loadTournaments()]);
+  pfFriends = friends;
+  pfTournaments = tournaments;
   pfLoaded  = true;
   // Oldest first: the games come newest first, undated ones last.
   period.setFirst(all.games.map(g => g.played_at).filter(Boolean).sort()[0] || null);
@@ -200,12 +239,8 @@ async function load() {
 
 // Digital Villainous (beta): your linked account's matches, AI included, and
 // the switch (only on your own page, once linked).
-async function _loadDv(all, own) {
-  pfDvLinked = false;
-  if (IS_BETA && own) {
-    const { data } = await db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', getCurrentUser().id).maybeSingle();
-    pfDvLinked = !!data;
-  }
+function _loadDv(all, linked) {
+  pfDvLinked = linked;
   if (!pfDvLinked) pfDvMode = false;
   const ids = new Set(all.games.filter(g => g.source === 'digital-villainous' && g.variant !== 'solo').map(g => g.id));
   pfDv = { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) };
@@ -255,10 +290,10 @@ function _dvSplitHTML(data, mine) {
 // Top co-players by shared games, the people this player plays with most. Only
 // counts games where THIS player actually had a seat, and ignores the page's
 // player-count / location / wins-only filters (it's an all-time relationship).
-async function _loadFriends() {
-  const myGameIds = new Set(pfPlayers.filter(p => p.nickname === pfNick).map(p => p.game_id));
+async function _loadFriends(players) {
+  const myGameIds = new Set(players.filter(p => p.nickname === pfNick).map(p => p.game_id));
   const tally = new Map();   // co-player nickname → shared game count
-  for (const p of pfPlayers) {
+  for (const p of players) {
     if (!p.nickname || p.nickname === pfNick || !myGameIds.has(p.game_id)) continue;
     tally.set(p.nickname, (tally.get(p.nickname) || 0) + 1);
   }
@@ -280,10 +315,10 @@ async function _loadFriends() {
 // newest first, with their final place in the finished ones they played (by
 // the tournament's own rules, tournament-rules.js): { list, medals: [gold,
 // silver, bronze], played }. Nothing when there are none or they can't load.
-async function _loadTournaments() {
+async function _loadTournaments(profileId) {
   const none = { list: [], medals: [0, 0, 0], played: 0 };
   try {
-    const prof = await fetchProfile({ nickname: pfNick }, 'id');
+    const prof = profileId ? { id: profileId } : null;
     if (!prof) return none;
     const [org, played] = await Promise.all([
       db.from('tournament_organizers').select('tournament_id').eq('user_id', prof.id),

@@ -249,21 +249,47 @@ async function tnCancelInvite(inviteId) {
 
 // ── THE LIST ──────────────────────────────────────────────────────────────────
 
+// The list: as kept on the device the last time (keptData, db.js; yours on top
+// by who you are), drawn at once and working; then fetched again, and drawn
+// again only if it changed.
 async function tnLoadList() {
   const root = document.getElementById('tnRoot');
   const user = getCurrentUser();
-  const [{ data, error }, mine] = await Promise.all([
-    db.from('tournaments').select('*, tournament_players!tournament_players_tournament_id_fkey(count), tournament_organizers(user_id, added_at)').order('created_at', { ascending: false }),
-    user ? db.from('tournament_players').select('tournament_id').eq('user_id', user.id).is('withdrawn_after', null) : { data: [] },
-  ]);
+  const key  = `tn_list:${user?.id || ''}`;
+  const kept = await keptData(key);
+  if (kept) _tnShowList(kept.value);
+  let error = null;
+  const fresh = await freshData(key, async () => {
+    const [res, mine] = await Promise.all([
+      db.from('tournaments').select('*, tournament_players!tournament_players_tournament_id_fkey(count), tournament_organizers(user_id, added_at)').order('created_at', { ascending: false }),
+      user ? db.from('tournament_players').select('tournament_id').eq('user_id', user.id).is('withdrawn_after', null) : { data: [] },
+    ]);
+    if (res.error) { error = res.error; return null; }
+    const list = res.data || [];
+    for (const tour of list) tour.tournament_organizers?.sort((a, b) => a.added_at.localeCompare(b.added_at) || String(a.user_id).localeCompare(String(b.user_id)));
+    const winners = await _tnListWinners(list.filter(tour => tour.finished_at));
+    await _tnLoadProfiles([...list.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
+    const ids = new Set([...list.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
+    return {
+      list, mine: (mine.data || []).map(r => r.tournament_id).sort(),
+      winners: [...winners].map(([id, ps]) => [id, ps.map(p => ({ name: p.name, user_id: p.user_id }))]),
+      profiles: [...tnProfiles.values()].filter(p => ids.has(p.id)),
+    };
+  }, kept);
+  if (fresh) return _tnShowList(fresh);
+  if (kept) return;   // the same (or it couldn't load: the kept one stays)
   root.className = '';
-  if (error) { root.innerHTML = loadErrorHTML(t("Couldn't load the tournaments"), error); return; }
-  tnList = data || [];
-  tnMineIds = new Set((mine.data || []).map(r => r.tournament_id));
-  const winners = await _tnListWinners(tnList.filter(tour => tour.finished_at));
-  await _tnLoadProfiles([...tnList.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
-  // Each winner's name, and their nickname once claimed (their profile's link).
-  tnWinners = new Map([...winners].map(([id, ps]) => [id, ps.map(p => ({ name: tnPlayerName(p), nick: p.user_id ? tnProfiles.get(p.user_id)?.nickname || null : null }))]));
+  root.innerHTML = loadErrorHTML(t("Couldn't load the tournaments"), error);
+}
+
+// The list from its data (tnLoadList): each winner's name, and their nickname
+// once claimed (their profile's link).
+function _tnShowList(d) {
+  tnList    = d.list;
+  tnMineIds = new Set(d.mine);
+  for (const p of d.profiles) tnProfiles.set(p.id, p);
+  tnWinners = new Map(d.winners.map(([id, ps]) => [id, ps.map(p => ({ name: tnPlayerName(p), nick: p.user_id ? tnProfiles.get(p.user_id)?.nickname || null : null }))]));
+  document.getElementById('tnRoot').className = '';
   tnRenderList();
 }
 
@@ -335,6 +361,12 @@ function tnNew() {
 // redraw only when something changed.
 async function tnLoad(id, { quiet = false } = {}) {
   const root = document.getElementById('tnRoot');
+  // Opening it: as kept on the device the last time (keptData, db.js), drawn
+  // at once and working; then fetched as always, and drawn again only if it
+  // changed, as a reload. Your view of it: its key has who you are.
+  const key  = `tn:${id}:${getCurrentUser()?.id || ''}`;
+  const kept = quiet ? null : await keptData(key);
+  if (kept) _tnShow(kept.value);
   const [tourRes, playersRes, tablesRes, orgsRes] = await Promise.all([
     db.from('tournaments').select('*').eq('id', id).maybeSingle(),
     db.from('tournament_players').select('*').eq('tournament_id', id).order('joined_at'),
@@ -342,11 +374,14 @@ async function tnLoad(id, { quiet = false } = {}) {
     db.from('tournament_organizers').select('user_id').eq('tournament_id', id).order('added_at'),
   ]);
   const error = tourRes.error || playersRes.error || tablesRes.error || orgsRes.error;
-  if (quiet && (error || !tourRes.data)) { _tnSchedulePoll(); return; }
+  if ((quiet || kept) && error) { _tnSchedulePoll(); return; }
   root.className = '';
   // A malformed id (22P02: not a uuid) is a wrong link, like a missing tournament.
   if (error && error.code !== '22P02') { root.innerHTML = loadErrorHTML(t("Couldn't load the tournament"), error); return; }
   if (!tourRes.data) {
+    if (quiet) { _tnSchedulePoll(); return; }
+    tnTour = null;
+    idbDeletePrefix(KEPT_DATA_PREFIX + key);
     root.innerHTML = emptyStateHTML('⚠️', t('Tournament not found'), t('This tournament may have been deleted, or the link is wrong.'),
       `<a class="btn btn-ghost btn-sm" href="tournaments.html">${t('All tournaments')}</a>`);
     return;
@@ -358,12 +393,27 @@ async function tnLoad(id, { quiet = false } = {}) {
   await _tnLoadInvites();
   await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder), ...[...tnInvites.values()].map(i => i.invited_user)]);
   if (_tnIsOrg(getCurrentUser())) _tnDropInvite();   // already one of them
+  idbSet(KEPT_DATA_PREFIX + key, JSON.stringify({
+    tour: tnTour, players: tnPlayers, tables: tnTables, organizers: tnOrganizers,
+    invites: [...tnInvites.values()], profiles: [...tnProfiles.values()],
+  }));
   _tnSortPlayers();
   await _tnFetchCode();
   _tnSchedulePoll();
   const snap = JSON.stringify([tnTour, tnPlayers, tnTables, tnOrganizers]);
-  if (quiet && snap === tnSnapshot) return;
+  if ((quiet || kept) && snap === tnSnapshot) return;
   tnSnapshot = snap;
+  if (!_tnFormOpen()) tnRenderTournament();
+}
+
+// A tournament as kept (tnLoad): drawn as a load would.
+function _tnShow(d) {
+  tnTour = d.tour; tnPlayers = d.players; tnTables = d.tables; tnOrganizers = d.organizers;
+  tnInvites = new Map(d.invites.map(i => [i.player_id, i]));
+  for (const p of d.profiles) tnProfiles.set(p.id, p);
+  _tnSortPlayers();
+  tnSnapshot = JSON.stringify([tnTour, tnPlayers, tnTables, tnOrganizers]);
+  document.getElementById('tnRoot').className = '';
   if (!_tnFormOpen()) tnRenderTournament();
 }
 

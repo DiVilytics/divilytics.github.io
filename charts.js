@@ -36,6 +36,23 @@ function _filterGames(all, { sized = true } = {}) {
   return gamesIn(all, period.range(), sized ? size.value() : 'all').filter(srf.matches);
 }
 
+// The official games: the copy kept on the device at once (keptOfficialGames,
+// db.js), checked behind (loadOfficialGames) and the chart drawn again only
+// if they changed; without a copy, it waits for them.
+let _chartGames = null;
+async function _officialChartGames() {
+  if (_chartGames) return _chartGames;
+  const fresh = loadOfficialGames();
+  const kept  = await keptOfficialGames();
+  if (!kept) return _chartGames = await fresh;
+  fresh.then(games => {
+    if (officialGamesUnchanged()) return;
+    _chartGames = games;
+    _rerender();
+  }, () => {});
+  return _chartGames = kept;
+}
+
 // On Solo: the solo games of the period and level picked, in the official
 // games' shape (loadOfficialGames, db.js); null if they couldn't load.
 async function _soloChartGames() {
@@ -690,7 +707,7 @@ async function _rerender() {
   const cap = document.getElementById('chartCaption');
   if (cap) cap.textContent = '';
   const stage = document.getElementById('chartStage');
-  if (!_officialGames) stage.innerHTML = `<div class="chart-note">${t('Loading…')}</div>`;
+  if (!_chartGames) stage.innerHTML = `<div class="chart-note">${t('Loading…')}</div>`;
   try {
     // Solo picked: the solo games, in a chart that reads them (solo: true);
     // a chart by table size (sizes: false) ignores the filter, Solo too.
@@ -699,7 +716,7 @@ async function _rerender() {
       stage.innerHTML = `<div class="chart-note">${t('A solo game has no opponents, so no matchups: pick All or a number of players.')}</div>`;
       return;
     }
-    const [all, chars, boxInfo] = await Promise.all([onSolo ? _soloChartGames() : loadOfficialGames(), loadCharacters(), loadBoxInfo()]);
+    const [all, chars, boxInfo] = await Promise.all([onSolo ? _soloChartGames() : _officialChartGames(), loadCharacters(), loadBoxInfo()]);
     if (token !== _renderToken) return;
     if (!all) throw new Error('solo games');
     Charts.setHeight(_chartTall() ? CHART_TALL_H : 280);

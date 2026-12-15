@@ -61,12 +61,12 @@ let _loaded         = false;   // true once the first load() has fetched data
 // A filter can change again before its games arrive: only the latest load()
 // renders (a Load more too is dropped once a new list has been asked for).
 let _loadToken      = 0;
+let _glFresh        = null;   // the first page fetched again behind the kept one (load)
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
   setActiveNav('game-log.html');
-  const view = keptView(['resultsHint', 'locationPillArea', 'root']);   // the last list at once (ui.js)
   await initAuth(async () => {
     await pace.loadOwnedBoxes();
     pace.updatePaceUI();
@@ -79,7 +79,8 @@ async function init() {
   glMyGames       = !getCurrentUser() ? false : { 1: 'games', wins: 'wins' }[params.get('mine')] || false;
   _syncMyGamesBtn();
   [glChars, glBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
-  await pace.loadOwnedBoxes();
+  // Your boxes (My boxes in the villains filter): behind the list.
+  pace.loadOwnedBoxes().then(() => pace.updatePaceUI());
   buildExcludeGrid(
     document.getElementById('charGrid'),
     glChars,
@@ -115,15 +116,16 @@ async function init() {
   _attachSearch();
   await Promise.all([_probeWithMode(), period.load()]);
   await load();
-  // Load more until as many games are listed as before (stops if one fails).
+  updateFilterUI();      // show the included-character count from the start
+  pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
+  filters.refresh();     // the funnel's count, once the Villains' summary is drawn
+  // Load more until as many games are listed as before (stops if one fails),
+  // on the fresh first page.
+  await _glFresh;
   for (let n = -1; saved && _hasMore && glGames.length < saved.loaded && glGames.length > n; ) {
     n = glGames.length;
     await load(false);
   }
-  updateFilterUI();      // show the included-character count from the start
-  pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
-  filters.refresh();     // the funnel's count, once the Villains' summary is drawn
-  view.keep();
 }
 
 // Sources and Rules (beta, source-rules-filter.js): the list reloads when a
@@ -174,36 +176,59 @@ async function load(reset = true) {
   // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
   Object.assign(filters, srf.params(), _playerParams());
   const suffix  = withArr ? '_with' : '';
-  const [{ data: newGames, error }, { data: total }] = await Promise.all([
-    db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),
-    db.rpc('get_game_count' + suffix, filters),
-  ]);
-  if (token !== _loadToken) return;
+  // A page of games, its players and tournaments, and the count; null if it
+  // couldn't load (the error kept for the message).
+  let error = null;
+  const fetchPage = async offset => {
+    const [page, count] = await Promise.all([
+      db.rpc('get_game_page' + suffix, { ...filters, page_offset: offset, page_size: PAGE_SIZE }),
+      db.rpc('get_game_count' + suffix, filters),
+    ]);
+    if (page.error) { error = page.error; return null; }
+    const games = page.data || [];
+    const [players] = await Promise.all([fetchPlayersForGames(games.map(x => x.id)), attachTournaments(games)]);
+    // In a set order (the database gives one by position only), so the same
+    // page reads the same.
+    players.sort((a, b) => String(a.game_id).localeCompare(String(b.game_id)) || a.position - b.position);
+    return { games, players, total: Number(count.data) || 0 };
+  };
+  const failed = () => { document.getElementById('root').innerHTML = loadErrorHTML(t("Couldn't load the games"), error); };
 
-  if (error) {
-    document.getElementById('root').innerHTML = loadErrorHTML(t("Couldn't load the games"), error);
+  if (reset) {
+    // The first page as kept on the device for these filters: drawn at once
+    // (keptData, db.js); then fetched again behind (_glFresh), and drawn again
+    // only if it changed.
+    const key  = 'gl:' + suffix + JSON.stringify(filters);
+    const kept = await keptData(key);
+    if (token !== _loadToken) return;
+    const show = d => {
+      glGames = d.games; glPlayers = d.players; _gameOffset = d.games.length; _totalGames = d.total;
+      _hasMore = glGames.length < _totalGames;
+      _loaded  = true;
+      document.getElementById('root').className = '';
+      render();
+    };
+    if (kept) show(kept.value);
+    _glFresh = freshData(key, () => fetchPage(0), kept).then(d => {
+      if (token !== _loadToken) return;
+      if (d) show(d);
+      else if (!kept) failed();
+    });
+    if (!kept) await _glFresh;
     return;
   }
 
-  const g = newGames || [];
-  _totalGames = Number(total) || 0;
-
-  const [newPlayers] = await Promise.all([fetchPlayersForGames(g.map(x => x.id)), attachTournaments(g)]);
+  const d = await fetchPage(_gameOffset);
   if (token !== _loadToken) return;
-
-  // Update state atomically so render() sees a consistent snapshot
-  if (reset) {
-    glGames   = g;
-    glPlayers = newPlayers;
-    _gameOffset = g.length;
-  } else {
-    const existingGameIds = new Set(glGames.map(x => x.id));
-    const freshGames   = g.filter(x => !existingGameIds.has(x.id));
-    const freshPlayers = newPlayers.filter(p => !existingGameIds.has(p.game_id));
-    glGames   = [...glGames, ...freshGames];
-    glPlayers = [...glPlayers, ...freshPlayers];
-    _gameOffset += g.length;
-  }
+  if (!d) return failed();
+  const g = d.games, newPlayers = d.players;
+  _totalGames = d.total;
+  const existingGameIds = new Set(glGames.map(x => x.id));
+  const freshGames   = g.filter(x => !existingGameIds.has(x.id));
+  const freshPlayers = newPlayers.filter(p => !existingGameIds.has(p.game_id));
+  glGames   = [...glGames, ...freshGames];
+  glPlayers = [...glPlayers, ...freshPlayers];
+  _gameOffset += g.length;
 
   _hasMore = glGames.length < _totalGames;
   _loaded  = true;
@@ -283,9 +308,15 @@ function _charFilterActive() {
 
 // The 'with' mode needs the get_game_page_with / get_game_count_with functions;
 // without them the switch stays hidden and the filter works as before.
+// Its answer kept on the device: the switch shows at once, checked behind.
 async function _probeWithMode() {
-  const { error } = await db.rpc('get_game_count_with', { with_filter: [], count_filter: null, location_filter: null });
-  setVisible('glCharMode', !error);
+  const kept = await keptData('gl_with_mode');
+  const fresh = freshData('gl_with_mode', async () => {
+    const { error } = await db.rpc('get_game_count_with', { with_filter: [], count_filter: null, location_filter: null });
+    return { ok: !error };
+  }, kept).then(v => { if (v) setVisible('glCharMode', v.ok); });
+  if (kept) setVisible('glCharMode', kept.value.ok);
+  else await fresh;
 }
 
 // The filter's state, to set aside and bring back.
