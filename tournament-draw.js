@@ -43,10 +43,10 @@ function _tnDrawEditorHTML(tables) {
   return `
     <div class="tn-draw-tools">
       <div class="tn-draw-tools-btns">
-        ${open ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
-        <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${canUndo ? ` title="${_esc(t('Undo draw'))}"` : off}>↩️ ${t('Undo')}</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${canUndo ? ` title="${_esc(t('Draw the stage again from scratch'))}"` : off}>🔄 ${t('Redraw')}</button>
+        ${open ? `<button class="btn btn-ghost" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
+          <button class="btn btn-ghost" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
+        <button class="btn btn-ghost" type="button" onclick="tnUndoStage()"${canUndo ? ` title="${_esc(t('Undo draw'))}"` : off}>↩️ ${t('Undo')}</button>
+        <button class="btn btn-ghost" type="button" onclick="tnRedrawStage()"${canUndo ? ` title="${_esc(t('Draw the stage again from scratch'))}"` : off}>🔄 ${t('Redraw')}</button>
       </div>
     </div>
     <div class="err" id="tnDrawErr"></div>

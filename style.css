@@ -701,12 +701,17 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .section-label-row .menu-order { text-transform: none; letter-spacing: normal; font-weight: 400; }
 .menu-order-label { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .menu-order .seg-btn { padding: 0 8px; }   /* 📦 | 🚦, a small switch */
-.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-group); flex-wrap: wrap; margin: 0 0 10px; }
+.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-group); flex-wrap: wrap; margin: 0 0 var(--sp-block); }
 .tn-draw-tools-btns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-draw-tools-btns .btn { width: 100%; justify-content: center; }
 /* A phone: two buttons a row, half its width each. */
 @media (max-width: 480px) { .tn-draw-tools-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.tn-draw-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+/* A table's Enter result and Start game: full size, centered under its seats,
+   sharing the row as the tools above. */
+.tn-draw-foot { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.tn-draw-foot .btn { flex: 1; max-width: calc(50% - 3px); justify-content: center; }
+/* The tables apart, and + Add table after the last, a section's gap. */
+.tn-draw-rows + .add-row-btn { margin-top: calc(var(--sp-section) - 10px); }
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
 /* The tournament's QR icon at its box's top right, beside the name (phones too); Edit tournament options by Options. */
 .tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-group); }
@@ -2757,7 +2762,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-form-actions { display: flex; justify-content: flex-end; gap: var(--sp-group); margin-top: 18px; }
 .tn-form-signin { text-align: right; margin-top: var(--sp-group); }
 .tn-form-actions .btn { flex: 1; min-width: 0; justify-content: center; text-align: center; }   /* two buttons sharing the row */
-.tn-table .card-actions { justify-content: center; }
+.tn-table .card-actions { justify-content: center; border-top: none; padding-top: 0; }   /* no line: the seats above are boxed already */
+.tn-table .card-actions .btn { flex: 1; max-width: calc(50% - 3px); justify-content: center; }   /* as under a table in the editor */
 /* Once started: Tables, Standings, Log, a switch across the page. */
 .tn-view-seg { width: 100%; }
 /* Your game, on top of Tables: your table, villain (mover and portrait), turn. */
@@ -2770,7 +2776,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .tn-you-villain { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .tn-you-villain .mover { margin-left: auto; }   /* on the right, the villain page's size (.cs-mover) */
 .tn-you-villain .char-portrait { width: 32px; height: 32px; }
-.tn-you-actions { display: flex; gap: var(--sp-group); margin-top: 10px; }
+.tn-you-actions { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.tn-you-actions .btn { flex: 1; max-width: calc(50% - 3px); justify-content: center; }   /* as under a table in the editor */
 /* Under your game: how the table's game works, and its tour (tournament-game.html?tour). */
 .tn-you-how { margin: 10px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.4; }
 .tn-you-how .tn-info { text-decoration: none; }
@@ -2863,7 +2870,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   font-size: calc(14px * var(--ts)); font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; }
 .tn-advanced .tn-adv-label:first-child { margin-top: 2px; padding-top: 0; border-top: none; }
 /* Edit draw (tournaments.js): the tables' heads between the seats, one list to drag across. */
-.tn-draw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: var(--sp-group);
+.tn-draw-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: calc(var(--sp-section) - 4px);
   font-size: calc(12px * var(--ts)); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .tn-draw-head:first-child { margin-top: 0; }
 .tn-draw-size { font-weight: 400; letter-spacing: 0; text-transform: none; }

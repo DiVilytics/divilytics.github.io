@@ -906,17 +906,17 @@ function _tnTableActionHTML(tb) {
   if (tb.saved_at) {
     if (!tb.game_id) return '';
     const isOrg = _tnIsOrg(getCurrentUser());
-    return `<a class="btn btn-ghost btn-sm" href="claim.html?game=${tb.game_id}">${t('Open game')}</a>`
-      + (isOrg ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnEditTable('${tb.id}')">${t('Edit result')}</button>` : '');
+    return `<a class="btn btn-ghost" href="claim.html?game=${tb.game_id}">${t('Open game')}</a>`
+      + (isOrg ? `<button class="btn btn-ghost" type="button" onclick="tnEditTable('${tb.id}')">${t('Edit result')}</button>` : '');
   }
   const saved = _tnSavedGame();
-  if (saved?.tournament?.tableId === tb.id) return `<a class="btn btn-primary btn-sm" href="tournament-game.html?table=${tb.id}">${t('Resume game')}</a>`;
+  if (saved?.tournament?.tableId === tb.id) return `<a class="btn btn-primary" href="tournament-game.html?table=${tb.id}">${t('Resume game')}</a>`;
   if (!_tnCanRecord(tb)) return '';
   const user = getCurrentUser();
   const isOrg = _tnIsOrg(user);
   // The organizer can also type a table's result without playing it on a phone.
-  const enter = isOrg ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnEditTable('${tb.id}')">${t('Enter result')}</button>` : '';
-  if (!tb.recorder || tb.recorder === user.id) return `${enter}<button class="btn btn-primary btn-sm" type="button" onclick="tnStartTable('${tb.id}')">${t('Start game')}</button>`;
+  const enter = isOrg ? `<button class="btn btn-ghost" type="button" onclick="tnEditTable('${tb.id}')">${t('Enter result')}</button>` : '';
+  if (!tb.recorder || tb.recorder === user.id) return `${enter}<button class="btn btn-primary" type="button" onclick="tnStartTable('${tb.id}')">${t('Start game')}</button>`;
   return enter;
 }
 
