@@ -217,10 +217,11 @@ function bumpTurn(delta) {
   _tnRenderLive();
 }
 
-// The lock screen: the round, and how many villains are still in the game.
+// The lock screen: the round (new-game-audio.js adds the minutes played), and
+// the villains still in the game, in play order.
 function liveMediaLines() {
-  const left = tnGame ? _tnPlaces().left.length : 0;
-  return { title: t('Round {n}', { n: liveGame.turns }), artist: tn(left, '{n} player still in the game', '{n} players still in the game') };
+  const left = tnGame ? _tnPlaces().left : [];
+  return { title: t('Round {n}', { n: liveGame.turns }), artist: left.map(s => villainName(s.character)).join(', ') };
 }
 
 function tnTogglePause() { tnGame.autoStopped = false; liveGame.isRunning ? stopLive() : startLive(); }

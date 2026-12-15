@@ -58,33 +58,32 @@ function _updateMediaMetadata() {
   const icon = dark ? 'asset/logos/logo-b.png' : 'asset/logos/logo-w.png';
   // const icon = new URL(dark ? 'asset/logos/logo-b.png' : 'asset/logos/logo-w.png', location.href).href;  // not working for some reason!
   const location = document.getElementById('fLocation')?.value.trim();
-  const lines = liveMediaLines();   // the round, and a solo game's last roll (new-game.js)
+  const lines = liveMediaLines();   // the round, and the villains (Solo: the last roll; new-game-live.js)
+  // The time played in the title, in minutes (the system's bar would show it
+  // as a song's, ended): set again only when a line changes.
+  const ms = liveGame.isRunning ? liveGame.elapsedMs : liveGame.exactDurMs || 0;   // paused: the time it stopped at
+  const title = `${lines.title} | ${fmtDuration(Math.floor(ms / 60000)) || '0m'}`;
+  const album = location ? `DiVilytics | ${t('Playing at {location}', { location })}` : `DiVilytics | ${t('New Game')}`;
+  const key = [title, lines.artist, album, icon].join('\n');
+  if (key === _metaKey) return;
+  _metaKey = key;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title:  lines.title,
+    title,
     artist: lines.artist,
-    album:  location ? `DiVilytics | ${t('Playing at {location}', { location })}` : `DiVilytics | ${t('New Game')}`,
+    album,
     artwork: [
       { src: icon, sizes: '96x96',  type: 'image/png' },
       { src: icon, sizes: '512x512', type: 'image/png' },
     ]
-  });
-  _updatePositionState();
-}
-
-function _updatePositionState() {
-  if (!_mediaReady || !('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
-  if (!liveGame.isRunning) return;
-  const position = liveGame.elapsedMs / 1000;
-  navigator.mediaSession.setPositionState({
-    duration: position,  // duration = position does not seem to be a problem!
-    playbackRate: 1,
-    position,
   });
 }
 
 function _setupMediaSession() {
   if (!('mediaSession' in navigator)) return;
   _mediaReady = true;
+  _metaKey = null;
+  // No position: the system's bar stays neutral (the time is in the title).
+  try { navigator.mediaSession.setPositionState?.(); } catch (_) {}
   _updateMediaMetadata();
   _registerMediaHandlers();
 }
@@ -121,20 +120,21 @@ function _syncBackHandlers() {
 
 // ── GAME EVENT HOOKS ──────────────────────────────────────────────────────────
 
-let _metaInterval = null;
+let _metaInterval = null;   // the lock screen's minutes, checked every 5 s while running
+let _metaKey = null;        // the lines last set (_updateMediaMetadata)
 
 liveGame.on('start', () => {
   _syncBackHandlers();
   if (liveGame.isRunning) {
     _audioPlay();
-    if (!_metaInterval) _metaInterval = setInterval(_updatePositionState, 1000);
+    if (!_metaInterval) _metaInterval = setInterval(_updateMediaMetadata, 5000);
   }
 });
 
 liveGame.on('stop', () => {
   _audioPause();
   clearInterval(_metaInterval); _metaInterval = null;
-  _updatePositionState();
+  _updateMediaMetadata();
 });
 
 liveGame.on('turnBump', () => {

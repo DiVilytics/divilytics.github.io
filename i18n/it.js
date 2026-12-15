@@ -1303,8 +1303,6 @@ window.I18N.it = {
     "⠿ = drag": "⠿ = trascina",
     "🏳️ = dropped": "🏳️ = abbandonato",
     "Someone has to finish 1st": "Qualcuno deve arrivare 1º",
-    "{n} player still in the game": "{n} giocatore ancora in partita",
-    "{n} players still in the game": "{n} giocatori ancora in partita",
     "Organizer": "Organizzatore",
     "Organizers: {names}": "Organizzatori: {names}",
     "Organizer QR": "QR organizzatori",

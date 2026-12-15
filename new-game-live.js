@@ -171,16 +171,17 @@ function _endLive(winnerId, note) {
   window.scrollTo(0, 0);
 }
 
-// The lock screen's two lines (new-game-audio.js): the round, and the location
-// with "Game in progress" (in Solo, the Phantom's last roll once there is one).
+// The lock screen's two lines (new-game-audio.js adds the minutes played to
+// the first): the round, and the villains in play order (in Solo, the
+// Phantom's last roll once there is one). The location is its third line.
 function liveMediaLines() {
-  const round  = t('Round {n}', { n: liveGame.turns });
-  const status = [document.getElementById('fLocation')?.value.trim(), t('Game in progress')].filter(Boolean).join(' | ');
-  const roll   = soloMode ? _soloRolls[liveGame.turns] : null;
-  if (!soloMode) return { title: round, artist: status };
+  const round    = t('Round {n}', { n: liveGame.turns });
+  const villains = orderSlots.filter(s => s.char).map(s => villainName(s.char)).join(', ');
+  const roll     = soloMode ? _soloRolls[liveGame.turns] : null;
+  if (!soloMode) return { title: round, artist: villains };
   return {
     title:  `${round}/${_soloTurns()}${liveNextAllowed() ? '' : ` | ${t('Last round')}`}`,
-    artist: roll == null ? status : `🎲 ${roll} | ${roll <= SOLO_LEVELS[soloLevel].fate ? t('Fated') : t('Safe')}`,
+    artist: roll == null ? villains : `🎲 ${roll} | ${roll <= SOLO_LEVELS[soloLevel].fate ? t('Fated') : t('Safe')}`,
   };
 }
 
