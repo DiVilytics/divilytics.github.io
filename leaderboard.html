@@ -55,7 +55,9 @@
       <button class="seg-btn"   id="tabPlayers" onclick="setTab('players')" data-i18n>Players</button>
     </div>
   </div>
-  <p class="page-intro" data-i18n>Villains and players ranked by their results.</p>
+  <!-- ⓘ: Show me around (startLeaderboardTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Villains and players ranked by their results.</span>
+    <button class="tn-info" id="lbTourBtn" data-tour="leaderboard" type="button" onclick="startLeaderboardTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <!-- Moved into the filter panel (filter-panel.js), the funnel beside the summary. -->
   <div class="fp-src">
@@ -112,6 +114,7 @@
 <script src="size-filter.js"></script>
 <script src="filter-panel.js"></script>
 <script src="solo.js"></script>
+<script src="tour.js"></script>
 <script src="leaderboard.js"></script>
 </body>
 </html>

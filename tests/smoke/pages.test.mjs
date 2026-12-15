@@ -74,7 +74,7 @@ async function walkTour(page, start) {
 
 // [page, its tour, what it waits for first (a tour over the page's own data)]
 for (const [file, start, ready] of [['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour'],
-                                    ['game-log.html', 'startGameLogTour', '#root .game-card']]) {
+                                    ['game-log.html', 'startGameLogTour', '#root .game-card'], ['leaderboard.html', 'startLeaderboardTour', '#lb .lb-row']]) {
   test(`the ${file} tour shows every step`, async () => {
     const { page, errors, close } = await open(`${server.url}/${file}`, 'en');
     if (ready) await page.waitForSelector(ready, { timeout: 20000 });
