@@ -206,7 +206,10 @@ const Charts = (() => {
     })() : '';
     const refLine = ref ? `<line x1="${sx(ref.value).toFixed(1)}" y1="${scroll ? 0 : top - 4}" x2="${sx(ref.value).toFixed(1)}" y2="${botY.toFixed(1)}" class="ch-median"/>` : '';
     const refText = ref ? `<text x="${W - RM}" y="${scroll ? 13 : top - 10}" class="ch-ax ch-spread-txt" text-anchor="end">${_esc(ref.text)}</text>` : '';
-    if (!scroll) return wrap(axis + nums + band + rows + dimSep + refLine + refText);
+    // Few rows (bars capped at 36): the chart ends under its axis, and the
+    // stage shrinks to it (.ch-short), so a caption sits right under the bars.
+    const h = Math.ceil(botY + B);
+    if (!scroll) return wrap(axis + nums + band + rows + dimSep + refLine + refText, h < H - 1 ? { h, cls: 'ch-short' } : {});
     return `<div class="ch-scroll">${ref ? `<div class="ch-pin-top">${wrap(refText, { h: 20 })}</div>` : ''}` +
       wrap(axis + band + rows + dimSep + refLine, { h: botY + 2 }) +
       `<div class="ch-pin-bottom">${wrap(nums, { h: 18 })}</div></div>`;

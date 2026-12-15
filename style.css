@@ -1001,6 +1001,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
    while "Loading…" shows, and nothing jumps when the chart arrives. */
 .chart-stage { aspect-ratio: 440 / 280; display: flex; flex-direction: column; justify-content: center; }
 .chart-stage > .chart-svg { flex-shrink: 0; }
+.chart-stage:has(> .ch-short) { aspect-ratio: auto; }   /* a short chart (barsH, few rows): no empty room under it */
 /* On a phone (charts.js CHART_TALL_H): a taller box, the same width, so more
    fits; the chart's text, Matchups' cells and their portraits a size up, as
    the 440 units shrink to the phone's width. */
@@ -1047,7 +1048,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .chart-switches .seg-btn { padding: 0 clamp(3px, 2.6vw - 5px, 14px); }
 .chart-note { color: var(--muted); font-size: calc(13px * var(--ts)); text-align: center; padding: 0 16px; }
 .chart-note code { background: var(--s3); padding: 1px 6px; border-radius: 4px; font-size: calc(12px * var(--ts)); }
-.chart-caption { margin-top: 10px; min-height: 18px; font-size: calc(13px * var(--ts)); color: var(--text); text-align: center; line-height: 1.45; }
+.chart-caption { margin-top: 10px; min-height: 18px; font-size: calc(13px * var(--ts)); color: var(--text); text-align: left; line-height: 1.45; }
 .chart-caption-name { font-weight: 600; }   /* then a line per detail (charts.js) */
 .chart-caption-line { color: var(--muted); font-variant-numeric: tabular-nums; }
 .chart-caption-link { color: var(--accent); text-decoration: none; }
