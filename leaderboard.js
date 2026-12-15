@@ -417,9 +417,9 @@ function render(data) {
   if (!games && (size.value() === 'all' || (solo && size.level() === 'all')) && period.isAll()) {
     document.getElementById('lb').innerHTML = soloHint + (solo
       ? emptyStateHTML('⚔️', t('No solo games yet'), t('To record one, pick Solo in New Game, where you choose the number of players.'),
-          `<a class="btn btn-primary btn-sm" href="new-game.html">${t('+ New Game')}</a>`)
+          `<a class="btn btn-primary" href="new-game.html">${t('+ New Game')}</a>`)
       : emptyStateHTML('⚔️', t('No games yet'), t('Record your first game to get started.'),
-          `<a class="btn btn-primary btn-sm" href="new-game.html">${t('+ New Game')}</a>`));
+          `<a class="btn btn-primary" href="new-game.html">${t('+ New Game')}</a>`));
     return;
   }
 

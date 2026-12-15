@@ -193,7 +193,7 @@ function render() {
     ${myClaim ? `<p class="claim-success">${_playedAsHTML(myClaim, solo)}</p>` : ''}
     ${claimGame.tournament && !myClaim ? `<p class="results-hint">${t('This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.')}</p>` : ''}
     ${solo ? soloHintHTML() : ''}
-    ${role.isCreator ? `<div class="claim-delete-row"><button class="btn btn-danger btn-sm" onclick="deleteGame()">${t('Delete game')}</button></div>` : ''}`;
+    ${role.isCreator ? `<div class="claim-delete-row"><button class="btn btn-danger" onclick="deleteGame()">${t('Delete game')}</button></div>` : ''}`;
 }
 
 // ── WHO PLAYED? (beta) ──────────────────────────────────────────────────────

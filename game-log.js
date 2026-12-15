@@ -502,10 +502,10 @@ function render() {
     root.className = '';
     if (solo && !filterActive) {
       root.innerHTML = soloHint + emptyStateHTML('⚔️', t('No solo games yet'), t('To record one, pick Solo in New Game, where you choose the number of players.'),
-        `<a class="btn btn-primary btn-sm" href="new-game.html">${t('+ New Game')}</a>`);
+        `<a class="btn btn-primary" href="new-game.html">${t('+ New Game')}</a>`);
     } else if (!filterActive) {
       root.innerHTML = emptyStateHTML('⚔️', t('No games yet'), t('Record your first game to get started.'),
-        `<a class="btn btn-primary btn-sm" href="new-game.html">${t('+ New Game')}</a>`);
+        `<a class="btn btn-primary" href="new-game.html">${t('+ New Game')}</a>`);
     } else if (solo) {
       root.innerHTML = soloHint + emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'));
     } else {

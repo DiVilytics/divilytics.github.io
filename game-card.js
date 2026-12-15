@@ -112,8 +112,8 @@ function gameCardActionsHTML(g, gp, { onOpen = '', onDeleted }) {
   if (!role.isParticipant) return '';
   return `
     <div class="card-actions">
-      <a class="btn btn-ghost btn-sm" href="claim.html?game=${g.id}"${onOpen ? ` onclick="${onOpen}('${g.id}')"` : ''}>${t('Open')}</a>
-      ${role.isCreator ? `<button class="btn btn-danger btn-sm" onclick="confirmDeleteGame('${g.id}', ${onDeleted})">${t('Delete')}</button>` : ''}
+      <a class="btn btn-ghost" href="claim.html?game=${g.id}"${onOpen ? ` onclick="${onOpen}('${g.id}')"` : ''}>${t('Open')}</a>
+      ${role.isCreator ? `<button class="btn btn-danger" onclick="confirmDeleteGame('${g.id}', ${onDeleted})">${t('Delete')}</button>` : ''}
     </div>`;
 }
 

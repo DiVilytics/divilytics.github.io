@@ -504,8 +504,8 @@ async function renderMyUploads() {
       <div class="acct-upload">
         <span class="acct-upload-name">${_esc(u.file_name)}</span>
         <span class="acct-upload-meta">${tn(u.games, '{n} game', '{n} games')} | ${fmtDateShort(u.uploaded_at)}</span>
-        ${named[u.id] ? `<button class="btn btn-ghost btn-sm" type="button" onclick="toggleUploadPeople('${u.id}')">${t('People ({n})', { n: named[u.id] })}</button>` : ''}
-        <button class="btn btn-ghost btn-sm" type="button" data-id="${u.id}" data-name="${_esc(u.file_name)}" data-games="${u.games}" onclick="deleteUpload(this.dataset)">${t('Delete')}</button>
+        ${named[u.id] ? `<button class="btn btn-ghost" type="button" onclick="toggleUploadPeople('${u.id}')">${t('People ({n})', { n: named[u.id] })}</button>` : ''}
+        <button class="btn btn-danger" type="button" data-id="${u.id}" data-name="${_esc(u.file_name)}" data-games="${u.games}" onclick="deleteUpload(this.dataset)">${t('Delete')}</button>
       </div>
       <div class="up-people hidden" id="upPeople-${u.id}"></div>`).join('')}`;
 }
