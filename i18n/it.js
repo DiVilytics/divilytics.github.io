@@ -111,6 +111,8 @@ window.I18N.it = {
     "Distinct locations played": "Luoghi diversi in cui hai giocato",
     "Distinct locations won": "Luoghi diversi in cui hai vinto",
     "Players": "Giocatori",
+    "Filters": "Filtri",
+    "Period": "Periodo",
     "Distinct players played with": "Giocatori diversi con cui hai giocato",
     "Distinct players beaten": "Giocatori diversi battuti",
     "Only players who've claimed their villain in a game count.": "Contano solo i giocatori che hanno rivendicato il proprio cattivo in una partita.",

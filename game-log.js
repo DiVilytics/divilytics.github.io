@@ -121,11 +121,29 @@ async function init() {
   }
   updateFilterUI();      // show the included-character count from the start
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
+  filters.refresh();     // the funnel's count, once the Villains' summary is drawn
 }
 
 // Sources and Rules (beta, source-rules-filter.js): the list reloads when a
 // panel closes with other picks; hidden on Solo.
 const srf = createSourceRulesFilter('glSrf', { onChange: () => load(true) });
+// Size, period, and Villains | Sources | Rules in the filter panel, its funnel
+// beside the results line (filter-panel.js).
+const filters = createFilterPanel({
+  sections: [
+    { label: t('Players'), el: document.getElementById('glSize'),   active: () => fpSizeWords(size) },
+    { label: t('Period'),  el: document.getElementById('glPeriod'), active: () => fpPeriodWords(period) },
+    { el: document.querySelector('.fp-src .filter-row'),
+      active: () => [...(_charFilterActive() ? [`${t('Villains')} ${document.getElementById('charFilterSummary').textContent.replace(/^\s*\|\s*/, '')}`] : []), ...fpSrfWords(srf)] },
+  ],
+  onReset: () => {
+    size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false });
+    glSetCharMode('only'); pace.resetToStart(); updateFilterUI();
+    _syncCharModeUI(); srf.setHidden(false);
+    load(true);
+  },
+});
+filters.attach(document.querySelector('.list-header'));
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 

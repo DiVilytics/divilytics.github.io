@@ -19,6 +19,15 @@ const size = createSizeFilter('lbSize', {
 const period = createPeriodFilter('lbPeriod', {
   onChange: () => { lbDisplayLimit = LB_PAGE_SIZE; loadAndRender(); },
 });
+// Both in the filter panel, its funnel beside the summary (filter-panel.js).
+const filters = createFilterPanel({
+  sections: [
+    { label: t('Players'), el: document.getElementById('lbSize'),   active: () => fpSizeWords(size) },
+    { label: t('Period'),  el: document.getElementById('lbPeriod'), active: () => fpPeriodWords(period) },
+  ],
+  onReset: () => { size.set('all'); period.set(null); lbDisplayLimit = LB_PAGE_SIZE; loadAndRender(); },
+});
+filters.attach(document.getElementById('summary'));
 
 // The Players tab shows 30 at a time, Load more for the next 30, your own row
 // pinned under them when it ranks lower; the Villains tab shows every villain.
@@ -63,6 +72,7 @@ async function init() {
     size.setLevel(saved.level);
     period.set(saved.period);
     lbDisplayLimit = saved.limit || LB_PAGE_SIZE;
+    filters.refresh();
   }
   keepViewState(() => ({
     tab: lbTab, modes: { ..._lbModeByTab, [lbTab]: lbMode },

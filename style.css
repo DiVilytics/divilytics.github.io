@@ -681,8 +681,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 .btn-sm { font-size: calc(12px * var(--ts)); height: var(--h-chip); padding: 0 10px; border-radius: var(--rs); }
 
-/* ── FILTER BAR ───────────────────────────────────────────────────── */
-.filter-bar { margin-bottom: var(--sp-block); display: flex; flex-direction: column; gap: var(--sp-group); }
+/* ── FILTERS ──────────────────────────────────────────────────────── */
 /* Sources and Rules (beta, source-rules-filter.js): the Game Log's and the Charts'. */
 /* Their toggles side by side on one row, the open one's panel under it, the
    whole width: Sources | Rules (Charts), and in the Game Log Villains | Sources
@@ -2558,6 +2557,32 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 }
 .exclude-body.open { display: block; }
 
+/* The filter panel (filter-panel.js): a funnel at the right of the row above a
+   page's data, the panel under that row. Beside boxes (the summary) it's as
+   tall as they are; beside a control (the Charts' picker), a square. */
+.fp-src { display: none; }   /* where the pages declare their filters, before they move */
+.fp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-group); align-items: stretch; margin-bottom: var(--sp-block); }
+.fp-row > .summary, .fp-row > .chart-picker, .fp-row > .list-header { margin-bottom: 0; }
+.fp-row:has(> .fp-anchor) { margin-bottom: var(--sp-group); }   /* a player page with no games for the filter: the funnel alone, right */
+.fp-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--h-ctl); min-height: var(--h-ctl); padding: 0;
+  background: var(--s1); border: 1px solid var(--border); border-radius: var(--rs);
+  color: var(--muted); font-family: inherit; cursor: pointer;
+}
+.fp-row > .summary + .fp-btn { align-self: start; width: calc(var(--h-ctl) + 12px); border-radius: var(--r); }   /* as tall as the first row of boxes (filter-panel.js) */
+.fp-row > .chart-picker + .fp-btn, .fp-row > .list-header + .fp-btn { align-self: start; height: var(--h-ctl); }
+.fp-btn.on, .fp-btn.open { color: var(--accent); border-color: var(--accent); }
+.fp-btn .badge { position: absolute; top: -7px; right: -7px; }
+.fp-line { margin: calc(var(--sp-group) - var(--sp-block)) 0 var(--sp-block); }
+.fp-panel { border-top: 1px solid var(--border); border-radius: var(--rs); margin: calc(var(--sp-group) - var(--sp-block)) 0 var(--sp-block); }
+.fp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-group); margin-bottom: var(--sp-group); }
+.fp-acts { display: flex; gap: var(--sp-group); }
+.fp-acts .filter-apply-btn { margin-left: 0; }
+.fp-sec + .fp-sec { margin-top: var(--sp-block); }
+.fp-lbl { display: block; font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.fp-sec > .fp-lbl { margin-bottom: var(--sp-group); }
+
 .box-group { margin-bottom: 10px; }
 .box-group:last-child { margin-bottom: 0; }
 .box-name {
@@ -2911,9 +2936,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    player-count pills: All time, then Year and Month, two menus drawn as pills
    (highlighted like .pill.on once a year or month is picked). */
 .period-row { align-items: center; }
-/* Both pill rows 8px apart, as in the Game Log's filter bar (Leaderboard,
-   player page). */
-.period-controls { gap: var(--sp-group); }
 .period-pill-wrap { position: relative; display: inline-flex; align-items: center; }
 .period-pill {
   width: auto; height: var(--h-chip); min-height: var(--h-chip); max-height: var(--h-chip);

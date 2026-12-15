@@ -35,6 +35,17 @@ let pfLocationFilter = null;
 // only, without achievements or Most played with (solo games have neither).
 const size   = createSizeFilter('pfSize', { onChange: () => { if (size.isSolo() && pfDvMode) { pfDvMode = false; _renderDvSwitch(); } render(); } });
 const period = createPeriodFilter('pfPeriod', { onChange: () => render() });
+// Both in the filter panel (filter-panel.js), its funnel beside the summary
+// boxes, or alone at the top when a filter leaves no games (render, _pfAttachFilters).
+const filters = createFilterPanel({
+  sections: [
+    { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size) },
+    { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period) },
+  ],
+  onReset: () => { size.set('all'); period.set(null); render(); },
+});
+const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
+function _pfAttachFilters() { filters.attach(document.querySelector('#pfRoot [data-fp-anchor]')); }
 
 let pfDisplayLimit   = PAGE_SIZE;   // the games they played
 let pfRecordedLimit  = PAGE_SIZE;   // the games they recorded without playing
@@ -533,7 +544,8 @@ function render() {
 
   // Only games they recorded without playing: no stats, just those.
   if (!nGames && !solo && nRecorded) {
-    root.innerHTML = `${friends}${achHTML}${tours}${gamesSection}`;
+    root.innerHTML = `${_FP_ANCHOR}${friends}${achHTML}${tours}${gamesSection}`;
+    _pfAttachFilters();
     _renderGamesList(keepIds);
     return;
   }
@@ -542,13 +554,14 @@ function render() {
   // player who never played has no achievements to show either.
   if (!nGames) {
     root.innerHTML = solo && !pfSolo.games.length
-      ? soloHint + emptyStateHTML('⚔️', t('No solo games yet'), t("{nick} hasn't recorded any solo games.", { nick: _esc(pfNick) }))
+      ? _FP_ANCHOR + soloHint + emptyStateHTML('⚔️', t('No solo games yet'), t("{nick} hasn't recorded any solo games.", { nick: _esc(pfNick) }))
       : data.games.length || solo
-      ? `${soloHint}${emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'))}
+      ? `${_FP_ANCHOR}${soloHint}${emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'))}
         ${friends}
         ${achHTML}
         ${tours}`
       : emptyStateHTML('⚔️', t('No games yet'), t("{nick} hasn't played any recorded games.", { nick: _esc(pfNick) })) + tours;
+    _pfAttachFilters();
     return;
   }
 
@@ -572,7 +585,7 @@ function render() {
 
   root.innerHTML = `
     ${soloHint}
-    <div class="summary">
+    <div class="summary" data-fp-anchor>
       ${summaryBoxesHTML({ games: nGames, wins, dur: avgDur, turns: avgTurns, solo, streak: bestStreak, hot: onBestStreak, ...chanceBox })}
     </div>
 
@@ -604,6 +617,7 @@ function render() {
     ${gamesSection}
   `;
 
+  _pfAttachFilters();
   _renderGamesList(keepIds);
 }
 

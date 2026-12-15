@@ -50,8 +50,8 @@
   </div>
   <p class="page-intro" data-i18n>Interactive charts across every recorded game.</p>
 
-  <!-- The filters, as in the Game Log: one block, 8px apart. -->
-  <div class="filter-bar" id="chartControls">
+  <!-- The filters: moved into the filter panel (filter-panel.js), the funnel beside the chart picker. -->
+  <div class="fp-src">
     <!-- Table size: All / Players menu / Solo (size-filter.js) -->
     <div id="chartSize"></div>
     <!-- Period: All time / Year / Month (period-filter.js) -->
@@ -84,6 +84,7 @@
   <script src="period-filter.js"></script>
   <script src="size-filter.js"></script>
   <script src="source-rules-filter.js"></script>
+  <script src="filter-panel.js"></script>
   <script src="solo.js"></script>
   <script src="chart-lib.js"></script>
 <script src="charts.js"></script>

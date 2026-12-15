@@ -16,6 +16,16 @@ const period = createPeriodFilter('chartPeriod', { onChange: () => _rerender() }
 // Sources and Rules (beta, source-rules-filter.js): the games kept, as the
 // Game Log's; not on Solo (its games have neither).
 const srf = createSourceRulesFilter('chartSrf', { onChange: () => _rerender() });
+// All three in the filter panel, its funnel beside the chart picker (filter-panel.js).
+const filters = createFilterPanel({
+  sections: [
+    { label: t('Players'), el: document.getElementById('chartSize'),   active: () => fpSizeWords(size) },
+    { label: t('Period'),  el: document.getElementById('chartPeriod'), active: () => fpPeriodWords(period) },
+    { el: document.getElementById('chartSrf'), active: () => fpSrfWords(srf) },
+  ],
+  onReset: () => { size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false }); _rerender(); },
+});
+filters.attach(document.getElementById('chartPicker'));
 
 // ── THE GAMES (one fetch, filtered per view) ───────────────────────────────────
 
@@ -1019,6 +1029,7 @@ async function init() {
     if (saved.level) size.setLevel(saved.level);
     period.set(saved.period);
     srf.set(saved.srf);
+    filters.refresh();
   }
   keepViewState(() => ({ chart: _selected, modes: _modes, groups: _groups, size: size.value(), level: size.level(), period: period.get(), srf: srf.get() }));
   period.load();
