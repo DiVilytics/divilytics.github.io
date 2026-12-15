@@ -1766,6 +1766,7 @@ select:disabled {
 .mu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(52px * var(--ts)), 1fr)); gap: 10px 6px; }
 .mu-opp { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: var(--text); font-size: calc(12px * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mu-opp .char-portrait { width: calc(32px * var(--ts)); height: calc(32px * var(--ts)); }
+.cs-mu-loading { opacity: 0.4; }   /* villains.js: the opponents while the games load */
 
 
 /* ── CHARACTER PICKER ─────────────────────────────────────────────── */

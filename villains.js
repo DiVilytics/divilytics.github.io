@@ -421,7 +421,13 @@ function _matchupsSectionHTML() {
     </div>
     <div class="controls mode-switch">${segHTML([['score', 'Score'], ['w', 'Wins'], ['n', 'Games']].map(([id, l]) => ({ id, label: t(l) })),
       csMuSort, k => `csSetMuSort('${k}')`, { cls: 'stat-mode-seg cs-mu-sort' })}</div>`;
-  if (!csGames) return head + `<p class="results-hint">${t('Loading…')}</p>`;
+  // Loading: the final layout with '-' for the numbers, every other villain
+  // in one grid, so the page doesn't jump when the games arrive.
+  if (!csGames) return head + `
+    <p class="results-hint"><strong>${t('Score')}</strong> <span class="mu-score">-</span> (${muCountsHTML({ win: '-', even: '-', lose: '-', few: '-' })})</p>
+    <p class="results-hint">${t('Under each opponent: wins of {villain} – wins of the opponent.', { villain: `<b>${_esc(villainName(name))}</b>` })}</p>
+    <div class="cs-mu"><div class="mu-grid cs-mu-loading">${csAllChars.filter(c => c.name !== name).map(c =>
+      `<span class="mu-opp">${charImgHTML(c.name)}<span>-</span></span>`).join('')}</div></div>`;
   const m = matchupsOf(pairRecords(gamesIn(csGames, {}, size)), name, csAllChars);
   return head + `
     <p class="results-hint"><strong>${t('Score')}</strong> <span class="mu-score">${statValueDisplay({ mu: { win: m.win.length, lose: m.lose.length } }, 'matchups')}</span> (${muCountsHTML({ win: m.win.length, even: m.even.length, lose: m.lose.length, few: m.few.length })}) <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>

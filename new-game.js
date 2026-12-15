@@ -940,19 +940,21 @@ function _updateActionBtns() {
 // Each villain's chance beside its row, from the villains and the play order
 // (oddsFit / oddsAt, strength.js), once every row has a villain. Only while
 // setting up a game to play: not in Solo, Past game, or a game in progress.
-// The fit is kept for the day (localStorage), so a second visit is instant.
+// The fit is kept (localStorage) until the games change: with the games'
+// version (gamesVersionKey, db.js), fitted again after any new or edited game;
+// without it, once a day.
 let _odds = null;
-const ODDS_LS = 'divilytics_odds';
+const ODDS_LS = 'divilytics_odds' + STORAGE_SCOPE;
 
 async function _loadOdds() {
-  const day = new Date().toDateString();
+  const key = (await gamesVersionKey()) || new Date().toDateString();
   try {
     const c = JSON.parse(localStorage.getItem(ODDS_LS) || 'null');
-    if (c?.day === day && c.odds) { _odds = c.odds; _renderOdds(); return; }
+    if (c?.key === key && c.odds) { _odds = c.odds; _renderOdds(); return; }
   } catch (_) {}
   try {
     _odds = oddsFit(await loadOfficialGames());
-    try { localStorage.setItem(ODDS_LS, JSON.stringify({ day, odds: _odds })); } catch (_) {}
+    try { localStorage.setItem(ODDS_LS, JSON.stringify({ key, odds: _odds })); } catch (_) {}
     _renderOdds();
   } catch (e) { console.error('Chances to win failed:', e); }
 }

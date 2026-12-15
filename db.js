@@ -126,27 +126,107 @@ async function fetchGamesWithPlayers(ids, opts = {}) {
 
 // ── EVERY OFFICIAL GAME ───────────────────────────────────────────────────────
 // Every official game with its seats, { id, played_at, at (ms, null when
-// undated), time_unknown, time_zone, duration_minutes, num_turns, source, rules,
-// tournament (a tournament table's game), seats: [{ character, user_id,
-// position, is_winner }] }: the Charts page, and the Leaderboard's Matchups.
-// Fetched in parallel pages (past PostgREST's 1000-row cap), once per visit; a
-// failed load is retried next time.
+// undated), created_at, time_unknown, time_zone, duration_minutes, num_turns,
+// source, rules, tournament (a tournament table's game), seats: [{ character,
+// user_id, position, is_winner }] }: Charts, the Leaderboard's and a villain's
+// Matchups, the chances to win in New Game. Loaded once per visit, shared by
+// everything on the page; a failed load is retried next time.
+//
+// Kept on the device (IndexedDB: 13,000 games are past localStorage's room)
+// with the database's version (games_version(), migration of 2026-12-15): the
+// same version, the copy as it is; only `added` moved, the games saved since
+// the copy (10 minutes back, for seats saved just after their game); `changed`
+// moved, every game again. Without the version (the migration not run yet, or
+// the call failed), every game, as before.
 let _officialGames = null;
+let _gamesVersion  = null;   // a promise: { added, changed } or null
+const _GAMES_SEL   = 'id, played_at, created_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament_tables(id), game_players(character, user_id, position, is_winner)';
+const _GAMES_KEY   = 'official_games_1' + STORAGE_SCOPE;   // the number: the games' shape
+const _GAMES_BACK  = 10 * 60 * 1000;
+
+function gamesVersion() {
+  return _gamesVersion ||= db.rpc('games_version')
+    .then(({ data, error }) => (error || !data?.[0]) ? null : { added: Number(data[0].added), changed: Number(data[0].changed) })
+    .catch(() => null);
+}
+// The version as one string, for what's computed from the games (New Game's
+// chances); null without one.
+async function gamesVersionKey() {
+  const v = await gamesVersion();
+  return v ? `${v.added}.${v.changed}` : null;
+}
+
+// The official games saved from `since` (ISO; none: all), in parallel pages
+// past PostgREST's 1000-row cap.
+async function _fetchOfficialGames(since = null) {
+  const q = sel => { let r = db.from('games').select(sel, sel === 'id' ? { count: 'exact', head: true } : undefined).is('variant', null); return since ? r.gte('created_at', since) : r; };
+  const { count, error } = await q('id');
+  if (error) throw error;
+  const PAGE = 1000;
+  const pages = await Promise.all(Array.from({ length: Math.ceil((count || 0) / PAGE) + 1 }, (_, i) =>
+    q(_GAMES_SEL).order('id').range(i * PAGE, i * PAGE + PAGE - 1)));
+  const failed = pages.find(r => r.error);
+  if (failed) throw failed.error;
+  return pages.flatMap(r => r.data || []).map(({ game_players, tournament_tables, ...g }) => ({
+    ...g, seats: game_players || [], at: g.played_at ? Date.parse(g.played_at) : null,
+    tournament: Array.isArray(tournament_tables) ? tournament_tables.length > 0 : !!tournament_tables,   // one table at most: an object
+  }));
+}
+
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
-    const sel = 'id, played_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament_tables(id), game_players(character, user_id, position, is_winner)';
-    const { count, error } = await db.from('games').select('id', { count: 'exact', head: true }).is('variant', null);
-    if (error) throw error;
-    const PAGE = 1000;
-    const pages = await Promise.all(Array.from({ length: Math.ceil((count || 0) / PAGE) + 1 }, (_, i) =>
-      db.from('games').select(sel).is('variant', null).order('id').range(i * PAGE, i * PAGE + PAGE - 1)));
-    const failed = pages.find(r => r.error);
-    if (failed) throw failed.error;
-    return pages.flatMap(r => r.data || []).map(({ game_players, tournament_tables, ...g }) => ({
-      ...g, seats: game_players || [], at: g.played_at ? Date.parse(g.played_at) : null,
-      tournament: Array.isArray(tournament_tables) ? tournament_tables.length > 0 : !!tournament_tables,   // one table at most: an object
-    }));
+    const v = await gamesVersion();
+    if (!v) return _fetchOfficialGames();
+    const kept = await idbGet(_GAMES_KEY);
+    let games;
+    if (kept?.changed === v.changed && kept.added === v.added && Array.isArray(kept.games)) {
+      games = kept.games;
+    } else if (kept?.changed === v.changed && Array.isArray(kept.games) && kept.latest) {
+      const fresh = await _fetchOfficialGames(new Date(Date.parse(kept.latest) - _GAMES_BACK).toISOString());
+      const byId = new Map(kept.games.map(g => [g.id, g]));
+      for (const g of fresh) byId.set(g.id, g);
+      games = [...byId.values()];
+    } else {
+      games = await _fetchOfficialGames();
+    }
+    if (games !== kept?.games) {
+      const latest = games.reduce((m, g) => (g.created_at && (!m || g.created_at > m) ? g.created_at : m), null);
+      idbSet(_GAMES_KEY, { ...v, latest, games });   // in the background; a failure only means no copy
+    }
+    return games;
   })().catch(e => { _officialGames = null; throw e; });
+}
+
+// ── INDEXEDDB ─────────────────────────────────────────────────────────────────
+// A tiny key-value store on the device, for what's too big for localStorage.
+// Never throws: a missing or broken IndexedDB (private mode, an old browser)
+// gives null on read and drops the write.
+let _idb = null;
+function _idbOpen() {
+  return _idb ||= new Promise(resolve => {
+    try {
+      const r = indexedDB.open('divilytics', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = r.onblocked = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+async function idbGet(key) {
+  const d = await _idbOpen();
+  if (!d) return null;
+  return new Promise(resolve => {
+    try {
+      const r = d.transaction('kv').objectStore('kv').get(key);
+      r.onsuccess = () => resolve(r.result ?? null);
+      r.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+async function idbSet(key, value) {
+  const d = await _idbOpen();
+  if (!d) return;
+  try { d.transaction('kv', 'readwrite').objectStore('kv').put(value, key); } catch (_) {}
 }
 
 // Those of a period ({ from_ts, to_ts }, period-filter.js; none: all time) and
