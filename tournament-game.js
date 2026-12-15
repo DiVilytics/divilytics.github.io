@@ -217,8 +217,8 @@ function bumpTurn(delta) {
   _tnRenderLive();
 }
 
-// The lock screen: the round (new-game-audio.js adds the minutes played), and
-// the villains still in the game, in play order.
+// The lock screen: the round, and the villains still in the game, in play
+// order (the time is its bar, new-game-audio.js).
 function liveMediaLines() {
   const left = tnGame ? _tnPlaces().left : [];
   return { title: t('Round {n}', { n: liveGame.turns }), artist: left.map(s => villainName(s.character)).join(', ') };
