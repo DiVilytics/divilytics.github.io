@@ -591,18 +591,32 @@ function buildCard(g, gp) {
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
-// Show me around (ⓘ by the intro): the search, the filters, your games and a
-// game's card, on the list as it is (tour.js); nothing changes.
+// Show me around (ⓘ by the intro): the search, the filters (their panel open,
+// section by section), your games and a game's card, on the list as it is
+// (tour.js). Signed out, My games and Open show as they would signed in. Nothing
+// is applied: at the end the panels fold and the list is drawn as it was.
 function startGameLogTour() {
+  const panel = document.getElementById('charFilterPanel');
+  const villains = open => { panel.classList.toggle('open', open); document.getElementById('charChevron').classList.toggle('open', open); };
+  const panelOpen = (open, vil = false) => () => { villains(vil); filters.show(open); };
+  // The buttons a signed-in player has, on the first card and above the list.
+  const mine = () => {
+    filters.show(false); villains(false);
+    setVisible('glMyGamesBtn', true);
+    const card = document.querySelector('#root .game-card');
+    if (card && !card.querySelector('.card-actions')) card.insertAdjacentHTML('beforeend', `<div class="card-actions tour-demo"><a class="btn btn-ghost">${t('Open')}</a></div>`);
+  };
   startTour([
-    { el: '#locationSearch', text: t('Search a <b>player or a place</b>: each one you pick is a pill over the list, which keeps the games with all of them. × on a pill drops it.') },
-    { el: ['.fp-btn', '#resultsHint'], text: IS_BETA
-      ? t('The <b>filters</b>: the number of players (or Solo), the year or the month, the villains (<b>Among these</b>: only them at the table; <b>With these</b>: all of them in the game), the sources and the rules. The line beside sums up what\'s on.')
-      : t('The <b>filters</b>: the number of players (or Solo), the year or the month, the villains (<b>Among these</b>: only them at the table; <b>With these</b>: all of them in the game). The line beside sums up what\'s on.') },
-    { el: '#glMyGamesBtn', optional: true, text: t('<b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
-    { el: '#root .game-card', text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
-    { el: '#root .card-actions', optional: true, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },
-  ], { id: 'game-log' });
+    { el: '#locationSearch', prep: panelOpen(false), text: t('Search a <b>player or a place</b>: each one you pick is a pill over the list, which keeps the games with all of them. × on a pill drops it.') },
+    { el: '.fp-btn', prep: panelOpen(false), text: t('The <b>filters</b>, under the funnel: it shows how many are on, the line beside it which.') },
+    { el: '#glSize', prep: panelOpen(true), text: t('The number of players: <b>All</b>, or 2P to 6P. <b>Solo</b>, the unofficial solo variant, is dashed and has its <b>Difficulty</b> beside it.') },
+    { el: '#glPeriod', prep: panelOpen(true), text: t('<b>All time</b>, a year, or a month of that year.') },
+    { el: ['#charFilterToggle', '#charFilterPanel .filter-top', '#glFilterHint', '#charFilterPanel .filter-actions'], prep: panelOpen(true, true), text: t('The <b>villains</b>: <b>Among these</b> keeps the games played only among the villains on, <b>With these</b> those with all the picked ones at the table. My boxes and the paces pick many at once.') },
+    ...IS_BETA ? [{ el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>.') }] : [],
+    { el: '#glMyGamesBtn', prep: mine, text: t('Signed in, <b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
+    { el: '#root .game-card', prep: mine, text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
+    { el: '#root .card-actions', prep: mine, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },
+  ], { id: 'game-log', onEnd: () => { villains(false); filters.show(false); _syncMyGamesBtn(); render(); } });
 }
 
 init();

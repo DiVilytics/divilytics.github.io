@@ -34,6 +34,9 @@ else _tourGlow();
 
 function startTour(steps, { id, onEnd } = {}) {
   endTour(false);
+  // A step with nothing to set up whose element isn't on the page (a button
+  // only shown signed in) goes now, so the count (2 / 5) has no gaps.
+  steps = steps.filter(st => st.prep || _tourShown(_tourEl(st)));
   if (id) {
     try { localStorage.setItem(_tourSeenKey(id), '1'); } catch (_) {}
     _tourGlow();
@@ -77,7 +80,7 @@ function endTour(callOnEnd = true) {
   if (callOnEnd) onEnd?.();
 }
 
-const _tourEls = step => (typeof step.el === 'function' ? [step.el()] : [].concat(step.el).map(sel => document.querySelector(sel))).filter(Boolean);
+const _tourEls = step => (typeof step.el === 'function' ? [].concat(step.el()) : [].concat(step.el).map(sel => document.querySelector(sel))).filter(Boolean);
 const _tourEl = step => _tourEls(step)[0];
 const _tourShown = el => !!el && el.getClientRects().length > 0 && !el.closest('.hidden');
 

@@ -26,6 +26,8 @@
 //                      a render that drew a new anchor (a player page)
 //   fp.refresh()       repaints the count and the line (after a filter was set
 //                      from code, as a language switch does)
+//   fp.show(open)      unfolds (or folds) the panel as the funnel does, without
+//                      applying anything: a tour showing its sections
 //
 // Done (and a tap on the funnel to fold it) closes the sections' own open
 // panels first through their Done (.filter-apply-btn), so what was picked in
@@ -111,6 +113,11 @@ function createFilterPanel({ sections, onReset, inline = false }) {
       refresh();
     },
     refresh,
+    show(open) {
+      panel.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      refresh();
+    },
   };
 }
 

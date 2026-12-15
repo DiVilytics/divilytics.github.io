@@ -238,7 +238,7 @@ function startClaimTour({ fromLink = false } = {}) {
     { el: '.claim-rows', prep: state('scanned'), text: t('Scanned the QR code? Find the villain you played and tap <b>Claim</b>: the game goes on your profile and into your stats. 👑 marks the winner.') },
     { el: ['.claim-rows', '.claim-success'], prep: state('claimed'), text: t('Your villain now has your name. Picked the wrong one? <b>Release</b> it and claim the right one.') },
     { el: '.claim-share-row', prep: state('recorder'), text: t('Whoever recorded the game: <b>Edit details</b> fixes the date, the duration, the rounds and the place; <b>Edit villains and winner</b> works until another player claims a villain.') },
-    { el: '.claim-who-btn', prep: state('recorder'), optional: true, text: t('<b>Who played?</b> names a seat\'s player: if they\'re on DiVilytics they get an invitation, anyone else claims it with the QR code.') },
+    { el: '.claim-who-btn', prep: state('recorder'), text: t('<b>Who played?</b> names a seat\'s player: if they\'re on DiVilytics they get an invitation, anyone else claims it with the QR code.') },
     { el: '.claim-delete-row', prep: state('recorder'), text: t('<b>Delete game</b> removes it for everyone: only whoever recorded it can.') },
   ], { id: 'game', onEnd: () => fromLink ? (history.length > 1 ? history.back() : location.replace('index.html')) : location.replace(back) });
 }

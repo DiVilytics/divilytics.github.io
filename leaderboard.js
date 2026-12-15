@@ -552,7 +552,7 @@ function startLeaderboardTour() {
     { el: '.page-header .seg', text: t('<b>Villains</b> or <b>Players</b>: who\'s ranked.') },
     { el: ['.fp-btn', '#summary'], text: t('The <b>filters</b>: the number of players (or Solo, a ranking of its own), the year or the month. The boxes sum up those games.') },
     { el: '#lb .lb-head-menu', text: t('The column\'s menu picks the ranking: <b>Matchups</b> (villains: how each does against the others), <b>XP</b> (players), <b>% Wins</b> (from 10 games), <b># Wins</b>, <b># Games</b>, <b>Δ Wins</b> (wins above or below what chance gives at those tables).') },
-    { el: '#lb .results-hint', optional: true, text: t('Under it, what the ranking means, and how it\'s computed.') },
+    { el: '#lb .results-hint', text: t('Under it, what the ranking means, and how it\'s computed.') },
     { el: '#lb .lb-row', text: t('A villain or a player opens their page. In Matchups, the numbers open the opponents: those it beats, the even ones, those that beat it.') },
   ], { id: 'leaderboard' });
 }
