@@ -2424,8 +2424,10 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 #orderSlots .drag-handle { align-self: stretch; }   /* the badge measures from the row's bottom, whatever the row's height */
 #orderSlots .order-slot { touch-action: pan-y; }
 #orderSlots, #tnFormRows { margin-bottom: 12px; }   /* room for the legend under them (.ng-under-rows) */
-/* The row of 🎲 Villains, 🔀 Order and Menus: Box | Pace; the legend under the rows (4px), right-aligned. */
-.lineup-label #ngMenuOrder { margin-left: auto; text-transform: none; letter-spacing: normal; font-weight: 400; flex-shrink: 0; }
+/* The row of Menus: Box | Pace (left), then 🎲 Villains and 🔀 Order (Solo:
+   its level) on the right; the legend under the rows (4px), right-aligned. */
+.lineup-label #ngMenuOrder { order: -1; text-transform: none; letter-spacing: normal; font-weight: 400; flex-shrink: 0; }
+.lineup-label #lineupBtns, .lineup-label #soloLevelNg { margin-left: auto; }
 .ng-under-rows { display: flex; align-items: baseline; gap: 10px; margin: -8px 0 12px; }
 .players-legend.ng-legend { display: block; margin: 0; }
 #soloLevelNg .solo-level-rule { display: none; }   /* New Game: under the rows (#soloRuleNg) */
@@ -2438,7 +2440,11 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .ng-odds-bar { display: none; position: absolute; bottom: 3px; height: 3px; }   /* left and width: the name's (new-game.js) */
 .ng-odds-bar.on { display: block; }
 /* − 4p + : the live round counter's buttons, squared and at the menu's height. */
-.ng-count { margin-left: auto; display: flex; align-items: center; gap: 6px; width: calc((100% - var(--sp-group)) / 2); }
+/* The players' count first, on the left; the Draw pool (Past game: Unknown
+   order) on the right, the actions after the choice (New Game, a tournament). */
+.draw-mode-row > .ng-count { order: -1; }
+.draw-mode-row > .ng-count ~ :not(.hidden) { margin-left: auto; }
+.ng-count { display: flex; align-items: center; gap: 6px; width: calc((100% - var(--sp-group)) / 2); }
 .ng-count .count-select-wrap.draw-mode-count { margin-left: 0; width: auto; flex: 1; min-width: 0; }
 .ng-count-btn[hidden] { display: none; }
 .ng-count-btn { width: var(--h-ctl); height: var(--h-ctl); flex-shrink: 0; border-radius: var(--rs); padding: 0; display: inline-flex; align-items: center; justify-content: center; }
