@@ -205,7 +205,7 @@ nav {
   display: flex;
   align-items: center;
 }
-.nav-brand img { height: 28px; width: auto; display: block; }
+.nav-brand img { height: calc(1.65 * var(--nav-ico, calc(17px * var(--ts)))); width: auto; display: block; }   /* the icons' size (--nav-ico) grows it: 28px at the default text size */
 /* The light logo from the first paint (theme.js also sets it, later). */
 :root[data-theme="light"] .nav-brand img { content: url(asset/logos/logo-clear-w.svg); }
 /* The beta (lang.js IS_BETA, only under /beta/): the menu bar tinted purple,
@@ -389,7 +389,6 @@ a.chip {
   justify-content: space-between;
   gap: 12px;
 }
-.pf-share-btn { flex: none; }
 /* The avatar's place while the profile loads. */
 .pf-avatar-ph { display: inline-block; background: var(--s3); }
 
@@ -709,18 +708,11 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 @media (max-width: 480px) { .tn-draw-tools-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tn-draw-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
-/* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */
+/* The tournament's QR icon at its box's top right, beside the name (phones too); Edit tournament options by Options. */
 .tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-group); }
 .tn-box-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .tn-box-ico { flex-shrink: 0; }
-/* A phone: the name and its icon on the whole first line, the QR codes under it, on the right as on wider screens. */
-@media (max-width: 480px) {
-  .tn-box-head { flex-wrap: wrap; row-gap: 6px; }
-  .tn-box-name { flex-basis: 100%; }
-  .tn-box-head .tn-box-qr { flex-basis: 100%; justify-content: flex-end; }
-}
 .tn-box-qr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
-.tn-box-qr .tn-share-btn { min-width: 0; }
 .tn-options-title .tn-edit-opts { margin-left: auto; }
 /* Their pills, as the villains'. */
 .src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -830,7 +822,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 }
 .list-header .results-hint { margin-bottom: 0; }
 .list-header { flex-wrap: wrap; row-gap: var(--sp-group); column-gap: var(--sp-group); }
-#glMyGamesBtn { margin-left: auto; }
+#glMyGamesBtn { margin-left: auto; height: var(--h-ctl); }   /* as tall as the filters' funnel beside it */
 /* The picked player and location: a row of their own, under the count and the buttons. */
 #locationPillArea:not(:empty) { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 /* As tall as the filter's Done button (a link would inherit the body's line height). */
@@ -2747,8 +2739,6 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   animation: livePulse 1.2s ease-in-out infinite;
 }
 .tn-card.running { border-color: var(--accent); }
-/* Share QR, larger. */
-.tn-share-btn { min-width: 200px; justify-content: center; }
 /* Options on a tournament's page: folded until their title is tapped. */
 .tn-options-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
 /* A finished tournament's box: your place, in the text color. */
@@ -3216,8 +3206,20 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 .home-share-btn { flex-shrink: 0; }
+/* Sharing: a QR code's icon (qrBtnHTML), square, the text's size. */
+.qr-btn { flex: none; width: var(--h-ctl); height: var(--h-ctl); padding: 0; justify-content: center; }
+.qr-ico { width: 18px; height: 18px; display: block; }   /* the funnel's */
+.who-qr .qr-btn { vertical-align: middle; margin-left: 4px; }
+/* A game's QR icon at its box's top right, beside the date. */
+.claim-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-group); }
+/* An organizer's QR sheet: Players | Organizers over the code, the one on in
+   its QR's color (the players' purple, the organizers' gold). */
+.qr-seg { margin: 0 auto 12px; width: fit-content; }
+.qr-seg .seg-btn[data-q="signup"].on { background: var(--accent); color: #fff; }
+.qr-seg .seg-btn[data-q="org"].on    { background: var(--gold); color: #fff; }
 /* Install / Share: their own row under the tagline, so the title keeps the full width. */
-.home-actions { display: flex; gap: 6px; margin-top: 12px; }
+.home-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.home-actions .qr-btn { margin-left: auto; }
 /* Install sheet: numbered steps, a little air between them. */
 .install-steps { margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px;
   font-size: calc(14px * var(--ts)); line-height: 1.5; color: var(--text); }
@@ -3320,7 +3322,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* The home page's sections (index.html): every page of the menu, under the F.A.Q. */
 .home-faq-title.home-start-title { margin-top: var(--sp-section); }
 .home-start { display: flex; flex-direction: column; gap: var(--sp-group); }
-.home-tour-btn { align-self: center; margin-left: 2px; }
+.home-tour-btn { margin-left: 2px; }   /* right after the tagline */
 
 .home-tutorial-link { background: var(--accent-d); border: 1px solid rgba(124, 106, 247, 0.28); }
 .home-tutorial-link .home-section-name { color: var(--accent); font-weight: 600; }
@@ -3739,7 +3741,9 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 @media (max-width: 480px) {
   .nav-right { flex: 1; min-width: 0; justify-content: flex-end; margin-left: 12px; }
   .nav-links { flex: 1; min-width: 0; justify-content: flex-end; }
-  .nav-links a { flex: 1 1 0; min-width: 0; max-width: 44px; height: 40px; padding: 0; justify-content: center; font-size: clamp(15px, min(calc(18px * var(--ts)), calc((100vw - 140px) * 0.095)), 24px); }
+  nav { --nav-ico: clamp(15px, min(calc(18px * var(--ts)), calc((100vw - 140px) * 0.095)), 24px); }
+  .nav-links a { flex: 1 1 0; min-width: 0; max-width: 44px; height: 40px; padding: 0; justify-content: center; font-size: var(--nav-ico); }
+  .nav-brand img { height: calc(1.4 * var(--nav-ico)); }   /* 28px with 20px icons */
   .nav-avatar, .nav-auth:empty::after { width: 32px; height: 32px; }
 }
 

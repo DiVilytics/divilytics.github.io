@@ -179,7 +179,7 @@ function render() {
 
   root.innerHTML = `
     <div class="claim-game-info">
-      <div class="claim-date">${fmtGameDate(claimGame)}</div>
+      <div class="claim-head"><div class="claim-date">${fmtGameDate(claimGame)}</div>${solo ? '' : qrBtnHTML('shareGame()', t('Share QR'))}</div>
       ${meta ? `<div class="claim-meta">${meta}</div>` : ''}
       ${claimGame.rules ? `<div class="claim-meta">${gameRulesSummaryHTML(claimGame.rules)}</div>` : ''}
       ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
@@ -187,7 +187,6 @@ function render() {
     <div class="claim-share-row">
       ${role.isParticipant && !claimGame.tournament ? `<button class="btn btn-ghost btn-sm" onclick="editGameDetails()">${t('Edit details')}</button>` : ''}
       ${lineupShown(user) ? `<button class="btn btn-ghost btn-sm" onclick="editLineup()"${lineupEditable(user) ? '' : ` disabled title="${_esc(t('Another player has claimed a villain: the lineup is set.'))}"`}>${t('Edit villains and winner')}</button>` : ''}
-      ${solo ? '' : `<button class="btn btn-ghost btn-sm" onclick="shareGame()">${t('Share QR')}</button>`}
     </div>
     <div class="section-label">${solo ? t('Player') : t('Players')}</div>
     <div class="claim-rows${solo ? ' solo' : ''}">${rowsHTML}</div>

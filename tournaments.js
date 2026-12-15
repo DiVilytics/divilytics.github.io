@@ -408,15 +408,13 @@ function tnRenderTournament() {
   const nPlayers = tn(tnPlayers.length, '{n} player', '{n} players');
   const state = _tnState(mine);
 
-  // The QR codes, small, at the box's top right. An organizer's: the
-  // organizers' (to become one) and Sign-up QR (purple: the tournament with
-  // its claim code, for the players to claim their names; only organizers
-  // hand it out). Everyone else's: Tournament QR, the page only.
+  // The QR code's icon at the box's top right, as sharing is everywhere. An
+  // organizer's (purple): Sign-up QR (the tournament with its claim code, for
+  // the players to claim their names), its sheet's switch going to the
+  // organizers' (to become one). Everyone else's: Tournament QR, the page only.
   const qr = `
     <div class="tn-box-qr">
-      ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>
-        <button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShareSignup()">${t('Sign-up QR')}</button>`
-        : `<button class="btn btn-ghost btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>`}
+      ${isOrg ? qrBtnHTML('tnShareSignup()', t('Sign-up QR'), 'btn-primary') : qrBtnHTML('tnShare()', t('Tournament QR'))}
     </div>`;
 
   const ctx  = { user, isOrg, lobby, mine };
@@ -737,6 +735,7 @@ function _tnNextStageHTML() {
 // with a name), so whoever scans it can claim theirs.
 // Tournament QR: the page only, to follow it (anyone shares it).
 function tnShare() {
+  _tnQrSeg(null);
   _tnQR(t('Tournament QR'), t('Whoever scans this follows the tournament.'), '');
 }
 
@@ -746,6 +745,7 @@ async function tnShareSignup() {
   await _tnFetchCode();
   const code = _tnCode();
   if (!code) return _tnShowError(t('Only an organizer can do this.'));
+  _tnQrSeg('signup');
   _tnQR(t('Sign-up QR'), t('Players scan this to follow the tournament and claim their name.'), `&c=${encodeURIComponent(code)}`);
 }
 
@@ -753,7 +753,14 @@ async function tnShareSignup() {
 async function tnShareOrganizers() {
   const { data, error } = await db.from('tournament_organizer_codes').select('code').eq('tournament_id', tnTour.id).maybeSingle();
   if (error || !data?.code) return _tnShowError(error ? _tnErrorMsg(error) : t('Only an organizer can do this.'));
-  _tnQR(t('Share with organizers'), t('Whoever scans this, signed in, can become an organizer, with everything you can do. Share it only with people you trust.'), `&o=${encodeURIComponent(data.code)}`);
+  _tnQrSeg('org');
+  _tnQR(t('Organizer QR'), t('Whoever scans this, signed in, can become an organizer, with everything you can do. Share it only with people you trust.'), `&o=${encodeURIComponent(data.code)}`);
+}
+
+// An organizer's QR sheet: the switch Players | Organizers on top (null: none).
+function _tnQrSeg(on) {
+  setVisible('qrSeg', !!on);
+  for (const b of document.querySelectorAll('#qrSeg .seg-btn')) b.classList.toggle('on', b.dataset.q === on);
 }
 
 function _tnQR(title, hint, query) {

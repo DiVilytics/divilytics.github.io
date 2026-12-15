@@ -138,7 +138,7 @@ function _renderIdentity(profile) {
   document.getElementById('pfIdentity').innerHTML =
     `<div class="pf-identity-row">
       <span class="pf-identity">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span></span></span>
-      <button class="btn btn-ghost btn-sm pf-share-btn" onclick="showProfileQR()">${t('Share')}</button>
+      ${qrBtnHTML('showProfileQR()', t('Share'))}
     </div>`;
 }
 

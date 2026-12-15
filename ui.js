@@ -656,6 +656,14 @@ function shareUrl(path) {
   return new URL(path, location.origin + '/').href;
 }
 
+// Sharing anywhere is this one button, a QR code's icon (its words in the
+// title), as big as the filters' funnel, at the top right of what it shares
+// (the home's title, a player, a game, a tournament): it opens the QR sheet.
+const QR_ICON = '<svg class="qr-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h3v3h-3zM18 18h3v3h-3zM18 14h3v2h-3zM14 18h2v3h-2z" fill="currentColor"/></svg>';
+function qrBtnHTML(onclick, title, cls = 'btn-ghost') {
+  return `<button class="btn ${cls} qr-btn" type="button" onclick="${onclick}" title="${_esc(title)}" aria-label="${_esc(title)}">${QR_ICON}</button>`;
+}
+
 function showQRModal(url, codeElId, overlayId) {
   document.getElementById('qrUrlText').textContent = url;
   const el = document.getElementById(codeElId);

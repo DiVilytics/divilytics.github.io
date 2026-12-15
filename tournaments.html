@@ -287,7 +287,12 @@
       <button class="sheet-close" onclick="closeOverlay('qrOverlay')">×</button>
     </div>
     <div class="sheet-body">
-      <!-- The players' QR code or the organizers' (tournaments.js). -->
+      <!-- The players' QR code or the organizers' (tournaments.js); an
+           organizer switches between them. -->
+      <div class="seg qr-seg hidden" id="qrSeg">
+        <button class="seg-btn" data-q="signup" type="button" onclick="tnShareSignup()" data-i18n>Players</button>
+        <button class="seg-btn" data-q="org" type="button" onclick="tnShareOrganizers()" data-i18n>Organizers</button>
+      </div>
       <p class="modal-hint" id="qrHint"></p>
       <div class="qr-wrap">
         <div id="qrCode"></div>
