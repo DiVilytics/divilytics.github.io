@@ -177,9 +177,8 @@ function startNewGameTour() {
   const form = () => { noQR(); _tourLive(false); _tourPaused(false); };
   const live = (lock = false) => () => { noQR(); _tourPaused(false); _tourLive(true); setVisible('tapResume', lock); };
   const paused = () => { noQR(); _tourLive(false); _tourPaused(true); };
-  // The demo's QR: it opens the game page's own tour, so scanning it shows
-  // what the others will see (claim.html?tour).
-  const qr = () => { _tourLive(false); _tourPaused(true); showQRModal(shareUrl('claim.html?tour'), 'qrCode', 'qrOverlay'); };
+  // The demo's QR: DiVilytics itself, its link under it.
+  const qr = () => { _tourLive(false); _tourPaused(true); showQRModal(shareUrl(''), 'qrCode', 'qrOverlay'); };
   startTour([
     { el: '#ngModeSeg', prep: past(false), text: t('<b>Play now</b> is for a game about to start: the timer sets its date and how long it lasted. <b>Past game</b> records one played earlier. Switching keeps the villains, the players and their order.') },
     { el: ['#rulesToggle', '#rulesSummary'], prep: past(false), text: t('<b>Rules</b> (folded, what\'s set on the line under it): The Worst Takes It All (the original box), Introduction to Evil, or Competitive for 2 players. The next game starts with the same.') },
