@@ -502,9 +502,9 @@ function layoutSeparatedRows(host, items, maxW = host.getBoundingClientRect().wi
 }
 
 // ── BACK LINKS ────────────────────────────────────────────────────────────────
-// One rule (2026-12-15). A page about one thing (a game, a player, a villain, a
+// One rule (2026-12-15). A page about one thing (a game, a villain, a
 // tournament, a tournament's game, an F.A.Q. topic) has a ← link; a page of
-// the menu never does. ← always goes up to the page's section, its `parent`
+// the menu never does, nor a player's (also the 👤 menu page). ← always goes up to the page's section, its `parent`
 // ({ href, label, is? }), and is named after it: the same wherever you came
 // from (where you came from is the phone's or the browser's back). Came from
 // that section (`is(url)`: the parent's page, whatever its filters; without
