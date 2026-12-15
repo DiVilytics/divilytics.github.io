@@ -292,7 +292,9 @@ async function renderDetailPage(charName, view) {
   }
 
   csLoading = false;
-  render();
+  // With the last page showing (keptView), drawn once the matchups are in too,
+  // not first without them (their section would go and come back).
+  if (!view.showing()) render();
   renderExtras();
   // Then the matchups, from every official game (the Leaderboard's, cached).
   try { csGames = await loadOfficialGames(); } catch (_) { csGames = false; }

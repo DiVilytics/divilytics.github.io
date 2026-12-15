@@ -931,20 +931,39 @@ function copyQrUrl() {
 // ── THE LAST VIEW, AT ONCE ────────────────────────────────────────────────────
 // A page's main parts as they were drawn the last time it opened (their HTML,
 // kept in IndexedDB by address and language), painted while the page loads,
-// then replaced by its own drawing. Each part only while the page hasn't drawn
-// it yet; inert until the page's first full drawing is in (a tap waits for
-// it: any drawing of the page's own into a part frees it). The Leaderboard,
-// the Game Log, a player and a villain. Dropped on sign-out (shared.js).
+// then drawn over by the page itself. Each part only while the page hasn't
+// drawn it yet; inert until the page draws into it (a tap waits for that).
+// The Leaderboard, the Game Log, a player and a villain. Dropped on sign-out
+// (shared.js).
+//
+// No flash when nothing changed: an image the page draws again just as it was
+// (the same tag) is swapped back for the copy's own, already loaded and shown,
+// so it doesn't blink while the new one loads (an iPhone's would); until the
+// first full drawing (keep()).
 //   const view = keptView(['lb']);   at the start of init
 //   view.showing()                   true while a kept part is on screen
 //   view.keep()                      after the first full drawing: stores it
 const KEPT_VIEW_PREFIX = 'view:';
+const _KEPT_IMG_MS     = 30000;   // a page that never calls keep(): images as always after this
 
 function keptView(ids) {
   const key   = `${KEPT_VIEW_PREFIX}${location.pathname}${location.search}:${LANG}`;
   const els   = ids.map(id => document.getElementById(id)).filter(Boolean);
   const first = els.map(el => el.innerHTML);
   const painted = [];
+  const imgs = new Map();   // an image's tag → the copy's images with it
+  let watch = null;
+  const release = () => { watch?.disconnect(); watch = null; imgs.clear(); };
+  // The page's new images: each one the copy had, the copy's own instead.
+  const reuse = records => {
+    for (const r of records) for (const n of r.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      for (const img of n.tagName === 'IMG' ? [n] : n.querySelectorAll('img')) {
+        const old = imgs.get(img.outerHTML)?.find(o => !o.isConnected);
+        if (old) img.replaceWith(old);
+      }
+    }
+  };
   const ready = idbGet(key).then(kept => {
     if (!Array.isArray(kept)) return;
     els.forEach((el, i) => {
@@ -954,13 +973,24 @@ function keptView(ids) {
       el.innerHTML = kept[i].html;
       el.inert = true;
       painted.push(el);
-      new MutationObserver((_, o) => { el.inert = false; o.disconnect(); }).observe(el, { childList: true });
+      for (const img of el.querySelectorAll('img')) {
+        const tag = img.outerHTML;
+        imgs.set(tag, [...(imgs.get(tag) || []), img]);
+      }
+      // Something drawn into it: the page's own now, tappable.
+      new MutationObserver((_, o) => { el.inert = false; o.disconnect(); }).observe(el, { childList: true, subtree: true });
     });
+    if (!painted.length) return;
+    watch = new MutationObserver(reuse);
+    for (const el of painted) watch.observe(el, { childList: true, subtree: true });
+    setTimeout(release, _KEPT_IMG_MS);
   });
   return {
     showing: () => painted.some(el => el.inert),
     async keep() {
       await ready;
+      if (watch) reuse(watch.takeRecords());
+      release();
       idbSet(key, els.map(el => ({ cls: el.className, html: el.innerHTML })));
     },
   };

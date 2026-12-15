@@ -480,7 +480,7 @@ function render(data) {
     ${statModeHintHTML(mode, { minGames, picks: isChar })}
     ${mode === 'chance' ? chanceHintHTML(t('With a number of players picked, only its games count.')) : ''}
     ${mode === 'chance' && !isChar && hasUnranked ? `<p class="results-hint">${t('Ranked only with at least {n} games.', { n: minGames })}</p>` : ''}
-    ${mode === 'matchups' ? `<p class="results-hint mu-legend"><span><strong>${t('Score')}</strong> (${muCountsHTML({ win: t('Winning'), even: t('Even'), lose: t('Losing'), few: t('Too few') })})</span> <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>` : ''}
+    ${mode === 'matchups' ? `<p class="results-hint"><strong>${t('Score')}</strong> (${muCountsHTML({ win: t('Winning'), even: t('Even'), lose: t('Losing'), few: t('Too few') })}) <button class="char-guide-link" type="button" onclick="openMatchupsInfo()">${t('How it\'s computed')} ›</button></p>` : ''}
     ${mode === 'xp' ? `<p class="results-hint">${t('XP for every game where you claimed your villain and for the achievements.')} <button class="char-guide-link" type="button" onclick="openXpTable()">${t('XP table')} ›</button></p>` : ''}
     ${renderStatTableHTML(rows, {
       mode,

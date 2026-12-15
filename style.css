@@ -2583,8 +2583,6 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* The line and the funnel on a row of their own (the Leaderboard). */
 .fp-row-line { align-items: center; margin-bottom: var(--sp-group); }
 /* Matchups' legend (the Leaderboard): the counts' colors, How it's computed on the right. */
-.mu-legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-group); flex-wrap: wrap;; row-gap: 0; }
-.mu-legend > .char-guide-link { margin-left: auto; }   /* on the right, also on a line of its own (a phone) */
 .fp-row-line .fp-line { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-row-line .fp-btn { height: var(--h-ctl); }
 .fp-row-line + .fp-panel { margin: 0 0 var(--sp-block); }
