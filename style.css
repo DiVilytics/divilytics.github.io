@@ -858,6 +858,8 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 /* ── GAME CARDS ───────────────────────────────────────────────────── */
 .games-list { display: flex; flex-direction: column; gap: var(--sp-group); }
 
+/* The picked location (📍 … | Clear) under the games' header, as the Game Log's under its count. */
+.pf-loc-pill { display: flex; flex-wrap: wrap; gap: 6px; margin: calc(-1 * var(--sp-group) / 2) 0 var(--sp-group); }
 .pf-games-header {
   display: flex;
   align-items: center;

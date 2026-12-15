@@ -529,18 +529,18 @@ function render() {
   // recorded without playing. The location filter's pill heads the first.
   const playedIds = new Set(mine.map(p => p.game_id));
   const nRecorded = games.filter(g => !playedIds.has(g.id)).length;
-  const locPill   = pfLocationFilter ? locationFilterPillHTML(pfLocationFilter, 'pfClearLocationFilter') : '';
+  const locPill   = pfLocationFilter ? `<div class="pf-loc-pill">${locationFilterPillHTML(`📍 ${pfLocationFilter}`, 'pfClearLocationFilter')}</div>` : '';
   const gamesSection = `
     ${nGames ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Games')}</span>
-      ${locPill}
-      <button class="pill${pfWinsOnly ? ' on' : ''}" id="pfWinsOnlyBtn" onclick="pfToggleWinsOnly()" type="button">${t('Wins only')}</button>
+      <button class="pill${pfWinsOnly ? ' on' : ''}" id="pfWinsOnlyBtn" onclick="pfToggleWinsOnly()" type="button">👑 ${t('Wins only')}</button>
     </div>
+    ${locPill}
     <div class="games-list" id="pfGamesList"></div>` : ''}
     ${nRecorded ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Recorded, not played')}</span>
-      ${nGames ? '' : locPill}
     </div>
+    ${nGames ? '' : locPill}
     <div class="games-list" id="pfRecordedList"></div>` : ''}`;
 
   // Only games they recorded without playing: no stats, just those.

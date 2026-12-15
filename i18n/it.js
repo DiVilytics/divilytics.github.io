@@ -772,6 +772,7 @@ window.I18N.it = {
     "Search the FAQ…": "Cerca nelle F.A.Q.…",
     "Player or location…": "Giocatore o luogo…",
     "My games": "Le mie partite",
+    "My wins": "Le mie vittorie",
     "Select only the chosen color": "Seleziona solo il colore scelto",
     "Also select the neighboring colors": "Seleziona anche i colori vicini",
     "Only green villains": "Solo cattivi verdi",

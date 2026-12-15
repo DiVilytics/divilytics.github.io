@@ -7,10 +7,10 @@ let glBoxInfo      = {};   // loadBoxInfo(), used to order box groups by release
 
 let glFilterLocation = null;
 // The player filter: the games these nicknames played together (?player=,
-// one per name), and My games (?mine=1, signed in): alone, yours played or
+// one per name), and My games (?mine=1, signed in; then My wins, ?mine=wins): alone, yours played or
 // recorded; with players, yours played with them. 6 at most, you included.
 let glFilterPlayers = [];
-let glMyGames       = false;
+let glMyGames       = false;   // false | 'games' | 'wins' (the button's three steps)
 const GL_MAX_PLAYERS = 6;   // the largest table
 
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
@@ -75,7 +75,7 @@ async function init() {
   });
   const params = new URLSearchParams(location.search);
   glFilterPlayers = [...new Set(params.getAll('player').filter(Boolean))].slice(0, GL_MAX_PLAYERS);
-  glMyGames       = params.get('mine') === '1' && !!getCurrentUser();
+  glMyGames       = !getCurrentUser() ? false : { 1: 'games', wins: 'wins' }[params.get('mine')] || false;
   _syncMyGamesBtn();
   [glChars, glBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   await pace.loadOwnedBoxes();
@@ -429,6 +429,8 @@ const _pickedNicks = () => [...new Set([_myNick(), ...glFilterPlayers].filter(Bo
 // (the ones you can open or delete); with players, the games you played with them.
 function _playerParams() {
   const me = getCurrentUser(), nicks = _pickedNicks();
+  // My wins: the games you won, with the players picked (winner_filter).
+  if (glMyGames === 'wins' && me) return { player_filter: nicks.length ? nicks : null, winner_filter: me.id };
   if (glMyGames && me && !glFilterPlayers.length) return { player_filter: nicks.length ? nicks : null, creator_filter: me.id };
   return nicks.length ? { player_filter: nicks } : {};
 }
@@ -447,8 +449,9 @@ function clearPlayerFilter(i) {
   load(true);
 }
 
+// One button, three steps: 👤 My games, then 👑 My wins, then off.
 function glToggleMyGames() {
-  glMyGames = !glMyGames;
+  glMyGames = { false: 'games', games: 'wins', wins: false }[glMyGames];
   if (glMyGames) glFilterPlayers = glFilterPlayers.filter(n => n !== getCurrentProfile()?.nickname);   // you're in already
   _syncPlayerUrl();
   load(true);
@@ -458,8 +461,9 @@ function _syncMyGamesBtn() {
   const btn = document.getElementById('glMyGamesBtn');
   if (!btn) return;
   setVisible(btn, !!getCurrentUser());
-  btn.classList.toggle('on', glMyGames);
-  btn.setAttribute('aria-pressed', glMyGames);
+  btn.classList.toggle('on', !!glMyGames);
+  btn.setAttribute('aria-pressed', !!glMyGames);
+  btn.textContent = glMyGames === 'wins' ? `👑 ${t('My wins')}` : `👤 ${t('My games')}`;
 }
 
 // The player in the address, so the page can be linked and comes back as it was.
@@ -467,7 +471,7 @@ function _syncPlayerUrl() {
   _syncMyGamesBtn();
   const p = new URLSearchParams(location.search);
   p.delete('player'); p.delete('mine');
-  if (glMyGames) p.set('mine', '1');
+  if (glMyGames) p.set('mine', glMyGames === 'wins' ? 'wins' : '1');
   for (const n of glFilterPlayers) p.append('player', n);
   const q = p.toString();
   history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash);
