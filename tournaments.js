@@ -301,7 +301,7 @@ const _tnOrganizerNames = ids => new Intl.ListFormat(LOCALE, { type: 'conjunctio
 // then the others, newest first.
 function tnRenderList() {
   const root = document.getElementById('tnRoot');
-  const newBtn = `<button class="btn btn-primary btn-sm" type="button" onclick="tnNew()">${t('+ New tournament')}</button>`;
+  const newBtn = `<button class="btn btn-primary" type="button" onclick="tnNew()">${t('+ New tournament')}</button>`;
   if (!tnList.length) {
     root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'), newBtn);
     return;

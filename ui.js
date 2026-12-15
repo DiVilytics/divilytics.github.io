@@ -88,9 +88,9 @@ const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
 // 📦 by box, 🚦 by pace (its green-to-red colors); the words in the tooltip.
 // Also the Villains page's roster (villains.js).
-const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, label, name]) => ({ id, label, title: t(name), cls: 'menu-order-btn' }));
+const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace']].map(([id, label, name]) => ({ id, label, title: t(name) }));
 function menuOrderSegHTML(place, fn) {
-  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
+  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`)}</div>`;   // full size, as the buttons beside it
 }
 
 // ── SWITCHES ──
