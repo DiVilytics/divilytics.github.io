@@ -35,14 +35,15 @@ let pfLocationFilter = null;
 // only, without achievements or Most played with (solo games have neither).
 const size   = createSizeFilter('pfSize', { onChange: () => { if (size.isSolo() && pfDvMode) { pfDvMode = false; _renderDvSwitch(); } render(); } });
 const period = createPeriodFilter('pfPeriod', { onChange: () => render() });
-// Both in the filter panel (filter-panel.js), its funnel beside the summary
-// boxes, or alone at the top when a filter leaves no games (render, _pfAttachFilters).
+// Both in the filter panel (filter-panel.js), its funnel on a line of its own
+// at the top of the stats, saying the filters (render, _pfAttachFilters).
 const filters = createFilterPanel({
   sections: [
-    { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size) },
-    { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period) },
+    { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size),     idle: t('All games') },
+    { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
   ],
   onReset: () => { size.set('all'); period.set(null); render(); },
+  inline: true,
 });
 const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
 function _pfAttachFilters() { filters.attach(document.querySelector('#pfRoot [data-fp-anchor]')); }
@@ -584,12 +585,12 @@ function render() {
   const minGames = mode === 'chance' ? MIN_GAMES_FOR_PCT : 0;
 
   root.innerHTML = `
+    ${_FP_ANCHOR}
     ${soloHint}
-    <div class="summary" data-fp-anchor>
+    <div class="summary">
       ${summaryBoxesHTML({ games: nGames, wins, dur: avgDur, turns: avgTurns, solo, streak: bestStreak, hot: onBestStreak, ...chanceBox })}
     </div>
 
-    ${statModeSegHTML(mode, 'pfSetMode', { chance: !solo })}
     ${statModeHintHTML(mode)}
     ${mode === 'chance' ? chanceHintHTML() : ''}
     ${mode === 'chance' && charRows.some(r => r.games < minGames) ? `<p class="results-hint">${t('Ranked only with at least {n} games.', { n: minGames })}</p>` : ''}
@@ -606,6 +607,7 @@ function render() {
       getSub:      key => pfCharBoxMap[key],
       getSubHref:  key => pfCharBoxMap[key] ? `villains.html?box=${boxAnchorId(pfCharBoxMap[key])}` : '',
       wrapClass:   'mb-1-25',
+      modeSelect:  statModeSelectHTML(mode, 'pfSetMode', { chance: !solo }),
     })}
 
     ${friends}

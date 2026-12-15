@@ -390,14 +390,13 @@ function render() {
         ? summaryBoxesHTML({ games: '-', wins: '-', solo: isSolo(csRow) })
         : summaryBoxesHTML({ games: sel.games, wins: sel.wins, dur: avgs.dur, turns: avgs.turns, solo: isSolo(csRow), chance: fmtChance(chanceDelta(sel)) })}
     </div>
-    ${statModeSegHTML(mode, 'csSetMode', { chance: true })}
     ${mode === 'chance' ? chanceHintHTML(t('Each row of the table counts only its own games; Overall counts them all.')) : ''}
     ${!csLoading && shown.some(k => few(stats(k))) ? `<p class="results-hint">${t('Grayed out: fewer than {n} games.', { n: MIN_GAMES_FOR_PCT })}</p>` : ''}
     <div class="lb-table cs-table mb-1-25" style="${widths}">
       <div class="lb-head">
         <span>${t('Players')}</span>
         <span></span>
-        <span class="text-right">${statValueLabel(mode)}</span>
+        <span class="text-right lb-head-val">${statModeSelectHTML(mode, 'csSetMode', { chance: true })}</span>
       </div>
       ${[...rows, soloRow].map(r => rowHTML(r.label, r.key)).join('')}
     </div>

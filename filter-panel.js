@@ -1,8 +1,9 @@
 // ── FILTER PANEL ──────────────────────────────────────────────────────────────
 // The filters of the Leaderboard, the Charts, a player page and the Game Log in
 // one place: a small funnel at the right end of the row right above the page's
-// data (the Leaderboard's and a player's summary boxes, the Charts' picker, the
-// Game Log's results line). Tapping it unfolds a panel under that row, the
+// data (the Charts' picker, the Game Log's results line), or on a line of its
+// own above it, saying the filters (inline: the Leaderboard's and a player's
+// summary boxes). Tapping it unfolds a panel under that row, the
 // Draw pool's look (.exclude-body): the first section's label with Reset and
 // Done on its right, then each section (the page's own filter controls, moved
 // in). With filters on, the funnel takes the accent with their count (.badge,
@@ -16,7 +17,8 @@
 //     onReset(): set every filter back to none and redraw the page once
 //     inline:   the line and the funnel make a row of their own above the
 //               anchor, the line always shown, every section in it ("3
-//               players | All time"): the Leaderboard's summary
+//               players | All time"): above the Leaderboard's and a
+//               player's summary
 //   fp.attach(anchor)  puts the funnel at the right of `anchor` (an element of
 //                      the page), the line and the panel under it; again after
 //                      a render that drew a new anchor (a player page)
@@ -86,12 +88,6 @@ function createFilterPanel({ sections, onReset, inline = false }) {
   // A pick inside: repaint once the filter has taken it.
   for (const ev of ['click', 'change']) panel.addEventListener(ev, () => setTimeout(refresh, 0));
 
-  // Beside boxes, the funnel is as tall as their first row (a player's two
-  // rows of boxes: the first), whenever they change.
-  let boxes = null;
-  const fit = () => { btn.style.height = boxes?.firstElementChild ? `${boxes.firstElementChild.offsetHeight}px` : ''; };
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
-
   return {
     attach(anchor) {
       if (!anchor) return;
@@ -108,10 +104,6 @@ function createFilterPanel({ sections, onReset, inline = false }) {
       anchor.before(row);
       row.replaceChildren(anchor, btn);
       row.after(line, panel);
-      ro?.disconnect();
-      boxes = anchor.classList.contains('summary') ? anchor : null;
-      if (boxes) ro?.observe(boxes);
-      fit();
       refresh();
     },
     refresh,

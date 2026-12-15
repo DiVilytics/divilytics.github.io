@@ -231,18 +231,18 @@ nav {
 
 .nav-links { display: flex; gap: 2px; }
 
-/* The nav is icons, not text: it keeps its size with Large text, so the bar
-   still fits next to the logo on small phones (e.g. iPhone SE). */
+/* The nav is icons: they follow the text size too (Settings), on a phone as
+   far as the room between the logo and the avatar allows (below). */
 .nav-links a {
   position: relative;
-  font-size: 13px;
+  font-size: calc(17px * var(--ts));
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 8px;
+  height: var(--h-ctl);
+  padding: 0 9px;
   border-radius: var(--rs);
   transition: color 0.15s, background 0.15s;
 }
@@ -2564,19 +2564,17 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .exclude-body.open { display: block; }
 
 /* The filter panel (filter-panel.js): a funnel at the right of the row above a
-   page's data, the panel under that row. Beside boxes (the summary) it's as
-   tall as they are; beside a control (the Charts' picker), a square. */
+   page's data, or on a line of its own above it (inline), the panel under
+   that row. A square, as tall as a control. */
 .fp-src { display: none; }   /* where the pages declare their filters, before they move */
 .fp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-group); align-items: stretch; margin-bottom: var(--sp-block); }
-.fp-row > .summary, .fp-row > .chart-picker, .fp-row > .list-header { margin-bottom: 0; }
-.fp-row:has(> .fp-anchor) { margin-bottom: var(--sp-group); }   /* a player page with no games for the filter: the funnel alone, right */
+.fp-row > .chart-picker, .fp-row > .list-header { margin-bottom: 0; }
 .fp-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   width: var(--h-ctl); min-height: var(--h-ctl); padding: 0;
   background: var(--s1); border: 1px solid var(--border); border-radius: var(--rs);
   color: var(--muted); font-family: inherit; cursor: pointer;
 }
-.fp-row > .summary + .fp-btn { align-self: start; width: calc(var(--h-ctl) + 12px); border-radius: var(--r); }   /* as tall as the first row of boxes (filter-panel.js) */
 .fp-row > .chart-picker + .fp-btn, .fp-row > .list-header + .fp-btn { align-self: start; height: var(--h-ctl); }
 .fp-btn.on, .fp-btn.open { color: var(--accent); border-color: var(--accent); }
 /* The line and the funnel on a row of their own (the Leaderboard). */
@@ -2993,19 +2991,9 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
    never mistaken for the official game. The Solo pill (size-filter.js, the
    villain page), solo game cards, the FAQ's solo section and its entries. */
 .pill-solo, .pill-solo.on { border-style: dashed; }
-/* Only when the row is too tight (villains.js): the switch's short labels
-   (% Vitt.; in English the same ones) and the least padding. */
-.stat-lbl-short { display: none; }
-.seg-short .stat-lbl-full { display: none; }
-.seg-short .stat-lbl-short { display: inline; }
-.seg-short .stat-mode-seg .seg-btn { padding: 0 4px; }
-/* ...and each option only as wide as its label, so the menu keeps its place. */
-.seg-short .stat-mode-seg { grid-auto-columns: auto; }
-/* A phone narrower than 360px (iPhone SE, first model): five options don't
-   fit at full size (English has no short labels), nor a title with its switch
-   beside it, so the switches shrink. */
+/* A phone narrower than 360px (iPhone SE, first model): a title with its
+   switch beside it doesn't fit, so the switch shrinks. */
 @media (max-width: 359px) {
-  .seg-short .stat-mode-seg .seg-btn { padding: 0 2px; font-size: calc(11px * var(--ts)); }
   /* The title's switch (Leaderboard's Villains | Players) beside the title. */
   .page-header > .seg .seg-btn { padding: 0 6px; font-size: calc(11px * var(--ts)); }
 }
@@ -3723,12 +3711,13 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 /* Phones: the nav's icons share the room between the logo and the avatar,
-   each up to 40px wide, so they're as big as the screen allows and never
-   overlap (they don't follow the text size). */
+   each up to 44px wide, and follow the text size as far as that room allows,
+   so they never overlap: with the default text 20px from a 360px phone up,
+   17 on the narrowest; Large up to 22.5. */
 @media (max-width: 480px) {
   .nav-right { flex: 1; min-width: 0; justify-content: flex-end; margin-left: 12px; }
   .nav-links { flex: 1; min-width: 0; justify-content: flex-end; }
-  .nav-links a { flex: 1 1 0; min-width: 0; max-width: 40px; height: 38px; padding: 0; justify-content: center; font-size: 17px; }
+  .nav-links a { flex: 1 1 0; min-width: 0; max-width: 44px; height: 40px; padding: 0; justify-content: center; font-size: clamp(15px, min(calc(18px * var(--ts)), calc((100vw - 140px) * 0.095)), 24px); }
   .nav-avatar, .nav-auth:empty::after { width: 32px; height: 32px; }
 }
 

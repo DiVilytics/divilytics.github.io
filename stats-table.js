@@ -58,8 +58,8 @@ const MIN_PAIR_GAMES = 5;
 // the games played in parentheses (two right-aligned sub-columns, so the digits
 // line up row to row), or just "12" when ranking by games; statGamesWidth → the
 // width of the "(games)" sub-column for a table, from its largest count;
-// statValueLabel → its column header. statModeSegHTML renders the toggle
-// control (`fn` is the global handler name the buttons call, e.g. 'setMode').
+// statModeSelectHTML → the menu in the value column's header that picks the
+// mode (`fn` is the global handler name it calls, e.g. 'setMode').
 // Δ Wins: how far the wins are from what equal chances would give, in
 // standard deviations, (W - E) / √V, with E = Σ 1/k (the wins expected by
 // chance) and V = Σ 1/k (1 - 1/k) (their variance) over the games, k the
@@ -198,20 +198,6 @@ function statValueDisplay(r, mode) {
   if (mode === 'games') return r.games;
   return (r.games ? Math.round((r.wins / r.games) * 100) : 0) + '%';
 }
-// Table header text: the full label, plus a short form for narrow screens when
-// the language has one ('% Wins (short)' in the dictionary); CSS shows one.
-function _headLabel(key) {
-  const full = t(key), short = t(`${key} (short)`);
-  return short === `${key} (short)` || short === full ? full
-    : `<span class="stat-lbl-full">${full}</span><span class="stat-lbl-short">${short}</span>`;
-}
-function statValueLabel(mode) {
-  if (mode === 'games') return _headLabel('# Games');
-  if (mode === 'xp') return `${_headLabel('XP')} <span class="lb-head-sub">(${_headLabel('Achievements')})</span>`;
-  if (mode === 'chance') return `${_headLabel('Δ Wins')} <span class="lb-head-sub">(${_headLabel('Games')})</span>`;
-  if (mode === 'matchups') return _headLabel('Matchups');
-  return `${_headLabel(mode === 'count' ? '# Wins' : '% Wins')} <span class="lb-head-sub">(${_headLabel('Games')})</span>`;
-}
 // The number in parentheses: the games, for XP the XP from achievements; for
 // Matchups the counts, winning | even | losing | too few (_muSubHTML).
 const _statSub = (r, mode) => mode === 'xp' ? (r.xpAch || 0) : r.games;
@@ -243,23 +229,14 @@ function statGamesWidth(rows, mode) {
   return `--sv-games: calc(${digits} * 0.6em + 0.65em)`;
 }
 
-// `xp: true` adds XP first (the players' Leaderboard), `matchups: true`
-// Matchups first (the villains' Leaderboard), `chance: true` Δ Wins after them
-// (both Leaderboards, a villain's page). Each label also has a short form ('% Wins:short' in
-// i18n: "% Vitt."), shown only where a row is too tight for the full ones
-// (.seg-short on a parent: any
-// switch of five tabs, as on the Leaderboard); without one, the full label.
+// A short form of a label ('% Wins:short' in i18n: "% Vitt."), where a column
+// is too tight for the full one (strength-page.js); without one, the full label.
 const _statShortLabel = key => { const s = t(key + ':short'); return s.endsWith(':short') ? t(key) : s; };
-function statModeSegHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {
-  const opt = (id, key) => ({ id, label: `<span class="stat-lbl-full">${t(key)}</span><span class="stat-lbl-short">${_statShortLabel(key)}</span>` });
-  const opts = [xp && opt('xp', 'XP'), matchups && opt('matchups', 'Matchups'), chance && opt('chance', 'Δ Wins'),
-    opt('pct', '% Wins'), opt('count', '# Wins'), opt('games', '# Games')].filter(Boolean);
-  return `<div class="controls mode-switch${xp + chance + matchups >= 2 ? ' seg-short' : ''}">${segHTML(opts, mode, m => `${fn}('${m}')`, { cls: 'stat-mode-seg' })}</div>`;
-}
 
-// The same choice as a menu in the value column's header (the Leaderboard):
-// the period's pill (.period-pill) with the full names. renderStatTableHTML's
-// modeSelect puts it there, in place of the column's label.
+// What ranks a table: a menu in its value column's header (the Leaderboard, a
+// player, a villain), the period's pill (.period-pill) with the full names.
+// `xp: true` adds XP first (the players' Leaderboard), `matchups: true`
+// Matchups first (the villains' Leaderboard), `chance: true` Δ Wins after them.
 function statModeSelectHTML(mode, fn, { xp = false, chance = false, matchups = false } = {}) {
   const opts = [xp && ['xp', 'XP'], matchups && ['matchups', 'Matchups'], chance && ['chance', 'Δ Wins'],
     ['pct', '% Wins'], ['count', '# Wins'], ['games', '# Games']].filter(Boolean);
@@ -407,8 +384,7 @@ function boxAnchorId(box) {
 //                   so the viewer always sees their standing for the current sort.
 //   valAction(key): optional, a global function's name: the value cell becomes
 //                   a button calling it with the row's key (Matchups' sheet).
-//   modeSelect    : optional, statModeSelectHTML's menu in place of the value
-//                   column's label (the Leaderboard).
+//   modeSelect    : statModeSelectHTML's menu, the value column's header
 //   minGames      : optional; rows with fewer games aren't ranked: they follow
 //                   the others under a "Fewer than {n} games" divider, dimmed and
 //                   with no position (for % Wins, where 1-2 games can sit at 100%
@@ -473,7 +449,7 @@ function renderStatTableHTML(rows, opts) {
       <div class="lb-head">
         <span>#</span>
         <span>${headLabel}</span>
-        ${modeSelect ? `<span class="text-right lb-head-val">${modeSelect}</span>` : `<span class="text-right">${statValueLabel(mode)}</span>`}
+        <span class="text-right lb-head-val">${modeSelect}</span>
       </div>
       ${body}
     </div>`;
