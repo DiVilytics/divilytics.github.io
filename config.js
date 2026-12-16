@@ -13,8 +13,11 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ASSET_VERSION = 'dev';
 
 // ── PAGINATION ───────────────────────────────────────────────────────────────
-// game-log and player profile both list game cards in batches of this size.
-const PAGE_SIZE = 20;
+// Lists of game cards: the first ones, then Load more adds more at a time.
+// The Game Log, where you scroll to look for a game: 20, then 40. A player's
+// page, whose lists close it: 10, then 20 (each list on its own).
+const GAMES_FIRST = 20, GAMES_MORE = 40;
+const PF_GAMES_FIRST = 10, PF_GAMES_MORE = 20;
 
 // ── BETA ─────────────────────────────────────────────────────────────────────
 // The beta (IS_BETA, lang.js) shares the browser's storage with the site: its

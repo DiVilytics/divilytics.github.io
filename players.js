@@ -49,8 +49,8 @@ const filters = createFilterPanel({
 const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
 function _pfAttachFilters() { filters.attach(document.querySelector('#pfRoot [data-fp-anchor]')); }
 
-let pfDisplayLimit   = PAGE_SIZE;   // the games they played
-let pfRecordedLimit  = PAGE_SIZE;   // the games they recorded without playing
+let pfDisplayLimit   = PF_GAMES_FIRST;   // the games they played
+let pfRecordedLimit  = PF_GAMES_FIRST;   // the games they recorded without playing
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
@@ -451,7 +451,7 @@ function pfToggleWinsOnly() {
   pfWinsOnly = !pfWinsOnly;
   const btn = document.getElementById('pfWinsOnlyBtn');
   if (btn) btn.classList.toggle('on', pfWinsOnly);
-  pfDisplayLimit = PAGE_SIZE;
+  pfDisplayLimit = PF_GAMES_FIRST;
   _renderGamesList();
 }
 
@@ -533,8 +533,8 @@ function pfClearRecLocation() {
 
 function render() {
   if (!pfLoaded) return;
-  pfDisplayLimit  = PAGE_SIZE;
-  pfRecordedLimit = PAGE_SIZE;
+  pfDisplayLimit  = PF_GAMES_FIRST;
+  pfRecordedLimit = PF_GAMES_FIRST;
   const root = document.getElementById('pfRoot');
 
   const solo    = _pfSolo();
@@ -688,7 +688,7 @@ function render() {
 let _pfScrollToId = null;
 
 // Both lists of games (render): played (Wins only applies) and recorded
-// without playing, each PAGE_SIZE at a time.
+// without playing, each PF_GAMES_FIRST, then PF_GAMES_MORE at a time.
 function _renderGamesList(keepIds = pfFilteredGameIds()) {
   const data   = _pfData();
   const recIds = pfFilteredGameIds(data, pfRecLocation);   // the recorded list's own place
@@ -717,7 +717,7 @@ function _fillGamesList(id, games, byGame, limit, onMore, onLocation) {
   if (!list) return limit;
   if (_pfScrollToId) {
     const idx = games.findIndex(g => g.id === _pfScrollToId);
-    if (idx >= limit) limit = Math.ceil((idx + 1) / PAGE_SIZE) * PAGE_SIZE;
+    if (idx >= limit) limit = PF_GAMES_FIRST + Math.ceil((idx + 1 - PF_GAMES_FIRST) / PF_GAMES_MORE) * PF_GAMES_MORE;
   }
   const visible = games.slice(0, limit);
   list.innerHTML = '';
@@ -728,11 +728,11 @@ function _fillGamesList(id, games, byGame, limit, onMore, onLocation) {
 }
 
 function pfLoadMore() {
-  pfDisplayLimit += PAGE_SIZE;
+  pfDisplayLimit += PF_GAMES_MORE;
   _renderGamesList();
 }
 function pfLoadMoreRecorded() {
-  pfRecordedLimit += PAGE_SIZE;
+  pfRecordedLimit += PF_GAMES_MORE;
   _renderGamesList();
 }
 function buildProfileCard(g, gp, onLocationClick) {

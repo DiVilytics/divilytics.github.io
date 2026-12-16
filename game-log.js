@@ -181,7 +181,7 @@ async function load(reset = true) {
   let error = null;
   const fetchPage = async offset => {
     const [page, count] = await Promise.all([
-      db.rpc('get_game_page' + suffix, { ...filters, page_offset: offset, page_size: PAGE_SIZE }),
+      db.rpc('get_game_page' + suffix, { ...filters, page_offset: offset, page_size: offset ? GAMES_MORE : GAMES_FIRST }),
       db.rpc('get_game_count' + suffix, filters),
     ]);
     if (page.error) { error = page.error; return null; }
@@ -258,7 +258,7 @@ async function _loadSolo(reset, token) {
   const games = soloOfLevel(soloInPeriod(solo, period.isAll() ? {} : period.range()), size.level()).games.filter(g =>
     (!glFilterLocation || g.location === glFilterLocation) && villainOk(villainOf[g.id]) && playerOk(g));
 
-  glGames   = games.slice(0, reset ? PAGE_SIZE : glGames.length + PAGE_SIZE);
+  glGames   = games.slice(0, reset ? GAMES_FIRST : glGames.length + GAMES_MORE);
   const ids = new Set(glGames.map(g => g.id));
   glPlayers = solo.players.filter(p => ids.has(p.game_id));
   _gameOffset = glGames.length;
