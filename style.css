@@ -405,7 +405,8 @@ a.chip {
   padding: 0; border: none; background: none;
   font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
 }
-a.char-guide-link { text-decoration: none; }   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
+a.char-guide-link { text-decoration: none; }
+.char-guide-link:disabled { color: var(--muted); font-weight: inherit; cursor: default; }   /* nothing to open (a player's Tournaments 0) */   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
 /* A big identity (.identity-lg): a villain's (its page, its F.A.Q. topic:
    villainIdentityHTML) and a player's (players.js): a bigger portrait beside
    three lines (name, box, Pace: ●; nickname, Since, XP). */

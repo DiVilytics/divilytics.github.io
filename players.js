@@ -143,7 +143,8 @@ function _renderIdentity(profile) {
   const ach = pfLoaded ? achievementsCount({ ach: pfAch, chars: pfAllChars, boxInfo: pfBoxInfo, global: pfGlobal }) : null;
   const links = [
     ach && `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openPfAchievements()">${t('Achievements')} ${ach.earned} / ${ach.total} ›</button></span>`,
-    pfLoaded && pfTournaments.list?.length && `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openPfTournaments()">${t('Tournaments')} ›</button></span>`,
+    // Always there, grayed with none: the same line on every player.
+    pfLoaded && `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openPfTournaments()"${pfTournaments.list?.length ? '' : ' disabled'}>${t('Tournaments')} ${pfTournaments.list?.length || 0} ›</button></span>`,
   ].filter(Boolean).join('');
   const html =
     `<div class="pf-identity-row">
