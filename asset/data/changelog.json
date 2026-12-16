@@ -1,10 +1,10 @@
 {
   "2026-12-14": {
-    "title": "Each villain's chance and its matchups, players in the Game Log",
+    "title": "Tours on every page, a simpler look, each villain's chance",
     "items": [
-      "New Game: each villain's chance of winning, from the villains at the table and the play order, as a percentage and a bar under its name; and a game can start without signing in (you sign in to save it).",
-      "Game Log: search players as well as locations (pick more than one for the games they played together), and My games, when signed in, with Open and Delete on each.",
-      "Villain page: its matchups, as on the Leaderboard, sorted by score, wins or games, and a Solo row in its table. Charts and matchups open almost at once after the first visit."
+      "Show me around on every page: the ⓘ by a page's intro walks you through it (Game Log, Leaderboard, Villains, a player, Charts, F.A.Q., Account, a game's page). The Tutorial page is gone.",
+      "A simpler look: the filters in one panel under the funnel, the ranking picked from the column's menu, and a villain's guide, decks and F.A.Q. beside its name, with its matchups as on the Leaderboard.",
+      "New Game shows each villain's chance of winning; the Game Log searches players and has 👤 My games and 👑 My wins; every page opens at once from the second visit."
     ]
   },
   "2026-12-07": {
