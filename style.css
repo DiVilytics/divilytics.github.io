@@ -2537,13 +2537,14 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .kbd-help-row.gap-after { margin-bottom: 10px; }
 .kbd-help kbd {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  min-width: 25px; height: 25px; padding: 0 6px;
+  min-width: 28px; height: 25px; padding: 0 6px;   /* 28: a letter, an arrow and a media key alike */
   border: 1px solid var(--dim); border-bottom-width: 2px; border-radius: 4px;
   background: var(--s2); color: var(--text);
   font: inherit; font-size: calc(12px * var(--ts)); font-weight: 700;
 }
 .kbd-help-note    { margin: 6px 0 0; font-size: calc(12px * var(--ts)); line-height: 1.4; color: var(--muted); }
 .kbd-help-foot    { display: flex; justify-content: center; }
+.kbd-pp           { font-size: 1.15em; line-height: 1; }
 
 /* Shared char grid (exclude panel + filter panel) */
 .exclude-toggle,
@@ -3097,7 +3098,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .cs-roster-controls-lbl { font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
 
 .char-roster-group { margin-bottom: var(--sp-section); scroll-margin-top: 70px; }
-#csDeck > .pf-games-header:first-child { margin-top: 0; padding-top: 0; border-top: none; }   /* the decks' sheet: the first deck at its top */
+/* A sheet's first header at its top, no rule over it: the decks' (the first deck), a player's achievements. */
+#csDeck > .pf-games-header:first-child, .sheet-body > .pf-games-header:first-child { margin-top: 0; padding-top: 0; border-top: none; }
 
 .char-roster-group-name {
   font-size: calc(11px * var(--ts));

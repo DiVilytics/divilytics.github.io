@@ -492,6 +492,14 @@ function setAchievementsContext(ctx) {
 //   ach, chars, boxInfo, global – the viewer's computed achievement data
 //   onlyEarned – true on the profile (show only earned), false on the account page
 //   header(earned, total) – returns the section's header markup
+// Every achievement, earned and in all: { earned, total }.
+function achievementsCount({ ach, chars, boxInfo, global }) {
+  const ch = countAchievements(ach, chars);
+  const bc = countBoxAchievements(computeBoxCompletion(ach, chars, boxInfo));
+  const gc = global ? countGlobalAchievements(global) : { earned: 0, total: 0 };
+  return { earned: ch.earned + bc.earned + gc.earned, total: ch.total + bc.total + gc.total };
+}
+
 function achievementsSectionHTML({ ach, chars, boxInfo, global, onlyEarned = false, header }) {
   const ch  = countAchievements(ach, chars);
   const box = computeBoxCompletion(ach, chars, boxInfo);

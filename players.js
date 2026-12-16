@@ -12,7 +12,7 @@ let pfGlobal    = null;
 let pfXp        = null;   // their XP, all time (the Leaderboard's), once the games are in
 let pfProfile   = undefined;   // the profile the identity was last drawn with
 let pfOnFire    = false;  // on their max win streak (render): the avatar's ring is gold
-let pfFriends   = [];   // top co-players by shared games (filter-independent)
+let pfCoAvatars = new Map();   // every co-player's nickname → avatar (Most played with, by the filters)
 let pfTournaments = { list: [] };   // the tournaments they organized or played in, their medals (filter-independent)
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
 // Digital Villainous (beta): on your own page, with your account linked, a
@@ -26,7 +26,8 @@ let pfDvMode    = false;
 let pfMode           = 'pct';   // 'chance' (Δ Wins, first) | 'pct' (the default) | 'count' | 'games'
 let pfWinsOnly       = false;
 let pfAchAll         = false;   // achievements: the earned ones, or (Show all) every one
-let pfLocationFilter = null;
+let pfLocationFilter = null;   // a place tapped on a game they played: the stats and that list
+let pfRecLocation    = null;   // one tapped on a game recorded, not played: only that list
 
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js), its menus starting from this player's
@@ -99,14 +100,14 @@ async function init() {
   // A language switch brings back the filters and the games loaded (lang.js).
   const saved = takeViewState();
   if (saved) {
-    pfMode = saved.mode; pfWinsOnly = saved.winsOnly; pfLocationFilter = saved.location; pfAchAll = !!saved.achAll;
+    pfMode = saved.mode; pfWinsOnly = saved.winsOnly; pfLocationFilter = saved.location; pfRecLocation = saved.recLocation || null; pfAchAll = !!saved.achAll;
     size.set(saved.filter);
     size.setLevel(saved.level);
     period.set(saved.period);
     pfDvMode = !!saved.dv;
   }
   keepViewState(() => ({
-    filter: size.value(), level: size.level(), mode: pfMode, winsOnly: pfWinsOnly, location: pfLocationFilter, achAll: pfAchAll,
+    filter: size.value(), level: size.level(), mode: pfMode, winsOnly: pfWinsOnly, location: pfLocationFilter, recLocation: pfRecLocation, achAll: pfAchAll,
     period: period.get(), limit: pfDisplayLimit, dv: pfDvMode,
   }));
 
@@ -137,11 +138,18 @@ function _renderIdentity(profile) {
   const since = profile?.created_at ? t('Since {date}', { date: fmtDateShort(profile.created_at) }) : '&nbsp;';
   const xp    = pfXp ? `<span class="pf-xp">${t('{n} XP', { n: pfXp })}</span>` : '&nbsp;';
   // Drawn again only when it reads differently (the same avatar not loaded again).
+  // Under it, as a villain's Guide · Decks · F.A.Q.: their achievements and
+  // tournaments, all time, each in its sheet (the page below follows the filters).
+  const ach = pfLoaded ? achievementsCount({ ach: pfAch, chars: pfAllChars, boxInfo: pfBoxInfo, global: pfGlobal }) : null;
+  const links = [
+    ach && `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openPfAchievements()">${t('Achievements')} ${ach.earned} / ${ach.total} ›</button></span>`,
+    pfLoaded && pfTournaments.list?.length && `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openPfTournaments()">${t('Tournaments')} ›</button></span>`,
+  ].filter(Boolean).join('');
   const html =
     `<div class="pf-identity-row">
       <span class="pf-identity identity-lg">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span><span class="pf-since">${xp}</span></span></span>
       ${qrBtnHTML('showProfileQR()', t('Share'))}
-    </div>`;
+    </div>${links ? `<p class="char-meta pf-links"><span class="char-meta-row">${links}</span></p>` : ''}`;
   if (html === _pfIdentityHTML) return;
   _pfIdentityHTML = html;
   document.getElementById('pfIdentity').innerHTML = html;
@@ -220,10 +228,10 @@ function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
   for (const p of players) if (p.nickname) claims[p.game_id] = (claims[p.game_id] || 0) + 1;
   pfXp = players.filter(p => p.nickname === pfNick).reduce((sum, p) => sum + gameXp(claims[p.game_id], p.is_winner), 0)
        + achievementXp(pfAch, pfAllChars, pfBoxInfo, pfGlobal);
-  _renderIdentity(pfProfile);
-  pfFriends = friends;
+  pfCoAvatars   = new Map(friends && !Array.isArray(friends) ? Object.entries(friends) : []);   // an array: kept before 2026-12-16
   pfTournaments = tournaments;
   pfLoaded  = true;
+  _renderIdentity(pfProfile);
   // Oldest first: the games come newest first, undated ones last.
   period.setFirst(all.games.map(g => g.played_at).filter(Boolean).sort()[0] || null);
 
@@ -289,28 +297,27 @@ function _dvSplitHTML(data, mine) {
   return boxes ? `<div class="pf-dv-split" title="${_esc(t('Wins–losses'))}">${boxes}</div>` : '';
 }
 
-// Top co-players by shared games, the people this player plays with most. Only
-// counts games where THIS player actually had a seat, and ignores the page's
-// player-count / location / wins-only filters (it's an all-time relationship).
+// The avatars of everyone this player sat with (Most played with picks its
+// five by the filters, _topCoPlayers): nickname → avatar.
 async function _loadFriends(players) {
   const myGameIds = new Set(players.filter(p => p.nickname === pfNick).map(p => p.game_id));
+  const nicks = [...new Set(players.filter(p => p.nickname && p.nickname !== pfNick && myGameIds.has(p.game_id)).map(p => p.nickname))];
+  if (!nicks.length) return {};
+  const rows = await _fetchInChunks(nicks, ch => db.from('profiles').select('nickname, avatar_url, default_avatar').in('nickname', ch)).catch(() => []);
+  return Object.fromEntries(rows.map(p => [p.nickname, resolveAvatar(p)]));   // plain, as the data kept on the device
+}
+
+// The five they played with most in these games (the filters'): [{ nick, games, avatar }].
+function _topCoPlayers(players, gameIds) {
   const tally = new Map();   // co-player nickname → shared game count
   for (const p of players) {
-    if (!p.nickname || p.nickname === pfNick || !myGameIds.has(p.game_id)) continue;
+    if (!p.nickname || p.nickname === pfNick || !gameIds.has(p.game_id)) continue;
     tally.set(p.nickname, (tally.get(p.nickname) || 0) + 1);
   }
-  const top = [...tally.entries()]
+  return [...tally.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 5)
-    .map(([nick, games]) => ({ nick, games }));
-  if (!top.length) return [];
-
-  // One small query for just these nicknames' avatars.
-  const { data } = await db.from('profiles')
-    .select('nickname, avatar_url, default_avatar')
-    .in('nickname', top.map(f => f.nick));
-  const avatarByNick = Object.fromEntries((data || []).map(p => [p.nickname, resolveAvatar(p)]));
-  return top.map(f => ({ ...f, avatar: avatarByNick[f.nick] || 'asset/players/default.svg' }));
+    .map(([nick, games]) => ({ nick, games, avatar: pfCoAvatars.get(nick) || 'asset/players/default.svg' }));
 }
 
 // The tournaments this player organized or played in (a name they claimed),
@@ -373,7 +380,6 @@ function _tournamentsSectionHTML() {
   const cards = xs => `<div class="tn-list">${xs.map(x => tournamentCardHTML(x.tour, x)).join('')}</div>`;
   return `
     ${played.length ? `
-      <div class="pf-games-header"><span class="pf-games-title">${t('Tournaments')}</span></div>
       <div class="summary tn-summary">${statBoxesHTML([
         { val: gold,   lbl: `<span class="tn-medal">${TOURNAMENT_MEDALS[0]}</span>` },
         { val: silver, lbl: `<span class="tn-medal">${TOURNAMENT_MEDALS[1]}</span>` },
@@ -388,9 +394,9 @@ function _tournamentsSectionHTML() {
 
 // The "Played with" section: a ranked list of the top co-players. Empty string
 // when this player has no nicknamed co-players (solo / all-unclaimed opponents).
-function _friendsSectionHTML() {
-  if (!pfFriends.length) return '';
-  const rows = pfFriends.map((f, i) => `
+function _friendsSectionHTML(top) {
+  if (!top.length) return '';
+  const rows = top.map((f, i) => `
     <a class="pf-friend" href="players.html?nick=${encodeURIComponent(f.nick)}">
       <span class="pf-friend-rank">${i + 1}</span>
       ${playerAvatarHTML(f.avatar)}
@@ -410,10 +416,22 @@ function _achievementsHTML() {
     onlyEarned: !pfAchAll,
     header: (earned, total) => `
       <div class="pf-games-header">
-        <span class="pf-games-title">${t('Achievements')} | ${earned} / ${total}</span>
+        <span class="pf-games-title">${earned} / ${total}</span>
         <button class="pill${pfAchAll ? ' on' : ''}" onclick="pfToggleAchAll()" type="button">${t('Show all')}</button>
       </div>`,
   });
+}
+
+function openPfAchievements() {
+  document.getElementById('pfAchTitle').textContent = `${t('Achievements')} | ${pfNick}`;
+  document.getElementById('pfAch').innerHTML = _achievementsHTML();
+  openOverlay('pfAchOverlay');
+}
+
+function openPfTournaments() {
+  document.getElementById('pfToursTitle').textContent = `${t('Tournaments')} | ${pfNick}`;
+  document.getElementById('pfTours').innerHTML = _tournamentsSectionHTML();
+  openOverlay('pfToursOverlay');
 }
 
 function pfToggleAchAll() {
@@ -472,7 +490,9 @@ function _attachPlayerSearch() {
 const _pfSolo = () => size.isSolo() && !pfDvMode;
 const _pfData = () => pfDvMode ? pfDv : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
 
-function pfFilteredGameIds(data = _pfData()) {
+// The games the filters keep, with a place (the played games' by default;
+// the recorded list passes its own).
+function pfFilteredGameIds(data = _pfData(), location = pfLocationFilter) {
   let { games, players } = data;
   const n = size.value();
   if (typeof n === 'number') {
@@ -480,7 +500,7 @@ function pfFilteredGameIds(data = _pfData()) {
     for (const p of players) countMap[p.game_id] = (countMap[p.game_id] || 0) + 1;
     games = games.filter(g => countMap[g.id] === n);
   }
-  if (pfLocationFilter) games = games.filter(g => g.location === pfLocationFilter);
+  if (location) games = games.filter(g => g.location === location);
   if (!period.isAll()) {
     const { from_ts, to_ts } = period.range();
     const from = new Date(from_ts), to = new Date(to_ts);
@@ -496,6 +516,16 @@ function pfSetLocationFilter(loc) {
 
 function pfClearLocationFilter() {
   pfLocationFilter = null;
+  render();
+}
+
+function pfSetRecLocation(loc) {
+  pfRecLocation = pfRecLocation === loc ? null : loc;
+  render();
+}
+
+function pfClearRecLocation() {
+  pfRecLocation = null;
   render();
 }
 
@@ -554,20 +584,20 @@ function render() {
     ach: pfAch, chars: pfAllChars, boxInfo: pfBoxInfo, global: pfGlobal,
     title: pfNick ? `${t('Achievements')} | ${pfNick}` : t('Achievements'),
   });
-  // All-time sections, shown whatever the filters (not on Solo).
-  const own     = solo || pfDvMode;   // a world of its own: no all-time sections
-  const achHTML = own ? '' : `<div id="pfAch">${_achievementsHTML()}</div>`;
+  const own     = solo || pfDvMode;   // a world of its own: no Most played with
 
   const soloHint = solo ? soloHintHTML() : pfDvMode ? _dvSplitHTML(data, mine) : '';
-  const friends  = own ? '' : _friendsSectionHTML();
-  const tours    = own ? '' : _tournamentsSectionHTML();
+  const friends  = own ? '' : _friendsSectionHTML(_topCoPlayers(data.players, new Set(mine.map(p => p.game_id))));
 
   // The games, under everything else, in two lists (_renderGamesList): those
   // they played, a villain claimed whoever recorded them, then those they
-  // recorded without playing. The location filter's pill heads the first.
-  const playedIds = new Set(mine.map(p => p.game_id));
-  const nRecorded = games.filter(g => !playedIds.has(g.id)).length;
+  // recorded without playing. Each list has its own place (its pill on top):
+  // the played games' also filters the stats, the recorded ones' only them.
+  const playedAll = new Set(data.players.filter(p => p.nickname === pfNick).map(p => p.game_id));
+  const recKeep   = pfFilteredGameIds(data, null);   // the recorded list's games, but for its place
+  const nRecorded = data.games.filter(g => recKeep.has(g.id) && !playedAll.has(g.id)).length;
   const locPill   = pfLocationFilter ? `<div class="pf-loc-pill">${locationFilterPillHTML(`📍 ${pfLocationFilter}`, 'pfClearLocationFilter')}</div>` : '';
+  const recPill   = pfRecLocation ? `<div class="pf-loc-pill">${locationFilterPillHTML(`📍 ${pfRecLocation}`, 'pfClearRecLocation')}</div>` : '';
   const gamesSection = `
     ${nGames ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Games')}</span>
@@ -578,12 +608,13 @@ function render() {
     ${nRecorded ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Recorded, not played')}</span>
     </div>
-    ${nGames ? '' : locPill}
+    ${recPill}
     <div class="games-list" id="pfRecordedList"></div>` : ''}`;
 
   // Only games they recorded without playing: no stats, just those.
-  if (!nGames && !solo && nRecorded) {
-    root.innerHTML = `${_FP_ANCHOR}${friends}${achHTML}${tours}${gamesSection}`;
+  // (With a played games' place on, its pill stays: the sentence below.)
+  if (!nGames && !solo && nRecorded && !pfLocationFilter) {
+    root.innerHTML = `${_FP_ANCHOR}${gamesSection}`;
     _pfAttachFilters();
     _renderGamesList(keepIds);
     return;
@@ -595,11 +626,8 @@ function render() {
     root.innerHTML = solo && !pfSolo.games.length
       ? _FP_ANCHOR + soloHint + emptyStateHTML('⚔️', t('No solo games yet'), t("{nick} hasn't recorded any solo games.", { nick: _esc(pfNick) }))
       : data.games.length || solo
-      ? `${_FP_ANCHOR}${soloHint}${emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'))}
-        ${friends}
-        ${achHTML}
-        ${tours}`
-      : emptyStateHTML('⚔️', t('No games yet'), t("{nick} hasn't played any recorded games.", { nick: _esc(pfNick) })) + tours;
+      ? `${_FP_ANCHOR}${soloHint}${locPill}${emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'))}`
+      : emptyStateHTML('⚔️', t('No games yet'), t("{nick} hasn't played any recorded games.", { nick: _esc(pfNick) }));
     _pfAttachFilters();
     return;
   }
@@ -650,10 +678,6 @@ function render() {
 
     ${friends}
 
-    ${achHTML}
-
-    ${tours}
-
     ${gamesSection}
   `;
 
@@ -667,15 +691,15 @@ let _pfScrollToId = null;
 // without playing, each PAGE_SIZE at a time.
 function _renderGamesList(keepIds = pfFilteredGameIds()) {
   const data   = _pfData();
-  const games  = data.games.filter(g => keepIds.has(g.id));
+  const recIds = pfFilteredGameIds(data, pfRecLocation);   // the recorded list's own place
   const mine   = data.players.filter(p => p.nickname === pfNick);
   const played = new Set(mine.map(p => p.game_id));
   const won    = new Set(mine.filter(p => p.is_winner).map(p => p.game_id));
   // Pre-group players by game_id so each card is an O(1) lookup, not an O(n) scan.
   const byGame = {};
   for (const p of data.players) (byGame[p.game_id] ||= []).push(p);
-  pfDisplayLimit  = _fillGamesList('pfGamesList', games.filter(g => played.has(g.id) && (!pfWinsOnly || won.has(g.id))), byGame, pfDisplayLimit, pfLoadMore);
-  pfRecordedLimit = _fillGamesList('pfRecordedList', games.filter(g => !played.has(g.id)), byGame, pfRecordedLimit, pfLoadMoreRecorded);
+  pfDisplayLimit  = _fillGamesList('pfGamesList', data.games.filter(g => keepIds.has(g.id) && played.has(g.id) && (!pfWinsOnly || won.has(g.id))), byGame, pfDisplayLimit, pfLoadMore, pfSetLocationFilter);
+  pfRecordedLimit = _fillGamesList('pfRecordedList', data.games.filter(g => recIds.has(g.id) && !played.has(g.id)), byGame, pfRecordedLimit, pfLoadMoreRecorded, pfSetRecLocation);
 
   if (_pfScrollToId) {
     const target = _pfScrollToId;
@@ -688,7 +712,7 @@ function _renderGamesList(keepIds = pfFilteredGameIds()) {
 
 // One list's cards, up to `limit`, then Load more (onMore); returns the
 // limit, grown to reach the game being returned to (_pfScrollToId).
-function _fillGamesList(id, games, byGame, limit, onMore) {
+function _fillGamesList(id, games, byGame, limit, onMore, onLocation) {
   const list = document.getElementById(id);
   if (!list) return limit;
   if (_pfScrollToId) {
@@ -697,7 +721,7 @@ function _fillGamesList(id, games, byGame, limit, onMore) {
   }
   const visible = games.slice(0, limit);
   list.innerHTML = '';
-  for (const g of visible) list.appendChild(buildProfileCard(g, sortGamePlayers(byGame[g.id] || [])));
+  for (const g of visible) list.appendChild(buildProfileCard(g, sortGamePlayers(byGame[g.id] || []), onLocation));
   layoutGameCardMeta(list);
   if (games.length > visible.length) appendLoadMore(list, onMore);
   return limit;
@@ -711,10 +735,10 @@ function pfLoadMoreRecorded() {
   pfRecordedLimit += PAGE_SIZE;
   _renderGamesList();
 }
-function buildProfileCard(g, gp) {
+function buildProfileCard(g, gp, onLocationClick) {
   const actions = gameCardActionsHTML(g, gp, { onOpen: 'pfRememberReturn', onDeleted: 'load' });   // game-card.js
   const me = getCurrentUser();
-  const card = buildGameCard(g, gp, { isSelf: p => me && p.user_id === me.id, actions, onLocationClick: pfSetLocationFilter, layout: 'rows', soloLabel: !_pfSolo() });
+  const card = buildGameCard(g, gp, { isSelf: p => me && p.user_id === me.id, actions, onLocationClick, layout: 'rows', soloLabel: !_pfSolo() });
   card.id = `pf-game-${g.id}`;   // so we can scroll back to it after opening a game
   return card;
 }
@@ -754,11 +778,11 @@ function startPlayerTour({ fromLink = false } = {}) {
   startTour([
     { el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') },
     { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') },
+    { el: '#pfIdentity .pf-links', prep: showFilters(false), text: t('Their <b>achievements</b>, each worth XP, and their <b>tournaments</b>, with their medals: all time, each in its own sheet.') },
     { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') },
     { el: '#pfRoot .summary', prep: showFilters(false), text: t('Their games: how many, how long, their wins (and their longest streak).') },
     { el: ['#pfRoot .lb-table .lb-head', '#pfRoot .lb-table .lb-row'], prep: showFilters(false), text: t('The villains they played, with their results; the column\'s menu picks the number shown. A villain opens its page.') },
-    { el: withHeader('#pfRoot .pf-friends'), prep: showFilters(false), text: t('Who they played with most. A name opens that player\'s page.') },
-    { el: '#pfAch .pf-games-header', prep: showFilters(false), text: t('<b>Achievements</b>: the ones earned, each worth XP. <b>Show all</b> shows the ones still to earn too.') },
+    { el: withHeader('#pfRoot .pf-friends'), prep: showFilters(false), text: t('Who they played with most in these games. A name opens that player\'s page.') },
     { el: () => [document.getElementById('pfGamesList')?.previousElementSibling, document.querySelector('#pfGamesList > *')], prep: showFilters(false), text: t('Their games, newest first; <b>👑 Wins only</b> keeps the ones they won.') },
   ], { id: 'player', onEnd: () => {
     filters.show(false);

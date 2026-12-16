@@ -73,6 +73,29 @@
   <div id="pfRoot" class="spinner" data-i18n>Loading…</div>
 </main>
 
+<!-- Achievements ›, Tournaments › (players.js): all time, whatever the
+     filters; before the detail sheet, which opens on top of them. -->
+<div class="overlay" id="pfAchOverlay" onclick="if(event.target===this) closeOverlay('pfAchOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="pfAchTitle" data-i18n>Achievements</h3>
+      <button class="sheet-close" onclick="closeOverlay('pfAchOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="pfAch"></div>
+  </div>
+</div>
+<div class="overlay" id="pfToursOverlay" onclick="if(event.target===this) closeOverlay('pfToursOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="pfToursTitle" data-i18n>Tournaments</h3>
+      <button class="sheet-close" onclick="closeOverlay('pfToursOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="pfTours"></div>
+  </div>
+</div>
+
 <!-- Achievement detail sheet -->
 <div class="overlay" id="achOverlay" onclick="if(event.target===this) _closeAchOverlay()">
   <div class="sheet">

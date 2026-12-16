@@ -465,26 +465,28 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home and F.A.Q. on top, then (after a gap) the
-// pages in the nav's order, then (after another) Account and Notifications,
-// the avatar menu's.
+// In the help list: Home on top, then (after a gap) the pages in the nav's
+// order, the F.A.Q. under the Villains (it's part of them), then (after
+// another) Account and Notifications, the avatar menu's.
 const _KBD_PAGES = [
-  ['h', 'index.html',       'Home'],
-  ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
+  ['h', 'index.html',       'Home', { gapAfter: true }],
   ['n', 'new-game.html',    'New Game'],
   ['t', 'tournaments.html', 'Tournaments'],
   ['g', 'game-log.html',    'Game Log'],
   ['l', 'leaderboard.html', 'Leaderboard'],
   ['v', 'villains.html',    'Villains'],
+  ['f', 'faq.html',         'F.A.Q.'],
   ['p', 'players.html',     'Players'],
   ['c', 'charts.html',      'Charts', { gapAfter: true }],
   ['a', 'account.html',     'Account'],
   ['r', 'notifications.html', 'Notifications'],
 ];
-// In the order of the settings panel: theme, text size, language.
-// The help list leaves a gap between theme, text size and language.
+// The beta first, then in the order of the settings panel: theme, text size,
+// language. The help list leaves a gap between the groups.
 const _kbdSettingGroup = k => '[]\\'.includes(k) ? 'theme' : '-0='.includes(k) ? 'text' : k === 'b' ? 'beta' : 'lang';
 const _KBD_SETTINGS = [
+  // The other version: Account's Join / Leave the beta (lang.js), the same page.
+  ['b',  IS_BETA ? 'Leave the beta' : 'Join the beta', () => switchBeta()],
   ['[',  'Light theme', () => setTheme('light')],
   [']',  'Dark theme',  () => setTheme('dark')],
   ['\\', 'Auto theme',  () => setTheme('auto')],
@@ -493,8 +495,6 @@ const _KBD_SETTINGS = [
   ['=',  'Large text',  () => setTextSize('large')],
   ['e',  'English',     () => setLang('en')],
   ['i',  'Italiano',    () => setLang('it')],
-  // The other version: Account's Join / Leave the beta (lang.js), the same page.
-  ['b',  IS_BETA ? 'Leave the beta' : 'Join the beta', () => switchBeta()],
 ];
 
 function _withShortcut(title, key) { return `${title} (${key.toUpperCase()})`; }
@@ -535,7 +535,8 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
   let el = document.getElementById('kbdHelp');
   if (!open) { el?.classList.remove('open'); return; }
   if (!el) {
-    const row = (key, label, gap) => `<div class="kbd-help-row${gap ? ' gap-after' : ''}"><kbd>${_esc(key)}</kbd><span>${_esc(label)}</span></div>`;
+    // ⏯︎ is drawn smaller than ⏮︎ ⏭︎ in most fonts: enlarged to match them.
+    const row = (key, label, gap) => `<div class="kbd-help-row${gap ? ' gap-after' : ''}"><kbd>${key === '⏯︎' ? `<span class="kbd-pp">${key}</span>` : _esc(key)}</kbd><span>${_esc(label)}</span></div>`;
     const group = (title, rows, note = '') =>
       `<section class="kbd-help-group"><div class="kbd-help-lbl">${_esc(title)}</div>${rows.map(r => row(...r)).join('')}${note ? `<p class="kbd-help-note">${_esc(note)}</p>` : ''}</section>`;
     el = document.createElement('div');
@@ -556,7 +557,7 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
           </div>
           <div class="kbd-help-col">
           ${group(t('Settings'), [..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
-          ${group(t('Other'), [['/', t('Search box')], ['← →', t('The tabs on top: New Game, Leaderboard, a tournament, Charts, Notifications')], ['?', t('This list')]])}
+          ${group(t('Other'), [['/', t('Search box')], ['←', t('Previous tab')], ['→', t('Next tab')], ['?', t('This list')]])}
           </div>
         </div>
         <div class="kbd-help-foot">${row('Esc', t('Close pop-up, or leave text field'))}</div>
