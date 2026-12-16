@@ -194,12 +194,16 @@ function villainNameInline(name) {
 // key is the element's own HTML, so inline markup like <em> can be kept), and
 // data-i18n-attr="title placeholder" translates those attributes. Runs on
 // DOMContentLoaded; call it again on markup added later that uses the markers.
+// Some pages run it early too, before their scripts: an element their code
+// has filled since ("Loading…" become the page) is left alone the second time.
 function applyI18n(root = document) {
   if (LANG === 'en') return;
   root.querySelectorAll('[data-i18n]').forEach(el => {
-    if (!el.dataset.i18nSrc) el.dataset.i18nSrc = el.innerHTML.replace(/\s+/g, ' ').trim();
+    const now = el.innerHTML.replace(/\s+/g, ' ').trim();
+    if (!el.dataset.i18nSrc) el.dataset.i18nSrc = now;
+    else if (now !== el.dataset.i18nSrc && now !== el.dataset.i18nOut) return;   // filled by the page meanwhile
     const tr = _dict('ui')[el.dataset.i18nSrc];
-    if (tr) el.innerHTML = tr;
+    if (tr) { el.innerHTML = tr; el.dataset.i18nOut = el.innerHTML.replace(/\s+/g, ' ').trim(); }
   });
   root.querySelectorAll('[data-i18n-attr]').forEach(el => {
     for (const attr of el.dataset.i18nAttr.split(/\s+/)) {
