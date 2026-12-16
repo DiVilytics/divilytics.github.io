@@ -74,21 +74,21 @@ async function renderRosterPage(scrollBox) {
 
   const root = document.getElementById('csRoot');
   root.className = '';
+  // On top, the whole F.A.Q. (a villain's page links to its own topic); then
+  // the roster.
   root.innerHTML =
-    `<div class="cs-roster-controls">
+    `<a class="home-section-link cs-faq-link" href="faq.html">
+       <span class="home-section-icon">📜</span>
+       <div class="home-section-text">
+         <span class="home-section-name">${t('Disney Villainous F.A.Q.')}</span>
+         <span class="home-section-desc">${t('The official rules, plus clarifications, general and villain by villain.')}</span>
+       </div>
+     </a>
+     <div class="cs-roster-controls">
        <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
        ${_rosterViewSegHTML()}
      </div>
      <div id="csGroups">${_rosterGroupsHTML(csAllChars)}</div>`;
-  // Under the roster, the whole F.A.Q. (a villain's page links to its own topic).
-  document.getElementById('csFaq').innerHTML = `
-    <a class="home-section-link mt-1-5" href="faq.html">
-      <span class="home-section-icon">📜</span>
-      <div class="home-section-text">
-        <span class="home-section-name">${t('Disney Villainous F.A.Q.')}</span>
-        <span class="home-section-desc">${t('The official rules, plus clarifications, general and villain by villain.')}</span>
-      </div>
-    </a>`;
 
   if (scrollBox) {
     requestAnimationFrame(() => document.getElementById(scrollBox)?.scrollIntoView({ block: 'start' }));
@@ -831,9 +831,9 @@ document.addEventListener('click', e => {
 function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
     { el: '#csSearchWrap', text: t('Type a name to go straight to a villain.') },
+    { el: '#csRoot .cs-faq-link', text: t('The <b>F.A.Q.</b>: the rules and their clarifications, general and villain by villain.') },
     { el: '.cs-roster-seg', text: t('<b>Groups</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
-    { el: 'main .home-section-link', text: t('The <b>F.A.Q.</b>: the rules and their clarifications, general and villain by villain.') },
   ], { id: 'villains' });
   const showFilters = open => () => csFilters?.show(open);
   startTour([

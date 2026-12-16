@@ -65,7 +65,7 @@ async function installApp(mode = _installMode()) {
 _updateInstallBtn();
 
 // ── WHAT'S NEW ───────────────────────────────────────────────────────────────
-// The card under the F.A.Q. says when the last update was, and shows a dot
+// The card under Updates says when the last update was, and shows a dot
 // until the page has been opened, then again whenever the newest entry is
 // unseen (a new day, or new items on the day seen last).
 async function _initChangelogCard() {
@@ -103,7 +103,7 @@ function startHomeTour() {
       ? t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
       : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.') },
   ], { id: 'home' });
-  if (signedIn) { try { localStorage.setItem('divilytics_tour_seen_home-account', '1'); } catch (_) {} }
+  if (signedIn) markTourSeen('home-account');
   _homeTourBtn();
 }
 

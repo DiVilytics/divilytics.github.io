@@ -180,6 +180,8 @@ function _menuHTML() {
 }
 
 // A topic's ← link (ui.js): up to the F.A.Q.'s menu.
+// The menu lives under the Villains (its card on top of their roster): its ← goes there.
+const _menuBackHTML = () => backLinkHTML({ parent: { href: 'villains.html', label: t('Villains'), is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') } });
 const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.', is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 function _groupsHTML(groups, solo = false) {
@@ -305,7 +307,7 @@ function render() {
   root.className = '';
   const q = document.getElementById('faqSearchInput').value;
   if (q.trim())                   root.innerHTML = faqTopic ? _topicResultsHTML(q) : _resultsHTML(q);
-  else if (faqTopic === null)     root.innerHTML = _menuHTML();
+  else if (faqTopic === null)     root.innerHTML = _menuBackHTML() + _menuHTML();
   else if (faqTopic === FAQ_GENERAL) root.innerHTML = _generalHTML();
   else if (faqTopic === FAQ_SOLO)    root.innerHTML = _soloHTML();
   else if (_rulebooks()[faqTopic])   root.innerHTML = _rulebookHTML(faqTopic);
@@ -316,7 +318,7 @@ function render() {
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('faq.html');
+  setActiveNav('villains.html');   // the F.A.Q. is part of the Villains
   initAuth();
 
   let chars, info;
@@ -355,6 +357,7 @@ async function init() {
 // and 'faq-topic'), over the page as it is (tour.js).
 function startFaqTour() {
   if (!faqTopic) return startTour([
+    { el: '#faqRoot .back-link', text: t('The F.A.Q. are part of the <b>Villains</b>: ← goes back to them.') },
     { el: '.page-header .cs-search', text: t('Search every entry: rules, cards, villains.') },
     { el: '.faq-general-link', text: t('<b>General</b>: card wording, Strength, actions, the game variants: what holds for every villain.') },
     { el: () => [...document.querySelectorAll('.faq-rulebook-link')], text: t('The <b>rulebooks</b>, summarized: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).') },

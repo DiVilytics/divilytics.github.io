@@ -3355,7 +3355,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */
-.home-faq-link { margin-top: var(--sp-group); }
+.cs-faq-link { margin-bottom: var(--sp-section); }   /* the F.A.Q. over the Villains' roster */
 .home-faq-title + .home-changelog-link { margin-top: 0; }
 /* What's new entry, under the F.A.Q. one; its purple dot marks an update not
    seen yet (index.js). */

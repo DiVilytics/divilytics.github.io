@@ -13,16 +13,30 @@
 // id names the tour (new-game, organizers, table-game): once started, it's
 // seen on this browser (localStorage, the beta and the release alike), and
 // the ⓘ that open it (data-tour="id", or tourGlowClass(id) in built HTML) stop
-// glowing (.tour-new, style.css).
+// glowing (.tour-new, style.css). Seen means seen at its version (TOUR_VERSIONS,
+// 1 if not listed): a tour whose steps change gets the next number, and its ⓘ
+// glows again for whoever saw an older one.
 //
 // Keys: → / Enter next, ← back, Esc stops. Follows the page's scroll, size and
 // text size; colors from the theme's tokens (style.css, .tour-*).
 
 let _tour = null;   // { steps, i, onEnd, spot, bubble }
 
+// A tour's version: raised by one when its steps change (a step added, gone or
+// saying something new), so its ⓘ glows again. Not for a reworded typo.
+const TOUR_VERSIONS = {
+  home: 2, 'home-account': 2,   // 2026-12-15: Before you start in, the Tutorial out
+  'new-game': 2,                // 2026-12-15: the game's QR code at the end
+  villains: 2,                  // 2026-12-16: the F.A.Q. on top
+  faq: 2,                       // 2026-12-16: the F.A.Q. under the Villains (←)
+};
+const _tourVersion = id => TOUR_VERSIONS[id] || 1;
 const _tourSeenKey = id => `divilytics_tour_seen_${id}`;
 function tourSeen(id) {
-  try { return localStorage.getItem(_tourSeenKey(id)) === '1'; } catch (_) { return true; }   // no storage: no glow
+  try { return (+localStorage.getItem(_tourSeenKey(id)) || 0) >= _tourVersion(id); } catch (_) { return true; }   // no storage: no glow
+}
+function markTourSeen(id) {
+  try { localStorage.setItem(_tourSeenKey(id), String(_tourVersion(id))); } catch (_) {}
 }
 // ' tour-new' for a tour never started here (an ⓘ built in HTML), else ''.
 const tourGlowClass = id => tourSeen(id) ? '' : ' tour-new';
@@ -38,7 +52,7 @@ function startTour(steps, { id, onEnd } = {}) {
   // only shown signed in) goes now, so the count (2 / 5) has no gaps.
   steps = steps.filter(st => st.prep || _tourShown(_tourEl(st)));
   if (id) {
-    try { localStorage.setItem(_tourSeenKey(id), '1'); } catch (_) {}
+    markTourSeen(id);
     _tourGlow();
     document.querySelectorAll('.tour-new').forEach(el => el.classList.remove('tour-new'));
   }
