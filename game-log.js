@@ -608,7 +608,7 @@ function startGameLogTour() {
     if (card && !card.querySelector('.card-actions')) card.insertAdjacentHTML('beforeend', `<div class="card-actions tour-demo"><a class="btn btn-ghost">${t('Open')}</a></div>`);
   };
   startTour([
-    { el: '#locationSearch', prep: panelOpen(false), text: t('Search a <b>player or a place</b>: each one you pick is a pill over the list, which keeps the games with all of them. × on a pill drops it.') },
+    { el: '#locationSearch', prep: panelOpen(false), text: t('Search a <b>player or a place</b>: each one you pick is a pill over the list, which keeps the games with all of them. Tap a pill (<b>Clear</b>) to drop it.') },
     { el: '.fp-btn', prep: panelOpen(false), text: t('The <b>filters</b>, under the funnel: it shows how many are on, the line beside it which.') },
     { el: '#glSize', prep: panelOpen(true), text: t('The number of players: <b>All</b>, or 2P to 6P. <b>Solo</b>, the unofficial solo variant, is dashed and has its <b>Difficulty</b> beside it.') },
     { el: '#glPeriod', prep: panelOpen(true), text: t('<b>All time</b>, a year, or a month of that year.') },
