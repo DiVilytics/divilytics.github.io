@@ -292,12 +292,13 @@ async function _renderCharIdentity() {
   const cardsLink  = decks[csChar.name]
     ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openDecks()">${t('Decks')} ›</button></span>`
     : '';
-  // Its rules clarifications, its topic on faq.html, when it has any. [TAG]
-  // reworks (e.g. "Ursula [I2E]") are villains of their own: only entries
-  // filed under their full name.
+  // Its rules clarifications, its topic on faq.html; grayed when the F.A.Q.
+  // have none for it (as a player's Tournaments 0), so every villain has the
+  // same line. [TAG] reworks (e.g. "Ursula [I2E]") are villains of their own:
+  // only entries filed under their full name.
   const faqLink    = faq.villains?.[csChar.name]?.length
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
-    : '';
+    : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.
   const links = guideLink + cardsLink + faqLink;
   document.getElementById('csIdentity').innerHTML =
