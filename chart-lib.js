@@ -462,13 +462,14 @@ const Charts = (() => {
       const col = s.color || PALETTE[i % PALETTE.length];
       const meta = s.meta != null ? s.meta : `${s.value} (${Math.round(frac * 100)}%)`;
       // A stroke in the card color gives every slice a uniform separator.
-      arcs += `<path${hit(s.label, meta, s.href)} d="M${p(r, a0)} A${r} ${r} 0 ${big} 1 ${p(r, a1)} L${p(rin, a1)} A${rin} ${rin} 0 ${big} 0 ${p(rin, a0)} Z" fill="${col}" stroke="var(--s1)" stroke-width="2"><title>${titleText(s.label, meta)}</title></path>`;
+      arcs += `<path${hit(s.label, meta, s.href)} data-seg="${i}" d="M${p(r, a0)} A${r} ${r} 0 ${big} 1 ${p(r, a1)} L${p(rin, a1)} A${rin} ${rin} 0 ${big} 0 ${p(rin, a0)} Z" fill="${col}" stroke="var(--s1)" stroke-width="2"><title>${titleText(s.label, meta)}</title></path>`;
       a0 = a1;
     });
     const ly = cy - segments.length * 12;
+    // A legend row taps as its slice (charts.js): a clear box over the row, for the finger.
     const legend = segments.map((s, i) => {
       const col = s.color || PALETTE[i % PALETTE.length], y = ly + i * 26;
-      return `<rect x="${lx}" y="${y}" width="13" height="13" rx="2" fill="${col}"/><text x="${lx + 19}" y="${y + 11}" class="ch-lbl">${_esc(s.label)}</text>`;
+      return `<g class="ch-leg" data-seg="${i}"><rect x="${lx - 4}" y="${y - 6}" width="${legendW + 8}" height="26" fill="transparent"/><rect x="${lx}" y="${y}" width="13" height="13" rx="2" fill="${col}"/><text x="${lx + 19}" y="${y + 11}" class="ch-lbl">${_esc(s.label)}</text></g>`;
     }).join('');
     const mid = center ? `<text x="${cx}" y="${cy - 6}" class="ch-donut-big" text-anchor="middle">${_esc(center[0])}</text>` +
       center.slice(1).map((c, i) => `<text x="${cx}" y="${cy + 12 + i * 13}" class="ch-ax" text-anchor="middle">${_esc(c)}</text>`).join('') : '';

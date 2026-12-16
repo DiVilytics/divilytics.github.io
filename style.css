@@ -1102,7 +1102,7 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .ch-cellval { font-size: 10px; font-weight: 600; fill: var(--text); }
 .ch-cell-empty { fill: var(--s2); }
 .ch-empty { font-size: 12px; fill: var(--muted); }
-.ch-hit { cursor: pointer; }
+.ch-hit, .ch-leg { cursor: pointer; }
 .ch-hit.sel { stroke: var(--accent); stroke-width: 2; }   /* the tapped element, in every chart */
 /* Scatter dots sit in a scaled group; keep their selection ring a constant width. */
 .ch-dot { vector-effect: non-scaling-stroke; }

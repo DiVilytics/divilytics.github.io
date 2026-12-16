@@ -477,7 +477,7 @@ const CHARTS = [
     id: 'tablesize', icon: '👥', label: 'Number of players',
     brief: 'How many games at each number of players.',
     sizes: false,
-    desc: 'Share of recorded games by number of players, from 2 to 6. Tap a slice for its exact number of games and its percentage of all the games played.',
+    desc: 'Share of recorded games by number of players, from 2 to 6. Tap a slice, or its row in the legend, for its exact number of games and its percentage of all the games played.',
     render({ games }) {
       const total = games.length || 1;
       const segs = TABLE_SIZES.map(n => {
@@ -979,7 +979,9 @@ async function init() {
     // (it landed inside the chart, same as any other non-dot tap); it should
     // only be stopped from being read as "tap a dot" and selecting a new one.
     const justPanned = Date.now() - _lastPanEnd < 250;
-    const hit = justPanned ? null : e.target.closest('.ch-hit');
+    // A donut's legend row is its slice.
+    const leg = e.target.closest('#chartStage .ch-leg');
+    const hit = justPanned ? null : leg ? document.querySelector(`#chartStage .ch-hit[data-seg="${leg.dataset.seg}"]`) : e.target.closest('.ch-hit');
     const wasSel = hit && hit.classList.contains('sel');
     document.querySelectorAll('#chartStage .ch-hit.sel').forEach(d => d.classList.remove('sel'));
     if (cap) {

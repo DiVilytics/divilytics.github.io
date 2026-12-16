@@ -1026,7 +1026,7 @@ window.I18N.it = {
     "Median {m} | middle half {a}-{b} rounds": "Mediana {m} | metà centrale {a}-{b} round",
     "Minutes": "Minuti",
     "Rounds": "Round",
-    "Share of recorded games by number of players, from 2 to 6. Tap a slice for its exact number of games and its percentage of all the games played.": "Quota delle partite registrate per numero di giocatori, da 2 a 6. Tocca una fetta per il numero esatto di partite e la sua percentuale su tutte le partite registrate.",
+    "Share of recorded games by number of players, from 2 to 6. Tap a slice, or its row in the legend, for its exact number of games and its percentage of all the games played.": "Quota delle partite registrate per numero di giocatori, da 2 a 6. Tocca una fetta, o la sua riga nella legenda, per il numero esatto di partite e la sua percentuale su tutte le partite registrate.",
     "Games over time": "Partite nel tempo",
     "Games played each month, by play date. All time shows the latest 12 months (drag sideways for earlier ones); a year shows its months, a month its days.": "Partite giocate ogni mese, in base alla data di gioco. Con Sempre, gli ultimi 12 mesi (trascina di lato per i precedenti); un anno mostra i suoi mesi, un mese i suoi giorni.",
     "Players who claimed a villain each month, each counted once. All time shows the latest 12 months (drag sideways for earlier ones); a year its months, a month its days.": "Giocatori che hanno rivendicato un cattivo ogni mese, ognuno contato una volta. Con Sempre, gli ultimi 12 mesi (trascina di lato per i precedenti); un anno i suoi mesi, un mese i suoi giorni.",
