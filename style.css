@@ -2543,7 +2543,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   font: inherit; font-size: calc(12px * var(--ts)); font-weight: 700;
 }
 .kbd-help-note    { margin: 6px 0 0; font-size: calc(12px * var(--ts)); line-height: 1.4; color: var(--muted); }
-.kbd-help-text    { margin: 4px 0 0; font-size: calc(13px * var(--ts)); color: var(--muted); }
+.kbd-help-foot    { display: flex; justify-content: center; }
 
 /* Shared char grid (exclude panel + filter panel) */
 .exclude-toggle,

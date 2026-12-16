@@ -102,6 +102,9 @@ function _setProfiles(rows) {
 
 // ── CONTROLS ──────────────────────────────────────────────────────────────────
 
+// ← / → Villains / Players (shared.js).
+const pageArrow = dir => segArrow(document.getElementById('lbTabs'), dir);
+
 function setTab(t) {
   _applyTab(t);
   const url = new URL(location.href);

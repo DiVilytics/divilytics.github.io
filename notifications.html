@@ -49,7 +49,9 @@
   <div class="page-header">
     <h2><span class="page-ico" aria-hidden="true">🔔</span><span data-i18n>Notifications</span></h2>
   </div>
-  <p class="page-intro" data-i18n>Invitations to games you played, and those you sent that are still waiting.</p>
+  <!-- ⓘ: Show me around (startNotificationsTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>Invitations to games you played, and those you sent that are still waiting.</span>
+    <button class="tn-info" data-tour="notifications" type="button" onclick="startNotificationsTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
   <!-- Your open invitations, newest first (notifications.js). -->
   <!-- Received | Sent (notifications.js). -->
   <div class="controls mb-1" id="ntSwitch"></div>
@@ -69,6 +71,7 @@
 <script src="game-card.js"></script>
 <script src="shared.js"></script>
 <script src="solo.js"></script>
+<script src="tour.js"></script>
 <script src="notifications.js"></script>
 </body>
 </html>

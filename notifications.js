@@ -38,6 +38,8 @@ function setNtMode(mode) {
 function _ntSwitchHTML() {
   return segHTML([['received', 'Received'], ['sent', 'Sent']].map(([id, l]) => ({ id, label: t(l) })), ntMode, id => `setNtMode('${id}')`);
 }
+// ← / → Received / Sent (shared.js); not during the tour's demo.
+const pageArrow = dir => !ntTouring && segArrow(document.querySelector('#ntSwitch .seg'), dir);
 let ntInvites = [];   // [{ id, created_at, inviter, name, pid, games: [g, newest first], seats: { gameId: [seat] } }]
 let ntTours = [];     // tournament invitations: [{ id, created_at, who, name, tour: { id, name } }], on top
 let ntMore = false;   // more invitations after these
@@ -47,11 +49,13 @@ let ntMore = false;   // more invitations after these
 let ntLoadNo = 0;
 
 async function ntLoad() {
+  if (ntTouring) return;   // the tour's demo stays; it loads at the end
   const no = ++ntLoadNo;
   const root = document.getElementById('ntRoot');
   root.classList.remove('spinner');
   const me = getCurrentUser();
   if (!me) {
+    document.getElementById('ntSwitch').innerHTML = '';
     root.innerHTML = emptyStateHTML('🔔', t('Notifications'), t('Sign in to see your invitations.'),
       `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`);
     return;
@@ -309,7 +313,61 @@ async function ntAnswer(id, fn) {
   await Promise.all([ntLoad(), refreshNotificationCount()]);
 }
 
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around (ⓘ in the intro, or notifications.html?tour): a demo
+// invitation to a tournament and one to two games, Received then Sent, signed
+// in or not (tour.js). Their buttons do nothing (the list is inert); the
+// real list loads again at the end.
+let ntTouring = false;
+
+function startNotificationsTour() {
+  if (ntTouring) return;
+  ntTouring = true;
+  ntLoadNo++;   // a load on its way is dropped
+  const realMode = ntMode;
+  const root = document.getElementById('ntRoot');
+  const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+  const seat = (g, i, character, extra = {}) => ({ id: `tour-${g}-${i}`, game_id: `tour-${g}`, position: i, character, is_winner: false, user_id: null, nickname: null, ...extra });
+  const game = (n, h, turns, minutes) => ({ id: `tour-${n}`, played_at: ago(h), time_unknown: false, duration_minutes: minutes, num_turns: turns,
+    location: t('Forbidden Mountain'), rules: null, variant: null, source: null });
+  const show = mode => () => {
+    ntMode = mode;
+    document.getElementById('ntSwitch').innerHTML = _ntSwitchHTML();
+    ntMore = false;
+    ntTours = [{ id: 'tour-t', created_at: ago(5), who: 'Ada', name: 'Sam', tour: { id: '', name: t('Forbidden Mountain Cup') } }];
+    ntInvites = [{
+      id: 'tour-g', created_at: ago(26), inviter: 'Ada', name: 'Sam', pid: 'tour-p',
+      games: [game(1, 28, 9, 52), game(2, 75, 11, 64)],
+      seats: {
+        'tour-1': [seat(1, 0, 'Maleficent', { user_id: 'tour-ada', nickname: 'Ada', is_winner: true }), seat(1, 1, 'Ursula', { pending_player_id: 'tour-p' }), seat(1, 2, 'Jafar')],
+        'tour-2': [seat(2, 0, 'Hades', { pending_player_id: 'tour-p', is_winner: true }), seat(2, 1, 'Maleficent', { user_id: 'tour-ada', nickname: 'Ada' })],
+      },
+    }];
+    root.classList.remove('spinner');
+    root.removeAttribute('data-i18n');   // its "Loading…" not translated over the demo (lang.js)
+    ntRender();
+    root.inert = true;
+  };
+  startTour([
+    { el: '#ntSwitch', prep: show('received'), text: t('Signed in, your invitations: <b>Received</b>, for you to answer, and <b>Sent</b>, yours still waiting for an answer.') },
+    { el: '#ntt-tour-t .nt-head', prep: show('received'), text: t('An organizer invites you to a <b>tournament</b>, as one of its names. These stay on top.') },
+    { el: '#ntt-tour-t .nt-actions', prep: show('received'), text: t('<b>Accept</b> and the name is yours, its games on your page. <b>Decline</b> and nobody can invite you to it again: the tournament\'s Sign-up QR still works.') },
+    { el: ['#nt-tour-g .nt-head', '#nt-tour-g .nt-game'], prep: show('received'), text: t('Someone says you <b>played</b> some games, as one of their names: here they are, your seat in purple. A game opens its page.') },
+    { el: '#nt-tour-g .nt-game-actions', prep: show('received'), text: t('With more than one game, each has its own <b>Accept</b> and <b>Decline</b>: say no to a game that wasn\'t yours.') },
+    { el: '#nt-tour-g > .nt-actions', prep: show('received'), text: t('<b>Accept all</b> puts them on your page and in your stats. <b>Decline all</b>: nobody can invite you to them again, but you can still claim one with its QR code.') },
+    { el: ['#ntSwitch', '#ntt-tour-t .nt-actions'], prep: show('sent'), text: t('In <b>Sent</b>, those you made from a game\'s page, an upload or a tournament, until they\'re answered: <b>Cancel</b> withdraws one.') },
+  ], { id: 'notifications', onEnd: () => {
+    ntTouring = false;
+    ntMode = realMode;
+    root.inert = false;
+    ntTours = []; ntInvites = [];
+    root.innerHTML = '';
+    ntLoad();
+  } });
+}
+
 (async () => {
   await initAuth(() => ntLoad());
   ntLoad();
+  if (new URLSearchParams(location.search).has('tour')) startNotificationsTour();
 })();

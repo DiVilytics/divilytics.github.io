@@ -29,6 +29,7 @@ const TOUR_VERSIONS = {
   'new-game': 2,                // 2026-12-15: the game's QR code at the end
   villains: 2,                  // 2026-12-16: the F.A.Q. on top
   faq: 2,                       // 2026-12-16: the F.A.Q. under the Villains (←)
+  organizers: 2,                // 2026-12-16: the tournaments' list first
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;
 const _tourSeenKey = id => `divilytics_tour_seen_${id}`;

@@ -304,6 +304,9 @@ function _restoreDraftForm() {
 // Play now | Past game. Not while a game is in progress (it's played now):
 // save it or discard it first. Back to Play now, what only a past game has
 // goes: the date, the duration and rounds, Unknown order.
+// ← / → Play now / Past game, before the game starts (shared.js).
+const pageArrow = dir => segArrow(document.getElementById('ngModeSeg'), dir);
+
 function setPastGame(on) {
   if (on === pastGame || liveGame.hasSession) return;
   pastGame = on;

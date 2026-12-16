@@ -457,7 +457,8 @@ _updateAuthUI();
 // ── KEYBOARD ─────────────────────────────────────────────────────────────────
 // Single-key shortcuts, the same in both languages: a letter per page, 1 2 for
 // the language, [ ] \ for the theme, ; ' for the text size, / for the page's
-// search box, ? for the list of them all, and Escape to close what's on top.
+// search box, ← → for its tabs on top (pageArrow), ? for the list of them all,
+// and Escape to close what's on top.
 // Keys typed in a field are left alone, so phones (whose only keyboard is the
 // on-screen one, in a field) never trigger them; Cmd / Ctrl combinations stay
 // the browser's; media keys (headphones, clickers: the live game's controls,
@@ -465,8 +466,8 @@ _updateAuthUI();
 // the character typed, so it follows the keyboard layout.
 
 // In the help list: Home and F.A.Q. on top, then (after a gap) the
-// pages in the nav's order; Account is listed with the settings, as in the
-// avatar menu.
+// pages in the nav's order, then (after another) Account and Notifications,
+// the avatar menu's.
 const _KBD_PAGES = [
   ['h', 'index.html',       'Home'],
   ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
@@ -476,8 +477,9 @@ const _KBD_PAGES = [
   ['l', 'leaderboard.html', 'Leaderboard'],
   ['v', 'villains.html',    'Villains'],
   ['p', 'players.html',     'Players'],
-  ['c', 'charts.html',      'Charts'],
-  ['a', 'account.html',     'Account', { inSettings: true }],
+  ['c', 'charts.html',      'Charts', { gapAfter: true }],
+  ['a', 'account.html',     'Account'],
+  ['r', 'notifications.html', 'Notifications'],
 ];
 // In the order of the settings panel: theme, text size, language.
 // The help list leaves a gap between theme, text size and language.
@@ -548,16 +550,16 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
         <div class="kbd-help-title">${_esc(t('Keyboard shortcuts'))}</div>
         <div class="kbd-help-groups">
           <div class="kbd-help-col">
-          ${group(t('Pages'), _KBD_PAGES.filter(p => !p[3]?.inSettings).map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
+          ${group(t('Pages'), _KBD_PAGES.map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
           ${group(t('During a game'), [['⏯︎', t('Pause or resume the timer')], ['⏮︎', t('Previous round')], ['⏭︎', t('Next round')]],
                   t('Media keys, headphones and Bluetooth clickers, on New Game.'))}
           </div>
           <div class="kbd-help-col">
-          ${group(t('Settings'), [..._KBD_PAGES.filter(p => p[3]?.inSettings).map(([k, , label]) => [k.toUpperCase(), t(label), true]), ..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
-          ${group(t('Other'), [['/', t('Search box')], ['← →', t('Previous or next chart, on Charts')], ['?', t('This list')], ['Esc', t('Close pop-up, or leave text field')]])}
+          ${group(t('Settings'), [..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
+          ${group(t('Other'), [['/', t('Search box')], ['← →', t('The tabs on top: New Game, Leaderboard, a tournament, Charts, Notifications')], ['?', t('This list')]])}
           </div>
         </div>
-        <p class="kbd-help-text">${_esc(t('Click anywhere or press Esc to close.'))}</p>
+        <div class="kbd-help-foot">${row('Esc', t('Close pop-up, or leave text field'))}</div>
       </div>`;
     el.addEventListener('click', () => _toggleKbdHelp(false));
     document.body.appendChild(el);
@@ -611,6 +613,28 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   action();
 });
+
+// ← / → the page's tabs on top, round the list: a page that has them defines
+// pageArrow(dir), dir -1 or 1, false when they aren't shown (New Game's Play
+// now / Past game, the Leaderboard's Villains / Players, a tournament's
+// Players / Tables / Standings, the Notifications' Received / Sent, the Charts). Not in a
+// text field (nor a <select>, which takes the arrows itself), nor under a
+// pop-up or a tour (which takes them first).
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || _isTextField(e.target)) return;
+  if (typeof pageArrow !== 'function' || document.querySelector('.overlay.open, .avatar-lightbox.open, .kbd-help.open')) return;
+  if (pageArrow(e.key === 'ArrowRight' ? 1 : -1) !== false) e.preventDefault();
+});
+// A segmented control's next or previous button (round), clicked as a tap
+// would; false if it isn't shown.
+function segArrow(seg, dir) {
+  if (!seg?.offsetParent) return false;
+  const btns = [...seg.querySelectorAll('.seg-btn')].filter(b => b.offsetParent && !b.disabled);
+  const i = btns.findIndex(b => b.classList.contains('on'));
+  if (!btns.length) return false;
+  btns[(i + dir + btns.length) % btns.length].click();
+}
 
 // The nav icons' tooltips name their key ("New Game (N)"), once applyI18n
 // (lang.js, on DOMContentLoaded too but registered earlier) has translated them.

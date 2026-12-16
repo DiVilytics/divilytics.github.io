@@ -284,6 +284,7 @@ async function tnLoadList() {
 // The list from its data (tnLoadList): each winner's name, and their nickname
 // once claimed (their profile's link).
 function _tnShowList(d) {
+  if (tnTouring) return;   // the tour's demo list stays
   tnList    = d.list;
   tnMineIds = new Set(d.mine);
   for (const p of d.profiles) tnProfiles.set(p.id, p);
@@ -348,6 +349,9 @@ function tnRenderList() {
     ${cards(others)}`;
 }
 
+
+// ← / → a started tournament's Players / Tables / Standings (shared.js).
+const pageArrow = dir => segArrow(document.querySelector('#tnRoot .tn-view-seg'), dir);
 
 // Signed out too: the sign-in comes with Create tournament (tnSaveForm).
 function tnNew() {

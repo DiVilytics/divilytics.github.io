@@ -3,8 +3,8 @@
 // before tournament-form.js, which reads tnTouring.
 
 // ── TOUR (organizers) ─────────────────────────────────────────────────────────
-// Show me around (ⓘ by the intro, or a ?tour link): New tournament's
-// form, then a tournament's page, over a demo (tour.js). Nothing is saved or
+// Show me around (ⓘ by the intro, or a ?tour link): the list, New
+// tournament's form, then a tournament's page, over a demo (tour.js). Nothing is saved or
 // loaded while it runs (tnTouring: no draft, no refresh, no database call),
 // and the page reloads at the end, as it was. Signed out, a stand-in organizer.
 let tnTouring = false;
@@ -27,11 +27,26 @@ async function startTournamentTour() {
   const orgId = getCurrentUser().id;
   tnOrganizers = [orgId];
   tnProfiles = new Map([[orgId, { id: orgId, nickname: getCurrentProfile()?.nickname || TN_TOUR_ORGANIZER }]]);
+  // The list: yours in progress, and one finished. Its buttons do nothing (inert).
+  const root = document.getElementById('tnRoot');
+  const backShown = !document.getElementById('tnBack').classList.contains('hidden');
+  const list = () => {
+    _tnTourPage(1);
+    setVisible('tnBack', false);
+    const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const card = { tournament_organizers: [{ user_id: orgId, added_at: '' }], tournament_players: [{ count: TN_TOUR_NAMES.length }] };
+    tnList = [{ ...tnTour, ...card }, { ...tnTour, ...card, id: 'tn-tour-old', name: t('Villains\' Night'), event_date: day(30), finished_at: day(30) }];
+    tnMineIds = new Set();
+    tnWinners = new Map([['tn-tour-old', [{ name: TN_TOUR_NAMES[0], nick: null }]]]);
+    tnRenderList();
+    root.inert = true;
+  };
   // A form step, with Advanced options folded or open.
-  const form = (adv = false) => () => { setVisible('tnRoot', false); setVisible('tnForm', true); setVisible('tnIntroHelp', true); tnAdvOpen = adv; _tnRenderAdvanced(); };
-  const page = (stage, view = 'tables') => () => { _tnTourPage(stage); tnView = view; tnRenderTournament(); };
+  const form = (adv = false) => () => { root.inert = false; setVisible('tnBack', backShown); setVisible('tnRoot', false); setVisible('tnForm', true); setVisible('tnIntroHelp', true); tnAdvOpen = adv; _tnRenderAdvanced(); };
+  const page = (stage, view = 'tables') => () => { root.inert = false; setVisible('tnBack', backShown); _tnTourPage(stage); tnView = view; tnRenderTournament(); };
   const field = id => () => document.querySelector(`#tnForm [data-help="${id}"]`);
   startTour([
+    { el: () => [...document.querySelectorAll('#tnRoot .list-header, #tnRoot .tn-list')], prep: list, text: t('The <b>tournaments</b>: yours in progress on top, then the others, with their winners once ended. A tournament opens its page; <b>+ New tournament</b> creates one.') },
     { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New tournament</b>: its name and day. The day can be one to come: create it ahead and share it.') },
     { el: field('format'), prep: form(), text: t('<b>Points</b>: every stage everyone plays and scores by their place. <b>Knockout</b>: a bracket, the top of each table go on to the final. Each shows its own options.') },
     { el: () => document.getElementById('tnSize').closest('.form-row'), prep: form(), text: t('<b>Table size</b> is the largest table; <b>Stages</b> how many rounds of tables, or <b>Open-ended</b>: you end them when you like.') },
