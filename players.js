@@ -571,7 +571,7 @@ function render() {
   const gamesSection = `
     ${nGames ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Games')}</span>
-      <button class="pill${pfWinsOnly ? ' on' : ''}" id="pfWinsOnlyBtn" onclick="pfToggleWinsOnly()" type="button">👑 ${t('Wins only')}</button>
+      <button class="pill win${pfWinsOnly ? ' on' : ''}" id="pfWinsOnlyBtn" onclick="pfToggleWinsOnly()" type="button">👑 ${t('Wins only')}</button>
     </div>
     ${locPill}
     <div class="games-list" id="pfGamesList"></div>` : ''}

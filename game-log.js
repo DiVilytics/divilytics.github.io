@@ -495,6 +495,7 @@ function _syncMyGamesBtn() {
   if (!btn) return;
   setVisible(btn, !!getCurrentUser());
   btn.classList.toggle('on', !!glMyGames);
+  btn.classList.toggle('win', glMyGames === 'wins');   // 👑 My wins in gold
   btn.setAttribute('aria-pressed', !!glMyGames);
   btn.textContent = glMyGames === 'wins' ? `👑 ${t('My wins')}` : `👤 ${t('My games')}`;
 }

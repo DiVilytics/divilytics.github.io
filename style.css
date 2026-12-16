@@ -1537,7 +1537,9 @@ select optgroup { background: #1a1a1a; color: var(--muted); font-style: normal; 
   background: var(--s3);
   color: var(--dim);
 }
-.pf-btn.win.on {
+/* A toggle on wins is gold when on, the winner's color: a winner's mark, the
+   Game Log's 👑 My wins, a player's 👑 Wins only. */
+.pf-btn.win.on, .owned-toggle.win.on, .pill.win.on {
   background: var(--gold-d);
   border-color: rgba(240, 165, 0, 0.35);
   color: var(--gold);
