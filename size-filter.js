@@ -1,7 +1,7 @@
 // ── TABLE SIZE FILTER ─────────────────────────────────────────────────────────
 // The table size filter of the Leaderboard, the Game Log and a player page,
 // drawn like the period filter under it (period-filter.js): All (every official
-// game) and a Players menu (2P…6P, then Solo; it reads "Players" until one is
+// game) and a Players menu (Solo, then 2P…6P; it reads "Players" until one is
 // picked, then it). Solo is the unofficial solo variant (solo.js), whose games
 // are never counted with the others: picked, the menu reads Solo, dashed, and
 // a Difficulty menu shows beside it, dashed too, as Month beside a Year: it
@@ -13,7 +13,7 @@
 // SOLO_LEVELS, SOLO_LEVEL_IDS and soloLevelName (solo.js).
 //
 // createSizeFilter(rootId, { onChange, solo }) builds the controls into
-// #rootId (without Solo when `solo` is false: the Charts page),
+// #rootId (without Solo when `solo` is false),
 // calls onChange() on every change, and returns:
 //   value()      : 'all' | 2…6 | 'solo'
 //   set(v)       : picks v without calling onChange (a language switch)
@@ -22,12 +22,17 @@
 //   setLevel(l)  : picks it without calling onChange (after set('solo'))
 //   setDisabled(d): grays the row out, for a view the table size doesn't apply
 //                   to (the pick stays, ready for the next view)
+//   setSolo(on)  : Solo offered or not (a chart that can't read solo games):
+//                  off while picked, the filter reads All; on again, Solo
+//                  comes back if nothing else was picked meanwhile
 
 const TABLE_SIZES = [2, 3, 4, 5, 6];
 
 function createSizeFilter(rootId, { onChange, solo = true }) {
   let value = 'all';
   let level = 'all';
+  let soloOn = solo;
+  let parked = null;   // Solo's level while Solo isn't offered (setSolo)
 
   const root = document.getElementById(rootId);
   root.classList.add('pill-group', 'period-row', 'size-row');
@@ -54,8 +59,8 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
     sel.classList.toggle('pill-solo', isSolo);
     sel.innerHTML =
       `<option value="" hidden${sized ? '' : ' selected'}>${_esc(t('Players'))}</option>` +
-      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}P</option>`).join('') +
-      (solo ? `<option value="solo"${isSolo ? ' selected' : ''}>${_esc(t('Solo'))}</option>` : '');
+      (soloOn ? `<option value="solo"${isSolo ? ' selected' : ''}>${_esc(t('Solo'))}</option>` : '') +
+      TABLE_SIZES.map(n => `<option value="${n}"${n === value ? ' selected' : ''}>${n}P</option>`).join('');
     if (!solo) return;
     lvlSel.parentElement.hidden = !isSolo;
     lvlSel.classList.toggle('on', leveled);
@@ -69,6 +74,7 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
   // v: 'all' | 2…6 | 'solo'; l: the solo level ('all': every one).
   const pick = (v, l = 'all') => {
     if (v === value && l === level) return;
+    parked = null;
     value = v;
     level = v === 'solo' ? l : 'all';
     render();
@@ -92,7 +98,8 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
   return {
     value: () => value,
     set(v) {
-      value = (solo && v === 'solo') || TABLE_SIZES.includes(v) ? v : 'all';
+      parked = null;
+      value = (soloOn && v === 'solo') || TABLE_SIZES.includes(v) ? v : 'all';
       if (value !== 'solo') level = 'all';
       render();
     },
@@ -100,6 +107,13 @@ function createSizeFilter(rootId, { onChange, solo = true }) {
     level:  () => value === 'solo' ? level : 'all',
     setLevel(l) {
       level = value === 'solo' && SOLO_LEVELS[l] ? l : 'all';
+      render();
+    },
+    setSolo(on) {
+      if (!solo || on === soloOn) return;
+      soloOn = on;
+      if (!on && value === 'solo') { parked = level; value = 'all'; level = 'all'; }
+      else if (on && parked !== null && value === 'all') { value = 'solo'; level = parked; parked = null; }
       render();
     },
     setDisabled(d) {

@@ -7,8 +7,7 @@
 // grays the size filter out. Solo (and its Difficulty) shows the solo games
 // instead, in the charts that read them (solo: true: the villains' and the
 // groups' win rates and picks, without Δ Wins, and when, how long and how many
-// games are played); the others (Matchups, no opponents) say they're about
-// official games. A chart with `modes` gets a switch
+// games are played); the others don't offer it (size.setSolo). A chart with `modes` gets a switch
 // above it (Minutes | Rounds, ...), each mode remembered.
 
 const size   = createSizeFilter('chartSize', { onChange: () => _rerender() });
@@ -697,6 +696,8 @@ async function _rerender() {
   if (!c) return;
   const token = ++_renderToken;
   const mode = _modeOf(c);
+  size.setSolo(!!c.solo);   // Solo in the menu only where the chart reads solo games
+  filters.refresh();
   size.setDisabled(c.sizes === false);
   srf.setHidden(_onSolo(c));
   // One line on what the chart shows, the same in every mode (a switch never
@@ -712,10 +713,6 @@ async function _rerender() {
     // Solo picked: the solo games, in a chart that reads them (solo: true);
     // a chart by table size (sizes: false) ignores the filter, Solo too.
     const onSolo = _onSolo(c);
-    if (onSolo && !c.solo) {
-      stage.innerHTML = `<div class="chart-note">${t('A solo game has no opponents, so no matchups: pick All or a number of players.')}</div>`;
-      return;
-    }
     const [all, chars, boxInfo] = await Promise.all([onSolo ? _soloChartGames() : _officialChartGames(), loadCharacters(), loadBoxInfo()]);
     if (token !== _renderToken) return;
     if (!all) throw new Error('solo games');
