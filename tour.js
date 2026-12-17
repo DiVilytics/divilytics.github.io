@@ -30,6 +30,7 @@ const TOUR_VERSIONS = {
   villains: 2,                  // 2026-12-16: the F.A.Q. on top
   faq: 2,                       // 2026-12-16: the F.A.Q. under the Villains (←)
   organizers: 2,                // 2026-12-16: the tournaments' list first
+  villain: 2,                   // 2026-12-17: its realm
   player: 2,                    // 2026-12-16: achievements and tournaments in sheets
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;

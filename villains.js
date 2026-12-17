@@ -292,6 +292,8 @@ async function _renderCharIdentity() {
   const cardsLink  = decks[csChar.name]
     ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openDecks()">${t('Decks')} ›</button></span>`
     : '';
+  // Its realm, the board piece, wide and unmasked in the zoom (openRealm).
+  const realmLink  = `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openRealm()">${t('Realm')} ›</button></span>`;
   // Its rules clarifications, its topic on faq.html; grayed when the F.A.Q.
   // have none for it (as a player's Tournaments 0), so every villain has the
   // same line. [TAG] reworks (e.g. "Ursula [I2E]") are villains of their own:
@@ -300,7 +302,7 @@ async function _renderCharIdentity() {
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.
-  const links = guideLink + cardsLink + faqLink;
+  const links = guideLink + cardsLink + realmLink + faqLink;
   document.getElementById('csIdentity').innerHTML =
     villainIdentityHTML(csChar, csBoxInfo) + (links ? `<p class="char-meta"><span class="char-meta-row">${links}</span></p>` : '');
 }
@@ -747,6 +749,14 @@ function openDecks() {
   _balanceDecks(document.getElementById('csDeck'));
 }
 
+// Its realm in the zoom (showPictureLightbox, avatar.js), as printed: no round
+// mask. A villain with another side of it (Prince Hans, Frozen) shows both.
+const REALM_SIDES = { 'Prince Hans': ['Prince Hans', 'Prince Hans Frozen'] };
+function openRealm() {
+  const names = REALM_SIDES[csChar.name] || [csChar.name];
+  showPictureLightbox(names.map(n => `asset/realms/${n.replace(/ /g, '_')}.webp`));
+}
+
 // ── VILLAIN GUIDE ─────────────────────────────────────────────────────────────
 
 // The Villain Guide of the shown villain in a sheet: the objective first
@@ -839,7 +849,7 @@ function startVillainsTour() {
   const showFilters = open => () => csFilters?.show(open);
   startTour([
     { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
-    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>F.A.Q.</b>') },
+    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>') },
     { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
     { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },
     { el: '#csRoot .cs-table', prep: showFilters(false), text: t('Its results by number of players; the column\'s menu picks the number shown. Tap a row: the matchups below are those of that table size.') },

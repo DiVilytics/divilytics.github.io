@@ -111,7 +111,7 @@ function showAvatarFromEl(el) {
   if (el) showAvatarLightbox(el.dataset.avatar, 'asset/players/default.svg');
 }
 
-function showAvatarLightbox(value, fallback) {
+function _avatarLightbox() {
   let overlay = document.getElementById('avatarLightbox');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -125,6 +125,25 @@ function showAvatarLightbox(value, fallback) {
     `;
     document.body.appendChild(overlay);
   }
+  return overlay;
+}
+
+function _openAvatarLightbox(overlay) {
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+// Pictures as they are (a villain's realm): the same zoom, without the round
+// mask, one under the other.
+function showPictureLightbox(srcs) {
+  const overlay = _avatarLightbox();
+  document.getElementById('avatarLightboxContent').innerHTML =
+    `<div class="picture-lightbox">${srcs.map(s => `<img class="picture-lightbox-img" src="${_esc(s)}" alt="" onerror="this.remove()">`).join('')}</div>`;
+  _openAvatarLightbox(overlay);
+}
+
+function showAvatarLightbox(value, fallback) {
+  const overlay = _avatarLightbox();
   const host = document.getElementById('avatarLightboxContent');
   if (isAvatarRecipe(value)) {
     const recipe = parseAvatarRecipe(value);
@@ -135,8 +154,7 @@ function showAvatarLightbox(value, fallback) {
     const src = (value || '').trim() || fallback || '';
     host.innerHTML = `<img class="avatar-lightbox-img" src="${_esc(src)}" alt=""${fallback ? ` onerror="this.src='${_esc(fallback)}'"` : ''}>`;
   }
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  _openAvatarLightbox(overlay);
 }
 
 function closeAvatarLightbox() {

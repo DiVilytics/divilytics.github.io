@@ -1847,6 +1847,21 @@ select:disabled {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   cursor: zoom-out;
 }
+.picture-lightbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-block);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.picture-lightbox-img {
+  display: block;
+  width: min(1000px, 92vw);
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+}
 .avatar-lightbox-close {
   position: absolute;
   top: 16px;
