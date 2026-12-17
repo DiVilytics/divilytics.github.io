@@ -134,11 +134,12 @@ function _openAvatarLightbox(overlay) {
 }
 
 // Pictures as they are (a villain's realm): the same zoom, without the round
-// mask, one under the other.
+// mask, one under the other. On a phone held upright a wide one would be
+// unreadable: there they turn a quarter, side by side (style.css).
 function showPictureLightbox(srcs) {
   const overlay = _avatarLightbox();
   document.getElementById('avatarLightboxContent').innerHTML =
-    `<div class="picture-lightbox">${srcs.map(s => `<img class="picture-lightbox-img" src="${_esc(s)}" alt="" onerror="this.remove()">`).join('')}</div>`;
+    `<div class="picture-lightbox${srcs.length > 1 ? ' two' : ''}">${srcs.map(s => `<span class="picture-lightbox-cell"><img class="picture-lightbox-img" src="${_esc(s)}" alt="" onerror="this.parentNode.remove()"></span>`).join('')}</div>`;
   _openAvatarLightbox(overlay);
 }
 

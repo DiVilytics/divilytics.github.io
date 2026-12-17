@@ -1862,6 +1862,30 @@ select:disabled {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   cursor: zoom-out;
 }
+/* A phone held upright: each picture (a realm, about 1000 by 285) turned a
+   quarter, as long as the screen is tall, the first on the right (read with
+   the phone turned left); the cell takes the turned size. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .picture-lightbox {
+    flex-direction: row-reverse;
+    max-height: none;
+    overflow: visible;
+    --pw: min(1000px, 86vh, calc(92vw / 0.285));
+  }
+  .picture-lightbox.two { --pw: min(1000px, 86vh, calc((92vw - var(--sp-block)) / 0.57)); }
+  .picture-lightbox-cell {
+    position: relative;
+    width: calc(var(--pw) * 0.285);
+    height: var(--pw);
+  }
+  .picture-lightbox-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--pw);
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
 .avatar-lightbox-close {
   position: absolute;
   top: 16px;
