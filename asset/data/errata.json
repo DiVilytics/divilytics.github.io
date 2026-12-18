@@ -2698,9 +2698,10 @@
      "marks": [],
      "cost": "1",
      "text": "When Voodoo Dolls are moved, you may move a Hero the same distance and direction.",
-     "strength": "-",
+     "strength": "2",
      "type": "Ally",
-     "document_name": "VOODOO DOLLS"
+     "document_name": "VOODOO DOLLS",
+     "document_strength": "-"
     },
     {
      "deck": "fate",
@@ -3432,9 +3433,10 @@
      "marks": [],
      "cost": "2",
      "text": "Stratos can only be played to The Underworld.\nWhen Stratos is moved, you may move a Hero from his new location to an adjacent location.",
-     "strength": "4",
+     "strength": "3",
      "type": "Titan",
-     "document_name": "STRATOS"
+     "document_name": "STRATOS",
+     "document_strength": "4"
     },
     {
      "deck": "fate",
@@ -4049,9 +4051,10 @@
      "marks": [],
      "cost": "2",
      "text": "When Shenzi is played, you may play a Hyena from your hand for free.",
-     "strength": "-",
+     "strength": "2",
      "type": "Ally",
-     "document_name": "SHENZY THE HYENA"
+     "document_name": "SHENZY THE HYENA",
+     "document_strength": "-"
     },
     {
      "deck": "villain",
@@ -5339,10 +5342,12 @@
      "name": "Bank Loot",
      "marks": [],
      "cost": "3",
-     "text": "Bank Loot can only be played to Frontier Town.\nThis location gains:\nGain 1 Power action.",
-     "strength": "1",
+     "text": "Bank Loot can only be played to Frontier Town.\nThis location gains:\nGain 3 Power action.",
+     "strength": "-",
      "type": "Item",
-     "document_name": "BANK LOOT"
+     "document_name": "BANK LOOT",
+     "document_strength": "1",
+     "document_text": "Bank Loot can only be played to Frontier Town.\nThis location gains:\nGain 1 Power action."
     },
     {
      "deck": "villain",
@@ -5780,11 +5785,12 @@
      "copies": 1,
      "name": "Temper",
      "marks": [],
-     "cost": "-",
+     "cost": "2",
      "text": "Remove one Obstacle.",
      "strength": "-",
      "type": "Effect",
-     "document_name": "TEMPER"
+     "document_name": "TEMPER",
+     "document_cost": "-"
     },
     {
      "deck": "villain",
@@ -7823,11 +7829,13 @@
      "marks": [
       "*"
      ],
-     "cost": "-",
+     "cost": "3",
      "text": "When Zero-Point Energy is played, attach it to a Hero. That Hero gets -2 Strength and cannot be moved.\nIt is recommended to not add two negative Strength Tokens to a Hero when you attach it to them as it already says -2 on the card and adding negative Strength Tokens may make the actual Strength of the Hero unclear. If this gets a Hero to lower than 0 Strength, remove or add the necessary Strength Tokens so that the Hero has 0 Strength in total, that way, when this is discarded, do not add, or subtract Strength Tokens.",
-     "strength": "- 2",
+     "strength": "-2",
      "type": "Item",
-     "document_name": "ZERO-POINT ENERGY"
+     "document_name": "ZERO-POINT ENERGY",
+     "document_cost": "-",
+     "document_strength": "- 2"
     },
     {
      "deck": "fate",

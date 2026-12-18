@@ -463,7 +463,7 @@
       {"name": "Mischief", "count": 2, "type": "Condition", "text": "During their turn, if another player gains 3 or more Power, you may play Mischief. Draw two cards from the bottom of your deck, then put one card from your hand on the top or bottom of your deck."},
       {"name": "Outrage", "count": 2, "type": "Condition", "text": "During their turn, if another player moves an Ally or Item, you may play Outrage. Defeat a Hero with a Strength of 3 or less."},
       {"name": "Air Strike!", "count": 1, "type": "Effect", "cost": "3", "text": "Move Pete to any location with a Hero and defeat them, then end your turn."},
-      {"name": "Bank Loot", "count": 1, "type": "Item", "cost": "3", "text": "Bank Loot can only be played to Frontier Town.\nThis location gains: Gain 1 Power action."},
+      {"name": "Bank Loot", "count": 1, "type": "Item", "cost": "3", "text": "Bank Loot can only be played to Frontier Town.\nThis location gains: Gain 3 Power action."},
       {"name": "Cricket", "count": 1, "type": "Ally", "cost": "1", "strength": "1", "text": "Each time a Hero is played to your Realm, you may move Cricket to that Hero's location."},
       {"name": "Jalopy", "count": 1, "type": "Item", "cost": "3", "text": "Bank Loot can only be played to Service Station.\nThis location gains: Play a Card action."},
       {"name": "Steamboat Willie", "count": 1, "type": "Item", "cost": "3", "text": "Steamboat Willie can only be played to Podunk Landing.\nThis location gains: Move an Item or Ally action."},
@@ -820,7 +820,7 @@
       {"name": "Where Does It Point?", "count": 3, "type": "Effect", "text": "You may move one Hero with a Treasure token to any location. You may move one Hero without a Treasure token to any location."},
       {"name": "Elizabeth Swann", "count": 1, "type": "Hero", "strength": "1", "text": "Gain +1 Strength when another Hero is played."},
       {"name": "Jack Sparrow", "count": 1, "type": "Hero", "strength": "3", "text": "If Davy Jones is at Jack Sparrow's location, Davy Jones cannot perform a Vanquish action."},
-      {"name": "James Norrington", "count": 1, "type": "Hero", "strength": "1", "text": "When Davy Jones collects a Treasure token, James Norrington gets 1 Strength. When James Norrington is defeated, Davy Jones gets 2 Power."},
+      {"name": "James Norrington", "count": 1, "type": "Hero", "strength": "4", "text": "When Davy Jones collects a Treasure token, James Norrington gets 1 Strength. When James Norrington is defeated, Davy Jones gets 2 Power."},
       {"name": "The Black Pearl", "count": 1, "type": "Item", "strength": "+3", "text": "Attach The Black Pearl to a Hero. When the Hero is defeated, if there is another Hero at this location, attach The Black Pearl to that Hero."},
       {"name": "The Crew of the Black Pearl", "count": 1, "type": "Hero", "strength": "1", "text": "Gain +1 Strength for each other Hero in play."},
       {"name": "Will Turner", "count": 1, "type": "Hero", "strength": "4", "text": "When Will Turner is played or moved, discard an Ally with a Strength of 2 or less from his new location."}
