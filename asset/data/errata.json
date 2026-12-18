@@ -6488,11 +6488,12 @@
      "marks": [
       "*"
      ],
-     "cost": "1",
+     "cost": "3",
      "text": "When Invitation From The King is played, unlock The Ballroom. If The Prince is not in the Realm, find and play him to The Ballroom.\nIf Invitation From The King is discarded, The Ballroom remains unlocked.\nActivate:\nLook at the top two cards of your Fate deck. Discard one and return the other to the top.",
      "strength": "-",
      "type": "Item",
-     "document_name": "INVITATION FROM THE KING"
+     "document_name": "INVITATION FROM THE KING",
+     "document_cost": "1"
     },
     {
      "deck": "villain",
