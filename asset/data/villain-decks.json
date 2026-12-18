@@ -877,7 +877,7 @@
       {"name": "I Have a Great Great Grandson", "count": 3, "type": "Effect", "cost": "3", "text": "Find Miguel Rivera and play him to Ernesto de la Cruz's location."},
       {"name": "Poco Loco", "count": 3, "type": "Effect", "cost": "0", "text": "Reveal Fate cards from the top of your Fate deck until you reveal a Hero. Play that Hero and discard the rest. Flip a photo card."},
       {"name": "Extending His Stay", "count": 2, "type": "Effect", "cost": "1", "text": "Choose one card from the Villain discard pile and put it into your hand. Shuffle the Villain discard pile back into your deck."},
-      {"name": "Forgetting Me", "count": 2, "type": "Effect", "cost": "2", "text": "Choose one photo card. Flip all adjacent cards."},
+      {"name": "Forgetting Me", "count": 2, "type": "Effect", "cost": "3", "text": "Choose one photo card. Flip all adjacent cards."},
       {"name": "From My Amazing Fans", "count": 2, "type": "Condition", "text": "During their turn, if another player has an Ally at their current location you may play From My Amazing Fans. Draw two Villain cards."},
       {"name": "I Would Move Heaven and Earth", "count": 2, "type": "Effect", "cost": "1", "text": "Perform a Vanquish action, then flip one photo card."},
       {"name": "Most Beloved Musician", "count": 2, "type": "Condition", "text": "During their turn, if another player uses a Play a Card action, you may play Most Beloved Musician. Gain Power equal to the cost of that card."},
