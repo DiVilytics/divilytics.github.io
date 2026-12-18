@@ -641,7 +641,7 @@
       {"name": "Wizard's Duel", "count": 3, "type": "Effect", "cost": "1", "text": "Draw the top card from the Merlin Transformation deck and play it to the Dueling Ground."},
       {"name": "Chicken Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "1", "text": "Chicken Mim can only be used in a Vanquish action targeting Caterpillar Merlin."},
       {"name": "Crocodile Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "2", "text": "Crocodile Mim can only be used in a Vanquish action targeting Turtle Merlin."},
-      {"name": "Elephant Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "3", "text": "Elephant Merlin can only be used in a Vanquish action targeting Hippopotamus Mim."},
+      {"name": "Elephant Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "3", "text": "Elephant Mim can only be used in a Vanquish action targeting Hippopotamus Mim."},
       {"name": "Fox Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "2", "text": "Fox Mim can only be used in a Vanquish action targeting Rabbit Merlin."},
       {"name": "Purple Dragon Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "4", "text": "Purple Dragon Mim can only be used in a Vanquish action targeting Goat Merlin."},
       {"name": "Rattlesnake Mim", "count": 1, "type": "Transformation", "cost": "1", "strength": "1", "text": "Rattlesnake Mim can only be used in a Vanquish action targeting Mouse Merlin."},
