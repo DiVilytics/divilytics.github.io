@@ -639,14 +639,14 @@
       {"name": "I'll Make the Rules", "count": 3, "type": "Effect", "cost": "4", "text": "Defeat any Merlin Transformation in Madam Mim's Realm."},
       {"name": "Magnificent, Marvelous, Mad", "count": 3, "type": "Effect", "cost": "1", "text": "Shuffle your discard pile back into your deck."},
       {"name": "Wizard's Duel", "count": 3, "type": "Effect", "cost": "1", "text": "Draw the top card from the Merlin Transformation deck and play it to the Dueling Ground."},
-      {"name": "Chicken Mim", "count": 1, "type": "Transformation", "text": "Chicken Mim can only be used in a Vanquish action targeting Caterpillar Merlin."},
-      {"name": "Crocodile Mim", "count": 1, "type": "Transformation", "text": "Crocodile Mim can only be used in a Vanquish action targeting Turtle Merlin."},
-      {"name": "Elephant Mim", "count": 1, "type": "Transformation", "text": "Elephant Merlin can only be used in a Vanquish action targeting Hippopotamus Mim."},
-      {"name": "Fox Mim", "count": 1, "type": "Transformation", "text": "Fox Mim can only be used in a Vanquish action targeting Rabbit Merlin."},
+      {"name": "Chicken Mim", "count": 1, "type": "Transformation", "cost": "2", "text": "Chicken Mim can only be used in a Vanquish action targeting Caterpillar Merlin."},
+      {"name": "Crocodile Mim", "count": 1, "type": "Transformation", "cost": "2", "text": "Crocodile Mim can only be used in a Vanquish action targeting Turtle Merlin."},
+      {"name": "Elephant Mim", "count": 1, "type": "Transformation", "cost": "2", "text": "Elephant Merlin can only be used in a Vanquish action targeting Hippopotamus Mim."},
+      {"name": "Fox Mim", "count": 1, "type": "Transformation", "cost": "2", "text": "Fox Mim can only be used in a Vanquish action targeting Rabbit Merlin."},
       {"name": "Purple Dragon Mim", "count": 1, "type": "Transformation", "cost": "2", "strength": "4", "text": "Purple Dragon Mim can only be used in a Vanquish action targeting Goat Merlin."},
-      {"name": "Rattlesnake Mim", "count": 1, "type": "Transformation", "text": "Rattlesnake Mim can only be used in a Vanquish action targeting Mouse Merlin."},
-      {"name": "Rhinoceros Mim", "count": 1, "type": "Transformation", "text": "Rhinoceros Mim can only be used in a Vanquish action targeting Crab Merlin."},
-      {"name": "Tiger Mim", "count": 1, "type": "Transformation", "text": "Tiger Mim can only be used in a Vanquish action targeting Mouse Mim."}
+      {"name": "Rattlesnake Mim", "count": 1, "type": "Transformation", "cost": "1", "text": "Rattlesnake Mim can only be used in a Vanquish action targeting Mouse Merlin."},
+      {"name": "Rhinoceros Mim", "count": 1, "type": "Transformation", "cost": "2", "text": "Rhinoceros Mim can only be used in a Vanquish action targeting Crab Merlin."},
+      {"name": "Tiger Mim", "count": 1, "type": "Transformation", "cost": "1", "text": "Tiger Mim can only be used in a Vanquish action targeting Mouse Mim."}
     ],
     "fate": [
       {"name": "Knowledge and Wisdom", "count": 4, "type": "Effect", "text": "Move any Merlin Transformation in Madam Mim's Realm to a new location."},
