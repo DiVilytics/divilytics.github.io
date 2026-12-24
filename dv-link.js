@@ -1,4 +1,4 @@
-// ── DIGITAL VILLAINOUS: LINK THE ACCOUNT (Account, beta) ─────────────────────
+// ── DIGITAL VILLAINOUS: LINK THE ACCOUNT (connect.html, beta) ─────────────────────
 // Your Digital Villainous matches become yours with a one-time code
 // (PLAYERS_SPEC.md): Link makes it (create_dv_link_code, 30 minutes), you
 // enter it in Digital Villainous' settings, and their feed reports it; the
@@ -40,16 +40,8 @@ const _dvWaiting = c => !!c && !c.result && new Date(c.expires_at) > new Date();
 
 function _dvSectionHTML() {
   const { player, matches, code } = _dvState;
-  const row = (meta, actions) => `
-    <div class="identity-row">
-      <span class="identity-logo dv-logo" aria-hidden="true">🎮</span>
-      <div class="identity-text">
-        <div class="identity-name">Digital Villainous</div>
-        ${meta ? `<div class="identity-meta">${meta}</div>` : ''}
-      </div>
-      <div class="identity-actions">${actions}</div>
-    </div>`;
-  const head = `<div class="section-label">Digital Villainous</div><div class="err" id="dvErr"></div>`;
+  const row = (meta, actions) => onlineAppRowHTML('Digital Villainous', meta, actions);
+  const head = '<div class="err" id="dvErr"></div>';
   if (player) {
     return head + row(_esc(tn(matches, '{n} match', '{n} matches')),
       `<span class="identity-linked-badge">${t('Linked')}</span>
@@ -58,10 +50,7 @@ function _dvSectionHTML() {
   }
   if (_dvWaiting(code)) {
     return head + row(_esc(t('Waiting for your code')), `<button class="btn btn-ghost btn-sm" type="button" onclick="newDvCode()">${t('New code')}</button>`) + `
-      <div class="dv-code-box">
-        <div class="dv-code" id="dvCode">${_esc(code.code)}</div>
-        <button class="btn btn-ghost btn-sm" id="dvCopyBtn" type="button" onclick="copyDvCode()">${t('Copy')}</button>
-      </div>
+      ${linkCodeHTML(code.code)}
       <p class="acct-note dv-note">${t('Enter it in Digital Villainous (Settings, Link DiVilytics) by {time}. Your matches arrive at the next check of the feed, within about 15 minutes.', { time: `<strong>${_esc(new Date(code.expires_at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }))}</strong>` })}</p>`;
   }
   const last = code?.result === 'late' ? t('Your last code was entered too late: get a new one.')
@@ -69,7 +58,7 @@ function _dvSectionHTML() {
              : code && !code.result ? t('Your last code expired before it was entered: get a new one.')
              : '';
   return head + row(_esc(t('Not linked')), `<button class="btn btn-primary btn-sm" type="button" onclick="newDvCode()">${t('Link')}</button>`)
-    + `<p class="acct-note dv-note">${last ? `${_esc(last)} ` : ''}${t('Link your Digital Villainous account and your online matches become yours here, past ones included. You get a code to enter there.')}</p>`;
+    + (last ? `<p class="acct-note dv-note">${_esc(last)}</p>` : '');
 }
 
 // While a code waits, the section looks again every minute (and when the page
@@ -97,14 +86,18 @@ async function newDvCode() {
   await renderDvLink();
 }
 
-async function copyDvCode() {
-  const code = _dvState?.code?.code;
-  if (!code) return;
-  try { await navigator.clipboard.writeText(code); } catch (_) { return; }
+// A code to paste in an online app, with Copy (play-code.js too).
+function linkCodeHTML(code) {
+  return `<div class="dv-code-box">
+        <div class="dv-code">${_esc(code)}</div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="copyLinkCode(this)">${t('Copy')}</button>
+      </div>`;
+}
+
+async function copyLinkCode(btn) {
+  try { await navigator.clipboard.writeText(btn.parentElement.querySelector('.dv-code').textContent); } catch (_) { return; }
   // As the QR link's copy: a ✓ for a moment.
-  const btn = document.getElementById('dvCopyBtn');
-  if (!btn) return;
-  const prev = btn.textContent;
+  const prev = t('Copy');
   btn.textContent = '✓';
   btn.classList.add('copy-success');
   setTimeout(() => { btn.textContent = prev; btn.classList.remove('copy-success'); }, 1500);

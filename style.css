@@ -3631,9 +3631,13 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   border-radius: 999px;
 }
 
-/* ── ACCOUNT: DIGITAL VILLAINOUS (dv-link.js) ─────────────────────── */
+/* ── ONLINE APPS (connect.html, dv-link.js, play-code.js) ─────────────────────── */
 .dv-logo { display: inline-flex; align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); }
 .dv-note { margin: 8px 0 0; }
+.connect-steps { margin: 0 0 var(--sp-block); padding-left: 22px; line-height: 1.5; }
+.connect-steps li + li { margin-top: 6px; }
+.connect-signin { text-align: center; }
+.connect-signin .acct-note { margin: 8px 0 0; }
 .dv-code-box {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   margin-top: var(--sp-group); padding: 12px; border: 1px dashed var(--accent); border-radius: var(--r); background: var(--accent-d);

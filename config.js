@@ -24,6 +24,14 @@ const PF_GAMES_FIRST = 10, PF_GAMES_MORE = 20;
 // game in progress and its New Game draft are kept under keys of their own.
 const STORAGE_SCOPE = IS_BETA ? '_beta' : '';
 
+// ── ONLINE APPS ──────────────────────────────────────────────────────────────
+// The online games whose players can link to DiVilytics, each with its page
+// (connect.html?app=<id>, connect.js); the id is its games' source.
+const ONLINE_APPS = {
+  'digital-villainous':   'Digital Villainous',
+  'villainous-on-render': 'Villainous on Render',   // for now: its name may change
+};
+
 // ── LIVE GAME PERSISTENCE ────────────────────────────────────────────────────
 // Key under which an in-progress recorded game is parked in localStorage,
 // and how long a snapshot stays valid before we discard it as stale.

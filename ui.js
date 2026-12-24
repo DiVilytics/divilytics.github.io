@@ -435,6 +435,26 @@ function clearError(target) {
   el?._offEdit?.();
 }
 
+// An online app's row: in the list (onlineAppsHTML) and over its code
+// (dv-link.js, play-code.js).
+function onlineAppRowHTML(name, meta, actions) {
+  return `
+    <div class="identity-row">
+      <span class="identity-logo dv-logo" aria-hidden="true">🎮</span>
+      <div class="identity-text">
+        <div class="identity-name">${_esc(name)}</div>
+        ${meta ? `<div class="identity-meta">${meta}</div>` : ''}
+      </div>
+      <div class="identity-actions">${actions}</div>
+    </div>`;
+}
+
+// The online apps, each opening its page (Account, connect.html).
+function onlineAppsHTML() {
+  return Object.entries(ONLINE_APPS).map(([id, name]) =>
+    onlineAppRowHTML(name, '', `<a class="btn btn-ghost btn-sm" href="connect.html?app=${id}">${t('Open')}</a>`)).join('');
+}
+
 // An empty page, or one that went wrong: the card with an icon, a title, a line
 // of text and an optional action (a button's HTML). One icon per meaning,
 // everywhere: ⚔️ no games yet, 🔍 nothing found, 👤 players and nicknames,

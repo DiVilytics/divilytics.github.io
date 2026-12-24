@@ -17,7 +17,7 @@ import { serve } from './server.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
 // A page opened with what it needs in its address, else its empty state.
-const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula' };
+const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula', 'connect.html': '?app=villainous-on-render' };
 
 let server, browser;
 before(async () => { server = await serve(); browser = await chromium.launch(); });
@@ -42,7 +42,7 @@ for (const base of ['', '/beta']) {
     test(`every page opens without errors: ${base || '/'} in ${lang}`, async () => {
       const failed = [];
       for (const f of PAGES) {
-        if (f === 'strength.html' && !base) continue;   // the release sends it home
+        if (['strength.html', 'connect.html'].includes(f) && !base) continue;   // the release sends it home
         const { errors, close } = await open(`${server.url}${base}/${f}${QUERY[f] || ''}`, lang);
         if (errors.length) failed.push(`${f}: ${errors.join(' | ')}`);
         await close();
