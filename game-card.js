@@ -176,15 +176,15 @@ function gameRoundsLabel(g, seats) {
   return level ? t('{n}/{max} rounds', { n: g.num_turns, max: SOLO_LEVELS[level].turns }) : tn(g.num_turns, '{n} round', '{n} rounds');
 }
 
-// A Digital Villainous match (beta, PLAYERS_SPEC.md): its source, "vs AI"
+// An online app's match (ONLINE_APPS; PLAYERS_SPEC.md): its source, "vs AI"
 // (seen only by its player: the database shows it to nobody else), and how
 // it ended when not by the objective. Empty for every other game.
 const GAME_END_REASONS = { concession: 'Conceded', time: 'Lost on time', disconnect: 'Disconnected' };
 const AI_LEVELS = { easy: 'Easy', intermediate: 'Intermediate', experienced: 'Experienced', elite: 'Elite' };
 function gameSourceTags(g) {
-  if (g.source !== 'digital-villainous') return [];
+  if (!ONLINE_APPS[g.source]) return [];
   return [
-    '<span class="dv-tag">Digital Villainous</span>',
+    `<span class="dv-tag">${ONLINE_APPS[g.source]}</span>`,
     g.variant === 'ai' ? `<span class="rules-tag">${_esc(t('vs AI'))}</span>` : null,
     GAME_END_REASONS[g.end_reason] ? `<span class="rules-tag">${_esc(t(GAME_END_REASONS[g.end_reason]))}</span>` : null,
   ].filter(Boolean);

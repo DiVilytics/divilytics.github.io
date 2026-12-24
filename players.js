@@ -15,13 +15,12 @@ let pfOnFire    = false;  // on their max win streak (render): the avatar's ring
 let pfCoAvatars = new Map();   // every co-player's nickname → avatar (Most played with, by the filters)
 let pfTournaments = { list: [] };   // the tournaments they organized or played in, their medals (filter-independent)
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
-// Digital Villainous (beta): on your own page, with your account linked, a
-// switch between All games (AI matches neither counted nor listed) and
-// Digital Villainous (its matches only, AI included, with how you do against
-// people and against each AI level). No achievements, XP or co-players there.
-let pfDv        = { games: [], players: [] };
-let pfDvLinked  = false;
-let pfDvMode    = false;
+// The online apps (ONLINE_APPS, beta): on your own page, with your account
+// linked (or a code made), a switch between All games (AI matches neither
+// counted nor listed) and each app (its matches only, AI included, with how
+// you do against people and against each AI level). No achievements, XP or co-players there.
+let pfDv        = {};      // app id → { games, players }, the linked ones
+let pfDvMode    = false;   // the app shown, or false: All games
 
 let pfMode           = 'pct';   // 'chance' (Δ Wins, first) | 'pct' (the default) | 'count' | 'games'
 let pfWinsOnly       = false;
@@ -104,7 +103,7 @@ async function init() {
     size.set(saved.filter);
     size.setLevel(saved.level);
     period.set(saved.period);
-    pfDvMode = !!saved.dv;
+    pfDvMode = saved.dv === true ? 'digital-villainous' : saved.dv || false;
   }
   keepViewState(() => ({
     filter: size.value(), level: size.level(), mode: pfMode, winsOnly: pfWinsOnly, location: pfLocationFilter, recLocation: pfRecLocation, achAll: pfAchAll,
@@ -186,7 +185,7 @@ async function load() {
 // and the games they recorded, also those without their villain claimed (no 👤
 // in New Game, a claim released, a tournament's they organized: those go in a
 // list of their own, render), with their players and tournament tags; their
-// Digital Villainous link (your own page), friends and tournaments. In a set
+// online apps' links (your own page), friends and tournaments. In a set
 // order, so the same data reads the same. { error } if the games can't load.
 async function _fetchPlayer(own) {
   const me        = getCurrentUser();
@@ -202,10 +201,14 @@ async function _fetchPlayer(own) {
   const all = await fetchGamesWithPlayers(gameIds, { orderByPlayedAtDesc: true, variant: 'any' });
   await attachTournaments(all.games);   // their cards' tournament tag
   all.players.sort((a, b) => String(a.game_id).localeCompare(String(b.game_id)) || a.position - b.position);
-  let dvLinked = false;
+  let dvLinked = [];   // the online apps linked, in ONLINE_APPS' order
   if (IS_BETA && own) {
-    const { data } = await db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', me.id).maybeSingle();
-    dvLinked = !!data;
+    const [dv, code] = await Promise.all([
+      db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', me.id).maybeSingle(),
+      db.from('play_codes').select('code').is('revoked_at', null).maybeSingle(),
+    ]);
+    if (dv.data) dvLinked.push('digital-villainous');
+    if (code.data || all.games.some(g => g.source === 'villainous-online')) dvLinked.push('villainous-online');
   }
   const players = gamesOfVariant(all).players;
   const [friends, tournaments] = await Promise.all([_loadFriends(players), _loadTournaments(profile?.id)]);
@@ -248,26 +251,30 @@ function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
   render();
 }
 
-// Digital Villainous (beta): your linked account's matches, AI included, and
+// The online apps (beta): your matches on each one linked, AI included, and
 // the switch (only on your own page, once linked).
 function _loadDv(all, linked) {
-  pfDvLinked = linked;
-  if (!pfDvLinked) pfDvMode = false;
-  const ids = new Set(all.games.filter(g => g.source === 'digital-villainous' && g.variant !== 'solo').map(g => g.id));
-  pfDv = { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) };
+  if (!Array.isArray(linked)) linked = linked ? ['digital-villainous'] : [];   // true: kept before 2026-12-25
+  pfDv = Object.fromEntries(linked.map(app => {
+    const ids = new Set(all.games.filter(g => g.source === app).map(g => g.id));
+    return [app, { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) }];
+  }));
+  if (!pfDv[pfDvMode]) pfDvMode = false;
   _renderDvSwitch();
 }
 
 function _renderDvSwitch() {
   const box = document.getElementById('pfDvSwitch');
   if (!box) return;
-  setVisible('pfDvSwitch', pfDvLinked);
-  if (!pfDvLinked) return;
+  const apps = Object.keys(pfDv);
+  setVisible('pfDvSwitch', apps.length > 0);
+  if (!apps.length) return;
+  const names = new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(apps.map(id => ONLINE_APPS[id]));
   box.innerHTML = `
-    ${segHTML([{ id: false, label: t('All games') }, { id: true, label: 'Digital Villainous' }], pfDvMode, v => `pfSetDv(${v})`, { sm: true })}
+    ${segHTML([{ id: false, label: t('All games') }, ...apps.map(id => ({ id, label: ONLINE_APPS[id] }))], pfDvMode, v => `pfSetDv(${v ? `'${v}'` : false})`, { sm: true })}
     <p class="results-hint pf-dv-hint">${pfDvMode
-      ? t('Your Digital Villainous matches only, against the AI too. Only you see this.')
-      : t("Matches against the AI don't count here: you find them in Digital Villainous.")}</p>`;
+      ? t('Your {app} matches only, against the AI too. Only you see this.', { app: ONLINE_APPS[pfDvMode] })
+      : t("Matches against the AI don't count here: you find them in {app}.", { app: names })}</p>`;
 }
 
 function pfSetDv(on) {
@@ -277,7 +284,7 @@ function pfSetDv(on) {
   render();
 }
 
-// How you do in Digital Villainous: against people, against the AI, and
+// How you do in an online app: against people, against the AI, and
 // against each AI level (a match's level: its strongest AI).
 const _DV_LEVELS = ['easy', 'intermediate', 'experienced', 'elite'];
 function _dvSplitHTML(data, mine) {
@@ -489,7 +496,7 @@ function _attachPlayerSearch() {
 // The games the page is showing: the official ones, or on Solo the solo ones
 // of the level picked.
 const _pfSolo = () => size.isSolo() && !pfDvMode;
-const _pfData = () => pfDvMode ? pfDv : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
+const _pfData = () => pfDvMode ? pfDv[pfDvMode] : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
 
 // The games the filters keep, with a place (the played games' by default;
 // the recorded list passes its own).

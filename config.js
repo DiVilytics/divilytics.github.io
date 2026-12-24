@@ -28,9 +28,11 @@ const STORAGE_SCOPE = IS_BETA ? '_beta' : '';
 // The online games whose players can link to DiVilytics, each with its page
 // (connect.html?app=<id>, connect.js); the id is its games' source.
 const ONLINE_APPS = {
-  'digital-villainous':   'Digital Villainous',
-  'villainous-on-render': 'Villainous on Render',   // for now: its name may change
+  'digital-villainous': 'Digital Villainous',
+  'villainous-online':  'Villainous Online',
 };
+// Its first id, in the links the app already has.
+const ONLINE_APP_ALIAS = { 'villainous-on-render': 'villainous-online' };
 
 // ── LIVE GAME PERSISTENCE ────────────────────────────────────────────────────
 // Key under which an in-progress recorded game is parked in localStorage,

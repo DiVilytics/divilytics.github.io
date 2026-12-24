@@ -1,17 +1,17 @@
 // ── AN ONLINE APP WITHOUT ACCOUNTS: YOUR CODE (connect.html, beta) ────────────────
-// Villainous on Render has no accounts to link (as dv-link.js does), so your
+// Villainous Online has no accounts to link (as dv-link.js does), so your
 // code is a lasting one: you paste it there where you enter your name, that
 // browser keeps it, and the app's feed reports it on your seat in every game.
 // create_play_code makes it; New code replaces it, and the old one stops.
 
-const PLAY_CODE_APP = ONLINE_APPS['villainous-on-render'];
+const PLAY_CODE_APP = ONLINE_APPS['villainous-online'];
 let _playCode = null;   // the code in force, or null
 
 async function renderPlayCode() {
   const box = document.getElementById('playCodeBlock');
   const me  = getCurrentUser()?.id;
   if (!box || !me) return;
-  const { data, error } = await db.from('play_codes').select('code').eq('source', 'villainous-on-render').is('revoked_at', null).maybeSingle();
+  const { data, error } = await db.from('play_codes').select('code').is('revoked_at', null).maybeSingle();
   if (error) { box.innerHTML = loadErrorHTML(t('Your code couldn\'t load'), error); return; }
   _playCode = data?.code || null;
   _drawPlayCode(box);

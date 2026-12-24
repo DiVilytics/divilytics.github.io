@@ -17,7 +17,7 @@ import { serve } from './server.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
 // A page opened with what it needs in its address, else its empty state.
-const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula', 'connect.html': '?app=villainous-on-render' };
+const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula', 'connect.html': '?app=villainous-online' };
 
 let server, browser;
 before(async () => { server = await serve(); browser = await chromium.launch(); });

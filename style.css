@@ -3873,6 +3873,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .rules-tag { color: var(--muted); }
 .dv-tag { color: var(--accent); font-weight: 600; }
 .pf-dv-switch { margin: 0 0 12px; }
+@media (max-width: 420px) { .pf-dv-switch .seg-btn { padding-left: 3px; padding-right: 3px; } }   /* two apps, large text: one row */
 .pf-dv-hint { margin: 6px 0 0; }
 .pf-dv-split { display: flex; flex-wrap: wrap; gap: var(--sp-group); margin: 0 0 12px; }
 .pf-dv-box { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }

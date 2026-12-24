@@ -2,7 +2,7 @@
 // One page per app of ONLINE_APPS (config.js), so the app can send its players
 // straight to theirs: what linking does, step by step, and the code to paste
 // there (or Sign in, which comes back here). Digital Villainous links an
-// account with a one-time code (dv-link.js); Villainous on Render has none, so
+// account with a one-time code (dv-link.js); Villainous Online has none, so
 // its code lasts (play-code.js). Without an app, or an unknown one: the list,
 // as in Account.
 
@@ -12,18 +12,19 @@ const CONNECT_STEPS = {
     t('Enter it in {app}: Settings, Link DiVilytics.', { app: 'Digital Villainous' }),
     t('Your games there become yours here too, past ones included.'),
   ],
-  'villainous-on-render': () => [
+  'villainous-online': () => [
     t('Get your code here: it doesn\'t expire.'),
-    t('Paste it in {app}, where you enter your name. That browser remembers it.', { app: ONLINE_APPS['villainous-on-render'] }),
+    t('Paste it in {app}, where you enter your name. That browser remembers it.', { app: ONLINE_APPS['villainous-online'] }),
     t('The games you play from then on join your player page and your stats.'),
   ],
 };
 const CONNECT_BLOCKS = {
   'digital-villainous':   { id: 'dvSection',     render: () => renderDvLink() },
-  'villainous-on-render': { id: 'playCodeBlock', render: () => renderPlayCode() },
+  'villainous-online': { id: 'playCodeBlock', render: () => renderPlayCode() },
 };
 
-const connectApp = Object.keys(ONLINE_APPS).find(id => id === new URLSearchParams(location.search).get('app'));
+const _connectId = new URLSearchParams(location.search).get('app');
+const connectApp = Object.keys(ONLINE_APPS).find(id => id === (ONLINE_APP_ALIAS[_connectId] || _connectId));
 
 function renderConnect() {
   const root = document.getElementById('connectRoot');

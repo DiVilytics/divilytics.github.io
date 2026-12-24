@@ -266,7 +266,8 @@ async function _loadPending() {
 
 // The competitive community's games (import_community.py): their players are
 // kept hidden, for invitations to come; until then nobody claims or names them.
-const CLAIM_LOCKED_SOURCES = ['competitive-1v1', 'wicked-league'];
+// Villainous Online's seats go with their players' codes (play-code.js).
+const CLAIM_LOCKED_SOURCES = ['competitive-1v1', 'wicked-league', 'villainous-online'];
 
 function _claimCanName(seat, role) {
   if (seat.nickname || claimIsSolo() || claimGame.tournament || !role.isParticipant) return false;

@@ -1,6 +1,6 @@
 // ── SOURCES AND RULES FILTER ──────────────────────────────────────────
 // Two folded panels like the Game Log's Villains, shared by the Game Log and
-// the Charts: Sources (DiVilytics, Villainous Italia, Digital Villainous,
+// the Charts: Sources (DiVilytics, Villainous Italia, the online apps,
 // Competitive community, Wicked League, Historical, and apart Tournament games
 // only) and Rules (the presets,
 // game-card.js, and Not recorded). Each a set of pills, none picked at first:
@@ -20,11 +20,11 @@
 // recorded here and uploaded, Historical whatever isn't one of the others.
 // Competitive community and Wicked League: import_community.py's two sources.
 
-const SRF_SOURCES = ['divilytics', 'villainous-italia', 'digital-villainous', 'competitive-1v1', 'wicked-league', 'historical'];
+const SRF_SOURCES = ['divilytics', 'villainous-italia', ...Object.keys(ONLINE_APPS), 'competitive-1v1', 'wicked-league', 'historical'];
 const SRF_RULES   = ['wtia', 'i2e', 'competitive', 'none'];
 const srfSourceGroup = source => source === 'divilytics' || source === 'upload' ? 'divilytics'
   : SRF_SOURCES.includes(source) ? source : 'historical';
-const _srfSourceName = id => ({ divilytics: 'DiVilytics', 'villainous-italia': 'Villainous Italia', 'digital-villainous': 'Digital Villainous',
+const _srfSourceName = id => ({ divilytics: 'DiVilytics', 'villainous-italia': 'Villainous Italia', ...ONLINE_APPS,
   'competitive-1v1': t('Competitive community'), 'wicked-league': 'Wicked League' })[id] || t('Historical');
 const _srfRulesName  = id => id === 'none' ? t('Not recorded') : id === 'competitive' ? t(GAME_RULES.competitive.name) : GAME_RULES[id].name;
 
