@@ -3875,10 +3875,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .pf-dv-switch { margin: 0 0 12px; }
 @media (max-width: 420px) { .pf-dv-switch .seg-btn { padding-left: 3px; padding-right: 3px; } }   /* two apps, large text: one row */
 .pf-dv-hint { margin: 6px 0 0; }
-.pf-dv-split { display: flex; flex-wrap: wrap; gap: var(--sp-group); margin: 0 0 12px; }
-.pf-dv-box { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
-.pf-dv-label { font-size: calc(11px * var(--ts)); color: var(--muted); }
-.pf-dv-val { font-size: calc(16px * var(--ts)); font-weight: 600; color: var(--text); }
 .chip-ai { color: var(--muted); font-style: italic; }
 
 /* New Game's rules (beta): folded like the draw pool; their summary on the
