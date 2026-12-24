@@ -451,8 +451,8 @@ function onlineAppRowHTML(name, meta, actions) {
 
 // The online apps, each opening its page (Account, connect.html).
 function onlineAppsHTML() {
-  return Object.entries(ONLINE_APPS).map(([id, name]) =>
-    onlineAppRowHTML(name, '', `<a class="btn btn-ghost btn-sm" href="connect.html?app=${id}">${t('Open')}</a>`)).join('');
+  return openOnlineApps().map(id =>
+    onlineAppRowHTML(ONLINE_APPS[id], '', `<a class="btn btn-ghost btn-sm" href="connect.html?app=${id}">${t('Open')}</a>`)).join('');
 }
 
 // An empty page, or one that went wrong: the card with an icon, a title, a line

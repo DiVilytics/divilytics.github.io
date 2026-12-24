@@ -15,7 +15,7 @@ let pfOnFire    = false;  // on their max win streak (render): the avatar's ring
 let pfCoAvatars = new Map();   // every co-player's nickname → avatar (Most played with, by the filters)
 let pfTournaments = { list: [] };   // the tournaments they organized or played in, their medals (filter-independent)
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
-// The online apps (ONLINE_APPS, beta): on your own page, with your account
+// The online apps (ONLINE_APPS): on your own page, with your account
 // linked (or a code made), a switch between All games (AI matches neither
 // counted nor listed) and each app (its matches only: those against the
 // AI are listed, never counted). No achievements, XP or co-players there.
@@ -202,9 +202,9 @@ async function _fetchPlayer(own) {
   await attachTournaments(all.games);   // their cards' tournament tag
   all.players.sort((a, b) => String(a.game_id).localeCompare(String(b.game_id)) || a.position - b.position);
   let dvLinked = [];   // the online apps linked, in ONLINE_APPS' order
-  if (IS_BETA && own) {
+  if (own) {
     const [dv, code] = await Promise.all([
-      db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', me.id).maybeSingle(),
+      IS_BETA ? db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', me.id).maybeSingle() : {},
       db.from('play_codes').select('code').is('revoked_at', null).maybeSingle(),
     ]);
     if (dv.data) dvLinked.push('digital-villainous');
@@ -251,7 +251,7 @@ function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
   render();
 }
 
-// The online apps (beta): your matches on each one linked, AI included, and
+// The online apps: your matches on each one linked, AI included, and
 // the switch (only on your own page, once linked).
 function _loadDv(all, linked) {
   if (!Array.isArray(linked)) linked = linked ? ['digital-villainous'] : [];   // true: kept before 2026-12-25
@@ -271,9 +271,9 @@ function _renderDvSwitch() {
   if (!apps.length) return;
   const names = new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(apps.map(id => ONLINE_APPS[id]));
   box.innerHTML = `
-    ${segHTML([{ id: false, label: t('All games') }, ...apps.map(id => ({ id, label: ONLINE_APPS[id] }))], pfDvMode, v => `pfSetDv(${v ? `'${v}'` : false})`, { sm: true })}
+    ${segHTML([{ id: false, label: t('All') }, ...apps.map(id => ({ id, label: ONLINE_APPS[id] }))], pfDvMode, v => `pfSetDv(${v ? `'${v}'` : false})`, { sm: true })}
     <p class="results-hint pf-dv-hint">${pfDvMode
-      ? t('Your {app} matches. Those against the AI are only listed: they don\'t count in the numbers. Only you see this.', { app: ONLINE_APPS[pfDvMode] })
+      ? t('Your {app} matches. Those against the AI are only listed: they don\'t count in the numbers.', { app: ONLINE_APPS[pfDvMode] })
       : t("Matches against the AI don't count here: you find them in {app}.", { app: names })}</p>`;
 }
 

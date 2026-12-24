@@ -1,5 +1,5 @@
-// ── AN ONLINE APP WITHOUT ACCOUNTS: YOUR CODE (connect.html, beta) ────────────────
-// Villainous Online has no accounts to link (as dv-link.js does), so your
+// ── AN ONLINE APP WITHOUT ACCOUNTS: YOUR CODE (connect.html) ────────────────
+// Villainous on Render has no accounts to link (as dv-link.js does), so your
 // code is a lasting one: you paste it there where you enter your name, that
 // browser keeps it, and the app's feed reports it on your seat in every game.
 // create_play_code makes it; New code replaces it, and the old one stops.

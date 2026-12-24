@@ -176,19 +176,20 @@ function gameRoundsLabel(g, seats) {
   return level ? t('{n}/{max} rounds', { n: g.num_turns, max: SOLO_LEVELS[level].turns }) : tn(g.num_turns, '{n} round', '{n} rounds');
 }
 
-// An online app's match (ONLINE_APPS; PLAYERS_SPEC.md): its source, "vs AI"
-// (seen only by its player: the database shows it to nobody else), and how
+// An online app's match (ONLINE_APPS; PLAYERS_SPEC.md; the app is its place): "vs AI"
+// (in the Game Log, but it counts in no statistic), and how
 // it ended when not by the objective. Empty for every other game.
 const GAME_END_REASONS = { concession: 'Conceded', time: 'Lost on time', disconnect: 'Disconnected' };
 const AI_LEVELS = { easy: 'Easy', intermediate: 'Intermediate', experienced: 'Experienced', elite: 'Elite' };
 function gameSourceTags(g) {
   if (!ONLINE_APPS[g.source]) return [];
   return [
-    `<span class="dv-tag">${ONLINE_APPS[g.source]}</span>`,
     g.variant === 'ai' ? `<span class="rules-tag">${_esc(t('vs AI'))}</span>` : null,
     GAME_END_REASONS[g.end_reason] ? `<span class="rules-tag">${_esc(t(GAME_END_REASONS[g.end_reason]))}</span>` : null,
   ].filter(Boolean);
 }
+// The white flag of who conceded, where a winner has the crown ('': nobody known).
+const concededFlagHTML = p => p.conceded ? `<span class="win-star" role="img" title="${_esc(t('Conceded'))}" aria-label="${_esc(t('Conceded'))}">🏳️</span>` : '';
 // An AI seat's line under its villain: AI, and its level when known.
 const aiSeatLabel = p => [t('AI'), AI_LEVELS[p.ai_level] ? t(AI_LEVELS[p.ai_level]) : null].filter(Boolean).join(' · ');
 
@@ -220,7 +221,7 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
 
   const chipsHTML = gp.map((p, i) => {
     const cls = `chip ${p.is_winner ? 'winner' : ''}${isSelf(p) ? ' self' : ''}`;
-    const star = p.is_winner ? '<span class="win-star">👑</span>' : '';
+    const star = p.is_winner ? '<span class="win-star">👑</span>' : concededFlagHTML(p);
     return `<div class="${cls}">
       ${rows ? `<span class="chip-seat">${ordered ? i + 1 : ''}</span>` : star}
       <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(p.character)}">${charImgHTML(p.character)}</a>

@@ -1,4 +1,11 @@
 {
+  "2026-12-21": {
+    "title": "Le tue partite online, nella tua pagina",
+    "items": [
+      "Le partite giocate su Villainous on Render ora entrano nel Registro e nei Grafici. Crea il tuo codice in Account, Partite online, incollalo lì, e le tue partite diventano tue anche qui.",
+      "Anche le partite contro i bot sono nel Registro, segnate vs IA: nessuna statistica le conta."
+    ]
+  },
   "2026-12-14": {
     "title": "Tour in ogni pagina, un aspetto più semplice, la probabilità di ogni cattivo",
     "items": [

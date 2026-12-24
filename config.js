@@ -29,10 +29,12 @@ const STORAGE_SCOPE = IS_BETA ? '_beta' : '';
 // (connect.html?app=<id>, connect.js); the id is its games' source.
 const ONLINE_APPS = {
   'digital-villainous': 'Digital Villainous',
-  'villainous-online':  'Villainous Online',
+  'villainous-online':  'Villainous on Render',
 };
-// Its first id, in the links the app already has.
+// Its name in a link, as its players know it.
 const ONLINE_APP_ALIAS = { 'villainous-on-render': 'villainous-online' };
+// The ones to link to: Digital Villainous on the beta only, for now.
+const openOnlineApps = () => Object.keys(ONLINE_APPS).filter(id => IS_BETA || id !== 'digital-villainous');
 
 // ── LIVE GAME PERSISTENCE ────────────────────────────────────────────────────
 // Key under which an in-progress recorded game is parked in localStorage,

@@ -111,10 +111,10 @@ function _renderPage() {
       <div class="box-picker" id="boxPicker"></div>
     </div>
 
-    ${IS_BETA ? `<div class="acct-section" id="onlineSection">
+    <div class="acct-section" id="onlineSection">
       <div class="section-label">${t('Online games')}</div>
       ${onlineAppsHTML()}
-    </div>` : ''}
+    </div>
 
     <div class="acct-section beta-section" id="betaSection">${_betaSectionHTML()}</div>
 
@@ -629,7 +629,7 @@ function startAccountTour() {
     { el: '.acct-identity', text: t('Your nickname opens your player page; <b>Change nickname</b> changes it everywhere.') },
     { el: '.avatar-tab-row', text: t('Your <b>avatar</b>: one of the <b>Images</b>, or <b>Build</b> your own (body, face, eyes, hair and more over a color). <b>Random</b> shuffles one, <b>Apply</b> saves it, <b>Default</b> puts back the first one.') },
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
-    ...IS_BETA ? [{ el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') }] : [],
+    { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
     { el: '#betaSection', text: t('The <b>beta</b>: new features before everyone else, with the same account and games.') },
     { el: withLabel('#identitiesList'), text: t('How you sign in: link both Discord and Google to use either.') },
     { el: '.acct-actions', text: t('<b>Upload games</b> from a CSV file; <b>download</b> your games and your tournaments; <b>sign out</b>.') },

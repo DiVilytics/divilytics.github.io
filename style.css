@@ -3871,7 +3871,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* A game's rules (beta): its preset's short name among a card's details, the whole on hover. */
 .rules-tag { color: var(--muted); }
-.dv-tag { color: var(--accent); font-weight: 600; }
 .pf-dv-switch { margin: 0 0 12px; }
 @media (max-width: 420px) { .pf-dv-switch .seg-btn { padding-left: 3px; padding-right: 3px; } }   /* two apps, large text: one row */
 .pf-dv-hint { margin: 6px 0 0; }

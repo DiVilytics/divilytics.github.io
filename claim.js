@@ -136,6 +136,7 @@ function render() {
 
   const level = solo ? soloLevelOf(claimGame) : null;
   const meta = [
+    ...gameSourceTags(claimGame),
     fmtDuration(claimGame.duration_minutes),
     gameRoundsLabel(claimGame, claimPlayers),
     claimGame.location  ? _esc(claimGame.location)       : null,
@@ -151,7 +152,8 @@ function render() {
     let nickHTML = '', actionHTML = '';
     const pend = !p.nickname && p.pending_player_id ? claimPending[p.pending_player_id] : null;
     const inv  = pend ? claimInvites[p.pending_player_id] : null;
-    if (p.nickname)    nickHTML = `<div class="claim-nick">${_esc(p.nickname)}</div>`;
+    if (p.is_ai)       nickHTML = `<div class="claim-nick chip-ai">${_esc(aiSeatLabel(p))}</div>`;
+    else if (p.nickname) nickHTML = `<div class="claim-nick">${_esc(p.nickname)}</div>`;
     else if (inv && inv.invited_user === user.id) nickHTML = `<div class="claim-nick chip-pending">⏳ ${t('You\'re invited')} | <a href="notifications.html">${t('Answer')} ›</a></div>`;
     else if (pend) nickHTML = `<div class="claim-nick chip-pending">⏳ ${_esc(pend.name)}${inv ? ` | ${t('invitation sent')}` : ''}</div>`;
     else if (myClaim || claimGame.tournament) nickHTML = `<div class="claim-nick unclaimed">${t('Unclaimed')}</div>`;
@@ -161,7 +163,7 @@ function render() {
     } else if (isMine) {
       // Your own claim: let you release it (e.g. if you picked the wrong one).
       actionHTML = `<button class="btn btn-ghost btn-sm" onclick="releaseCharacter('${p.id}')">${t('Release')}</button>`;
-    } else if (!p.nickname && !myClaim && !claimGame.tournament && !CLAIM_LOCKED_SOURCES.includes(claimGame.source)) {
+    } else if (!p.is_ai && !p.nickname && !myClaim && !claimGame.tournament && !CLAIM_LOCKED_SOURCES.includes(claimGame.source)) {
       // A tournament game's villains go with the names claimed in the tournament.
       actionHTML = `<button class="btn btn-ghost btn-sm" onclick="claimCharacter('${p.id}')">${t('Claim')}</button>`;
     }
@@ -173,7 +175,7 @@ function render() {
           <span class="chip-seat">${solo ? '' : i + 1}</span>
           ${charImgHTML(p.character)}
           <div class="claim-who"><div class="claim-name">${villainNameHTML(p.character)}</div>${nickHTML}</div>
-          ${p.is_winner ? '<span class="win-star">👑</span>' : ''}
+          ${p.is_winner ? '<span class="win-star">👑</span>' : concededFlagHTML(p)}
         </div>
         ${actionHTML}
       </div>`;
@@ -187,7 +189,7 @@ function render() {
       ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
     </div>
     <div class="claim-share-row">
-      ${role.isParticipant && !claimGame.tournament ? `<button class="btn btn-ghost btn-sm" onclick="editGameDetails()">${t('Edit details')}</button>` : ''}
+      ${role.isParticipant && !claimGame.tournament && !ONLINE_APPS[claimGame.source] ? `<button class="btn btn-ghost btn-sm" onclick="editGameDetails()">${t('Edit details')}</button>` : ''}
       ${lineupShown(user) ? `<button class="btn btn-ghost btn-sm" onclick="editLineup()"${lineupEditable(user) ? '' : ` disabled title="${_esc(t('Another player has claimed a villain: the lineup is set.'))}"`}>${t('Edit villains and winner')}</button>` : ''}
     </div>
     <div class="section-label">${solo ? t('Player') : t('Players')}</div>
@@ -266,7 +268,7 @@ async function _loadPending() {
 
 // The competitive community's games (import_community.py): their players are
 // kept hidden, for invitations to come; until then nobody claims or names them.
-// Villainous Online's seats go with their players' codes (play-code.js).
+// Villainous on Render's seats go with their players' codes (play-code.js).
 const CLAIM_LOCKED_SOURCES = ['competitive-1v1', 'wicked-league', 'villainous-online'];
 
 function _claimCanName(seat, role) {

@@ -218,7 +218,7 @@ function computeGlobalAchievements(games, players, isMine, chars = []) {
     (byGame[p.game_id] ||= []).push(p);
   }
   const locByGame = {};
-  for (const g of games) locByGame[g.id] = g.location || null;
+  for (const g of games) locByGame[g.id] = ONLINE_APPS[g.source] ? null : g.location || null;   // an online app isn't a place played at
 
   const tableSizes = {};
   for (let s = 2; s <= 6; s++) tableSizes[s] = { played: 0, won: 0 };
