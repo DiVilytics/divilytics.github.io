@@ -518,11 +518,12 @@ async function confirmDeleteAccount() {
     btn.textContent = t('Delete my profile');
   };
 
-  // Deleting the profile also clears your name from your seats (a database trigger).
-  const { error } = await db.from('profiles').delete().eq('id', user.id);
+  // The profile and the account behind it, email included
+  // (delete_my_account); a database trigger clears your name from your seats.
+  const { error } = await db.rpc('delete_my_account');
   if (error) return fail(error.message);
 
-  await db.auth.signOut();
+  await db.auth.signOut({ scope: 'local' });   // the account is gone: only this browser is left to clear
   location.href = 'index.html';
 }
 

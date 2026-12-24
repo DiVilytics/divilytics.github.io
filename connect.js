@@ -38,7 +38,6 @@ function renderConnect() {
     ${getCurrentUser() ? `<div id="${block.id}"><div class="spinner">${t('Loading…')}</div></div>` : `
     <div class="connect-signin">
       <button class="btn btn-primary" type="button" onclick="goToSignIn()">${t('Sign in to get your code')}</button>
-      <p class="acct-note">${t('Free, with Google or Discord.')}</p>
     </div>`}`;
   if (getCurrentUser()) block.render();
 }
