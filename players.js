@@ -17,8 +17,8 @@ let pfTournaments = { list: [] };   // the tournaments they organized or played 
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
 // The online apps (ONLINE_APPS): on your own page, with your account
 // linked (or a code made), a button per app in the filter panel: on, its
-// matches only, those against the AI listed and counted too, unless Without AI
-// takes them out; off, All games (AI matches neither counted nor listed).
+// matches only, those against the AI listed and counted too, unless Excluded
+// there; off, All games (AI matches neither counted nor listed).
 // No achievements, XP or co-players there.
 let pfDv        = {};      // app id → { games, players }, the linked ones
 let pfDvMode    = false;   // the app shown, or false: All games
@@ -44,13 +44,15 @@ const period = createPeriodFilter('pfPeriod', { onChange: () => render() });
 // The online apps' buttons (_renderApps), kept here: the panel is off the page
 // until the stats are drawn.
 const appsEl = document.getElementById('pfApps');
+const aiEl   = document.getElementById('pfAi');
 // All in the filter panel (filter-panel.js), its funnel on a line of its own
 // at the top of the stats, saying the filters (render, _pfAttachFilters).
 const filters = createFilterPanel({
   sections: [
     { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size),     idle: t('All games') },
     { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
-    { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode], ...pfNoAi ? [t('Without AI')] : []] : [], lineOrder: -1 },
+    { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode]] : [], lineOrder: -1 },
+    { label: t('Games against the AI'), el: aiEl, active: () => pfDvMode && pfNoAi ? [t('Without AI')] : [], lineOrder: -1 },
   ],
   onReset: () => { size.set('all'); period.set(null); pfDvWanted = null; pfDvMode = pfNoAi = false; _renderApps(); render(); },
   inline: true,
@@ -278,13 +280,15 @@ function _loadDv(all, linked) {
 }
 
 // The filter panel's Online games: a button per app, on or off (the section
-// hidden with none linked); on, with matches against the AI, Without AI too.
+// hidden with none linked); on, with matches against the AI, a row under it
+// for them: Included | Excluded.
 function _renderApps() {
   const apps = Object.keys(pfDv);
-  const btn  = (label, on, call) => `<button class="pill${on ? ' on' : ''}" type="button" aria-pressed="${on}" onclick="${call}">${label}</button>`;
   appsEl.closest('.fp-sec').classList.toggle('hidden', !apps.length);
-  appsEl.innerHTML = apps.map(id => btn(ONLINE_APPS[id], pfDvMode === id, `pfSetDv(${pfDvMode === id ? false : `'${id}'`})`)).join('')
-    + (pfDvMode && pfDv[pfDvMode].games.some(g => g.variant === 'ai') ? btn(t('Without AI'), pfNoAi, 'pfToggleNoAi()') : '');
+  appsEl.innerHTML = apps.map(id =>
+    `<button class="pill pill-narrows${pfDvMode === id ? ' on' : ''}" type="button" aria-pressed="${pfDvMode === id}" onclick="pfSetDv(${pfDvMode === id ? false : `'${id}'`})">${ONLINE_APPS[id]}</button>`).join('');
+  aiEl.closest('.fp-sec').classList.toggle('hidden', !(pfDvMode && pfDv[pfDvMode].games.some(g => g.variant === 'ai')));
+  aiEl.innerHTML = fpAiPillsHTML(pfNoAi, 'pfPickNoAi');
 }
 
 function pfSetDv(on) {
@@ -296,8 +300,9 @@ function pfSetDv(on) {
   render();
 }
 
-function pfToggleNoAi() {
-  pfNoAi = !pfNoAi;
+function pfPickNoAi(on) {
+  if (on === pfNoAi) return;
+  pfNoAi = on;
   _renderApps();
   render();
 }
@@ -491,7 +496,7 @@ function _attachPlayerSearch() {
 }
 
 // The games the page is showing: the official ones, or on Solo the solo ones
-// of the level picked, or an online app's (Without AI: those between people).
+// of the level picked, or an online app's (its AI ones Excluded: those between people).
 const _pfSolo = () => size.isSolo() && !pfDvMode;
 const _pfData = () => pfDvMode ? (pfNoAi ? gamesOfVariant(pfDv[pfDvMode]) : pfDv[pfDvMode]) : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
 

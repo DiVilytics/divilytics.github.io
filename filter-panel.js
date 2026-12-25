@@ -141,3 +141,9 @@ function fpSrfWords(srf) {
   if (!v) return [];
   return [...v.sources.map(_srfSourceName), ...(v.tour ? [t('Tournaments')] : []), ...v.rules.map(_srfRulesName)];
 }
+// Games against the AI: Included | Excluded, a row of its own (the Game Log,
+// an online app's view on your player page); `call`(true | false) sets it.
+function fpAiPillsHTML(noAi, call) {
+  const pill = (label, v) => `<button class="pill${noAi === v ? ' on' : ''}${v ? ' pill-narrows' : ''}" type="button" aria-pressed="${noAi === v}" onclick="${call}(${v})">${label}</button>`;
+  return pill(t('Included'), false) + pill(t('Excluded'), true);
+}

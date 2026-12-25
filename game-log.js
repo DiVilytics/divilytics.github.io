@@ -11,7 +11,7 @@ let glFilterLocation = null;
 // recorded; with players, yours played with them. 6 at most, you included.
 let glFilterPlayers = [];
 let glMyGames       = false;   // false | 'games' | 'wins' (the button's three steps)
-let glNoAi          = false;   // Without AI: the online apps' games against the AI left out
+let glNoAi          = false;   // Games against the AI: Excluded
 const GL_MAX_PLAYERS = 6;   // the largest table
 
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
@@ -141,7 +141,7 @@ const filters = createFilterPanel({
     { label: t('Period'),  el: document.getElementById('glPeriod'), active: () => fpPeriodWords(period) },
     { label: t('More filters'), el: document.querySelector('.fp-src .filter-row'),
       active: () => [...(_charFilterActive() ? [`${t('Villains')} ${document.getElementById('charFilterSummary').textContent.replace(/^\s*\|\s*/, '')}`] : []), ...fpSrfWords(srf)] },
-    { label: t('Online games'), el: document.getElementById('glOnline'), active: () => glNoAi && !size.isSolo() ? [t('Without AI')] : [] },
+    { label: t('Games against the AI'), el: document.getElementById('glAi'), active: () => glNoAi && !size.isSolo() ? [t('Without AI')] : [] },
   ],
   onReset: () => {
     size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false }); _setNoAi(false);
@@ -154,18 +154,18 @@ filters.attach(document.querySelector('.list-header'));
 
 function _setNoAi(on) {
   glNoAi = !!on;
-  const b = document.getElementById('glNoAi');
-  b.classList.toggle('on', glNoAi);
-  b.setAttribute('aria-pressed', glNoAi);
+  document.getElementById('glAi').innerHTML = fpAiPillsHTML(glNoAi, 'glPickNoAi');
 }
-function glToggleNoAi() {
-  _setNoAi(!glNoAi);
+function glPickNoAi(on) {
+  if (on === glNoAi) return;
+  _setNoAi(on);
   load(true);
 }
+_setNoAi(false);
 // Solo games have no source, rules or AI: those filters hide.
 function _syncOnSolo() {
   srf.setHidden(size.isSolo());
-  document.getElementById('glOnline').closest('.fp-sec').classList.toggle('hidden', size.isSolo());
+  document.getElementById('glAi').closest('.fp-sec').classList.toggle('hidden', size.isSolo());
 }
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -632,7 +632,7 @@ function startGameLogTour() {
     { el: '#glSize', prep: panelOpen(true), text: t('The number of players: <b>All</b>, or 2P to 6P. <b>Solo</b>, the unofficial solo variant, is dashed and has its <b>Difficulty</b> beside it.') },
     { el: '#glPeriod', prep: panelOpen(true), text: t('<b>All time</b>, a year, or a month of that year.') },
     { el: ['#charFilterToggle', '#charFilterPanel .filter-top', '#glFilterHint', '#charFilterPanel .filter-actions'], prep: panelOpen(true, true), text: t('The <b>villains</b>: <b>Among these</b> keeps the games played only among the villains on, <b>With these</b> those with all the picked ones at the table. My boxes and the paces pick many at once.') },
-    { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>. <b>Without AI</b>, under them, leaves out the online games against the AI.') },
+    { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>. Under them, whether to list the online <b>games against the AI</b> too.') },
     { el: '#glMyGamesBtn', prep: mine, text: t('Signed in, <b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
     { el: '#root .game-card', prep: mine, text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
     { el: '#root .card-actions', prep: mine, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },

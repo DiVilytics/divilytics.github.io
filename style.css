@@ -3046,7 +3046,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .period-pill:disabled + .chevron { opacity: 0.45; }
 /* A filter that's on, in the filter panel: the accent, as its funnel (All and
    All time, nothing filtered, stay gray). */
-.period-pill.on, .fp-panel .pill-group:not(.period-row) .pill.on { background: var(--accent-d); color: var(--accent); border-color: var(--accent); }
+.period-pill.on, .pill.pill-narrows.on { background: var(--accent-d); color: var(--accent); border-color: var(--accent); }
 .period-pill:disabled { background: transparent; opacity: 0.45; }
 /* The filter rows' pills (table size, period) are a little tighter than the
    others, so the size row fits a phone line in Italian with large text. */
