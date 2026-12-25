@@ -11,12 +11,13 @@ let glFilterLocation = null;
 // recorded; with players, yours played with them. 6 at most, you included.
 let glFilterPlayers = [];
 let glMyGames       = false;   // false | 'games' | 'wins' (the button's three steps)
+let glNoAi          = false;   // Without AI: the online apps' games against the AI left out
 const GL_MAX_PLAYERS = 6;   // the largest table
 
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js): any change reloads. Solo lists the
 // solo games only (solo.js), never with the others.
-const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); srf.setHidden(size.isSolo()); load(true); } });
+const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); _syncOnSolo(); load(true); } });
 const period = createPeriodFilter('glPeriod', { onChange: () => load(true) });
 
 // Villain filter mode. 'only': games played entirely within the included set
@@ -104,15 +105,16 @@ async function init() {
     pace.restoreState(saved.pace);
     _syncCharModeUI();
     srf.set(saved.srf);
+    _setNoAi(saved.noAi);
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),   // the player: in the address
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
-    srf: srf.get(),
+    srf: srf.get(), noAi: glNoAi,
     loaded: glGames.length,
   }));
-  srf.setHidden(size.isSolo());
+  _syncOnSolo();
   _attachSearch();
   await Promise.all([_probeWithMode(), period.load()]);
   await load();
@@ -139,15 +141,32 @@ const filters = createFilterPanel({
     { label: t('Period'),  el: document.getElementById('glPeriod'), active: () => fpPeriodWords(period) },
     { label: t('More filters'), el: document.querySelector('.fp-src .filter-row'),
       active: () => [...(_charFilterActive() ? [`${t('Villains')} ${document.getElementById('charFilterSummary').textContent.replace(/^\s*\|\s*/, '')}`] : []), ...fpSrfWords(srf)] },
+    { label: t('Online games'), el: document.getElementById('glOnline'), active: () => glNoAi && !size.isSolo() ? [t('Without AI')] : [] },
   ],
   onReset: () => {
-    size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false });
+    size.set('all'); period.set(null); srf.set({ sources: [], rules: [], tour: false }); _setNoAi(false);
     glSetCharMode('only'); pace.resetToStart(); updateFilterUI();
-    _syncCharModeUI(); srf.setHidden(false);
+    _syncCharModeUI(); _syncOnSolo();
     load(true);
   },
 });
 filters.attach(document.querySelector('.list-header'));
+
+function _setNoAi(on) {
+  glNoAi = !!on;
+  const b = document.getElementById('glNoAi');
+  b.classList.toggle('on', glNoAi);
+  b.setAttribute('aria-pressed', glNoAi);
+}
+function glToggleNoAi() {
+  _setNoAi(!glNoAi);
+  load(true);
+}
+// Solo games have no source, rules or AI: those filters hide.
+function _syncOnSolo() {
+  srf.setHidden(size.isSolo());
+  document.getElementById('glOnline').closest('.fp-sec').classList.toggle('hidden', size.isSolo());
+}
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
@@ -174,7 +193,7 @@ async function load(reset = true) {
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
   // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
-  Object.assign(filters, srf.params(), _playerParams());
+  Object.assign(filters, srf.params(), _playerParams(), glNoAi ? { people_only: true } : {});
   const suffix  = withArr ? '_with' : '';
   // A page of games, its players and tournaments, and the count; null if it
   // couldn't load (the error kept for the message).
@@ -613,7 +632,7 @@ function startGameLogTour() {
     { el: '#glSize', prep: panelOpen(true), text: t('The number of players: <b>All</b>, or 2P to 6P. <b>Solo</b>, the unofficial solo variant, is dashed and has its <b>Difficulty</b> beside it.') },
     { el: '#glPeriod', prep: panelOpen(true), text: t('<b>All time</b>, a year, or a month of that year.') },
     { el: ['#charFilterToggle', '#charFilterPanel .filter-top', '#glFilterHint', '#charFilterPanel .filter-actions'], prep: panelOpen(true, true), text: t('The <b>villains</b>: <b>Among these</b> keeps the games played only among the villains on, <b>With these</b> those with all the picked ones at the table. My boxes and the paces pick many at once.') },
-    { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>.') },
+    { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>. <b>Without AI</b>, under them, leaves out the online games against the AI.') },
     { el: '#glMyGamesBtn', prep: mine, text: t('Signed in, <b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
     { el: '#root .game-card', prep: mine, text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
     { el: '#root .card-actions', prep: mine, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },

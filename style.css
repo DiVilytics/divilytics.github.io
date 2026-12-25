@@ -3031,7 +3031,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* Period filter (period-filter.js; Leaderboard and Game Log), under the
    player-count pills: All time, then Year and Month, two menus drawn as pills
-   (highlighted like .pill.on once a year or month is picked). */
+   (in the accent once a year or month is picked). */
 .period-row { align-items: center; }
 .period-pill-wrap { position: relative; display: inline-flex; align-items: center; }
 .period-pill {
@@ -3044,7 +3044,9 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .period-pill-wrap .chevron { position: absolute; right: 10px; pointer-events: none; }
 .period-pill-wrap select:open + .chevron { transform: rotate(180deg); }
 .period-pill:disabled + .chevron { opacity: 0.45; }
-.period-pill.on { background: var(--s2); color: var(--text); border-color: var(--s4); }
+/* A filter that's on, in the filter panel: the accent, as its funnel (All and
+   All time, nothing filtered, stay gray). */
+.period-pill.on, .fp-panel .pill-group:not(.period-row) .pill.on { background: var(--accent-d); color: var(--accent); border-color: var(--accent); }
 .period-pill:disabled { background: transparent; opacity: 0.45; }
 /* The filter rows' pills (table size, period) are a little tighter than the
    others, so the size row fits a phone line in Italian with large text. */
@@ -3066,7 +3068,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .size-row [data-menu="level"] option { color: var(--text); }
 /* No field-style focus ring after a pick with the mouse; keyboard focus keeps it. */
 .period-pill:focus { box-shadow: none; border-color: var(--border); }
-.period-pill.on:focus { border-color: var(--s4); }
+.period-pill.on:focus { border-color: var(--accent); }
 .period-pill:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-d); }
 /* While another period (or filter) loads, the current numbers stay and dim. */
 .lb-loading { opacity: 0.45; transition: opacity 0.1s; }
