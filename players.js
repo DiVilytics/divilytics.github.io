@@ -16,9 +16,9 @@ let pfCoAvatars = new Map();   // every co-player's nickname → avatar (Most pl
 let pfTournaments = { list: [] };   // the tournaments they organized or played in, their medals (filter-independent)
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
 // The online apps (ONLINE_APPS): on your own page, with your account
-// linked (or a code made), a switch between All games (AI matches neither
-// counted nor listed) and each app (its matches only: those against the
-// AI are listed, never counted). No achievements, XP or co-players there.
+// linked (or a code made), a button per app in the filter panel: on, its
+// matches only, those against the AI listed, never counted; off, All games
+// (AI matches neither counted nor listed). No achievements, XP or co-players there.
 let pfDv        = {};      // app id → { games, players }, the linked ones
 let pfDvMode    = false;   // the app shown, or false: All games
 
@@ -33,16 +33,20 @@ let pfRecLocation    = null;   // one tapped on a game recorded, not played: onl
 // first dated game. They filter the stats, the villain table and the games;
 // achievements and Most played with stay all-time. Solo shows the solo games
 // only, without achievements or Most played with (solo games have neither).
-const size   = createSizeFilter('pfSize', { onChange: () => { if (size.isSolo() && pfDvMode) { pfDvMode = false; _renderDvSwitch(); } render(); } });
+const size   = createSizeFilter('pfSize', { onChange: () => { if (size.isSolo() && pfDvMode) { pfDvMode = false; _renderApps(); } render(); } });
 const period = createPeriodFilter('pfPeriod', { onChange: () => render() });
-// Both in the filter panel (filter-panel.js), its funnel on a line of its own
+// The online apps' buttons (_renderApps), kept here: the panel is off the page
+// until the stats are drawn.
+const appsEl = document.getElementById('pfApps');
+// All in the filter panel (filter-panel.js), its funnel on a line of its own
 // at the top of the stats, saying the filters (render, _pfAttachFilters).
 const filters = createFilterPanel({
   sections: [
     { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size),     idle: t('All games') },
     { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
+    { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode]] : [], lineOrder: -1 },
   ],
-  onReset: () => { size.set('all'); period.set(null); render(); },
+  onReset: () => { size.set('all'); period.set(null); pfDvMode = false; _renderApps(); render(); },
   inline: true,
 });
 const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
@@ -252,7 +256,7 @@ function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
 }
 
 // The online apps: your matches on each one linked, AI included, and
-// the switch (only on your own page, once linked).
+// their buttons (only on your own page, once linked).
 function _loadDv(all, linked) {
   if (!Array.isArray(linked)) linked = linked ? ['digital-villainous'] : [];   // true: kept before 2026-12-25
   pfDv = Object.fromEntries(linked.map(app => {
@@ -260,27 +264,24 @@ function _loadDv(all, linked) {
     return [app, { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) }];
   }));
   if (!pfDv[pfDvMode]) pfDvMode = false;
-  _renderDvSwitch();
+  _renderApps();
 }
 
-function _renderDvSwitch() {
-  const box = document.getElementById('pfDvSwitch');
-  if (!box) return;
+// The filter panel's Online games: a button per app, on or off (the section
+// hidden with none linked); on, a line on what its numbers count.
+function _renderApps() {
   const apps = Object.keys(pfDv);
-  setVisible('pfDvSwitch', apps.length > 0);
-  if (!apps.length) return;
-  const names = new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(apps.map(id => ONLINE_APPS[id]));
-  box.innerHTML = `
-    ${segHTML([{ id: false, label: t('All') }, ...apps.map(id => ({ id, label: ONLINE_APPS[id] }))], pfDvMode, v => `pfSetDv(${v ? `'${v}'` : false})`, { sm: true })}
-    <p class="results-hint pf-dv-hint">${pfDvMode
-      ? t('Your {app} matches. Those against the AI are only listed: they don\'t count in the numbers.', { app: ONLINE_APPS[pfDvMode] })
-      : t("Matches against the AI don't count here: you find them in {app}.", { app: names })}</p>`;
+  appsEl.closest('.fp-sec').classList.toggle('hidden', !apps.length);
+  appsEl.innerHTML = `
+    <div class="pill-group">${apps.map(id =>
+      `<button class="pill${pfDvMode === id ? ' on' : ''}" type="button" aria-pressed="${pfDvMode === id}" onclick="pfSetDv(${pfDvMode === id ? false : `'${id}'`})">${ONLINE_APPS[id]}</button>`).join('')}</div>
+    ${pfDvMode ? `<p class="results-hint pf-apps-hint">${t('Your {app} matches. Those against the AI are only listed: they don\'t count in the numbers.', { app: ONLINE_APPS[pfDvMode] })}</p>` : ''}`;
 }
 
 function pfSetDv(on) {
   pfDvMode = on;
   if (on && size.isSolo()) size.set('all');
-  _renderDvSwitch();
+  _renderApps();
   render();
 }
 
@@ -618,7 +619,7 @@ function render() {
       ? _FP_ANCHOR + soloHint + emptyStateHTML('⚔️', t('No solo games yet'), t("{nick} hasn't recorded any solo games.", { nick: _esc(pfNick) }))
       : data.games.length || solo
       ? `${_FP_ANCHOR}${soloHint}${locPill}${emptyStateHTML('🔍', t('No games for this filter'), t('Try adjusting the filters.'))}`
-      : emptyStateHTML('⚔️', t('No games yet'), t("{nick} hasn't played any recorded games.", { nick: _esc(pfNick) }));
+      : (Object.keys(pfDv).length ? _FP_ANCHOR : '') + emptyStateHTML('⚔️', t('No games yet'), t("{nick} hasn't played any recorded games.", { nick: _esc(pfNick) }));
     _pfAttachFilters();
     return;
   }
@@ -770,7 +771,7 @@ function startPlayerTour({ fromLink = false } = {}) {
     { el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') },
     { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') },
     { el: '#pfIdentity .pf-links', prep: showFilters(false), text: t('Their <b>achievements</b>, each worth XP, and their <b>tournaments</b>, with their medals: all time, each in its own sheet.') },
-    { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') },
+    { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') + (Object.keys(pfDv).length ? ' ' + t('<b>Online games</b> shows only the games of an app you linked.') : '') },
     { el: '#pfRoot .summary', prep: showFilters(false), text: t('Their games: how many, how long, their wins (and their longest streak).') },
     { el: ['#pfRoot .lb-table .lb-head', '#pfRoot .lb-table .lb-row'], prep: showFilters(false), text: t('The villains they played, with their results; the column\'s menu picks the number shown. A villain opens its page.') },
     { el: withHeader('#pfRoot .pf-friends'), prep: showFilters(false), text: t('Who they played with most in these games. A name opens that player\'s page.') },

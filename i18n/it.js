@@ -882,7 +882,7 @@ window.I18N.it = {
     "Only the games of the sources picked. None picked: every game.": "Solo le partite delle fonti scelte. Nessuna scelta: tutte le partite.",
     "All games": "Tutte le partite",
     "Your {app} matches. Those against the AI are only listed: they don't count in the numbers.": "Le tue partite di {app}. Quelle contro l'IA sono solo in elenco: non contano nei numeri.",
-    "Matches against the AI don't count here: you find them in {app}.": "Le partite contro l'IA qui non contano: le trovi in {app}.",
+    "<b>Online games</b> shows only the games of an app you linked.": "<b>Partite online</b> mostra solo le partite di un'app che hai collegato.",
     "AI": "IA",
     "Conceded": "Abbandono",
     "Lost on time": "Persa a tempo",
