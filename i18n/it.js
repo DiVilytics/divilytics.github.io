@@ -882,6 +882,8 @@ window.I18N.it = {
     "Only the games of the sources picked. None picked: every game.": "Solo le partite delle fonti scelte. Nessuna scelta: tutte le partite.",
     "All games": "Tutte le partite",
     "Without AI": "Senza IA",
+    "Your player page": "La tua pagina giocatore",
+    "Sign in to see your {app} games.": "Accedi per vedere le tue partite di {app}.",
     "<b>Online games</b> shows only the games of an app you linked.": "<b>Partite online</b> mostra solo le partite di un'app che hai collegato.",
     "AI": "IA",
     "Conceded": "Abbandono",

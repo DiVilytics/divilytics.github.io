@@ -35,6 +35,11 @@ const ONLINE_APPS = {
 const ONLINE_APP_ALIAS = { 'villainous-on-render': 'villainous-online' };
 // The ones to link to: Digital Villainous on the beta only, for now.
 const openOnlineApps = () => Object.keys(ONLINE_APPS).filter(id => IS_BETA || id !== 'digital-villainous');
+// The one a link names (?app=…), undefined when none or not open here.
+const onlineAppInLink = () => {
+  const id = new URLSearchParams(location.search).get('app');
+  return openOnlineApps().find(a => a === (ONLINE_APP_ALIAS[id] || id));
+};
 
 // ── LIVE GAME PERSISTENCE ────────────────────────────────────────────────────
 // Key under which an in-progress recorded game is parked in localStorage,

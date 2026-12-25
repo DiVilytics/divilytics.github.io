@@ -22,6 +22,10 @@ let pfLoaded    = false;  // the filters show before the games: render() waits f
 // No achievements, XP or co-players there.
 let pfDv        = {};      // app id → { games, players }, the linked ones
 let pfDvMode    = false;   // the app shown, or false: All games
+// players.html?app=…, the link an online app gives its players: your own page
+// (Sign in first, then back here) with that app's filter on, as soon as the
+// data has it (the data kept on the device may be from before the link).
+let pfDvWanted  = onlineAppInLink();
 let pfNoAi      = false;   // in an app's view, its matches against the AI left out
 
 let pfMode           = 'pct';   // 'chance' (Δ Wins, first) | 'pct' (the default) | 'count' | 'games'
@@ -48,7 +52,7 @@ const filters = createFilterPanel({
     { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
     { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode], ...pfNoAi ? [t('Without AI')] : []] : [], lineOrder: -1 },
   ],
-  onReset: () => { size.set('all'); period.set(null); pfDvMode = pfNoAi = false; _renderApps(); render(); },
+  onReset: () => { size.set('all'); period.set(null); pfDvWanted = null; pfDvMode = pfNoAi = false; _renderApps(); render(); },
   inline: true,
 });
 const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
@@ -86,12 +90,14 @@ async function init() {
       document.title = `DiVilytics | ${t('Player')}`;
       document.getElementById('pfRoot').className = '';
       document.getElementById('pfRoot').innerHTML = emptyStateHTML('👤', t('Welcome!'), t('Choose a nickname before you can record games.'),
-        `<button class="btn btn-primary btn-sm" onclick="_openNicknameModal(newNick => { location.href = 'players.html?nick=' + encodeURIComponent(newNick); })">${t('Set nickname')}</button>`);
+        `<button class="btn btn-primary btn-sm" onclick="_openNicknameModal(() => location.reload())">${t('Set nickname')}</button>`);
       return;
     } else {
       document.getElementById('pfRoot').className = '';
-      document.getElementById('pfRoot').innerHTML =
-        emptyStateHTML('👤', t('No player selected'), t('Open a profile by tapping a nickname on the leaderboard or a game card.'));
+      document.getElementById('pfRoot').innerHTML = pfDvWanted
+        ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your {app} games.', { app: ONLINE_APPS[pfDvWanted] }),
+          `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
+        : emptyStateHTML('👤', t('No player selected'), t('Open a profile by tapping a nickname on the leaderboard or a game card.'));
       return;
     }
   }
@@ -266,6 +272,7 @@ function _loadDv(all, linked) {
     const ids = new Set(all.games.filter(g => g.source === app).map(g => g.id));
     return [app, { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) }];
   }));
+  if (pfDv[pfDvWanted]) { pfDvMode = pfDvWanted; pfDvWanted = null; }
   if (!pfDv[pfDvMode]) pfDvMode = false;
   _renderApps();
 }
@@ -281,6 +288,7 @@ function _renderApps() {
 }
 
 function pfSetDv(on) {
+  pfDvWanted = null;
   pfDvMode = on;
   pfNoAi   = false;
   if (on && size.isSolo()) size.set('all');

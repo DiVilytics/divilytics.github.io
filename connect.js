@@ -23,8 +23,7 @@ const CONNECT_BLOCKS = {
   'villainous-online': { id: 'playCodeBlock', render: () => renderPlayCode() },
 };
 
-const _connectId = new URLSearchParams(location.search).get('app');
-const connectApp = openOnlineApps().find(id => id === (ONLINE_APP_ALIAS[_connectId] || _connectId));
+const connectApp = onlineAppInLink();
 
 function renderConnect() {
   const root = document.getElementById('connectRoot');
