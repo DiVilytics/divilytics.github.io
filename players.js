@@ -17,10 +17,12 @@ let pfTournaments = { list: [] };   // the tournaments they organized or played 
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
 // The online apps (ONLINE_APPS): on your own page, with your account
 // linked (or a code made), a button per app in the filter panel: on, its
-// matches only, those against the AI listed, never counted; off, All games
-// (AI matches neither counted nor listed). No achievements, XP or co-players there.
+// matches only, those against the AI listed and counted too, unless Without AI
+// takes them out; off, All games (AI matches neither counted nor listed).
+// No achievements, XP or co-players there.
 let pfDv        = {};      // app id → { games, players }, the linked ones
 let pfDvMode    = false;   // the app shown, or false: All games
+let pfNoAi      = false;   // in an app's view, its matches against the AI left out
 
 let pfMode           = 'pct';   // 'chance' (Δ Wins, first) | 'pct' (the default) | 'count' | 'games'
 let pfWinsOnly       = false;
@@ -44,9 +46,9 @@ const filters = createFilterPanel({
   sections: [
     { label: t('Players'), el: document.getElementById('pfSize'),   active: () => fpSizeWords(size),     idle: t('All games') },
     { label: t('Period'),  el: document.getElementById('pfPeriod'), active: () => fpPeriodWords(period), idle: t('All time') },
-    { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode]] : [], lineOrder: -1 },
+    { label: t('Online games'), el: appsEl, active: () => pfDvMode ? [ONLINE_APPS[pfDvMode], ...pfNoAi ? [t('Without AI')] : []] : [], lineOrder: -1 },
   ],
-  onReset: () => { size.set('all'); period.set(null); pfDvMode = false; _renderApps(); render(); },
+  onReset: () => { size.set('all'); period.set(null); pfDvMode = pfNoAi = false; _renderApps(); render(); },
   inline: true,
 });
 const _FP_ANCHOR = '<div class="fp-anchor" data-fp-anchor></div>';
@@ -108,10 +110,11 @@ async function init() {
     size.setLevel(saved.level);
     period.set(saved.period);
     pfDvMode = saved.dv === true ? 'digital-villainous' : saved.dv || false;
+    pfNoAi   = !!saved.noAi;
   }
   keepViewState(() => ({
     filter: size.value(), level: size.level(), mode: pfMode, winsOnly: pfWinsOnly, location: pfLocationFilter, recLocation: pfRecLocation, achAll: pfAchAll,
-    period: period.get(), limit: pfDisplayLimit, dv: pfDvMode,
+    period: period.get(), limit: pfDisplayLimit, dv: pfDvMode, noAi: pfNoAi,
   }));
 
   const [chars, boxInfo] = await Promise.all([loadCharacters(), loadBoxInfo(), authReady]);
@@ -268,19 +271,25 @@ function _loadDv(all, linked) {
 }
 
 // The filter panel's Online games: a button per app, on or off (the section
-// hidden with none linked); on, a line on what its numbers count.
+// hidden with none linked); on, with matches against the AI, Without AI too.
 function _renderApps() {
   const apps = Object.keys(pfDv);
+  const btn  = (label, on, call) => `<button class="pill${on ? ' on' : ''}" type="button" aria-pressed="${on}" onclick="${call}">${label}</button>`;
   appsEl.closest('.fp-sec').classList.toggle('hidden', !apps.length);
-  appsEl.innerHTML = `
-    <div class="pill-group">${apps.map(id =>
-      `<button class="pill${pfDvMode === id ? ' on' : ''}" type="button" aria-pressed="${pfDvMode === id}" onclick="pfSetDv(${pfDvMode === id ? false : `'${id}'`})">${ONLINE_APPS[id]}</button>`).join('')}</div>
-    ${pfDvMode ? `<p class="results-hint pf-apps-hint">${t('Your {app} matches. Those against the AI are only listed: they don\'t count in the numbers.', { app: ONLINE_APPS[pfDvMode] })}</p>` : ''}`;
+  appsEl.innerHTML = apps.map(id => btn(ONLINE_APPS[id], pfDvMode === id, `pfSetDv(${pfDvMode === id ? false : `'${id}'`})`)).join('')
+    + (pfDvMode && pfDv[pfDvMode].games.some(g => g.variant === 'ai') ? btn(t('Without AI'), pfNoAi, 'pfToggleNoAi()') : '');
 }
 
 function pfSetDv(on) {
   pfDvMode = on;
+  pfNoAi   = false;
   if (on && size.isSolo()) size.set('all');
+  _renderApps();
+  render();
+}
+
+function pfToggleNoAi() {
+  pfNoAi = !pfNoAi;
   _renderApps();
   render();
 }
@@ -474,9 +483,9 @@ function _attachPlayerSearch() {
 }
 
 // The games the page is showing: the official ones, or on Solo the solo ones
-// of the level picked.
+// of the level picked, or an online app's (Without AI: those between people).
 const _pfSolo = () => size.isSolo() && !pfDvMode;
-const _pfData = () => pfDvMode ? pfDv[pfDvMode] : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
+const _pfData = () => pfDvMode ? (pfNoAi ? gamesOfVariant(pfDv[pfDvMode]) : pfDv[pfDvMode]) : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
 
 // The games the filters keep, with a place (the played games' by default;
 // the recorded list passes its own).
@@ -528,12 +537,8 @@ function render() {
   const solo    = _pfSolo();
   const data    = _pfData();
   const keepIds = pfFilteredGameIds();
-  // Every number is of games between people: those against the AI (an online
-  // app's view) are only listed, below.
-  const vsAi    = new Set(data.games.filter(g => g.variant === 'ai').map(g => g.id));
-  const games   = data.games.filter(g => keepIds.has(g.id) && !vsAi.has(g.id));
-  const seats   = data.players.filter(p => keepIds.has(p.game_id) && p.nickname === pfNick);
-  const mine    = seats.filter(p => !vsAi.has(p.game_id));
+  const games   = data.games.filter(g => keepIds.has(g.id));
+  const mine    = data.players.filter(p => keepIds.has(p.game_id) && p.nickname === pfNick);
 
   const wins   = mine.filter(p => p.is_winner).length;
   const nGames = mine.length;
@@ -591,7 +596,7 @@ function render() {
   const locPill   = pfLocationFilter ? `<div class="pf-loc-pill">${locationFilterPillHTML(`📍 ${pfLocationFilter}`, 'pfClearLocationFilter')}</div>` : '';
   const recPill   = pfRecLocation ? `<div class="pf-loc-pill">${locationFilterPillHTML(`📍 ${pfRecLocation}`, 'pfClearRecLocation')}</div>` : '';
   const gamesSection = `
-    ${seats.length ? `<div class="pf-games-header">
+    ${mine.length ? `<div class="pf-games-header">
       <span class="pf-games-title">${t('Games')}</span>
       <button class="pill win${pfWinsOnly ? ' on' : ''}" id="pfWinsOnlyBtn" onclick="pfToggleWinsOnly()" type="button">👑 ${t('Wins only')}</button>
     </div>
@@ -603,9 +608,9 @@ function render() {
     ${recPill}
     <div class="games-list" id="pfRecordedList"></div>` : ''}`;
 
-  // Only games against the AI, or recorded without playing: no stats, just
-  // those. (With a played games' place on, its pill stays: the sentence below.)
-  if (!nGames && (seats.length || !solo && nRecorded && !pfLocationFilter)) {
+  // Only games recorded without playing: no stats, just those. (With a played
+  // games' place on, its pill stays: the sentence below.)
+  if (!nGames && !solo && nRecorded && !pfLocationFilter) {
     root.innerHTML = `${_FP_ANCHOR}${gamesSection}`;
     _pfAttachFilters();
     _renderGamesList(keepIds);
