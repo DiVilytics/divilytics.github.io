@@ -95,14 +95,14 @@ function _homeMenuSteps(account) {
   const lines = (id, hrefs) => [...document.querySelectorAll(`.home-menu [data-group="${id}"] .home-section-link`)]
     .filter(a => a.offsetParent && (!hrefs || hrefs.includes(a.getAttribute('href')))).map(line).join('<br>');
   const row  = href => `#menuList a[href="${href}"]`;
-  const mine = ['notifications.html', 'profile.html'];
+  const mine = ['profile.html', 'notifications.html'];
   const you  = (hrefs, text) => ({ el: hrefs.map(row), prep: () => openMenu('you'), text });
   return [
     { el: '#menuBar', prep: closeMenu, text: t('The <b>menu</b>: tap an entry to see its pages, then the one you want. A tap outside closes it.') },
     ..._MENU_TABS.filter(x => x.id !== 'you').map(x => x.pages().length > 1
       ? { el: '#menuList', prep: () => openMenu(x.id), text: lines(x.id) }
       : { el: `#menuBar [data-tab="${x.id}"]`, prep: closeMenu, text: lines(x.id) }),
-    ...getCurrentUser() ? [you(['account.html'], account), you(mine, lines('you', mine))] : [you(['sign-in.html'], account)],
+    ...getCurrentUser() ? [you(mine, lines('you', mine)), you(['account.html'], account)] : [you(['sign-in.html'], account)],
     { el: '#menuList .menu-settings', prep: () => openMenu('you'), text: t('The <b>theme</b>, the <b>text size</b> and the <b>language</b>: the list stays open while you try them. <b>Home</b>, on top of it, is this page.') },
   ];
 }

@@ -21,7 +21,7 @@ const _MENU_TABS = [
   // The home page, then your pages, then the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
   { id: 'you',      name: t('Menu'),
-    pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['account.html', t('Account'), ['connect.html']], ['notifications.html', t('Notifications')], ['profile.html', t('Profile')]]
+    pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
       : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]])] },
 ];
 const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
@@ -157,6 +157,7 @@ function _menuSettingsHTML() {
     `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
   const a = '<span class="ts-a">A</span>';
   return `<div id="settingsPanel" class="menu-settings after">
+    <div class="menu-settings-title"><i aria-hidden="true">⚙️</i><span>${t('Settings')}</span></div>
     ${row(t('Theme'), 'data-theme-opt', [['auto', '🌗', t('Auto')], ['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')]])}
     ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
     ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}

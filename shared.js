@@ -485,9 +485,9 @@ const _KBD_PAGES = IS_BETA ? [
   ['p', 'players.html',     'Players', { gapAfter: true }],
   ['v', 'villains.html',    'Villains'],
   ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
-  ['a', 'account.html',     'Account'],
-  ['r', 'notifications.html', 'Notifications'],
   ['m', 'profile.html',     'Profile'],
+  ['r', 'notifications.html', 'Notifications'],
+  ['a', 'account.html',     'Account'],
 ] : [
   ['h', 'index.html',       'Home'],
   ['n', 'new-game.html',    'New Game'],
