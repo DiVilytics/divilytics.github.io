@@ -276,6 +276,8 @@ function dressHome(d) {
   if (!img) {
     title.insertAdjacentHTML('beforebegin', '<img id="nt-logo" alt="">');
     img = d.getElementById('nt-logo');
+    title.textContent = 'DiVilytics';   // its whole name in the first line
+    d.querySelector('.home-tagline span').prepend(word('Welcome to DiVilytics (Disney Villainous Analytics). ', 'Benvenuto su DiVilytics (Disney Villainous Analytics). '));
   }
   if (img.getAttribute('src') !== logo) img.src = logo;
   draw(start, HOME().map(([name, pages]) => `<div class="section-label">${name}</div><div class="nt-sections">${pages.map(([href, ico, label, desc]) =>
