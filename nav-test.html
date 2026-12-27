@@ -8,6 +8,7 @@
   <script src="lang.js"></script>
   <!-- Beta only: on the release, this page goes to the home page. -->
   <script>if (!IS_BETA) location.replace('/');</script>
+  <link rel="preload" href="asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
   <!-- A TEST PAGE, linked from nowhere: a menu bar floating at the bottom, a list
@@ -210,9 +211,18 @@ function dress() {
   d.head.insertAdjacentHTML('beforeend', `<style id="nt-style">
     nav { position: static !important; height: 0 !important; padding: 0 !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     nav > :not(.settings-panel) { display: none !important; }
+    /* The page shows once it's as it should be here (dressLater()), never first as it is on the site. */
+    html:not(.nt-ready) main { visibility: hidden; }
     /* Room for the menu, over the page. */
     main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
     @media (min-width: 760px) { body { padding-top: 56px !important; } }
+    #nt-logo { width: 46px; height: 46px; object-fit: contain; flex: none; }
+    .home-start { margin-top: var(--sp-section); }
+    .home-start .section-label { margin-bottom: 0; }
+    .home-start .section-label:not(:first-child) { margin-top: var(--sp-group); }
+    .nt-sections { border-radius: var(--r); overflow: hidden; background: var(--s1); }
+    .nt-sections .home-section-link { border-radius: 0; }
+    .nt-sections .home-section-link + .home-section-link { border-top: 1px solid var(--border); }
     /* The settings, a section of the account page (settings()). */
     #settingsPanel { position: static !important; display: flex !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
     /* The F.A.Q., a page beside Villains: no link between the two pages. A
@@ -230,8 +240,38 @@ function settings(before) {
   panel.querySelector('.settings-row').classList.add('nt-off');   // its Account row
   d.getElementById('nt-settings').append(panel);
 }
+// The home page: the logo before its name, and its sections as the menu has
+// them, one card per entry, its pages in it.
+const HOME = () => [
+  [word('Games', 'Partite'), [['game-log.html', '🕒', word('Game Log', 'Registro'), word('Every recorded game, by player, villain or place.', 'Tutte le partite registrate, per giocatore, cattivo o luogo.')]]],
+  [word('Stats', 'Statistiche'), [['leaderboard.html', '🏆', word('Leaderboard', 'Classifica'), word('Villains and players ranked by wins.', 'Cattivi e giocatori ordinati per vittorie.')],
+    ['charts.html', '📊', word('Charts', 'Grafici'), word('Game length, speed to win, matchups and more.', 'Durata, velocità, scontri e altro.')]]],
+  [word('Play', 'Gioca'), [['new-game.html', '⚔️', word('New game', 'Nuova partita'), word('Draw the villains, time the game and save it.', 'Pesca i cattivi, cronometra la partita e salvala.')],
+    ['tournaments.html', '🏟️', word('Tournaments', 'Tornei'), word('Tables drawn for you, results and standings.', 'Tavoli sorteggiati, risultati e classifica.')]]],
+  [word('Villains', 'Cattivi'), [['villains.html', '🎭', word('Villains', 'Cattivi'), word('How each villain does, with its guide and cards.', 'Come va ogni cattivo, con la sua guida e le sue carte.')],
+    ['faq.html', '📜', 'F.A.Q.', word('The official rules and their clarifications.', 'Il regolamento ufficiale e i suoi chiarimenti.')]]],
+  signedIn() ? [word('You', 'Tu'), [['players.html', '👤', word('Profile', 'Profilo'), word('Your stats, achievements and games.', 'Le tue statistiche, i tuoi traguardi e le tue partite.')],
+    ['notifications.html', '🔔', word('Notifications', 'Notifiche'), word('Games and tournaments waiting for you.', 'Partite e tornei che ti aspettano.')],
+    ['account.html', '🔑', 'Account', word('Avatar, boxes and settings.', 'Avatar, scatole e impostazioni.')]]]
+    : [word('You', 'Tu'), [['players.html', '🔑', word('Sign in', 'Accedi'), word('Your own page, and the settings.', 'La tua pagina, e le impostazioni.')]]],
+];
+function dressHome(d) {
+  const title = d.querySelector('.home-title'), start = d.querySelector('.home-start');
+  if (!title || !start) return;
+  const light = document.documentElement.getAttribute('data-theme') === 'light', logo = `asset/logos/logo-clear-${light ? 'w' : 'b'}.svg`;
+  let img = d.getElementById('nt-logo');
+  if (!img) {
+    title.insertAdjacentHTML('beforebegin', '<img id="nt-logo" alt="">');
+    img = d.getElementById('nt-logo');
+  }
+  if (img.getAttribute('src') !== logo) img.src = logo;
+  draw(start, HOME().map(([name, pages]) => `<div class="section-label">${name}</div><div class="nt-sections">${pages.map(([href, ico, label, desc]) =>
+    `<a class="home-section-link" href="${href}"><span class="home-section-icon">${ico}</span><div class="home-section-text"><span class="home-section-name">${label}</span><span class="home-section-desc">${desc}</span></div></a>`).join('')}</div>`).join(''));
+  d.querySelector('.home-start-title')?.classList.add('nt-off');   // Sections: each card has its own name
+}
 function dressLater() {
   const d = frameWin().document, page = shown();
+  if (page === 'index.html') dressHome(d);
   const intro = d.querySelector('.page-intro span');
   if (page === 'villains.html' && intro && !intro._nt) {   // without the F.A.Q.
     intro._nt = true;
@@ -246,6 +286,10 @@ function dressLater() {
       <p style="margin-top: 8px"><a href="index.html" style="color: var(--accent); font-weight: 600; text-decoration: none">${word('About DiVilytics', 'Info su DiVilytics')} ›</a></p>`;
     settings(d.getElementById('nt-end'));
   }
+  // A page of yours, or the sign-in one in its place: only once it's known which.
+  const q = new URLSearchParams(frameWin().location.search);
+  const waits = page === 'players.html' && !me().user && !q.get('nick') && !q.get('player') && !d.getElementById('nt-settings');
+  if (!waits || frameWin().performance.now() > 1500) d.documentElement.classList.add('nt-ready');
 }
 
 // Before every frame is drawn: the menu first, then the page under it.
