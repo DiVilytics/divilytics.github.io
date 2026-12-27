@@ -15,20 +15,23 @@ const _stHref = v => `strategies.html?vil=${encodeURIComponent(v)}`;
 // ── RENDER ────────────────────────────────────────────────────────────────────
 
 // An entry: a card, a place of the realm (with its actions) or a plain text.
-function _stEntryHTML(item, re) {
+// `links` (cardLinker, cards.js) links its card names, each once; a search marks
+// its words instead.
+function _stEntryHTML(item, re, links) {
+  const linked = new Set(), html = s => links ? links(s, linked) : _hl(s, re);
   return `
     <div class="home-faq-item faq-item">
-      ${item.term ? `<strong>${_hl(item.term, re)}</strong>` : ''}
+      ${item.term ? `<strong>${html(item.term)}</strong>` : ''}
       ${(item.actions || []).map(a => `<span class="faq-meta">${_hl(a, re)}</span>`).join('')}
-      <span class="faq-text">${_textHTML(item.text, re)}</span>
+      <span class="faq-text">${_textHTML(item.text, html)}</span>
     </div>`;
 }
 
-function _stGroupHTML(title, items, re, id = '') {
+function _stGroupHTML(title, items, re, { id = '', links = null } = {}) {
   return `
     <div class="faq-group"${id ? ` id="${id}"` : ''}>
       ${title ? `<h2 class="home-faq-title">${title}</h2>` : ''}
-      <div class="home-faq-list">${items.map(it => _stEntryHTML(it, re)).join('')}</div>
+      <div class="home-faq-list">${items.map(it => _stEntryHTML(it, re, links)).join('')}</div>
     </div>`;
 }
 
@@ -49,15 +52,13 @@ function stRosterOrder(order) {
     .forEach(b => { b.classList.toggle('on', b.dataset.id === order); b.setAttribute('aria-pressed', b.dataset.id === order); });
 }
 
-const _ST_IG   = '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>';
-const _ST_CC   = '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>';
-const _stWiki  = url => `<a href="${_esc(url)}" target="_blank" rel="noopener">Disney Villainous Wiki</a>`;
-// Whose text it is: a villain's own (with its page on the wiki), or the list's.
+// A text from the community wiki names it, with its license, as CC BY-SA asks;
+// Villainous Italia's guides are credited on the home page.
 function _stCreditHTML(v) {
-  const url = v ? stData[v].url : LANG === 'it' ? null : 'https://disney-villainous.fandom.com/wiki/Disney_Villainous_Wiki';
-  return `<p class="faq-credit">${url
-    ? t('Text by the contributors of the {wiki}, under {license}; its layout, links and images were adapted.', { wiki: _stWiki(url), license: _ST_CC })
-    : t('Text by {link}, published with their permission. © Villainous Italia, all rights reserved.', { link: _ST_IG })}</p>`;
+  const { url } = stData[v];
+  return url ? `<p class="faq-credit">${t('Text by the contributors of the {wiki}, under {license}; its layout, links and images were adapted.', {
+    wiki: `<a href="${_esc(url)}" target="_blank" rel="noopener">Disney Villainous Wiki</a>`,
+    license: '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>' })}</p>` : '';
 }
 
 function _stListHTML() {
@@ -66,8 +67,7 @@ function _stListHTML() {
       <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
       ${segHTML(menuOrderOpts(), menuOrder('strategies'), id => `stRosterOrder('${id}')`, { sm: true, cls: 'cs-roster-seg' })}
     </div>
-    <div id="stRoster">${_stRosterHTML()}</div>
-    ${_stCreditHTML()}`;
+    <div id="stRoster">${_stRosterHTML()}</div>`;
 }
 
 // ← to the list, then the villain's identity, its name a link to its page.
@@ -80,11 +80,12 @@ function _stHeadHTML(v) {
 // A villain's: its sections, with a link to each on top (two or more).
 function _stVillainHTML(v) {
   const { groups } = stData[v];
+  const links  = cardLinker(_deckCards, stData[v].names);
   const titled = groups.map((g, i) => [g, i]).filter(([g]) => g.title);
   return _stHeadHTML(v)
     + (titled.length > 1 ? `<p class="char-meta st-sections"><span class="char-meta-row">${titled.map(([g, i]) =>
         `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="document.getElementById('st-${i}').scrollIntoView({ block: 'start' })">${_esc(g.title)}</button></span>`).join('')}</span></p>` : '')
-    + groups.map((g, i) => _stGroupHTML(_esc(g.title || ''), g.items, null, `st-${i}`)).join('')
+    + groups.map((g, i) => _stGroupHTML(_esc(g.title || ''), g.items, null, { id: `st-${i}`, links })).join('')
     + _stCreditHTML(v);
 }
 
@@ -135,6 +136,16 @@ async function init() {
   stVil = raw ? Object.keys(stData).find(v => v.toLowerCase() === raw) : null;
   if (stVil) document.title = `DiVilytics | ${t('Strategies')} | ${villainName(stVil)}`;
 
+  // Its cards, for the links in its text and their sheet (cards.js).
+  if (stVil) {
+    const [decks, names, texts] = await Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts()]);
+    const deck = decks[stVil] || {};
+    _cardNameMap = names[stVil] || {};
+    _cardTextMap = texts[stVil] || {};
+    _setCardKeywords(deck);
+    _deckCards = _allCards(deck);
+  }
+
   const input = document.getElementById('stSearchInput');
   input.disabled = stVil === undefined;
   if (stVil) input.placeholder = t('Search in {topic}…', { topic: villainName(stVil) });
@@ -161,7 +172,7 @@ function startStrategiesTour() {
     { el: '#stRoot .back-link', text: t('← goes back to all the villains.') },
     { el: '.page-header .cs-search', text: t('The search looks only in this villain; from there you can search all the strategies.') },
     { el: '#stRoot .st-sections', optional: true, text: t('The sections: tap one to go straight to it.') },
-    { el: '#stRoot .faq-item', text: t('How to play the villain, and how to stop it.') },
+    { el: '#stRoot .faq-item', text: t('How to play the villain, and how to stop it. A card\'s name opens the card.') },
   ], { id: 'strategy' });
 }
 

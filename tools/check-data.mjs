@@ -76,6 +76,10 @@ for (const f of ['asset/data/changelog.json', 'asset/data/changelog.it.json']) {
     if (v in st === none.has(v)) errors.push(`strategies.json: ${v} ${none.has(v) ? "has text: take it out of villains.js's NO_STRATEGIES" : 'is missing'}`);
   }
   for (const v of Object.keys(stIt)) if (!(v in st)) errors.push(`strategies.it.json: ${v} isn't in strategies.json`);
+  for (const [v, e] of Object.entries(stIt)) for (const n of Object.values(e.names || {})) {
+    const d = data['asset/data/villain-decks.json'][v];
+    if (![...d.villain, ...d.fate, ...(d.extra || []).flatMap(x => x.cards)].some(c => c.name === n)) errors.push(`strategies.it.json: ${v} has no card "${n}"`);
+  }
   for (const [v, e] of Object.entries(st)) if (!e.url) errors.push(`strategies.json: ${v} has no link to its page on the wiki`);
 }
 

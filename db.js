@@ -412,7 +412,7 @@ async function loadObjectives() {
   return _objectives;
 }
 
-// Strategies: { villain: { url?, rev?, groups: [{ id, title?, items: [{ term?,
+// Strategies: { villain: { url?, rev?, names? (cardLinker's `also`), groups: [{ id, title?, items: [{ term?,
 // actions?, text }] }] } }. English from the community wiki (url and rev: the
 // page and its version), Italian from Villainous Italia's guides, a villain at a
 // time; one without its guide stays the wiki's. Shown on strategies.html.

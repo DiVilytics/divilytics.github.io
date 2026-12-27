@@ -19,7 +19,9 @@ function _hl(str, re) {
 
 // An entry's text: one line per paragraph (split by \n), a "- " line a bullet,
 // a "---" line the rule above a Fortune Ability.
+// `re` marks the search's words, or a function makes each line's HTML.
 function _textHTML(text, re) {
+  const html = typeof re === 'function' ? re : s => _hl(s, re);
   return text.split('\n').map(p => p === '---' ? '<hr class="faq-rule">'
-    : `<span class="faq-para${p.startsWith('- ') ? ' faq-bullet' : ''}">${_hl(p.replace(/^- /, ''), re)}</span>`).join('');
+    : `<span class="faq-para${p.startsWith('- ') ? ' faq-bullet' : ''}">${html(p.replace(/^- /, ''))}</span>`).join('');
 }

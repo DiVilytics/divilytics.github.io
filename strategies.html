@@ -64,6 +64,18 @@
   <div id="stRoot" class="spinner" data-i18n>Loading…</div>
 </main>
 
+<!-- Card detail sheet (opened from a card name) -->
+<div class="overlay" id="cardOverlay" onclick="if(event.target===this) closeOverlay('cardOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="cardTitle" data-i18n>Card</h3>
+      <button class="sheet-close" onclick="closeOverlay('cardOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="cardBody"></div>
+  </div>
+</div>
+
 <script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
 <script src="vendor/supabase-js-2.121.0.js"></script>
 <script src="config.js"></script>
@@ -78,6 +90,7 @@
 <script src="shared.js"></script>
 <script src="tour.js"></script>
 <script src="entry-text.js"></script>
+<script src="cards.js"></script>
 <script src="strategies.js"></script>
 </body>
 </html>

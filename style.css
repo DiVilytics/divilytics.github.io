@@ -3521,18 +3521,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 .home-ack { margin-top: var(--sp-section); }
-.home-ack-card {
-  background: var(--s1);
-  border-radius: var(--r);
-  padding: 14px 16px;
-  font-size: calc(13px * var(--ts));
-  color: var(--muted);
-  line-height: 1.6;
-}
-.home-ack-card p { margin: 0; }
-.home-ack-card p + p { margin-top: var(--sp-group); }
-.home-ack-card strong { color: var(--text); font-weight: 600; }
-.home-ack-card a { color: var(--accent); text-decoration: none; }
+.home-ack a { color: var(--accent); text-decoration: none; }
 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */
@@ -3808,7 +3797,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .pf-since-link:hover                      { text-decoration: underline; text-underline-offset: 2px; color: var(--muted); }
   .pf-friend:hover                          { background: var(--s2); }
   .pf-friend:hover .pf-friend-nick          { text-decoration: underline; }
-  .home-ack-card a:hover                    { text-decoration: underline; }
+  .home-ack a:hover                    { text-decoration: underline; }
   .back-link:hover, .faq-title-link:hover,
   .faq-credit a:hover                       { text-decoration: underline; }
   .acct-nick-link:hover                     { text-decoration: underline; text-underline-offset: 2px; }
