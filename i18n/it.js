@@ -490,7 +490,7 @@ window.I18N.it = {
     "Welcome!": "Ti diamo il benvenuto!",
     "Choose a nickname before you can record games.": "Scegli un nickname per poter registrare le partite.",
     "No player selected": "Nessun giocatore selezionato",
-    "Open a profile by tapping a nickname on the leaderboard or a game card.": "Apri un profilo toccando un nickname in classifica o in una partita.",
+    "Search a nickname above, or tap one on the leaderboard or a game card.": "Cerca un nickname qui sopra, o toccane uno in classifica o in una partita.",
     "Share": "Condividi",
     "Most played with": "Con chi gioca di più",
     "{nick} hasn't played any recorded games.": "{nick} non ha ancora partite registrate.",

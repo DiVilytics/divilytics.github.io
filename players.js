@@ -68,6 +68,10 @@ let pfRecordedLimit  = PF_GAMES_FIRST;   // the games they recorded without play
 // profile.html: the same page, always your own: no search, no nickname in its
 // address, and Sign in first.
 const MY_PAGE = document.querySelector('main').hasAttribute('data-own');
+// players.html with no nickname: your own page, but in the menu test
+// (nav-test.html, a frame), where profile.html is yours: no player picked. Once
+// that menu is the site's, never your own here (an online app's ?app= link aside).
+const OWN_FIRST = MY_PAGE || window === top || !!pfDvWanted;
 
 async function init() {
   setActiveNav('players.html');
@@ -88,7 +92,7 @@ async function init() {
     await authReady;
     const loggedUser    = getCurrentUser();
     const loggedProfile = getCurrentProfile();
-    if (loggedUser && loggedProfile?.nickname) {
+    if (loggedUser && loggedProfile?.nickname && OWN_FIRST) {
       pfNick = loggedProfile.nickname;
       profileReady = Promise.resolve(loggedProfile);
       if (!MY_PAGE) history.replaceState(null, '', `players.html?nick=${encodeURIComponent(pfNick)}`);
@@ -105,7 +109,7 @@ async function init() {
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
         : MY_PAGE ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your stats, achievements and games.'),
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
-        : emptyStateHTML('👤', t('No player selected'), t('Open a profile by tapping a nickname on the leaderboard or a game card.'));
+        : emptyStateHTML('👤', t('No player selected'), t('Search a nickname above, or tap one on the leaderboard or a game card.'));
       return;
     }
   }
