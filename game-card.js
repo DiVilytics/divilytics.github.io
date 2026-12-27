@@ -176,7 +176,7 @@ function gameRoundsLabel(g, seats) {
   return level ? t('{n}/{max} rounds', { n: g.num_turns, max: SOLO_LEVELS[level].turns }) : tn(g.num_turns, '{n} round', '{n} rounds');
 }
 
-// An online app's match (ONLINE_APPS; PLAYERS_SPEC.md; the app is its place): "vs AI"
+// An online app's match (ONLINE_APPS; PLAYERS_SPEC.md; the app is its place): "vs AI", AI in italics as on its seat
 // (in the Game Log, but it counts in no statistic), and how
 // it ended when not by the objective. Empty for every other game.
 const GAME_END_REASONS = { concession: 'Conceded', time: 'Lost on time', disconnect: 'Disconnected' };
@@ -184,7 +184,7 @@ const AI_LEVELS = { easy: 'Easy', intermediate: 'Intermediate', experienced: 'Ex
 function gameSourceTags(g) {
   if (!ONLINE_APPS[g.source]) return [];
   return [
-    g.variant === 'ai' ? `<span class="rules-tag">${_esc(t('vs AI'))}</span>` : null,
+    g.variant === 'ai' ? `<span class="rules-tag">${t('vs <i>AI</i>')}</span>` : null,
     GAME_END_REASONS[g.end_reason] ? `<span class="rules-tag">${_esc(t(GAME_END_REASONS[g.end_reason]))}</span>` : null,
   ].filter(Boolean);
 }
