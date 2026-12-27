@@ -36,6 +36,15 @@
     #menu button[aria-current], #bar button.open { color: color-mix(in srgb, var(--accent) 55%, var(--text)); background: color-mix(in srgb, var(--accent) 18%, transparent); }
     #bar button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 14px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
     #sub button { width: 100%; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 11px; font-size: calc(14px * var(--ts)); }
+    #sub .after { position: relative; margin-top: 11px; }   /* the app's pages, after a line */
+    #sub .after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -6px; border-top: 1px solid var(--edge); }
+    /* With a mouse: the entry under it lights up, its icon a little larger. */
+    @media (hover: hover) {
+      #menu i { transition: transform 0.15s ease-out; }
+      #menu button:hover i { transform: scale(1.14); }
+      #menu button:not([aria-current]):not(.open):hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+    }
+    #menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     #menu i { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
     #sub i { font-size: 21px; flex: none; }
     #sub { max-width: 260px; }
@@ -74,7 +83,9 @@ const view = document.getElementById('view'), menu = document.getElementById('me
 
 // Each entry: its page, or the pages of its list ([page, name, the
 // other pages that belong to it]), with the page's own emoji (SUB_ICO).
-const SUB_ICO = { 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
+// The settings' page: here the F.A.Q.'s, emptied (dressSettings()).
+const SETTINGS = 'faq.html?settings';
+const SUB_ICO = { [SETTINGS]: '⚙️', 'sign-in.html': '🔑', 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
   'players.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑' };
 // Signed in, or so it was last time while the page still checks (its avatar kept).
 const signedIn = () => { try { return !!me().user || !!localStorage.getItem(NAV_LS); } catch (_) { return !!me().user; } };
@@ -111,11 +122,12 @@ const TABS = [
     subs: () => [['new-game.html', word('New game', 'Nuova partita')], ...yourTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', word('Tournaments', 'Tornei'), ['tournament-game.html']]] },
   { id: 'villains', name: () => word('Villains', 'Cattivi'),      ico: '🎭',
     subs: () => [['villains.html', word('Villains', 'Cattivi')], ['faq.html', 'F.A.Q.']] },
-  // Yours, with your avatar, and the home page as Info (the landing page: no
-  // entry lit there); signed out, Sign in: one page, the button and the settings.
-  { id: 'you',      name: () => signedIn() ? word('You', 'Tu') : word('Sign in', 'Accedi'),
-    subs: () => signedIn() ? [['players.html', word('Profile', 'Profilo')], ['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']], ['index.html', 'Info']]
-      : [['players.html']] },
+  // Your pages, then the app's (after a line): one name signed in and out, the
+  // home page as Info (the landing page: no entry lit there).
+  { id: 'you',      name: () => 'Menu',
+    subs: () => [...signedIn() ? [['players.html', word('Profile', 'Profilo')], ['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']]]
+      : [['sign-in.html', word('Sign in', 'Accedi')]],
+      [SETTINGS, word('Settings', 'Impostazioni')], ['index.html', 'Info']] },
 ];
 
 const frameWin = () => view.contentWindow;
@@ -123,7 +135,9 @@ const frameWin = () => view.contentWindow;
 let going = 'index.html';
 const shown    = () => { const p = frameWin().location.pathname; return p === 'blank' ? null : p.split('/').pop() || 'index.html'; };
 const pageOf   = () => going || shown() || 'index.html';
-const go       = page => { going = page.split('?')[0]; frameWin().location.href = page; paintBar(); };
+const isSettings = () => shown() === 'faq.html' && frameWin().location.search === '?settings';
+let goingTo = null;
+const go       = page => { goingTo = page; going = page.split('?')[0]; frameWin().location.href = page; paintBar(); };
 const me       = () => { try { return { user: frameWin().getCurrentUser(), nick: frameWin().getCurrentProfile()?.nickname }; } catch (_) { return {}; } };
 const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_GAME_KEY)); } catch (_) { return null; } };
 
@@ -166,7 +180,7 @@ function paintBar() {
   const page = pageOf(), game = live(), notif = notifCount();
   // One of your tournaments, by its own entry; any other page by its name.
   const tour = !going && page === 'tournaments.html' && yourTours().find(x => x.id === new URLSearchParams(frameWin().location.search).get('t'));
-  const here = tour ? `${page}?t=${tour.id}` : page;
+  const here = tour ? `${page}?t=${tour.id}` : goingTo === SETTINGS || (!going && isSettings()) ? SETTINGS : page;
   const isIn = ([p, , more = []]) => p === here || more.includes(page);
   const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()) && page !== 'index.html');
   let avatar = null;
@@ -182,7 +196,7 @@ function paintBar() {
   }).join(''));
   const subs = TABS.find(x => x.id === opened)?.subs() || [];
   sub.hidden = !subs.length;
-  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}><i aria-hidden="true"${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : x[0].includes('?t=') ? ' class="live" data-dot=""' : ''}>${SUB_ICO[x[0].split('?')[0]] || logo}</i><span>${plain(x[1] || '')}</span></button>`).join(''));
+  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${x[0] === SETTINGS ? ' class="after"' : ''}${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}><i aria-hidden="true"${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : x[0].includes('?t=') ? ' class="live" data-dot=""' : ''}>${SUB_ICO[x[0]] || SUB_ICO[x[0].split('?')[0]] || logo}</i><span>${plain(x[1] || '')}</span></button>`).join(''));
   shade.classList.toggle('on', !!subs.length);
   placeSub();
   // While the timer runs, on its page: no menu, no wrong taps; nor over a sheet.
@@ -223,37 +237,41 @@ function dress() {
     .nt-sections { border-radius: var(--r); overflow: hidden; background: var(--s1); }
     .nt-sections .home-section-link { border-radius: 0; }
     .nt-sections .home-section-link + .home-section-link { border-top: 1px solid var(--border); }
-    /* The settings, a section of the account page (settings()). */
+    /* The settings, on a page of their own (dressSettings()). */
+    .nt-settings main > :not(#nt-settings) { display: none !important; }
     #settingsPanel { position: static !important; display: flex !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
     /* The F.A.Q., a page beside Villains: no link between the two pages. A
        villain's own F.A.Q. link and its way back stay. */
     .cs-faq-link, #faqRoot .back-link[href="villains.html"], .nt-off { display: none !important; }
   </style>`);
 }
-// The settings (theme, text size, language), no longer a panel: a section on top
-// of the account page and, signed out, of the page that asks to sign in.
-function settings(before) {
-  const d = frameWin().document;
-  if (!before || d.getElementById('nt-settings')) return;
-  before.insertAdjacentHTML('beforebegin', `<div class="acct-section" id="nt-settings"><div class="section-label">${word('Settings', 'Impostazioni')}</div></div>`);
+// The settings (theme, text size, language), no longer a panel: a page.
+function dressSettings(d) {
+  const main = d.querySelector('main');
+  if (!main || d.getElementById('settingsPanel')) return;
+  d.documentElement.classList.add('nt-settings');   // the F.A.Q. themselves hidden
+  main.insertAdjacentHTML('afterbegin', `<div id="nt-settings"><div class="page-header"><h2><span class="page-ico" aria-hidden="true">⚙️</span><span>${word('Settings', 'Impostazioni')}</span></h2></div>
+    <p class="page-intro">${word('Kept on this device, with or without an account.', 'Restano su questo dispositivo, con o senza account.')}</p></div>`);
   const panel = frameWin()._settingsPanel();
   panel.querySelector('.settings-row').classList.add('nt-off');   // its Account row
   d.getElementById('nt-settings').append(panel);
 }
+
 // The home page: the logo before its name, and its sections as the menu has
-// them, one card per entry, its pages in it.
+// them (Play first: what most come for), one card per entry, its pages in it.
 const HOME = () => [
+  [word('Play', 'Gioca'), [['new-game.html', '⚔️', word('New game', 'Nuova partita'), word('Draw the villains, time the game and save it.', 'Pesca i cattivi, cronometra la partita e salvala.')],
+    ['tournaments.html', '🏟️', word('Tournaments', 'Tornei'), word('Tables drawn for you, results and standings.', 'Tavoli sorteggiati, risultati e classifica.')]]],
   [word('Games', 'Partite'), [['game-log.html', '🕒', word('Game Log', 'Registro'), word('Every recorded game, by player, villain or place.', 'Tutte le partite registrate, per giocatore, cattivo o luogo.')]]],
   [word('Stats', 'Statistiche'), [['leaderboard.html', '🏆', word('Leaderboard', 'Classifica'), word('Villains and players ranked by wins.', 'Cattivi e giocatori ordinati per vittorie.')],
     ['charts.html', '📊', word('Charts', 'Grafici'), word('Game length, speed to win, matchups and more.', 'Durata, velocità, scontri e altro.')]]],
-  [word('Play', 'Gioca'), [['new-game.html', '⚔️', word('New game', 'Nuova partita'), word('Draw the villains, time the game and save it.', 'Pesca i cattivi, cronometra la partita e salvala.')],
-    ['tournaments.html', '🏟️', word('Tournaments', 'Tornei'), word('Tables drawn for you, results and standings.', 'Tavoli sorteggiati, risultati e classifica.')]]],
   [word('Villains', 'Cattivi'), [['villains.html', '🎭', word('Villains', 'Cattivi'), word('How each villain does, with its guide and cards.', 'Come va ogni cattivo, con la sua guida e le sue carte.')],
     ['faq.html', '📜', 'F.A.Q.', word('The official rules and their clarifications.', 'Il regolamento ufficiale e i suoi chiarimenti.')]]],
-  signedIn() ? [word('You', 'Tu'), [['players.html', '👤', word('Profile', 'Profilo'), word('Your stats, achievements and games.', 'Le tue statistiche, i tuoi traguardi e le tue partite.')],
+  ['Menu', [...signedIn() ? [['players.html', '👤', word('Profile', 'Profilo'), word('Your stats, achievements and games.', 'Le tue statistiche, i tuoi traguardi e le tue partite.')],
     ['notifications.html', '🔔', word('Notifications', 'Notifiche'), word('Games and tournaments waiting for you.', 'Partite e tornei che ti aspettano.')],
-    ['account.html', '🔑', 'Account', word('Avatar, boxes and settings.', 'Avatar, scatole e impostazioni.')]]]
-    : [word('You', 'Tu'), [['players.html', '🔑', word('Sign in', 'Accedi'), word('Your own page, and the settings.', 'La tua pagina, e le impostazioni.')]]],
+    ['account.html', '🔑', 'Account', word('Avatar, boxes and sign-in.', 'Avatar, scatole e accesso.')]]
+    : [['sign-in.html', '🔑', word('Sign in', 'Accedi'), word('To record games and have your own page.', 'Per registrare partite e avere la tua pagina.')]],
+    [SETTINGS, '⚙️', word('Settings', 'Impostazioni'), word('Theme, text size and language.', 'Tema, dimensione del testo e lingua.')]]],
 ];
 function dressHome(d) {
   const title = d.querySelector('.home-title'), start = d.querySelector('.home-start');
@@ -272,37 +290,26 @@ function dressHome(d) {
 function dressLater() {
   const d = frameWin().document, page = shown();
   if (page === 'index.html') dressHome(d);
+  if (isSettings()) dressSettings(d);
   const intro = d.querySelector('.page-intro span');
   if (page === 'villains.html' && intro && !intro._nt) {   // without the F.A.Q.
     intro._nt = true;
     intro.textContent = word('Stats, matchups, guides and cards for every villain.', 'Statistiche, scontri, guide e carte di ogni cattivo.');
   }
-  if (page === 'account.html') settings(d.getElementById('acctRoot'));
-  const root = d.getElementById('pfRoot');
-  if (page === 'players.html' && root?.querySelector('.empty') && !signedIn() && !new URLSearchParams(frameWin().location.search).get('nick')) {
-    d.querySelector('main').innerHTML = `<div class="page-header"><h2><span class="page-ico" aria-hidden="true">🔑</span><span>${word('Sign in', 'Accedi')}</span></h2></div>
-      <p class="page-intro">${word('To record games, claim your villains and have your own page. Free, with Google or Discord.', 'Per registrare partite, rivendicare i tuoi cattivi e avere la tua pagina. Gratis, con Google o Discord.')}</p>
-      <button class="btn btn-primary" type="button" onclick="goToSignIn()" style="margin-bottom: 20px">${word('Sign in', 'Accedi')}</button><div id="nt-end"></div>
-      <p style="margin-top: 8px"><a href="index.html" style="color: var(--accent); font-weight: 600; text-decoration: none">${word('About DiVilytics', 'Info su DiVilytics')} ›</a></p>`;
-    settings(d.getElementById('nt-end'));
-  }
-  // A page of yours, or the sign-in one in its place: only once it's known which.
-  const q = new URLSearchParams(frameWin().location.search);
-  const waits = page === 'players.html' && !me().user && !q.get('nick') && !q.get('player') && !d.getElementById('nt-settings');
-  if (!waits || frameWin().performance.now() > 1500) d.documentElement.classList.add('nt-ready');
+  d.documentElement.classList.add('nt-ready');
 }
 
 // Before every frame is drawn: the menu first, then the page under it.
 function tick() {
   try {
-    if (shown() === going) going = null;
+    if (shown() && (shown() + frameWin().location.search).startsWith(goingTo || going)) going = goingTo = null;
     if (shown()) dress();
     if (shown() && frameWin().document.readyState !== 'loading') dressLater();
     paintBar();
   } catch (_) {}
   requestAnimationFrame(tick);
 }
-view.addEventListener('load', () => { if (shown()) going = null; });
+view.addEventListener('load', () => { if (shown()) going = goingTo = null; });
 setInterval(() => { try { readTours(); } catch (_) {} }, 1000);
 tick();
 
