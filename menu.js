@@ -22,7 +22,7 @@ const _MENU_TABS = [
   // lit) and the settings' switches (_menuSettingsHTML).
   { id: 'you',      name: t('Menu'),
     pages: () => [...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
-      : [['sign-in.html', t('Sign in')]]), ['index.html', t('Info')]] },
+      : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]]), ['index.html', t('Info')]] },
 ];
 const _MENU_ICO = { 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
   'villains.html': '🎭', 'faq.html': '📜', 'profile.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };

@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <base href="/">
+  <!-- Shown at any address, in any folder: its files and links are the release's, or under /beta/ the beta's. -->
+  <script>document.write(`<base href="${location.pathname.startsWith('/beta/') ? '/beta/' : '/'}">`);</script>
   <title data-i18n>DiVilytics | Page Not Found</title>
   <meta name="robots" content="noindex">
-  <script src="/lang.js"></script>
-  <script src="/i18n/it.js"></script>
-  <link rel="preload" href="/asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
+  <script src="lang.js"></script>
+  <script src="i18n/it.js"></script>
+  <link rel="preload" href="asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="/asset/favicon/favicon-96x96.png?v=20260603b" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
   <link rel="shortcut icon" href="/asset/favicon/favicon.ico?v=20260603b" />
@@ -29,42 +30,42 @@
 <body>
 
 <nav>
-  <a class="nav-brand" href="/index.html"><img src="/asset/logos/logo-clear-b.svg" alt="DiVilytics | Disney Villainous Analytics"></a>
+  <a class="nav-brand" href="index.html"><img src="asset/logos/logo-clear-b.svg" alt="DiVilytics | Disney Villainous Analytics"></a>
   <div class="nav-right">
     <div class="nav-links">
-      <a href="/new-game.html" title="New Game" data-i18n-attr="title">⚔️</a>
-      <a href="/tournaments.html" title="Tournaments" data-i18n-attr="title">🏟️</a>
-      <a href="/game-log.html" title="Game Log" data-i18n-attr="title">🕒</a>
-      <a href="/leaderboard.html" title="Leaderboard" data-i18n-attr="title">🏆</a>
-      <a href="/villains.html" title="Villains" data-i18n-attr="title">🎭</a>
-      <a href="/players.html" id="navProfile" title="Player" data-i18n-attr="title">👤</a>
-      <a href="/charts.html" title="Charts" data-i18n-attr="title">📊</a>
+      <a href="new-game.html" title="New Game" data-i18n-attr="title">⚔️</a>
+      <a href="tournaments.html" title="Tournaments" data-i18n-attr="title">🏟️</a>
+      <a href="game-log.html" title="Game Log" data-i18n-attr="title">🕒</a>
+      <a href="leaderboard.html" title="Leaderboard" data-i18n-attr="title">🏆</a>
+      <a href="villains.html" title="Villains" data-i18n-attr="title">🎭</a>
+      <a href="players.html" id="navProfile" title="Player" data-i18n-attr="title">👤</a>
+      <a href="charts.html" title="Charts" data-i18n-attr="title">📊</a>
     </div>
     <div class="nav-auth" id="navAuth"></div>
   </div>
 </nav>
-<script src="/menu.js"></script>
+<script src="menu.js"></script>
 
 <main>
   <div class="home-hero">
     <h1 class="home-title"><span class="page-ico" aria-hidden="true">❌</span><span data-i18n>404 | Page Not Found</span></h1>
     <p class="home-tagline" data-i18n>The page you're looking for doesn't exist or has been moved.<br>Maybe one of the villains stole it.</p>
-    <a class="back-link" href="/index.html">← <span data-i18n>Home</span></a>
+    <a class="back-link" href="index.html">← <span data-i18n>Home</span></a>
   </div>
 </main>
 
 <script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
-<script src="/vendor/supabase-js-2.121.0.js"></script>
-<script src="/config.js"></script>
-<script src="/db.js"></script>
-<script src="/theme.js"></script>
-<script src="/ui.js"></script>
-<script src="/avatar.js"></script>
-<script src="/achievements.js"></script>
-<script src="/stats-table.js"></script>
-<script src="/search.js"></script>
-<script src="/game-card.js"></script>
-<script src="/shared.js"></script>
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="theme.js"></script>
+<script src="ui.js"></script>
+<script src="avatar.js"></script>
+<script src="achievements.js"></script>
+<script src="stats-table.js"></script>
+<script src="search.js"></script>
+<script src="game-card.js"></script>
+<script src="shared.js"></script>
 <script>initAuth();</script>
 </body>
 </html>

@@ -14,7 +14,8 @@ import { chromium } from 'playwright';
 import { serve } from './server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
+// The pages, and an address that isn't one (the 404 page, in a folder too).
+const PAGES = [...fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort(), 'nowhere', 'no/such/page.html'];
 // A page opened with what it needs in its address, else its empty state.
 const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula', 'connect.html': '?app=villainous-on-render' };
 
@@ -42,7 +43,10 @@ for (const base of ['', '/beta']) {
       const failed = [];
       for (const f of PAGES) {
         if (['strength.html', 'profile.html'].includes(f) && !base) continue;   // the release sends it home
-        const { errors, close } = await open(`${server.url}${base}/${f}${QUERY[f] || ''}`, lang);
+        const { page, errors, close } = await open(`${server.url}${base}/${f}${QUERY[f] || ''}`, lang);
+        // The release's nav, or the beta's menu in its place (menu.js).
+        const bars = await page.evaluate(() => ['nav', '#menuBar'].map(s => !!document.querySelector(s)?.getClientRects().length));
+        if (bars.join() !== (base ? 'false,true' : 'true,false')) errors.push(`nav, menu shown: ${bars}`);
         if (errors.length) failed.push(`${f}: ${errors.join(' | ')}`);
         await close();
       }

@@ -414,6 +414,9 @@ html[data-beta] main { padding-bottom: calc(100px + env(safe-area-inset-bottom))
 .menu-settings { display: flex; flex-direction: column; gap: 4px; padding: 4px 3px 3px; }
 .menu-settings .seg { width: 100%; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .menu-settings .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; padding: 0; }
+/* The choice in the accent, as the entry picked, the others a little faded. */
+.menu-settings .seg-btn.on { color: color-mix(in srgb, var(--accent) 35%, var(--text)); background: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.menu-settings .seg-btn:not(.on) { opacity: 0.6; }
 /* The icons, your avatar among them, and their dots: a game in progress (gold
    if paused), your notifications. */
 #menu i { position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
