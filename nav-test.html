@@ -39,14 +39,16 @@
     #bar button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 22px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
     #sub button { width: 100%; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 15px; font-size: calc(14px * var(--ts)); }
     #menu i { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
-    #sub i { font-size: 21px; }
+    #sub i { font-size: 21px; flex: none; }
+    #sub { max-width: 260px; }
+    #sub span { overflow: hidden; text-overflow: ellipsis; }   /* a tournament's long name */
     #menu img { width: 30px; height: 30px; object-fit: contain; }
     #bar .guest img { opacity: 0.4; }
     #bar [data-tab="you"] img { border-radius: 50%; object-fit: cover; }
     #menu i[data-dot]::after { content: attr(data-dot); position: absolute; top: -3px; left: calc(100% - 8px); min-width: 12px; height: 12px; border-radius: 6px;
       background: var(--red); font-size: 9px; line-height: 12px; color: #fff; text-align: center; }
     #bar .paused i[data-dot]::after { background: var(--gold); }
-    #bar [data-tab="you"] i[data-dot]::after, #sub i[data-dot]::after { background: var(--accent); }
+    #bar [data-tab="you"] i[data-dot]::after, #sub i[data-dot]:not(.live)::after { background: var(--accent); }
     /* The page, a little darker while the list is open: a tap on it closes the list. */
     #shade { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.22); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
     #shade.on { opacity: 1; pointer-events: auto; }
@@ -79,12 +81,36 @@ const SUB_ICO = { 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'lea
 // Signed in, or so it was last time while the page still checks (its avatar kept).
 const signedIn = () => { try { return !!me().user || !!localStorage.getItem(NAV_LS); } catch (_) { return !!me().user; } };
 const NAV_LS = 'divilytics:navAvatar';
+// Your tournaments in progress (you play in them or organize them, as on top of
+// the tournaments' list), the newest two: straight from Play. The last ones
+// known show at once; read again as a page opens, at most every 30 seconds.
+const TOURS_LS = 'nt-tours';
+let toursKept = null, toursAt = 0;
+function yourTours() {
+  if (!toursKept) { try { toursKept = JSON.parse(localStorage.getItem(TOURS_LS)); } catch (_) {} toursKept = toursKept || { list: [] }; }
+  const id = me().user?.id;
+  return signedIn() && (!id || toursKept.user === id) ? toursKept.list : [];
+}
+async function readTours() {
+  const id = me().user?.id;
+  if (!id || (toursKept?.user === id && Date.now() - toursAt < 30000)) return;
+  toursAt = Date.now();
+  const [tours, mine] = await Promise.all([
+    db.from('tournaments').select('id, name, tournament_organizers(user_id)').not('current_stage', 'is', null).is('finished_at', null).order('created_at', { ascending: false }),
+    db.from('tournament_players').select('tournament_id').eq('user_id', id).is('withdrawn_after', null),
+  ]);
+  if (tours.error || mine.error) return;
+  const playing = new Set(mine.data.map(x => x.tournament_id));
+  toursKept = { user: id, list: tours.data.filter(x => playing.has(x.id) || x.tournament_organizers.some(o => o.user_id === id)).slice(0, 2).map(x => ({ id: x.id, name: x.name })) };
+  try { localStorage.setItem(TOURS_LS, JSON.stringify(toursKept)); } catch (_) {}
+}
+const plain = text => { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; };
 const TABS = [
   { id: 'games',    name: () => word('Games', 'Partite'),         subs: () => [['game-log.html', '', ['claim.html']]], ico: '🕒' },
   { id: 'stats',    name: () => word('Stats', 'Statistiche'),     ico: '📈',
     subs: () => [['leaderboard.html', word('Leaderboard', 'Classifica')], ['charts.html', word('Charts', 'Grafici')]] },
   { id: 'play',     name: () => word('Play', 'Gioca'),            ico: '⚔️',
-    subs: () => [['new-game.html', word('New game', 'Nuova partita')], ['tournaments.html', word('Tournaments', 'Tornei'), ['tournament-game.html']]] },
+    subs: () => [['new-game.html', word('New game', 'Nuova partita')], ...yourTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', word('Tournaments', 'Tornei'), ['tournament-game.html']]] },
   { id: 'villains', name: () => word('Villains', 'Cattivi'),      ico: '🎭',
     subs: () => [['villains.html', word('Villains', 'Cattivi')], ['faq.html', 'F.A.Q.']] },
   // Yours, with your avatar, and the home page as Info (the landing page: no
@@ -99,7 +125,7 @@ const frameWin = () => view.contentWindow;
 let going = 'index.html';
 const shown    = () => { const p = frameWin().location.pathname; return p === 'blank' ? null : p.split('/').pop() || 'index.html'; };
 const pageOf   = () => going || shown() || 'index.html';
-const go       = page => { going = page; frameWin().location.href = page; paintBar(); };
+const go       = page => { going = page.split('?')[0]; frameWin().location.href = page; paintBar(); };
 const me       = () => { try { return { user: frameWin().getCurrentUser(), nick: frameWin().getCurrentProfile()?.nickname }; } catch (_) { return {}; } };
 const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_GAME_KEY)); } catch (_) { return null; } };
 
@@ -140,7 +166,10 @@ function placeSub() {
 function openSub(id) { opened = id; paintBar(); }
 function paintBar() {
   const page = pageOf(), game = live(), notif = notifCount();
-  const isIn = ([p, , more = []]) => p === page || more.includes(page);
+  // One of your tournaments, by its own entry; any other page by its name.
+  const tour = !going && page === 'tournaments.html' && yourTours().find(x => x.id === new URLSearchParams(frameWin().location.search).get('t'));
+  const here = tour ? `${page}?t=${tour.id}` : page;
+  const isIn = ([p, , more = []]) => p === here || more.includes(page);
   const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()) && page !== 'index.html');
   let avatar = null;
   try { avatar = localStorage.getItem(NAV_LS); } catch (_) {}
@@ -155,7 +184,7 @@ function paintBar() {
   }).join(''));
   const subs = TABS.find(x => x.id === opened)?.subs() || [];
   sub.hidden = !subs.length;
-  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}><i aria-hidden="true"${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : ''}>${SUB_ICO[x[0]] || logo}</i><span>${x[1] || ''}</span></button>`).join(''));
+  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}><i aria-hidden="true"${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : x[0].includes('?t=') ? ' class="live" data-dot=""' : ''}>${SUB_ICO[x[0].split('?')[0]] || logo}</i><span>${plain(x[1] || '')}</span></button>`).join(''));
   shade.classList.toggle('on', !!subs.length);
   placeSub();
   // While the timer runs, on its page: no menu, no wrong taps; nor over a sheet.
@@ -233,6 +262,7 @@ function tick() {
   requestAnimationFrame(tick);
 }
 view.addEventListener('load', () => { if (shown()) going = null; });
+setInterval(() => { try { readTours(); } catch (_) {} }, 1000);
 tick();
 
 // The settings changed in the frame: the bar follows.
