@@ -10,7 +10,7 @@
 // (paintMenu) when any of them changes. On the release every function here does
 // nothing.
 
-// An entry: its name, its icon (none: your avatar) and its pages
+// An entry: its name, its icon (none: the logo) and its pages
 // [address, name, the other pages that belong to it].
 const _MENU_TABS = [
   { id: 'games',    name: t('Games'),    ico: '🕒', pages: () => [['game-log.html', t('Game Log'), ['claim.html']]] },
@@ -18,14 +18,14 @@ const _MENU_TABS = [
   { id: 'play',     name: t('Play'),     ico: '⚔️',
     pages: () => [['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), ['tournament-game.html']]] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.']] },
-  // Your pages, then (after a line) the home page as Info (opened, no entry is
-  // lit) and the settings' switches (_menuSettingsHTML).
+  // The home page, then your pages, then the settings' switches
+  // (_menuSettingsHTML), a line between one part and the next.
   { id: 'you',      name: t('Menu'),
-    pages: () => [...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
-      : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]]), ['index.html', t('Info')]] },
+    pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['account.html', t('Account'), ['connect.html']], ['notifications.html', t('Notifications')], ['profile.html', t('Profile')]]
+      : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]])] },
 ];
-const _MENU_ICO = { 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
-  'villains.html': '🎭', 'faq.html': '📜', 'profile.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
+const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
+  'villains.html': '🎭', 'faq.html': '📜', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
 
 // Kept in the browser. The first two are shared.js's and config.js's
 // (NAV_AUTH_LS, LIVE_GAME_KEY), whose files load after this one.
@@ -118,25 +118,26 @@ function paintMenu() {
   const id   = new URLSearchParams(_menuGoing ? _menuGoing.split('?')[1] : location.search).get('t');
   const here = page === 'tournaments.html' && _menuTours().some(x => x.id === id) ? `${page}?t=${id}` : page;
   const isIn = ([p, , more = []]) => p === here || more.includes(page);
-  const tab  = page === 'index.html' ? null : _MENU_TABS.find(x => x.pages().some(isIn));
+  const tab  = _MENU_TABS.find(x => x.pages().some(isIn));
+  const logo = '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">', avatar = _menuAvatarHTML();
 
   _menuDraw(bar, _MENU_TABS.map(x => {
     const pages = x.pages(), open = x.id === _menuOpen;
-    const cls  = [x.id === 'you' && !signedIn && 'guest', x.id === 'play' && game && !game.liveStart && 'paused', open && 'open'].filter(Boolean).join(' ');
+    const cls  = [x.id === 'play' && game && !game.liveStart && 'paused', open && 'open'].filter(Boolean).join(' ');
     const dot  = x.id === 'play' && game ? ' data-dot=""' : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
-    const lit  = x === tab && (!_menuOpen || open) ? ' aria-current="page"' : '';
-    const body = `<i aria-hidden="true"${dot}>${x.ico || _menuAvatarHTML()}</i><span>${x.name}</span>`;
+    const lit  = x === tab ? ' aria-current="page"' : '';
+    const body = `<i aria-hidden="true"${dot}>${x.ico || logo}</i><span>${x.name}</span>`;
     return pages.length > 1
       ? `<button type="button" data-tab="${x.id}" class="${cls}" aria-expanded="${open}"${lit}>${body}</button>`
       : `<a href="${pages[0][0]}" data-tab="${x.id}" class="${cls}"${lit}>${body}</a>`;
   }).join(''));
 
   const pages = _MENU_TABS.find(x => x.id === _menuOpen)?.pages() || [];
-  _menuDraw(list, pages.map(p => {
+  _menuDraw(list, pages.map((p, i) => {
     const [href, name] = p, file = href.split('?')[0];
     const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : href !== file ? ' class="live" data-dot=""' : '';
-    const ico = _MENU_ICO[file] || '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">';
-    return `<a href="${_menuEsc(href)}"${file === 'index.html' ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
+    const ico = _MENU_ICO[file] || avatar;   // your profile
+    return `<a href="${_menuEsc(href)}"${_menuOpen === 'you' && i === 1 ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
   }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML() : ''));
   _paintMenuSettings();
   list.hidden = !pages.length;
@@ -155,7 +156,7 @@ function _menuSettingsHTML() {
   const row = (label, attr, opts) => `<div class="seg" role="group" aria-label="${_menuEsc(label)}">${opts.map(([val, face, name]) =>
     `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
   const a = '<span class="ts-a">A</span>';
-  return `<div id="settingsPanel" class="menu-settings">
+  return `<div id="settingsPanel" class="menu-settings after">
     ${row(t('Theme'), 'data-theme-opt', [['auto', '🌗', t('Auto')], ['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')]])}
     ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
     ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}

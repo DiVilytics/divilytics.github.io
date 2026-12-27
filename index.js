@@ -89,21 +89,21 @@ const _HOME_SECTIONS = ['new-game.html', 'tournaments.html', 'game-log.html', 'l
 
 // The beta: its menu, entry by entry in the bar's order, each with its list open
 // and its pages' lines from the cards. Menu's list goes in parts: your pages,
-// your account (or signing in), then Info and the settings.
+// your account (or signing in), then the settings.
 function _homeMenuSteps(account) {
   const line  = a => `<b>${a.querySelector('.home-section-name').innerHTML}</b>: ${_lowerFirst(a.querySelector('.home-section-desc').innerHTML)}`;
   const lines = (id, hrefs) => [...document.querySelectorAll(`.home-menu [data-group="${id}"] .home-section-link`)]
     .filter(a => a.offsetParent && (!hrefs || hrefs.includes(a.getAttribute('href')))).map(line).join('<br>');
   const row  = href => `#menuList a[href="${href}"]`;
-  const mine = ['profile.html', 'notifications.html'];
+  const mine = ['notifications.html', 'profile.html'];
   const you  = (hrefs, text) => ({ el: hrefs.map(row), prep: () => openMenu('you'), text });
   return [
     { el: '#menuBar', prep: closeMenu, text: t('The <b>menu</b>: tap an entry to see its pages, then the one you want. A tap outside closes it.') },
     ..._MENU_TABS.filter(x => x.id !== 'you').map(x => x.pages().length > 1
       ? { el: '#menuList', prep: () => openMenu(x.id), text: lines(x.id) }
       : { el: `#menuBar [data-tab="${x.id}"]`, prep: closeMenu, text: lines(x.id) }),
-    ...getCurrentUser() ? [you(mine, lines('you', mine)), you(['account.html'], account)] : [you(['sign-in.html'], account)],
-    { el: [row('index.html'), '#menuList .menu-settings'], prep: () => openMenu('you'), text: t('<b>Info</b> is this page. Under it, the <b>theme</b>, the <b>text size</b> and the <b>language</b>: the list stays open while you try them.') },
+    ...getCurrentUser() ? [you(['account.html'], account), you(mine, lines('you', mine))] : [you(['sign-in.html'], account)],
+    { el: '#menuList .menu-settings', prep: () => openMenu('you'), text: t('The <b>theme</b>, the <b>text size</b> and the <b>language</b>: the list stays open while you try them. <b>Home</b>, on top of it, is this page.') },
   ];
 }
 const _lowerFirst = s => s[0].toLowerCase() + s.slice(1);
@@ -111,7 +111,7 @@ const _lowerFirst = s => s[0].toLowerCase() + s.slice(1);
 function startHomeTour() {
   const signedIn = !!getCurrentUser();
   const account = signedIn
-    ? t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
+    ? IS_BETA ? t('Your <b>account</b>: tick the boxes you own, and <b>My boxes</b> in the draw pool then draws only villains you have. Your online games and how you sign in are here too.') : t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
     : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.');
   // A section's step: "<b>Villains</b>: how each villain does…", its card's text.
   const step = href => {

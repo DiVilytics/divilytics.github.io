@@ -25,14 +25,14 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble }
 // A tour's version: raised by one when its steps change (a step added, gone or
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
 const TOUR_VERSIONS = {
-  home: IS_BETA ? 3 : 2, 'home-account': 2,   // 2026-12-15: Before you start in, the Tutorial out; the beta, 2026-12-27: its menu
+  home: IS_BETA ? 4 : 2, 'home-account': IS_BETA ? 3 : 2,   // 2026-12-15: Before you start in, the Tutorial out; the beta, 2026-12-27: its menu
   'new-game': 2,                // 2026-12-15: the game's QR code at the end
   villains: IS_BETA ? 3 : 2,    // 2026-12-16: the F.A.Q. on top; the beta, 2026-12-27: in the menu instead
   faq: IS_BETA ? 3 : 2,         // 2026-12-16: the F.A.Q. under the Villains (←); the beta, 2026-12-27: beside them
   organizers: 2,                // 2026-12-16: the tournaments' list first
-  account: 2,                   // 2026-12-24: Online games
+  account: IS_BETA ? 3 : 2,             // 2026-12-24: Online games; the beta, 2026-12-27: avatar and nickname on Profile
   villain: 2,                   // 2026-12-17: its realm
-  player: 2,                    // 2026-12-16: achievements and tournaments in sheets
+  player: IS_BETA ? 3 : 2,             // 2026-12-16: achievements and tournaments in sheets; the beta, 2026-12-27: the pencil
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;
 const _tourSeenKey = id => `divilytics_tour_seen_${id}`;

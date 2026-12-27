@@ -67,6 +67,7 @@ let pfRecordedLimit  = PF_GAMES_FIRST;   // the games they recorded without play
 
 // profile.html: the same page, always your own: no search, no nickname in its
 // address, and Sign in first.
+const _PF_PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg>';
 const MY_PAGE = document.querySelector('main').hasAttribute('data-own');
 // players.html with no nickname: your own page on the release; on the beta, no
 // player picked (profile.html is yours).
@@ -174,13 +175,23 @@ function _renderIdentity(profile) {
   const html =
     `<div class="pf-identity-row">
       <span class="pf-identity identity-lg">${avatar}<span class="pf-name-block"><span class="pf-nick">${_esc(pfNick)}</span><span class="pf-since">${since}</span><span class="pf-since">${xp}</span></span></span>
-      ${qrBtnHTML('showProfileQR()', t('Share'))}
+      <span class="pf-btns">${MY_PAGE ? `<button class="btn btn-ghost qr-btn" type="button" onclick="openProfileEdit()" title="${t('Edit avatar and nickname')}" aria-label="${t('Edit avatar and nickname')}">${_PF_PENCIL}</button>` : ''}${qrBtnHTML('showProfileQR()', t('Share'))}</span>
     </div>${links ? `<p class="char-meta pf-links"><span class="char-meta-row">${links}</span></p>` : ''}`;
   if (html === _pfIdentityHTML) return;
   _pfIdentityHTML = html;
   document.getElementById('pfIdentity').innerHTML = html;
 }
 let _pfIdentityHTML = '';
+
+// Your own page's pencil: your avatar and nickname, in a sheet (profile-edit.js).
+function openProfileEdit() {
+  if (!getCurrentProfile()) return;
+  onAvatarSaved   = () => _renderIdentity({ ...pfProfile, avatar_url: getCurrentProfile().avatar_url });
+  onNicknameSaved = () => location.reload();   // the whole page goes by it
+  document.getElementById('pfEdit').innerHTML = profileEditHTML();
+  startProfileEdit();
+  openOverlay('pfEditOverlay');
+}
 
 // The page from the data kept on the device for this player (keptData,
 // db.js): drawn at once, fully working; then fetched again behind, and drawn
@@ -809,7 +820,7 @@ function startPlayerTour({ fromLink = false } = {}) {
   const withHeader = sel => () => { const el = document.querySelector(sel); return el ? [el.previousElementSibling, el] : []; };
   startTour([
     ...MY_PAGE ? [] : [{ el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') }],
-    { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') },
+    { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') + (MY_PAGE ? ' ' + t('The pencil changes your <b>avatar</b> (an image, or one you build) and your <b>nickname</b>.') : '') },
     { el: '#pfIdentity .pf-links', prep: showFilters(false), text: t('Their <b>achievements</b>, each worth XP, and their <b>tournaments</b>, with their medals: all time, each in its own sheet.') },
     { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') + (Object.keys(pfDv).length ? ' ' + t('<b>Online games</b> shows only the games of an online app.') : '') },
     { el: '#pfRoot .summary', prep: showFilters(false), text: t('Their games: how many, how long, their wins (and their longest streak).') },

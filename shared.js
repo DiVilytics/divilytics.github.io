@@ -485,9 +485,9 @@ const _KBD_PAGES = IS_BETA ? [
   ['p', 'players.html',     'Players', { gapAfter: true }],
   ['v', 'villains.html',    'Villains'],
   ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
-  ['m', 'profile.html',     'Profile'],
-  ['r', 'notifications.html', 'Notifications'],
   ['a', 'account.html',     'Account'],
+  ['r', 'notifications.html', 'Notifications'],
+  ['m', 'profile.html',     'Profile'],
 ] : [
   ['h', 'index.html',       'Home'],
   ['n', 'new-game.html',    'New Game'],
@@ -715,7 +715,9 @@ function _openNicknameModal(onSuccess) {
   if (!document.getElementById('nicknameOverlay')) return;
   document.getElementById('nicknameOverlay').classList.add('no-drag');   // required: no dragging it away
   document.getElementById('nickModalTitle').textContent = t('Choose your nickname and avatar');
-  document.getElementById('nickModalHint').textContent  = t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.");
+  document.getElementById('nickModalHint').textContent  = IS_BETA
+    ? t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Profile page.")
+    : t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.");
   document.getElementById('nickInput').value = '';
   _buildNickAvatarPicker();
   document.getElementById('nickSaveBtn').textContent = t('Save');
@@ -757,7 +759,7 @@ function openChangeNicknameModal(onSuccess) {
   const overlay = document.getElementById('nicknameOverlay');
   if (!overlay) return;
   overlay.classList.remove('no-drag');   // optional: drag down to cancel
-  document.getElementById('nickAvatarField').style.display = 'none';   // the avatar is changed on Account
+  document.getElementById('nickAvatarField').style.display = 'none';   // the avatar is changed on its own (profile-edit.js)
   document.getElementById('nickAvatarPreview').style.display = 'none';
   document.getElementById('nickSaveBtn').textContent = t('Save Nickname');
   overlay._dragClose = () => { _closeNicknameModal(); return true; };

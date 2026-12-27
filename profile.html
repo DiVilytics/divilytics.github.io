@@ -110,6 +110,18 @@
 </div>
 
 
+<!-- Your avatar and nickname (the pencil: openProfileEdit, players.js) -->
+<div class="overlay" id="pfEditOverlay" onclick="if(event.target===this) closeOverlay('pfEditOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n>Avatar and nickname</h3>
+      <button class="sheet-close" onclick="closeOverlay('pfEditOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="pfEdit"></div>
+  </div>
+</div>
+
 <!-- Share profile QR sheet -->
 <div class="overlay" id="pfQrOverlay">
   <div class="sheet">
@@ -155,6 +167,8 @@
 <script src="solo.js"></script>
 <script src="tournament-rules.js"></script>
 <script src="tour.js"></script>
+<script src="avatar-builder.js"></script>
+<script src="profile-edit.js"></script>
 <script src="players.js"></script>
 </body>
 </html>

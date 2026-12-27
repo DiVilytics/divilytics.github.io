@@ -1,12 +1,12 @@
 // ── AVATAR BUILDER ─────────────────────────────────────────────────────────────
-// The account page's "compose your own icon" UI: pick one transparent PNG part
+// The "compose your own icon" UI (profile-edit.js): pick one transparent PNG part
 // per body slot over a background color. The parts, draw order and per-part
 // option counts live in AVATAR_BUILDER (avatar.js), the same config the renderer
 // uses, so the builder and every display point can never drift. Saving stores a
 // compact recipe string in avatar_url; avatarHTML() composes it on the fly. The
 // live preview uses that same render path (no rasterization anywhere).
 //
-// The host (account.js) wires it up with configure({ getSavedAvatar, onPreview }):
+// The host (profile-edit.js) wires it up with configure({ getSavedAvatar, onPreview }):
 //   getSavedAvatar(), the avatar currently saved on the profile (to seed from)
 //   onPreview()     , called after any edit so the host can re-render the preview
 const avatarBuilder = (() => {

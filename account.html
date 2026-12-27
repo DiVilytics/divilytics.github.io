@@ -49,7 +49,7 @@
     <h2><span class="page-ico" aria-hidden="true">🔑</span><span id="acctTitle" data-i18n>Account</span></h2>
   </div>
   <!-- ⓘ: Show me around (startAccountTour, tour.js). -->
-  <p class="page-intro"><span data-i18n>Your avatar, boxes, the beta and sign-in.</span>
+  <p class="page-intro"><span class="release-only" data-i18n>Your avatar, boxes, the beta and sign-in.</span><span class="beta-only" data-i18n>Your boxes, online games, the beta and sign-in.</span>
     <button class="tn-info" id="acctTourBtn" data-tour="account" type="button" onclick="startAccountTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
 
   <div id="acctRoot" class="spinner" data-i18n>Loading…</div>
@@ -95,6 +95,7 @@
   <script src="game-card.js"></script>
   <script src="shared.js"></script>
 <script src="avatar-builder.js"></script>
+<script src="profile-edit.js"></script>
 <script src="tournament-rules.js"></script>
 <script src="solo.js"></script>
 <script src="games-csv.js"></script>
