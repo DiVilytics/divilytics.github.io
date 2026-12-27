@@ -398,6 +398,7 @@ html[data-beta] main { padding-bottom: calc(100px + env(safe-area-inset-bottom))
   display: flex; flex-direction: column; gap: 2px; position: absolute; left: 0; bottom: calc(100% + 8px); max-width: 260px; padding: 5px;
   border-radius: 16px; background: var(--glass-list); transform-origin: var(--from, 50%) 100%; animation: menu-list-in 0.16s ease-out;
 }
+#menuList.still { animation: none; }
 @keyframes menu-list-in { from { opacity: 0; transform: translateY(var(--rise, 10px)) scale(0.94); } }
 #menuBar button, #menu a {
   display: flex; align-items: center; box-sizing: border-box; min-width: 0; background: none; border: 0; color: var(--text); font-family: inherit; font-weight: 600; line-height: normal;
@@ -413,10 +414,9 @@ html[data-beta] main { padding-bottom: calc(100px + env(safe-area-inset-bottom))
 /* The settings' switches, under Info: a row each, see-through as the list. */
 .menu-settings { display: flex; flex-direction: column; gap: 4px; padding: 4px 3px 3px; }
 .menu-settings .seg { width: 100%; background: color-mix(in srgb, var(--text) 7%, transparent); }
-.menu-settings .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; padding: 0; }
-/* The choice in the accent, as the entry picked, the others a little faded. */
+.menu-settings .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; padding: 0; color: var(--text); }
+/* The choice in the accent, as the entry picked. */
 .menu-settings .seg-btn.on { color: color-mix(in srgb, var(--accent) 35%, var(--text)); background: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.menu-settings .seg-btn:not(.on) { opacity: 0.6; }
 /* The icons, your avatar among them, and their dots: a game in progress (gold
    if paused), your notifications. */
 #menu i { position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }

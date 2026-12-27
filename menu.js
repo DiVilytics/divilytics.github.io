@@ -34,6 +34,7 @@ const _MENU_LIVE_LS    = 'divilytics_live_game_beta';
 const _MENU_DRAWN_LS   = 'divilytics_menu_avatar';   // { src, html }: your avatar as drawn (one built from parts needs avatar.js)
 const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name }] }
 const _MENU_NOTIF_SS   = 'divilytics_menu_notif';    // sessionStorage: the last count read
+const _MENU_REOPEN_SS  = 'divilytics_menu_reopen';   // sessionStorage: the list to open again after a language switch
 const _menuKept = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
 const _menuKeep = (key, val) => { try { val ? localStorage.setItem(key, JSON.stringify(val)) : localStorage.removeItem(key); } catch (_) {} };
 const _menuEsc  = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); };
@@ -147,7 +148,8 @@ function paintMenu() {
 }
 
 // The settings: theme, text size and language, switched right in the list, which
-// stays open to try them (the language loads the page again). Its id is the
+// stays open to try them (the language loads the page again, the list open
+// there from the start: _MENU_REOPEN_SS). Its id is the
 // release's panel's, so setTheme and setTextSize (their keys too) light the choice.
 function _menuSettingsHTML() {
   const row = (label, attr, opts) => `<div class="seg" role="group" aria-label="${_menuEsc(label)}">${opts.map(([val, face, name]) =>
@@ -172,7 +174,10 @@ function _paintMenuSettings() {
 function _pickMenuSetting({ themeOpt, textOpt, lang }) {
   if (themeOpt) setTheme(themeOpt);
   if (textOpt)  setTextSize(textOpt);
-  if (lang)     setLang(lang);
+  if (lang && lang !== LANG) {
+    try { sessionStorage.setItem(_MENU_REOPEN_SS, _menuOpen); } catch (_) {}
+    setLang(lang);
+  }
   _paintMenuSettings();
 }
 
@@ -185,7 +190,11 @@ function _placeMenuList() {
   list.style.setProperty('--from', `${x - left}px`);
 }
 
-function openMenu(id) { _menuOpen = id; paintMenu(); }
+function openMenu(id) {
+  _menuOpen = id;
+  document.getElementById('menuList')?.classList.remove('still');
+  paintMenu();
+}
 // Returns whether a list was open.
 function closeMenu() {
   if (!_menuOpen) return false;
@@ -199,6 +208,11 @@ if (IS_BETA) {
   document.currentScript.insertAdjacentHTML('afterend',
     `<div id="menuShade"></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
   _menuEl = document.getElementById('menu');
+  try {
+    _menuOpen = sessionStorage.getItem(_MENU_REOPEN_SS);
+    sessionStorage.removeItem(_MENU_REOPEN_SS);
+  } catch (_) {}
+  document.getElementById('menuList').classList.toggle('still', !!_menuOpen);   // it was there: no animation
   paintMenu();
 
   document.getElementById('menuShade').addEventListener('click', closeMenu);
