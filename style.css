@@ -215,6 +215,13 @@ body {
   touch-action: manipulation;
 }
 
+/* On a touch screen, holding a finger down selects no text (a slow tap did):
+   but what's there to be copied, fields, codes, links to share, the F.A.Q. */
+@media (hover: none) {
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, .qr-url, .faq-item { -webkit-user-select: text; user-select: text; }
+}
+
 /* ── NAV ──────────────────────────────────────────────────────────── */
 nav {
   position: sticky;
@@ -384,16 +391,25 @@ nav {
    a phone's screen, on top of a wide one. An entry's pages: a list of the same
    glass over it. The page keeps room for it at its end (on top when wide). */
 html[data-beta] nav { display: none; }
-html[data-beta] main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+html[data-beta] main { padding-bottom: calc(88px + var(--menu-bottom)); }
 :root { --glass: rgba(24, 20, 48, 0.32); --glass-list: rgba(24, 20, 48, 0.68); --glass-edge: rgba(255, 255, 255, 0.16); }
 :root[data-theme="light"] { --glass: rgba(240, 238, 255, 0.38); --glass-list: rgba(240, 238, 255, 0.68); --glass-edge: var(--border); }
-#menu { position: fixed; z-index: 40; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); }
+/* Its place: near the edge of a square screen; on a round one (an iPhone's safe
+   area, 34px) just over the home indicator, further in and rounder, to follow
+   the screen's corners. */
+:root {
+  --menu-bottom: max(10px, calc(env(safe-area-inset-bottom) - 14px));
+  --menu-side:   clamp(8px, calc(env(safe-area-inset-bottom) * 0.42), 14px);
+  --menu-r:      calc(18px + clamp(0px, calc(env(safe-area-inset-bottom) * 0.2), 7px));
+}
+#menu { position: fixed; z-index: 40; left: var(--menu-side); right: var(--menu-side); bottom: var(--menu-bottom);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #menu[hidden], #menuList[hidden] { display: none; }
 #menuBar, #menuList {
   background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(9px) saturate(1.9); -webkit-backdrop-filter: blur(9px) saturate(1.9);
 }
-#menuBar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 18px; }
+#menuBar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: var(--menu-r); }
 #menuList {
   display: flex; flex-direction: column; gap: 2px; position: absolute; left: 0; bottom: calc(100% + 8px); max-width: 260px; padding: 5px;
   border-radius: 16px; background: var(--glass-list); transform-origin: var(--from, 50%) 100%; animation: menu-list-in 0.16s ease-out;
@@ -405,7 +421,7 @@ html[data-beta] main { padding-bottom: calc(100px + env(safe-area-inset-bottom))
   white-space: nowrap; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s;
 }
 #menu [aria-current], #menuBar .open { color: color-mix(in srgb, var(--accent) 55%, var(--text)); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-#menuBar button, #menuBar a { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 14px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
+#menuBar button, #menuBar a { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: calc(var(--menu-r) - 4px); font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
 #menuList a { gap: var(--sp-group); height: 44px; padding: 0 16px 0 8px; border-radius: 11px; font-size: calc(14px * var(--ts)); }
 #menuList span:not(.avatar-stack) { overflow: hidden; text-overflow: ellipsis; }   /* a tournament's long name */
 #menuList .after { position: relative; margin-top: 11px; }   /* the app's pages, after a line */
