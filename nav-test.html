@@ -31,6 +31,7 @@
     #bar button, #sub button { flex-direction: column; gap: 2px; padding: 4px 5px; font-size: calc(11px * var(--ts)); }
     #menu i { display: flex; align-items: center; justify-content: center; height: 26px; font-style: normal; font-size: 20px; }
     #bar img { width: 26px; height: 26px; object-fit: contain; }
+    #bar .guest img { opacity: 0.4; }
     #bar [data-tab="you"] img { border-radius: 50%; object-fit: cover; }
     #menu [data-dot]::after { content: attr(data-dot); position: absolute; top: 0; left: calc(50% + 8px); min-width: 12px; height: 12px; border-radius: 6px;
       background: var(--red); font-size: 9px; line-height: 12px; color: #fff; text-align: center; }
@@ -62,8 +63,10 @@ const view = document.getElementById('view'), menu = document.getElementById('me
 // Each entry: its page, or the pages of its second row ([page, name, the
 // other pages that belong to it]), with the page's own emoji (SUB_ICO).
 const SUB_ICO = { 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
-  'players.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑', settings: '⚙️' };
-const signedIn = () => !!me().user;
+  'players.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑' };
+// Signed in, or so it was last time while the page still checks (its avatar kept).
+const signedIn = () => { try { return !!me().user || !!localStorage.getItem(NAV_LS); } catch (_) { return !!me().user; } };
+const NAV_LS = 'divilytics:navAvatar';
 const TABS = [
   { id: 'home',     name: () => 'Home',                           subs: () => [['index.html']] },
   { id: 'games',    name: () => word('Games', 'Partite'),         subs: () => [['game-log.html', '', ['claim.html']]], ico: '🕒' },
@@ -73,10 +76,10 @@ const TABS = [
     subs: () => [['leaderboard.html', word('Leaderboard', 'Classifica')], ['charts.html', word('Charts', 'Grafici')]] },
   { id: 'villains', name: () => word('Villains', 'Cattivi'),      ico: '🎭',
     subs: () => [['villains.html', word('Villains', 'Cattivi')], ['faq.html', 'F.A.Q.']] },
-  { id: 'you',      name: () => word('You', 'Tu'),
-    subs: () => [['players.html', word('Profile', 'Profilo')],
-      ...signedIn() ? [['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']]] : [['sign-in.html', word('Sign in', 'Accedi')]],
-      ['settings', word('Settings', 'Impostazioni')]] },
+  // Yours, with your avatar; signed out, Sign in: one page, the button and the settings.
+  { id: 'you',      name: () => signedIn() ? word('You', 'Tu') : word('Sign in', 'Accedi'),
+    subs: () => signedIn() ? [['players.html', word('Profile', 'Profilo')], ['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']]]
+      : [['players.html']] },
 ];
 
 const frameWin = () => view.contentWindow;
@@ -111,7 +114,7 @@ function paintBar() {
   const ico = { home: img(`asset/logos/logo-clear-${light ? 'w' : 'b'}.svg`), you: img(avatar || 'asset/players/default.svg') };
   draw(bar, TABS.map(x => {
     const dot = x.id === 'play' && game ? ' data-dot=""' : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
-    return `<button type="button" data-tab="${x.id}" class="${x.id === 'play' && game && !game.liveStart ? 'paused' : ''}${x.id === opened ? ' open' : ''}" ${x.subs().length > 1 ? `aria-expanded="${x.id === opened}"` : ''}${dot}${x === tab && (!opened || x.id === opened) ? ' aria-current="page"' : ''}>
+    return `<button type="button" data-tab="${x.id}" class="${x.id === 'you' && !signedIn() ? 'guest' : ''}${x.id === 'play' && game && !game.liveStart ? 'paused' : ''}${x.id === opened ? ' open' : ''}" ${x.subs().length > 1 ? `aria-expanded="${x.id === opened}"` : ''}${dot}${x === tab && (!opened || x.id === opened) ? ' aria-current="page"' : ''}>
       <i aria-hidden="true">${ico[x.id] || x.ico}</i><span>${x.name()}</span></button>`;
   }).join(''));
   const subs = TABS.find(x => x.id === opened)?.subs() || [];
@@ -120,21 +123,17 @@ function paintBar() {
   // While the timer runs, on its page: no menu, no wrong taps; nor over a sheet.
   menu.hidden = !!frameWin().document.querySelector('.overlay.open') || !!(game && game.liveStart && page === (game.tournament ? 'tournaments.html' : 'new-game.html'));
 }
-const NAV_LS = 'divilytics:navAvatar';
 menu.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const entry = TABS.find(x => x.id === b.dataset.tab);
-  if (entry && entry.subs().length > 1) { frameWin()._closeSettings(); return openSub(opened === entry.id ? null : entry.id); }
+  if (entry && entry.subs().length > 1) return openSub(opened === entry.id ? null : entry.id);
   openSub(null);
-  if (b.dataset.page === 'settings') return frameWin().toggleSettings();
-  frameWin()._closeSettings();
   go(b.dataset.page || entry.subs()[0][0]);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') openSub(null); });
 
-// The page in the frame: no menu bar of its own; its settings panel opens at
-// the bottom, over the menu, without what the second row has.
+// The page in the frame: no menu bar of its own.
 function dress() {
   const d = frameWin().document;
   if (pageOf() === 'sign-in.html') {   // not in a frame: Google and Discord refuse it
@@ -149,19 +148,32 @@ function dress() {
     nav > :not(.settings-panel) { display: none !important; }
     /* Room for the menu, over the page. */
     main { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
-    .settings-panel { position: fixed !important; top: auto !important; bottom: calc(74px + env(safe-area-inset-bottom)); right: 8px !important; }
-    @media (min-width: 760px) { body { padding-top: 50px !important; } .settings-panel { top: 56px !important; bottom: auto; right: calc(50% - 110px) !important; } }
-    #settingsAccount, #settingsNotif, .nt-off { display: none !important; }
+    @media (min-width: 760px) { body { padding-top: 50px !important; } }
+    /* The settings, a section of the account page (settings()). */
+    #settingsPanel { position: static !important; display: flex !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+    .nt-off { display: none !important; }
   </style>`);
 }
-// The settings panel's Account row and its label: the second row has them. On
-// your page signed out, a button to sign in.
-function dressLater() {
+// The settings (theme, text size, language), no longer a panel: a section on top
+// of the account page and, signed out, of the page that asks to sign in.
+function settings(before) {
   const d = frameWin().document;
-  d.getElementById('settingsAccount')?.closest('.settings-row')?.classList.add('nt-off');
-  const empty = d.querySelector('#pfRoot .empty');
-  if (empty && !signedIn() && !empty.querySelector('button'))
-    empty.insertAdjacentHTML('beforeend', `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${word('Sign in', 'Accedi')}</button>`);
+  if (!before || d.getElementById('nt-settings')) return;
+  before.insertAdjacentHTML('beforebegin', `<div class="acct-section" id="nt-settings"><div class="section-label">${word('Settings', 'Impostazioni')}</div></div>`);
+  const panel = frameWin()._settingsPanel();
+  panel.querySelector('.settings-row').classList.add('nt-off');   // its Account row
+  d.getElementById('nt-settings').append(panel);
+}
+function dressLater() {
+  const d = frameWin().document, page = pageOf();
+  if (page === 'account.html') settings(d.getElementById('acctRoot'));
+  const root = d.getElementById('pfRoot');
+  if (page === 'players.html' && root?.querySelector('.empty') && !signedIn() && !new URLSearchParams(frameWin().location.search).get('nick')) {
+    d.querySelector('main').innerHTML = `<div class="page-header"><h2><span class="page-ico" aria-hidden="true">🔑</span><span>${word('Sign in', 'Accedi')}</span></h2></div>
+      <p class="page-intro">${word('To record games, claim your villains and have your own page. Free, with Google or Discord.', 'Per registrare partite, rivendicare i tuoi cattivi e avere la tua pagina. Gratis, con Google o Discord.')}</p>
+      <button class="btn btn-primary" type="button" onclick="goToSignIn()" style="margin-bottom: 20px">${word('Sign in', 'Accedi')}</button><div id="nt-end"></div>`;
+    settings(d.getElementById('nt-end'));
+  }
 }
 
 const tick = () => { try { if (frameWin().document.readyState !== 'loading' && frameWin().location.pathname !== 'blank') { dress(); dressLater(); paintBar(); } } catch (_) {} };
