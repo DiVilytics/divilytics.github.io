@@ -199,7 +199,7 @@ window.I18N.it = {
     "Record your first game to get started.": "Registra la tua prima partita per iniziare.",
     "+ New Game": "+ Nuova partita",
     "Try adjusting the filters.": "Prova a cambiare i filtri.",
-    "Showing {shown} of {total} games": "{shown} di {total} partite",
+    "{shown} of {total} games": "{shown} di {total} partite",
     "Sign in to claim": "Accedi per rivendicare",
     "You need to be signed in to claim your villain.": "Devi accedere per rivendicare il tuo cattivo.",
     "Sign in": "Accedi",

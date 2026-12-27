@@ -572,7 +572,7 @@ function render() {
   }
 
   hint.textContent = glGames.length < _totalGames
-    ? t('Showing {shown} of {total} games', { shown: glGames.length, total: _totalGames })
+    ? t('{shown} of {total} games', { shown: glGames.length, total: _totalGames })
     : tn(_totalGames, '{n} game', '{n} games');
 
   // Pre-group glPlayers by game_id to avoid O(n²) scans in the render loop

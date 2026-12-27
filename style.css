@@ -869,7 +869,8 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 }
 .list-header .results-hint { margin-bottom: 0; }
 .list-header { flex-wrap: wrap; row-gap: var(--sp-group); column-gap: var(--sp-group); }
-#glMyGamesBtn { margin-left: auto; height: var(--h-ctl); }   /* as tall as the filters' funnel beside it */
+#resultsHint { flex: 1 1 0; min-width: 0; }   /* the count gives way, never My games on a second row */
+#glMyGamesBtn { margin-left: auto; flex-shrink: 0; height: var(--h-ctl); }   /* as tall as the filters' funnel beside it */
 /* The picked player and location: a row of their own, under the count and the buttons. */
 #locationPillArea:not(:empty) { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 /* As tall as the filter's Done button (a link would inherit the body's line height). */
@@ -3219,12 +3220,12 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   position: relative;
   width: 190px;
   flex-shrink: 1;
-  min-width: 0;   /* gives way to a long page title on narrow phones */
+  min-width: 0;
 }
 .cs-search input { font-size: calc(13px * var(--ts)); padding: 0 10px; height: var(--h-ctl); min-height: var(--h-ctl); max-height: var(--h-ctl); }
 /* Top-aligned headers: center the box on the title's first line, which is
    30px at Small text and grows with --ts (34px at Large). */
-.page-header .cs-search { margin-top: calc((30px * var(--ts) - var(--h-ctl)) / 2); }
+.page-header .cs-search { margin-top: calc((30px * var(--ts) - var(--h-ctl)) / 2); margin-left: var(--sp-group); flex-shrink: 1000; }   /* on a narrow phone it's the box that gives way, not the title */
 /* Disabled only until its data loads: same look as the live box, no flash. */
 .cs-search input:disabled { opacity: 1; cursor: default; }
 
