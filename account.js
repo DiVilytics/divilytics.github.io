@@ -80,20 +80,26 @@ function _renderPage() {
       ${onlineAppsHTML()}
     </div>
 
-    <div class="acct-section beta-section" id="betaSection">${_betaSectionHTML()}</div>
-
-    <div class="acct-section">
-      <div class="section-label">${t('Account')}</div>
-      <div class="err" id="identitiesErr"></div>
-      <div id="identitiesList" class="acct-identities">${_renderIdentitiesHTML()}</div>
+    <div class="acct-section" id="dataSection">
+      <div class="section-label">${t('Your data')}</div>
       <div class="acct-actions">
         <button class="btn btn-ghost" onclick="openUploadGames()">${t('Upload games')}</button>
         <button class="btn btn-ghost" id="exportDataBtn" onclick="exportMyData()">${t('Download my data')}</button>
         <button class="btn btn-ghost" id="exportTournamentsBtn" onclick="exportMyTournaments()"${_acctOrganized ? '' : ` disabled title="${_esc(t("You haven't organized a tournament"))}"`}>${t('Download my tournaments')}</button>
-        <button class="btn btn-ghost" onclick="signOut()">${t('Sign out')}</button>
       </div>
       <div id="myUploads"></div>
     </div>
+
+    <div class="acct-section" id="signInSection">
+      <div class="section-label">${t('Sign-in')}</div>
+      <div class="err" id="identitiesErr"></div>
+      <div id="identitiesList" class="acct-identities">${_renderIdentitiesHTML()}</div>
+      <div class="acct-actions">
+        <button class="btn btn-ghost" onclick="signOut()">${t('Sign out')}</button>
+      </div>
+    </div>
+
+    <div class="acct-section beta-section" id="betaSection">${_betaSectionHTML()}</div>
 
     <div class="acct-section acct-danger">
       <div class="section-label">${t('Danger zone')}</div>
@@ -441,9 +447,9 @@ function startAccountTour() {
     { el: '.avatar-tab-row', text: t('Your <b>avatar</b>: one of the <b>Images</b>, or <b>Build</b> your own (body, face, eyes, hair and more over a color). <b>Random</b> shuffles one, <b>Apply</b> saves it, <b>Default</b> puts back the first one.') }],
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
     { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
+    { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games and your tournaments.') },
+    { el: '#signInSection', text: t('How you sign in: link both Discord and Google to use either. <b>Sign out</b> is here too.') },
     { el: '#betaSection', text: t('The <b>beta</b>: new features before everyone else, with the same account and games.') },
-    { el: withLabel('#identitiesList'), text: t('How you sign in: link both Discord and Google to use either.') },
-    { el: '.acct-actions', text: t('<b>Upload games</b> from a CSV file; <b>download</b> your games and your tournaments; <b>sign out</b>.') },
     { el: '.acct-danger', text: t('<b>Delete profile</b> removes your account for good: your games stay, without your nickname.') },
   ], { id: 'account' });
 }

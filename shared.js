@@ -391,7 +391,7 @@ function _settingsPanel() {
     </div>
     <div class="settings-row">
       <span class="settings-lbl">${t('Theme')}</span>
-      <div class="seg">${btn('data-theme-opt', 'auto', `<span class="settings-ico">🌗</span>${t('Auto')}`)}${btn('data-theme-opt', 'light', `<span class="settings-ico">☀️</span>${t('Light')}`)}${btn('data-theme-opt', 'dark', `<span class="settings-ico">🌙</span>${t('Dark')}`)}</div>
+      <div class="seg">${btn('data-theme-opt', 'light', `<span class="settings-ico">☀️</span>${t('Light')}`)}${btn('data-theme-opt', 'dark', `<span class="settings-ico">🌙</span>${t('Dark')}`)}${btn('data-theme-opt', 'auto', `<span class="settings-ico">🌗</span>${t('Auto')}`)}</div>
     </div>
     <div class="settings-row">
       <span class="settings-lbl">${t('Text size')}</span>

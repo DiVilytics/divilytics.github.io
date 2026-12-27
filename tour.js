@@ -30,7 +30,7 @@ const TOUR_VERSIONS = {
   villains: IS_BETA ? 3 : 2,    // 2026-12-16: the F.A.Q. on top; the beta, 2026-12-27: in the menu instead
   faq: IS_BETA ? 3 : 2,         // 2026-12-16: the F.A.Q. under the Villains (←); the beta, 2026-12-27: beside them
   organizers: 2,                // 2026-12-16: the tournaments' list first
-  account: IS_BETA ? 3 : 2,             // 2026-12-24: Online games; the beta, 2026-12-27: avatar and nickname on Profile
+  account: 3,                   // 2026-12-24: Online games; 2026-12-27: its new sections, on the beta avatar and nickname on Profile
   villain: 2,                   // 2026-12-17: its realm
   player: IS_BETA ? 3 : 2,             // 2026-12-16: achievements and tournaments in sheets; the beta, 2026-12-27: the pencil
 };

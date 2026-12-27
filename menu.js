@@ -157,8 +157,7 @@ function _menuSettingsHTML() {
     `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
   const a = '<span class="ts-a">A</span>';
   return `<div id="settingsPanel" class="menu-settings after">
-    <div class="menu-settings-title"><i aria-hidden="true">⚙️</i><span>${t('Settings')}</span></div>
-    ${row(t('Theme'), 'data-theme-opt', [['auto', '🌗', t('Auto')], ['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')]])}
+    ${row(t('Theme'), 'data-theme-opt', [['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')], ['auto', '🌗', t('Auto')]])}
     ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
     ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}
   </div>`;
