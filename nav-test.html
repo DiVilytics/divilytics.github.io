@@ -28,8 +28,8 @@
     #bar, #sub { background: var(--glass); border: 1px solid var(--edge); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
       backdrop-filter: blur(9px) saturate(1.9); -webkit-backdrop-filter: blur(9px) saturate(1.9); }
     #sub { background: var(--glass-list); }   /* a list to read: a little less clear */
-    #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 18px; }
-    #sub { position: absolute; left: 0; bottom: calc(100% + 8px); padding: 5px; border-radius: 16px; animation: sub-in 0.16s ease-out; }
+    #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 18px; }
+    #sub { display: flex; flex-direction: column; gap: 2px; position: absolute; left: 0; bottom: calc(100% + 8px); padding: 5px; border-radius: 16px; animation: sub-in 0.16s ease-out; }
     @keyframes sub-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
     #menu button { display: flex; align-items: center; min-width: 0; background: none; border: 0; color: var(--text); font-family: inherit; font-weight: 600;
       white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s; }
@@ -37,7 +37,7 @@
     #bar button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 14px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
     #sub button { width: 100%; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 11px; font-size: calc(14px * var(--ts)); }
     #sub .after { position: relative; margin-top: 11px; }   /* the app's pages, after a line */
-    #sub .after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -6px; border-top: 1px solid var(--edge); }
+    #sub .after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -7px; border-top: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
     /* With a mouse: the entry under it lights up, its icon a little larger. */
     @media (hover: hover) {
       #menu i { transition: transform 0.15s ease-out; }
