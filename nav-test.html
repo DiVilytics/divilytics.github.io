@@ -16,7 +16,7 @@
   <style>
     body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
     #view { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
-    #bar { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+    #bar { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--s1); border-top: 1px solid var(--border); }
     #bar[hidden] { display: none; }
     #bar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 0;
@@ -25,16 +25,14 @@
     #bar i { display: flex; align-items: center; justify-content: center; height: 26px; font-style: normal; font-size: 20px; }
     #bar img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-sizing: border-box; }
     #bar [aria-current] img { box-shadow: 0 0 0 2px var(--accent); }
-    #bar .play i { width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--s1); font-size: 23px; }
-    #bar [data-dot]::after { content: attr(data-dot); position: absolute; top: -20px; left: calc(50% + 14px); min-width: 12px; height: 12px; border-radius: 6px;
+    #bar [data-dot]::after { content: attr(data-dot); position: absolute; top: 0; left: calc(50% + 8px); min-width: 12px; height: 12px; border-radius: 6px;
       background: var(--red); box-shadow: 0 0 0 2px var(--s1); font-size: 9px; line-height: 12px; color: #fff; text-align: center; }
     #bar [data-dot].paused::after { background: var(--gold); }
-    #bar [data-tab="you"][data-dot]::after { top: 0; background: var(--accent); }
+    #bar [data-tab="you"][data-dot]::after { background: var(--accent); }
     @media (min-width: 760px) {
       #bar { order: -1; display: flex; justify-content: center; align-items: center; gap: 8px; border-top: 0; border-bottom: 1px solid var(--border); }
       #bar button { flex-direction: row; gap: 8px; padding: 4px 14px; font-size: calc(13px * var(--ts)); }
-      #bar .play i { width: 34px; height: 34px; margin: 0; font-size: 18px; box-shadow: none; }
-      #bar [data-dot]::after, #bar [data-tab="you"][data-dot]::after { top: 0; left: 34px; }
+      #bar [data-dot]::after { left: 32px; }
     }
   </style>
 </head>
@@ -85,7 +83,7 @@ function paintBar() {
   try { avatar = localStorage.getItem(NAV_LS); } catch (_) {}
   const html = TABS.map(x => {
     const dot = x.id === 'play' && game ? ` data-dot=""` : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
-    return `<button type="button" data-tab="${x.id}" class="${x.id === 'play' ? 'play' : ''}${dot && game && !game.liveStart ? ' paused' : ''}"${dot}${x.id === tab ? ' aria-current="page"' : ''}>
+    return `<button type="button" data-tab="${x.id}" class="${x.id === 'play' && game && !game.liveStart ? 'paused' : ''}"${dot}${x.id === tab ? ' aria-current="page"' : ''}>
       <i aria-hidden="true">${x.id === 'you' ? '<img alt="">' : x.ico}</i><span>${x.name()}</span></button>`;
   }).join('') ;
   if (bar._html !== html || bar._avatar !== avatar) {
