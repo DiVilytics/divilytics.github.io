@@ -67,7 +67,19 @@ for (const f of ['asset/data/changelog.json', 'asset/data/changelog.it.json']) {
   }
 }
 
-// ── 4. No em dashes ───────────────────────────────────────────────────────────
+// ── 4. Strategies: every villain with a guide has them, but the reworks and
+// those villains.js lists (NO_STRATEGIES), so its links open something ────────
+{
+  const st = data['asset/data/strategies.json'], stIt = data['asset/data/strategies.it.json'];
+  const none = new Set([...read('villains.js').match(/NO_STRATEGIES = new Set\(\[(.*?)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+  for (const v of Object.keys(data['asset/data/villain-guides.json']).filter(v => !v.includes('['))) {
+    if (v in st === none.has(v)) errors.push(`strategies.json: ${v} ${none.has(v) ? "has text: take it out of villains.js's NO_STRATEGIES" : 'is missing'}`);
+  }
+  for (const v of Object.keys(stIt)) if (!(v in st)) errors.push(`strategies.it.json: ${v} isn't in strategies.json`);
+  for (const [v, e] of Object.entries(st)) if (!e.url) errors.push(`strategies.json: ${v} has no link to its page on the wiki`);
+}
+
+// ── 5. No em dashes ───────────────────────────────────────────────────────────
 const textFiles = [
   ...fs.readdirSync(ROOT).filter(f => /\.(html|js|css)$/.test(f)),
   'i18n/it.js', ...jsonFiles,

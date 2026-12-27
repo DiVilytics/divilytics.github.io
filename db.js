@@ -412,6 +412,16 @@ async function loadObjectives() {
   return _objectives;
 }
 
+// Strategies: { villain: { url?, rev?, groups: [{ id, title?, items: [{ term?,
+// actions?, text }] }] } }. English from the community wiki (url and rev: the
+// page and its version), Italian from Villainous Italia's guides, a villain at a
+// time; one without its guide stays the wiki's. Shown on strategies.html.
+let _strategies = null;
+async function loadStrategies() {
+  if (!_strategies) _strategies = await _fetchJsonLocalized(DATA_STRATEGIES_URL);
+  return _strategies;
+}
+
 // Rules F.A.Q.: { rulebooks: { id: { title, desc, intro, groups } },
 // general: [{ title, intro?, items }], villains: { name: items } }, each group
 // { title, intro?, items } and each item { term, text, villain?, source? }.

@@ -24,7 +24,8 @@ const TOURS = [
   ['game-log.html', 'startGameLogTour', '#root .game-card'], ['leaderboard.html', 'startLeaderboardTour', '#lb .lb-row'],
   ['villains.html', 'startVillainsTour', '.char-roster-item'], ['villains.html?vil=Maleficent', 'startVillainsTour', '#csRoot .cs-mu .mu-grid'],
   ['players.html?nick=Norrell', 'startPlayerTour', '#pfGamesList .game-card'], ['charts.html', 'startChartsTour', '#chartStage svg'],
-  ['faq.html', 'startFaqTour', '#faqRoster .char-roster-item'], ['faq.html?topic=Maleficent', 'startFaqTour', '#faqRoot .faq-item'], ['notifications.html', 'startNotificationsTour'],
+  ['faq.html', 'startFaqTour', '#faqRoster .char-roster-item'], ['faq.html?topic=Maleficent', 'startFaqTour', '#faqRoot .faq-item'],
+  ['strategies.html', 'startStrategiesTour', '#stRoster .char-roster-item'], ['strategies.html?vil=Maleficent', 'startStrategiesTour', '#stRoot .faq-item'], ['notifications.html', 'startNotificationsTour'],
 ];
 
 // The step shown: its number, and what's wrong with where it is.

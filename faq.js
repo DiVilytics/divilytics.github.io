@@ -45,22 +45,8 @@ function _countItems(groups) {
   return groups.reduce((n, g) => n + g.items.length, 0);
 }
 
-// ── HIGHLIGHT / MATCH ─────────────────────────────────────────────────────────
-
-function _searchTerms(q) {
-  return q.toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-function _termsRegex(terms) {
-  if (!terms.length) return null;
-  return new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-}
-
-// Escape `str` and wrap the parts matching `re` in <mark>.
-function _hl(str, re) {
-  if (!re) return _esc(str);
-  return str.split(re).map((part, i) => i % 2 ? `<mark>${_esc(part)}</mark>` : _esc(part)).join('');
-}
+// ── MATCH ─────────────────────────────────────────────────────────────────────
+// The search's words and their highlight, an entry's text: entry-text.js.
 
 // An entry's villain field, shown in the current language. It can list several
 // villains ("Prince John, Evil Queen"), each translated on its own.
@@ -92,13 +78,6 @@ const ERRATA_MARK_TIPS = {
   '!': 'This Introduction to Evil card differs from its The Worst Takes It All counterpart.',
   '(?)': 'The clarifications are unconfirmed or there are relevant notes.',
 };
-
-// An entry's text: one line per paragraph (split by \n), a "- " line a bullet,
-// a "---" line the rule above a Fortune Ability.
-function _textHTML(text, re) {
-  return text.split('\n').map(p => p === '---' ? '<hr class="faq-rule">'
-    : `<span class="faq-para${p.startsWith('- ') ? ' faq-bullet' : ''}">${_hl(p.replace(/^- /, ''), re)}</span>`).join('');
-}
 
 function _entryHTML(item, re, solo = false) {
   const marks = (item.marks || []).filter(m => ERRATA_MARKS[m]);

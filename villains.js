@@ -281,6 +281,9 @@ async function _fetchVillain(charName) {
   return { buckets: (buckets || []).slice().sort((a, b) => order(a) < order(b) ? -1 : 1), avg: avgs, solo: soloOf };
 }
 
+// Villains with no text in strategies.json (tools/check-data.mjs checks it).
+const NO_STRATEGIES = new Set(['Prince Hans', 'Ernesto de la Cruz']);
+
 async function _renderCharIdentity() {
   const [objectives, guides, decks, faq] = await Promise.all([loadObjectives(), loadVillainGuides(), loadVillainDecks(), loadFaq()]);
   // The objective lives in the guide sheet; every villain with an objective or a
@@ -301,8 +304,12 @@ async function _renderCharIdentity() {
   const faqLink    = faq.villains?.[csChar.name]?.length
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
+  // Its strategies, on the beta (strategies.html): the reworks have none yet.
+  const stratLink  = !IS_BETA ? '' : !/\[/.test(csChar.name) && !NO_STRATEGIES.has(csChar.name)
+    ? `<span class="char-meta-item"><a class="char-guide-link" href="strategies.html?vil=${encodeURIComponent(csChar.name)}">${t('Strategies')} ›</a></span>`
+    : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('Strategies')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.
-  const links = guideLink + cardsLink + realmLink + faqLink;
+  const links = guideLink + cardsLink + realmLink + faqLink + stratLink;
   document.getElementById('csIdentity').innerHTML =
     villainIdentityHTML(csChar, csBoxInfo) + (links ? `<p class="char-meta"><span class="char-meta-row">${links}</span></p>` : '');
 }
@@ -849,7 +856,9 @@ function startVillainsTour() {
   const showFilters = open => () => csFilters?.show(open);
   startTour([
     { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
-    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>') },
+    { el: '#csIdentity .char-meta', prep: showFilters(false), text: IS_BETA
+      ? t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>, its <b>strategies</b>.')
+      : t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>') },
     { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
     { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },
     { el: '#csRoot .cs-table', prep: showFilters(false), text: t('Its results by number of players; the column\'s menu picks the number shown. Tap a row: the matchups below are those of that table size.') },

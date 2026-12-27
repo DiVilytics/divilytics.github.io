@@ -3584,6 +3584,9 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .faq-meta { font-size: calc(11px * var(--ts)); color: var(--dim); }
 .faq-note { margin-top: 2px; font-size: calc(11.5px * var(--ts)); color: var(--muted); font-style: italic; }
 .faq-src a { color: var(--accent); text-decoration: none; }
+/* Strategies: the links to a villain's sections; a text on its own takes the whole width. */
+.st-sections { margin-bottom: var(--sp-block); }
+#stRoot .faq-item:only-child { grid-column: 1 / -1; }
 
 /* ── ACCOUNT PAGE ────────────────────────────────────────────────── */
 

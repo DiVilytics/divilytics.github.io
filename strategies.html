@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title data-i18n>DiVilytics | Strategies</title>
+  <meta name="description" content="How to play each Disney Villainous villain, and how to stop it: strategies card by card and location by location.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DiVilytics">
+  <meta property="og:title" content="DiVilytics | Strategies">
+  <meta property="og:description" content="How to play each Disney Villainous villain, and how to stop it: strategies card by card and location by location.">
+  <meta property="og:image" content="https://divilytics.github.io/asset/favicon/web-app-manifest-512x512.png">
+  <script src="lang.js"></script>
+  <script src="i18n/it.js"></script>
+  <link rel="preload" href="asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="/asset/favicon/favicon-96x96.png?v=20260603b" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
+  <link rel="shortcut icon" href="/asset/favicon/favicon.ico?v=20260603b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/asset/favicon/apple-touch-icon.png?v=20260603b" />
+  <meta name="apple-mobile-web-app-title" content="DiVilytics" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="/asset/favicon/site.webmanifest?v=20260603b" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6MTR91YL11"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6MTR91YL11');
+  </script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html"><img src="asset/logos/logo-clear-b.svg" alt="DiVilytics | Disney Villainous Analytics"></a>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="new-game.html" title="New Game" data-i18n-attr="title">⚔️</a>
+      <a href="tournaments.html" title="Tournaments" data-i18n-attr="title">🏟️</a>
+      <a href="game-log.html" title="Game Log" data-i18n-attr="title">🕒</a>
+      <a href="leaderboard.html" title="Leaderboard" data-i18n-attr="title">🏆</a>
+      <a href="villains.html" title="Villains" data-i18n-attr="title">🎭</a>
+      <a href="players.html" id="navProfile" title="Player" data-i18n-attr="title">👤</a>
+      <a href="charts.html" title="Charts" data-i18n-attr="title">📊</a>
+    </div>
+    <div class="nav-auth" id="navAuth"></div>
+  </div>
+</nav>
+<script src="menu.js"></script>
+
+<main>
+  <div class="page-header has-search-control">
+    <h2><span class="page-ico" aria-hidden="true">💡</span><span data-i18n>Strategies</span></h2>
+    <div class="cs-search">
+      <input type="text" id="stSearchInput" placeholder="Search the strategies…" autocomplete="off" disabled data-i18n-attr="placeholder">
+    </div>
+  </div>
+  <!-- ⓘ: Show me around, the villains' or one villain's (startStrategiesTour, tour.js). -->
+  <p class="page-intro"><span data-i18n>How to play each villain, and how to stop it.</span>
+    <button class="tn-info" id="stTourBtn" data-tour="strategies" type="button" onclick="startStrategiesTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
+  <script>if (new URLSearchParams(location.search).has('vil')) document.getElementById('stTourBtn').dataset.tour = 'strategy';   // a villain's own tour</script>
+
+  <div id="stRoot" class="spinner" data-i18n>Loading…</div>
+</main>
+
+<script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="theme.js"></script>
+<script src="ui.js"></script>
+<script src="avatar.js"></script>
+<script src="achievements.js"></script>
+<script src="stats-table.js"></script>
+<script src="search.js"></script>
+<script src="game-card.js"></script>
+<script src="shared.js"></script>
+<script src="tour.js"></script>
+<script src="entry-text.js"></script>
+<script src="strategies.js"></script>
+</body>
+</html>

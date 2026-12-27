@@ -31,7 +31,7 @@ const TOUR_VERSIONS = {
   faq: IS_BETA ? 3 : 2,         // 2026-12-16: the F.A.Q. under the Villains (←); the beta, 2026-12-27: beside them
   organizers: 2,                // 2026-12-16: the tournaments' list first
   account: 3,                   // 2026-12-24: Online games; 2026-12-27: its new sections, on the beta avatar and nickname on Profile
-  villain: 2,                   // 2026-12-17: its realm
+  villain: IS_BETA ? 3 : 2,     // 2026-12-17: its realm; the beta, 2026-12-27: its strategies
   player: IS_BETA ? 3 : 2,             // 2026-12-16: achievements and tournaments in sheets; the beta, 2026-12-27: the pencil
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;
