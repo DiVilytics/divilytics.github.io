@@ -84,7 +84,7 @@ async function init() {
     await authReady;
     const loggedUser    = getCurrentUser();
     const loggedProfile = getCurrentProfile();
-    if (loggedUser && loggedProfile?.nickname) {
+    if (loggedUser && loggedProfile?.nickname && !params.has('search')) {   // ?search: to look for someone else
       pfNick = loggedProfile.nickname;
       profileReady = Promise.resolve(loggedProfile);
       history.replaceState(null, '', `players.html?nick=${encodeURIComponent(pfNick)}`);

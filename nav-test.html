@@ -85,7 +85,9 @@ const view = document.getElementById('view'), menu = document.getElementById('me
 // other pages that belong to it]), with the page's own emoji (SUB_ICO).
 // The settings' page: here the F.A.Q.'s, emptied (dressSettings()).
 const SETTINGS = 'faq.html?settings';
-const SUB_ICO = { [SETTINGS]: '⚙️', 'sign-in.html': '🔑', 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
+// Looking for any player, signed in or not: the players' page without your own.
+const PLAYERS = 'players.html?search';
+const SUB_ICO = { [SETTINGS]: '⚙️', [PLAYERS]: '👥', 'sign-in.html': '🔑', 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
   'players.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑' };
 // Signed in, or so it was last time while the page still checks (its avatar kept).
 const signedIn = () => { try { return !!me().user || !!localStorage.getItem(NAV_LS); } catch (_) { return !!me().user; } };
@@ -117,7 +119,7 @@ const plain = text => { const d = document.createElement('div'); d.textContent =
 const TABS = [
   { id: 'games',    name: () => word('Games', 'Partite'),         subs: () => [['game-log.html', '', ['claim.html']]], ico: '🕒' },
   { id: 'stats',    name: () => word('Stats', 'Statistiche'),     ico: '📈',
-    subs: () => [['leaderboard.html', word('Leaderboard', 'Classifica')], ['charts.html', word('Charts', 'Grafici')]] },
+    subs: () => [['leaderboard.html', word('Leaderboard', 'Classifica')], ['charts.html', word('Charts', 'Grafici')], [PLAYERS, word('Players', 'Giocatori')]] },
   { id: 'play',     name: () => word('Play', 'Gioca'),            ico: '⚔️',
     subs: () => [['new-game.html', word('New game', 'Nuova partita')], ...yourTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', word('Tournaments', 'Tornei'), ['tournament-game.html']]] },
   { id: 'villains', name: () => word('Villains', 'Cattivi'),      ico: '🎭',
@@ -141,10 +143,14 @@ const go       = page => { goingTo = page; going = page.split('?')[0]; frameWin(
 const me       = () => { try { return { user: frameWin().getCurrentUser(), nick: frameWin().getCurrentProfile()?.nickname }; } catch (_) { return {}; } };
 const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_GAME_KEY)); } catch (_) { return null; } };
 
-// Your own page, or someone else's (then no entry is lit).
+// The players' page: your own (Menu's Profile), or anyone else's (Stats' Players).
+let nickKept = null;
+try { nickKept = sessionStorage.getItem('nt-nick'); } catch (_) {}
 function isYours() {
-  const nick = new URLSearchParams(frameWin().location.search).get('nick') || new URLSearchParams(frameWin().location.search).get('player');
-  return pageOf() !== 'players.html' || !nick || nick === me().nick;
+  if (goingTo) return goingTo === 'players.html';
+  const q = new URLSearchParams(frameWin().location.search), nick = q.get('nick') || q.get('player');
+  if (me().nick && me().nick !== nickKept) { nickKept = me().nick; try { sessionStorage.setItem('nt-nick', nickKept); } catch (_) {} }
+  return signedIn() && !q.has('search') && (!nick || nick === nickKept);
 }
 
 // Draws a row, only when it reads differently.
@@ -180,9 +186,10 @@ function paintBar() {
   const page = pageOf(), game = live(), notif = notifCount();
   // One of your tournaments, by its own entry; any other page by its name.
   const tour = !going && page === 'tournaments.html' && yourTours().find(x => x.id === new URLSearchParams(frameWin().location.search).get('t'));
-  const here = tour ? `${page}?t=${tour.id}` : goingTo === SETTINGS || (!going && isSettings()) ? SETTINGS : page;
+  const here = tour ? `${page}?t=${tour.id}` : goingTo === SETTINGS || (!going && isSettings()) ? SETTINGS
+    : page === 'players.html' && !isYours() ? PLAYERS : page;
   const isIn = ([p, , more = []]) => p === here || more.includes(page);
-  const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()) && page !== 'index.html');
+  const tab  = TABS.find(x => x.subs().some(isIn) && page !== 'index.html');
   let avatar = null;
   try { avatar = localStorage.getItem(NAV_LS); } catch (_) {}
   const light = document.documentElement.getAttribute('data-theme') === 'light';
@@ -264,7 +271,8 @@ const HOME = () => [
     ['tournaments.html', '🏟️', word('Tournaments', 'Tornei'), word('Tables drawn for you, results and standings.', 'Tavoli sorteggiati, risultati e classifica.')]]],
   [word('Games', 'Partite'), [['game-log.html', '🕒', word('Game Log', 'Registro'), word('Every recorded game, by player, villain or place.', 'Tutte le partite registrate, per giocatore, cattivo o luogo.')]]],
   [word('Stats', 'Statistiche'), [['leaderboard.html', '🏆', word('Leaderboard', 'Classifica'), word('Villains and players ranked by wins.', 'Cattivi e giocatori ordinati per vittorie.')],
-    ['charts.html', '📊', word('Charts', 'Grafici'), word('Game length, speed to win, matchups and more.', 'Durata, velocità, scontri e altro.')]]],
+    ['charts.html', '📊', word('Charts', 'Grafici'), word('Game length, speed to win, matchups and more.', 'Durata, velocità, scontri e altro.')]],
+    [PLAYERS, '👥', word('Players', 'Giocatori'), word('Anyone’s stats and achievements.', 'Statistiche e traguardi di chiunque.')]],
   [word('Villains', 'Cattivi'), [['villains.html', '🎭', word('Villains', 'Cattivi'), word('How each villain does, with its guide and cards.', 'Come va ogni cattivo, con la sua guida e le sue carte.')],
     ['faq.html', '📜', 'F.A.Q.', word('The official rules and their clarifications.', 'Il regolamento ufficiale e i suoi chiarimenti.')]]],
   ['Menu', [...signedIn() ? [['players.html', '👤', word('Profile', 'Profilo'), word('Your stats, achievements and games.', 'Le tue statistiche, i tuoi traguardi e le tue partite.')],
@@ -287,6 +295,22 @@ function dressHome(d) {
     `<a class="home-section-link" href="${href}"><span class="home-section-icon">${ico}</span><div class="home-section-text"><span class="home-section-name">${label}</span><span class="home-section-desc">${desc}</span></div></a>`).join('')}</div>`).join(''));
   d.querySelector('.home-start-title')?.classList.add('nt-off');   // Sections: each card has its own name
 }
+// Yours: Profile, with no search in it; the players' page before one is picked:
+// where to find them.
+function dressPlayers(d, intro) {
+  const yours = isYours(), title = d.querySelector('.page-header h2 span:last-child');
+  d.querySelector('.page-header .cs-search').classList.toggle('nt-off', yours);
+  d.querySelector('.page-header .page-ico').textContent = yours ? '👤' : '👥';
+  if (yours && title) {
+    title.textContent = word('Profile', 'Profilo');
+    intro.textContent = word('Your stats, achievements and games.', 'Le tue statistiche, i tuoi traguardi e le tue partite.');
+  }
+  const empty = !yours && d.querySelector('#pfRoot .empty');
+  if (empty && !d.getElementById('nt-find') && !new URLSearchParams(frameWin().location.search).get('nick'))
+    d.getElementById('pfRoot').innerHTML = `<div class="empty" id="nt-find"><div class="empty-icon">👥</div><h3>${word('Who are you looking for?', 'Chi cerchi?')}</h3>
+      <p>${word('Type a nickname above, or pick one from the leaderboard.', 'Scrivi un nickname qui sopra, o scegline uno dalla classifica.')}</p>
+      <a class="btn btn-ghost btn-sm" href="leaderboard.html?tab=players">${word('Players’ leaderboard', 'Classifica dei giocatori')}</a></div>`;
+}
 function dressLater() {
   const d = frameWin().document, page = shown();
   if (page === 'index.html') dressHome(d);
@@ -296,6 +320,7 @@ function dressLater() {
     intro._nt = true;
     intro.textContent = word('Stats, matchups, guides and cards for every villain.', 'Statistiche, scontri, guide e carte di ogni cattivo.');
   }
+  if (page === 'players.html' && !going) dressPlayers(d, intro);
   d.documentElement.classList.add('nt-ready');
 }
 
