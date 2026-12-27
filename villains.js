@@ -74,10 +74,10 @@ async function renderRosterPage(scrollBox) {
 
   const root = document.getElementById('csRoot');
   root.className = '';
-  // On top, the whole F.A.Q. (a villain's page links to its own topic); then
-  // the roster.
+  // On top, the whole F.A.Q. (a villain's page links to its own topic; on the
+  // beta it's a page of the menu instead); then the roster.
   root.innerHTML =
-    `<a class="home-section-link cs-faq-link" href="faq.html">
+    `<a class="home-section-link cs-faq-link release-only" href="faq.html">
        <span class="home-section-icon">📜</span>
        <div class="home-section-text">
          <span class="home-section-name">${t('Disney Villainous F.A.Q.')}</span>

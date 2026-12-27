@@ -420,6 +420,8 @@ function _isInView(el) {
   const r = el.getBoundingClientRect();
   let top = Math.max(0, document.querySelector('nav')?.getBoundingClientRect().bottom || 0);
   let bottom = window.innerHeight;
+  const menu = document.getElementById('menuBar')?.getBoundingClientRect();   // the beta's: at the bottom, or on top
+  if (menu?.height) { if (menu.top > bottom / 2) bottom = menu.top; else top = Math.max(top, menu.bottom); }
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     if (!/(auto|scroll)/.test(getComputedStyle(p).overflowY)) continue;
     const pr = p.getBoundingClientRect();

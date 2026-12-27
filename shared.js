@@ -99,6 +99,7 @@ function setActiveNav(filename) {
 // see at a glance that a game is open. Safe to call repeatedly.
 // A tournament table's game (tournaments.js) puts the dot on 🏟️ instead.
 function updateLiveGameNavBadge() {
+  paintMenu();   // the beta's menu (menu.js), with its own dot
   const links = document.querySelectorAll('.nav-links a[href$="new-game.html"], .nav-links a[href$="tournaments.html"]');
   links.forEach(a => a.classList.remove('has-live-game', 'has-paused-game'));
 
@@ -277,6 +278,7 @@ async function signOut() {
   _keepProfile(null);
   _currentUser    = null;
   _currentProfile = null;
+  forgetMenu();
   _updateAuthUI();
   if (_authChangeHook) _authChangeHook(null, null);
 }
@@ -328,9 +330,12 @@ async function refreshNotificationCount() {
     ]);
     _notifCount = (games.error ? 0 : games.count || 0) + (tours.error ? 0 : tours.count || 0);
   }
+  keepMenuNotif(_notifCount);
+  refreshMenuTours();
   _paintNotifCount();
 }
 function _paintNotifCount() {
+  paintMenu();
   const el = document.getElementById('navAuth');
   el?.querySelector('.nav-notif')?.remove();
   if (el && _currentUser && _notifCount) {
@@ -349,7 +354,9 @@ function _paintNotifCount() {
 // (Auto / Light / Dark, theme.js), the text size and the language (EN / IT,
 // lang.js; switching reloads the page). It lives in the nav itself (not in
 // #navAuth, which is repainted on sign-in), and closes after a choice, on a tap
-// outside it, or on Escape (KEYBOARD).
+// outside it, or on Escape (KEYBOARD). On the beta it isn't a panel: its
+// switches are the Settings page (settings.html), without the account (the menu
+// has it).
 function _settingsAccountHTML() {
   const cached = (!_currentUser && !_authResolved) ? _cachedNavAvatar() : null;
   if (!_currentUser && !cached) {
@@ -368,21 +375,22 @@ function _renderSettingsAccount() {
 function _settingsPanel() {
   let panel = document.getElementById('settingsPanel');
   if (panel) return panel;
-  const nav = document.querySelector('nav');
-  if (!nav) return null;
+  const page = document.getElementById('settingsPage');
+  const host = page || document.querySelector('nav');
+  if (!host) return null;
   const btn = (attr, val, label, title) =>
     `<button class="seg-btn" type="button" ${attr}="${val}"${title ? ` title="${title}"` : ''}>${label}</button>`;
   panel = document.createElement('div');
   panel.id = 'settingsPanel';
-  panel.className = 'settings-panel';
-  panel.setAttribute('role', 'dialog');
+  panel.className = page ? 'settings-panel on-page' : 'settings-panel';
+  panel.setAttribute('role', page ? 'group' : 'dialog');
   panel.setAttribute('aria-label', t('Settings'));
-  panel.innerHTML = `
+  panel.innerHTML = `${page ? '' : `
     <div class="settings-row">
       <span class="settings-lbl">${t('Account')}</span>
       <div id="settingsAccount">${_settingsAccountHTML()}</div>
       <div id="settingsNotif"></div>
-    </div>
+    </div>`}
     <div class="settings-row">
       <span class="settings-lbl">${t('Theme')}</span>
       <div class="seg">${btn('data-theme-opt', 'auto', `<span class="settings-ico">🌗</span>${t('Auto')}`)}${btn('data-theme-opt', 'light', `<span class="settings-ico">☀️</span>${t('Light')}`)}${btn('data-theme-opt', 'dark', `<span class="settings-ico">🌙</span>${t('Dark')}`)}</div>
@@ -405,7 +413,7 @@ function _settingsPanel() {
   });
   panel.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
   _updateTextSizeBtns(panel);
-  nav.appendChild(panel);
+  host.appendChild(panel);
   _updateThemeBtn();
   _paintNotifCount();   // its Notifications row
   return panel;
@@ -478,8 +486,10 @@ const _KBD_PAGES = [
   ['f', 'faq.html',         'F.A.Q.'],
   ['p', 'players.html',     'Players'],
   ['c', 'charts.html',      'Charts', { gapAfter: true }],
+  ...IS_BETA ? [['m', 'profile.html', 'Profile']] : [],   // Menu's pages
   ['a', 'account.html',     'Account'],
   ['r', 'notifications.html', 'Notifications'],
+  ...IS_BETA ? [['s', 'settings.html', 'Settings']] : [],
 ];
 // The beta first, then in the order of the settings panel: theme, text size,
 // language. The help list leaves a gap between the groups.
@@ -515,6 +525,7 @@ function _goToPage(file) {
   // Closed first, so going Back to this page doesn't show them still open.
   _toggleKbdHelp(false);
   _closeSettings();
+  closeMenu();
   location.href = file;
 }
 
@@ -569,7 +580,7 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
 }
 
 // Escape closes one thing, the topmost: this list, the avatar zoom, a sheet
-// (as dragging it down does, ui.js), the settings panel. With nothing open it
+// (as dragging it down does, ui.js), the settings panel, the menu's list (beta). With nothing open it
 // leaves the text field, so the shortcuts work again.
 function _escape() {
   if (_kbdHelpOpen()) { _toggleKbdHelp(false); return true; }
@@ -577,7 +588,7 @@ function _escape() {
   const sheets = document.querySelectorAll('.overlay.open');
   const sheet = sheets[sheets.length - 1];
   if (sheet) return !sheet.classList.contains('no-drag') && _closeSheetByDrag(sheet);
-  if (_closeSettings()) return true;
+  if (_closeSettings() || closeMenu()) return true;
   const el = document.activeElement;
   if (_isTextField(el)) { el.blur(); return true; }
   return false;

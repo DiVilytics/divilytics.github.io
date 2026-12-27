@@ -25,10 +25,10 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble }
 // A tour's version: raised by one when its steps change (a step added, gone or
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
 const TOUR_VERSIONS = {
-  home: 2, 'home-account': 2,   // 2026-12-15: Before you start in, the Tutorial out
+  home: IS_BETA ? 3 : 2, 'home-account': 2,   // 2026-12-15: Before you start in, the Tutorial out; the beta, 2026-12-27: its menu
   'new-game': 2,                // 2026-12-15: the game's QR code at the end
-  villains: 2,                  // 2026-12-16: the F.A.Q. on top
-  faq: 2,                       // 2026-12-16: the F.A.Q. under the Villains (←)
+  villains: IS_BETA ? 3 : 2,    // 2026-12-16: the F.A.Q. on top; the beta, 2026-12-27: in the menu instead
+  faq: IS_BETA ? 3 : 2,         // 2026-12-16: the F.A.Q. under the Villains (←); the beta, 2026-12-27: beside them
   organizers: 2,                // 2026-12-16: the tournaments' list first
   account: 2,                   // 2026-12-24: Online games
   villain: 2,                   // 2026-12-17: its realm
@@ -71,6 +71,7 @@ function startTour(steps, { id, onEnd } = {}) {
   const shade = document.createElement('div');
   shade.className = 'tour-shade';
   document.body.append(shade, spot, bubble);
+  document.documentElement.classList.add('tour-on');
   // The page's layout can move without a scroll (a panel shown, an image
   // loaded): the lit box follows it too.
   const resize = new ResizeObserver(() => _tourPlace());
@@ -87,9 +88,11 @@ function startTour(steps, { id, onEnd } = {}) {
 function endTour(callOnEnd = true) {
   if (!_tour) return;
   const { spot, bubble, shade, onEnd, resize } = _tour;
+  _tourPutBack();
   _tour = null;
   resize.disconnect();
   spot.remove(); bubble.remove(); shade.remove();
+  document.documentElement.classList.remove('tour-on', 'tour-menu');
   document.removeEventListener('keydown', _tourKey, true);
   document.removeEventListener('load', _tourPlace, true);
   for (const ev of ['transitionend', 'animationend']) document.removeEventListener(ev, _tourSettled, true);
@@ -102,9 +105,15 @@ const _tourEls = step => (typeof step.el === 'function' ? [].concat(step.el()) :
 const _tourEl = step => _tourEls(step)[0];
 const _tourShown = el => !!el && el.getClientRects().length > 0 && !el.closest('.hidden');
 
+function _tourPutBack() {
+  if (_tour.moved) _tour.moved.style.translate = '';
+  _tour.moved = null;
+}
+
 // The next (or previous) step whose element is on the page.
 function _tourGo(dir) {
   const t0 = _tour;
+  _tourPutBack();
   let i = t0.i;
   for (;;) {
     i += dir;
@@ -132,10 +141,13 @@ function _tourRender() {
   bubble.querySelector('.tour-back')?.addEventListener('click', () => _tourGo(-1));
   bubble.querySelector('.tour-next').onclick = () => _tourGo(1);
   const el = _tourEl(steps[i]);
+  // The beta's menu floats over the page: out of the way, but for its own steps.
+  document.documentElement.classList.toggle('tour-menu', !!el.closest('#menu'));
   const show = () => {
     if (!_tour || _tour.i !== i) return;
     const spot = _tour.spot, waited = spot.style.visibility === 'hidden';
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    _tourMakeRoom();
     if (waited) spot.style.transition = 'none';   // it appears in place, not sliding from the step before
     _tourPlace();
     if (waited) { void spot.offsetWidth; spot.style.transition = ''; }
@@ -156,22 +168,48 @@ function _tourRender() {
   }
 }
 
+// The step's box in the window: with several elements, around all of them.
+function _tourRect() {
+  const rs = _tourEls(_tour.steps[_tour.i]).filter(_tourShown).map(e => e.getBoundingClientRect());
+  if (!rs.length) return null;
+  const r = { left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom)) };
+  r.width = r.right - r.left; r.height = r.bottom - r.top;
+  return r;
+}
+const _TOUR_PAD = 6, _TOUR_GAP = 10, _TOUR_EDGE = 8;   // around the lit box, to the bubble, to the window's edge
+
+// In the middle of the window the element may leave no room for the bubble
+// above or below it, though both would fit: the page scrolls it to the top, or
+// (at the page's end) to the bottom. What doesn't scroll with the page (a
+// sheet, Tap to continue) is moved up itself, until the next step.
+function _tourMakeRoom() {
+  const vh = window.innerHeight, need = _tour.bubble.offsetHeight + _TOUR_PAD + _TOUR_GAP + _TOUR_EDGE, edge = _TOUR_PAD + _TOUR_EDGE;
+  const fits = r => !r || vh - r.bottom >= need || r.top >= need;
+  let r = _tourRect();
+  if (fits(r) || r.height + need + edge > vh) return;
+  const fixed = _tourEl(_tour.steps[_tour.i]).closest('.sheet, .tap-resume-card');
+  if (fixed) {
+    fixed.style.translate = `0 ${Math.round(vh - need - r.bottom)}px`;
+    _tour.moved = fixed;
+    return;
+  }
+  window.scrollBy({ top: r.top - edge, behavior: 'instant' });
+  r = _tourRect();
+  if (!fits(r)) window.scrollBy({ top: r.bottom - (vh - edge), behavior: 'instant' });
+}
+
 // The lit box around the element, and the bubble under it (above it when
 // there's no room below), kept inside the window.
 function _tourPlace() {
-  if (!_tour) return;
-  const els = _tourEls(_tour.steps[_tour.i]).filter(_tourShown);
-  if (!els.length) return;
-  // Several elements: the box around all of them.
-  const rs = els.map(e => e.getBoundingClientRect());
-  const r = { left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom)) };
-  r.width = r.right - r.left; r.height = r.bottom - r.top;
-  const pad = 6, gap = 10;
+  const r = _tour && _tourRect();
+  if (!r) return;
+  const pad = _TOUR_PAD, gap = _TOUR_GAP;
   Object.assign(_tour.spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
   const b = _tour.bubble, bw = b.offsetWidth, bh = b.offsetHeight;
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   const below = r.bottom + pad + gap, above = r.top - pad - gap - bh;
-  const top = below + bh <= vh - 8 || above < 8 ? Math.min(below, vh - bh - 8) : above;
+  // Room on neither side: over the element's end farther from the window's middle.
+  const top = below + bh <= vh - 8 ? below : above >= 8 ? above : r.top > vh - r.bottom ? 8 : Math.min(below, vh - bh - 8);
   const left = Math.max(8, Math.min(r.left + r.width / 2 - bw / 2, vw - bw - 8));
   Object.assign(b.style, { left: `${left}px`, top: `${Math.max(8, top)}px` });
 }

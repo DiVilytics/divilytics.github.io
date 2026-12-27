@@ -1,0 +1,190 @@
+// ── THE BETA'S MENU ───────────────────────────────────────────────────────────
+// A bar floating at the bottom of a phone's screen, on top of a wide one: five
+// entries, each opening the list of its pages over it (Games, with one page,
+// goes straight there). Only on the beta: the release keeps its nav (each
+// page's <nav>, shared.js), which the beta hides (style.css, THE BETA'S MENU).
+//
+// Loaded right after <nav>, before the page itself, and drawn at once from what
+// the browser keeps (your avatar, the notifications' count, a game in progress,
+// your tournaments), so it never flickers in. shared.js draws it again
+// (paintMenu) when any of them changes. On the release every function here does
+// nothing.
+
+// An entry: its name, its icon (none: your avatar) and its pages
+// [address, name, the other pages that belong to it].
+const _MENU_TABS = [
+  { id: 'games',    name: t('Games'),    ico: '🕒', pages: () => [['game-log.html', t('Game Log'), ['claim.html']]] },
+  { id: 'stats',    name: t('Stats'),    ico: '📈', pages: () => [['leaderboard.html', t('Leaderboard')], ['charts.html', t('Charts')], ['players.html', t('Players')]] },
+  { id: 'play',     name: t('Play'),     ico: '⚔️',
+    pages: () => [['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), ['tournament-game.html']]] },
+  { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.']] },
+  // Your pages, then the app's (after a line). The home page is Info: opened,
+  // no entry is lit.
+  { id: 'you',      name: t('Menu'),
+    pages: () => [...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
+      : [['sign-in.html', t('Sign in')]]), ['settings.html', t('Settings')], ['index.html', t('Info')]] },
+];
+const _MENU_ICO = { 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
+  'villains.html': '🎭', 'faq.html': '📜', 'profile.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑', 'settings.html': '⚙️' };
+
+// Kept in the browser. The first two are shared.js's and config.js's
+// (NAV_AUTH_LS, LIVE_GAME_KEY), whose files load after this one.
+const _MENU_AVATAR_LS  = 'divilytics:navAvatar';
+const _MENU_LIVE_LS    = 'divilytics_live_game_beta';
+const _MENU_DRAWN_LS   = 'divilytics_menu_avatar';   // { src, html }: your avatar as drawn (one built from parts needs avatar.js)
+const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name }] }
+const _MENU_NOTIF_SS   = 'divilytics_menu_notif';    // sessionStorage: the last count read
+const _menuKept = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+const _menuKeep = (key, val) => { try { val ? localStorage.setItem(key, JSON.stringify(val)) : localStorage.removeItem(key); } catch (_) {} };
+const _menuEsc  = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); };
+
+let _menuEl     = null;
+let _menuOpen   = null;   // the entry whose list shows
+let _menuGoing  = null;   // the page just picked, lit while it loads
+
+function _menuAvatarSrc() { try { return localStorage.getItem(_MENU_AVATAR_LS); } catch (_) { return null; } }
+// Signed in, or so it was last time, while the page still checks.
+function _menuSignedIn() { return typeof isLikelySignedIn === 'function' ? isLikelySignedIn() : !!_menuAvatarSrc(); }
+function _menuAvatarHTML() {
+  const src = _menuSignedIn() && _menuAvatarSrc();
+  if (!src) return '<img src="asset/players/default.svg" alt="">';
+  if (typeof avatarHTML === 'function') {
+    const html = avatarHTML(src, { cls: 'menu-avatar' });
+    _menuKeep(_MENU_DRAWN_LS, { src, html });
+    return html;
+  }
+  const kept = _menuKept(_MENU_DRAWN_LS);
+  return kept?.src === src ? kept.html : '<img src="asset/players/default.svg" alt="">';
+}
+
+// Your open notifications (refreshNotificationCount, shared.js).
+function keepMenuNotif(n) {
+  if (!_menuEl) return;
+  try { n ? sessionStorage.setItem(_MENU_NOTIF_SS, n) : sessionStorage.removeItem(_MENU_NOTIF_SS); } catch (_) {}
+}
+function _menuNotif() {
+  let n = 0;
+  try { n = +sessionStorage.getItem(_MENU_NOTIF_SS) || 0; } catch (_) {}
+  return !_menuSignedIn() || !n ? '' : n > 9 ? '9+' : String(n);
+}
+
+// Your tournaments in progress (you play in them or organize them, as on top
+// of the tournaments' list), the newest two: straight from Play.
+function _menuTours() {
+  const kept = _menuSignedIn() && _menuKept(_MENU_TOURS_LS);
+  const id = typeof getCurrentUser === 'function' ? getCurrentUser()?.id : null;
+  return kept && (!id || kept.user === id) ? kept.list : [];
+}
+async function refreshMenuTours() {
+  const id = _menuEl && getCurrentUser()?.id;
+  if (!id) return;
+  const [tours, mine] = await Promise.all([
+    db.from('tournaments').select('id, name, tournament_organizers(user_id)').not('current_stage', 'is', null).is('finished_at', null).order('created_at', { ascending: false }),
+    db.from('tournament_players').select('tournament_id').eq('user_id', id).is('withdrawn_after', null),
+  ]);
+  if (tours.error || mine.error) return;
+  const playing = new Set(mine.data.map(x => x.tournament_id));
+  _menuKeep(_MENU_TOURS_LS, { user: id, list: tours.data.filter(x => playing.has(x.id) || x.tournament_organizers.some(o => o.user_id === id)).slice(0, 2).map(x => ({ id: x.id, name: x.name })) });
+  paintMenu();
+}
+
+// Signed out: nothing of yours left behind.
+function forgetMenu() {
+  if (!_menuEl) return;
+  keepMenuNotif(0);
+  _menuKeep(_MENU_TOURS_LS, null);
+  _menuKeep(_MENU_DRAWN_LS, null);
+}
+
+// ── DRAWING ───────────────────────────────────────────────────────────────────
+
+const _menuPage = () => _menuGoing || (location.pathname.split('/').pop() || 'index.html');
+
+// Drawn again only when it reads differently (its focus and animations stay).
+function _menuDraw(el, html) {
+  if (el._html === html) return;
+  el._html = html;
+  el.innerHTML = html;
+}
+
+function paintMenu() {
+  if (!_menuEl) return;
+  const [bar, list] = [document.getElementById('menuBar'), document.getElementById('menuList')];
+  const page = _menuPage().split('?')[0], game = _menuKept(_MENU_LIVE_LS), notif = _menuNotif(), signedIn = _menuSignedIn();
+  document.documentElement.toggleAttribute('data-signed-in', signedIn);   // .in-only, .out-only (style.css)
+
+  // One of your tournaments, by its own entry; any other page by its name.
+  const id   = new URLSearchParams(_menuGoing ? _menuGoing.split('?')[1] : location.search).get('t');
+  const here = page === 'tournaments.html' && _menuTours().some(x => x.id === id) ? `${page}?t=${id}` : page;
+  const isIn = ([p, , more = []]) => p === here || more.includes(page);
+  const tab  = page === 'index.html' ? null : _MENU_TABS.find(x => x.pages().some(isIn));
+
+  _menuDraw(bar, _MENU_TABS.map(x => {
+    const pages = x.pages(), open = x.id === _menuOpen;
+    const cls  = [x.id === 'you' && !signedIn && 'guest', x.id === 'play' && game && !game.liveStart && 'paused', open && 'open'].filter(Boolean).join(' ');
+    const dot  = x.id === 'play' && game ? ' data-dot=""' : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
+    const lit  = x === tab && (!_menuOpen || open) ? ' aria-current="page"' : '';
+    const body = `<i aria-hidden="true"${dot}>${x.ico || _menuAvatarHTML()}</i><span>${x.name}</span>`;
+    return pages.length > 1
+      ? `<button type="button" data-tab="${x.id}" class="${cls}" aria-expanded="${open}"${lit}>${body}</button>`
+      : `<a href="${pages[0][0]}" data-tab="${x.id}" class="${cls}"${lit}>${body}</a>`;
+  }).join(''));
+
+  const pages = _MENU_TABS.find(x => x.id === _menuOpen)?.pages() || [];
+  _menuDraw(list, pages.map(p => {
+    const [href, name] = p, file = href.split('?')[0];
+    const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : href !== file ? ' class="live" data-dot=""' : '';
+    const ico = _MENU_ICO[file] || '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">';
+    return `<a href="${_menuEsc(href)}"${file === 'settings.html' ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
+  }).join(''));
+  list.hidden = !pages.length;
+  document.getElementById('menuShade').classList.toggle('on', !!pages.length);
+  _placeMenuList();
+
+  // While a game's timer runs, on its page: no menu, no wrong taps.
+  _menuEl.hidden = !!game?.liveStart && (game.tournament ? ['tournaments.html', 'tournament-game.html'] : ['new-game.html']).includes(page);
+}
+
+// The list, centered over its entry, within the bar's ends.
+function _placeMenuList() {
+  const b = _menuEl?.querySelector('#menuBar .open'), list = document.getElementById('menuList');
+  if (!b) return;
+  const x = b.offsetLeft + b.offsetWidth / 2, left = Math.max(0, Math.min(x - list.offsetWidth / 2, _menuEl.offsetWidth - list.offsetWidth));
+  list.style.left = `${left}px`;
+  list.style.setProperty('--from', `${x - left}px`);
+}
+
+function openMenu(id) { _menuOpen = id; paintMenu(); }
+// Returns whether a list was open.
+function closeMenu() {
+  if (!_menuOpen) return false;
+  openMenu(null);
+  return true;
+}
+
+// ── START ─────────────────────────────────────────────────────────────────────
+
+if (IS_BETA) {
+  document.currentScript.insertAdjacentHTML('afterend',
+    `<div id="menuShade"></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
+  _menuEl = document.getElementById('menu');
+  paintMenu();
+
+  document.getElementById('menuShade').addEventListener('click', closeMenu);
+  _menuEl.addEventListener('click', e => {
+    const btn = e.target.closest('button'), link = e.target.closest('a');
+    if (btn) return openMenu(_menuOpen === btn.dataset.tab ? null : btn.dataset.tab);
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // in a new tab: this page stays as it is
+    const href = link.getAttribute('href');
+    if (href === 'sign-in.html') {   // and back to this page once signed in
+      e.preventDefault();
+      if (_menuPage() === href) return closeMenu();
+      goToSignIn();
+    }
+    _menuGoing = href;
+    openMenu(null);
+  });
+  // Back to this page as it was left (the browser's Back): nothing on its way.
+  window.addEventListener('pageshow', e => { if (e.persisted) { _menuGoing = null; openMenu(null); } });
+  window.addEventListener('resize', _placeMenuList);
+}

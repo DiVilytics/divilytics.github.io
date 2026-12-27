@@ -87,22 +87,43 @@ _initChangelogCard();
 // says something else signed in).
 const _HOME_SECTIONS = ['new-game.html', 'tournaments.html', 'game-log.html', 'leaderboard.html', 'villains.html', 'players.html', 'charts.html'];
 
+// The beta: its menu, entry by entry in the bar's order, each with its list open
+// and its pages' lines from the cards. Menu's list goes in parts: your pages,
+// your account (or signing in), then Settings and Info.
+function _homeMenuSteps(account) {
+  const line  = a => `<b>${a.querySelector('.home-section-name').innerHTML}</b>: ${_lowerFirst(a.querySelector('.home-section-desc').innerHTML)}`;
+  const lines = (id, hrefs) => [...document.querySelectorAll(`.home-menu [data-group="${id}"] .home-section-link`)]
+    .filter(a => a.offsetParent && (!hrefs || hrefs.includes(a.getAttribute('href')))).map(line).join('<br>');
+  const row  = href => `#menuList a[href="${href}"]`;
+  const mine = ['profile.html', 'notifications.html'];
+  const you  = (hrefs, text) => ({ el: hrefs.map(row), prep: () => openMenu('you'), text });
+  return [
+    { el: '#menuBar', prep: closeMenu, text: t('The <b>menu</b>: tap an entry to see its pages, then the one you want. A tap outside closes it.') },
+    ..._MENU_TABS.filter(x => x.id !== 'you').map(x => x.pages().length > 1
+      ? { el: '#menuList', prep: () => openMenu(x.id), text: lines(x.id) }
+      : { el: `#menuBar [data-tab="${x.id}"]`, prep: closeMenu, text: lines(x.id) }),
+    ...getCurrentUser() ? [you(mine, lines('you', mine)), you(['account.html'], account)] : [you(['sign-in.html'], account)],
+    you(['settings.html', 'index.html'], `${lines('you', ['settings.html'])}<br>${t('<b>Info</b>: this page.')}`),
+  ];
+}
+const _lowerFirst = s => s[0].toLowerCase() + s.slice(1);
+
 function startHomeTour() {
   const signedIn = !!getCurrentUser();
+  const account = signedIn
+    ? t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
+    : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.');
   // A section's step: "<b>Villains</b>: how each villain does…", its card's text.
   const step = href => {
-    const card = document.querySelector(`.home-start a[href="${href}"]`);
+    const card = document.querySelector(`.home-start.release-only a[href="${href}"]`);
     const desc = card.querySelector('.home-section-desc').textContent;
     return { el: `.nav-links a[href="${href}"]`,
-             text: `<b>${_esc(card.querySelector('.home-section-name').textContent)}</b>: ${_esc(desc[0].toLowerCase() + desc.slice(1))}` };
+             text: `<b>${_esc(card.querySelector('.home-section-name').textContent)}</b>: ${_esc(_lowerFirst(desc))}` };
   };
   startTour([
-    { el: ['.home-actions .qr-btn', '#installBtn'], text: t('DiVilytics is made for the table: it works in any phone\'s browser. <b>📲 Install</b>, when your browser offers it, puts it on your home screen, full screen like an app; the QR code\'s icon shares it with the others.') },
-    ..._HOME_SECTIONS.map(step),
-    { el: '#navAuth', text: signedIn
-      ? t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
-      : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.') },
-  ], { id: 'home' });
+    { el: ['.home-actions .qr-btn', '#installBtn'], prep: closeMenu, text: t('DiVilytics is made for the table: it works in any phone\'s browser. <b>📲 Install</b>, when your browser offers it, puts it on your home screen, full screen like an app; the QR code\'s icon shares it with the others.') },
+    ...IS_BETA ? _homeMenuSteps(account) : [..._HOME_SECTIONS.map(step), { el: '#navAuth', text: account }],
+  ], { id: 'home', onEnd: closeMenu });
   if (signedIn) markTourSeen('home-account');
   _homeTourBtn();
 }

@@ -181,7 +181,8 @@ function _menuHTML() {
 
 // A topic's ← link (ui.js): up to the F.A.Q.'s menu.
 // The menu lives under the Villains (its card on top of their roster): its ← goes there.
-const _menuBackHTML = () => backLinkHTML({ parent: { href: 'villains.html', label: t('Villains'), is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') } });
+// On the beta it's a page beside them, in the menu: no ←.
+const _menuBackHTML = () => IS_BETA ? '' : backLinkHTML({ parent: { href: 'villains.html', label: t('Villains'), is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') } });
 const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.', is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 function _groupsHTML(groups, solo = false) {

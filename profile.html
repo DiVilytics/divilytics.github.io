@@ -6,6 +6,8 @@
   <title data-i18n>DiVilytics | Profile</title>
   <meta name="robots" content="noindex">
   <script src="lang.js"></script>
+  <!-- Beta only: on the release your page is the players' one. -->
+  <script>if (!IS_BETA) location.replace('players.html');</script>
   <script src="i18n/it.js"></script>
   <link rel="preload" href="asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -42,6 +44,7 @@
     <div class="nav-auth" id="navAuth"></div>
   </div>
 </nav>
+<script src="menu.js"></script>
 
 <!-- Your own page (players.js, as players.html): only signed in, no search. -->
 <main data-own>

@@ -37,7 +37,7 @@ try {
 } catch (_) {}
 
 // The beta: divilytics.github.io/beta/, the next version, tried out before it
-// replaces this one. Its menu bar is purple (style.css, theme.js), set here so
+// replaces this one. Its menu is another one (menu.js, style.css), set here so
 // it never paints otherwise, and its storage keys are its own (config.js). A
 // browser that joined it (the account page, BETA_KEY) opens it in place of the
 // release: any page of the release goes to the same page of the beta before

@@ -53,8 +53,7 @@ function _updateThemeIcons() {
 // background), so the chrome isn't stuck on the default/dark value.
 function _updateThemeColor() {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  // The beta: its tinted bar's color (style.css).
-  const color = IS_BETA ? (isLight ? '#e2defa' : '#1b1736') : (isLight ? '#ffffff' : '#000000');
+  const color = isLight ? '#ffffff' : '#000000';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');

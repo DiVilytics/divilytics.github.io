@@ -49,13 +49,15 @@
     <div class="nav-auth" id="navAuth"></div>
   </div>
 </nav>
+<script src="menu.js"></script>
 
 <main>
   <div class="home-hero">
     <div class="home-title-row">
-      <h1 class="home-title" data-i18n>DiVilytics | Disney Villainous Analytics</h1>
+      <h1 class="home-title release-only" data-i18n>DiVilytics | Disney Villainous Analytics</h1>
+      <h1 class="home-title beta-only"><img class="home-logo" src="asset/logos/logo-clear-b.svg" alt="">DiVilytics</h1>
     </div>
-    <p class="home-tagline"><span data-i18n>Archive, track, and analyze your Disney Villainous sessions. Every game you record joins a shared community database, turning one evening around the table into win rates, leaderboards, and per-villain stats for you and everyone you play with.</span>
+    <p class="home-tagline"><span class="beta-only" data-i18n>Welcome to DiVilytics (Disney Villainous Analytics).</span> <span data-i18n>Archive, track, and analyze your Disney Villainous sessions. Every game you record joins a shared community database, turning one evening around the table into win rates, leaderboards, and per-villain stats for you and everyone you play with.</span>
       <!-- ⓘ: Show me around, the menu's icons one by one (startHomeTour, index.js); it glows until opened. -->
       <button class="tn-info home-tour-btn" id="homeTourBtn" data-tour="home" type="button" onclick="startHomeTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
     <!-- Install left, sharing (the QR code's icon) right, as everywhere. -->
@@ -66,8 +68,118 @@
   </div>
 
   <!-- Every page of the menu, in its order, with what it's for (the home tour says the same). -->
-  <h2 class="home-faq-title home-start-title" data-i18n>Sections</h2>
-  <div class="home-start">
+  <!-- The beta: the menu's entries (menu.js), Play first, each a card with its pages; the home tour says the same. -->
+  <div class="home-start home-menu beta-only">
+    <div class="section-label" data-i18n>Play</div>
+    <div class="home-group" data-group="play">
+      <a class="home-section-link" href="new-game.html">
+        <span class="home-section-icon">⚔️</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>New Game</span>
+          <span class="home-section-desc" data-i18n>Draw the villains, time the game and save it.</span>
+        </div>
+      </a>
+      <a class="home-section-link" href="tournaments.html">
+        <span class="home-section-icon">🏟️</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Tournaments</span>
+          <span class="home-section-desc" data-i18n>Tables drawn for you, results and standings.</span>
+        </div>
+      </a>
+    </div>
+    <div class="section-label" data-i18n>Games</div>
+    <div class="home-group" data-group="games">
+      <a class="home-section-link" href="game-log.html">
+        <span class="home-section-icon">🕒</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Game Log</span>
+          <span class="home-section-desc" data-i18n>Every recorded game, by player, villain or place.</span>
+        </div>
+      </a>
+    </div>
+    <div class="section-label" data-i18n>Stats</div>
+    <div class="home-group" data-group="stats">
+      <a class="home-section-link" href="leaderboard.html">
+        <span class="home-section-icon">🏆</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Leaderboard</span>
+          <span class="home-section-desc" data-i18n>Villains and players ranked by wins.</span>
+        </div>
+      </a>
+      <a class="home-section-link" href="charts.html">
+        <span class="home-section-icon">📊</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Charts</span>
+          <span class="home-section-desc" data-i18n>Game length, speed to win, matchups and more.</span>
+        </div>
+      </a>
+      <a class="home-section-link" href="players.html">
+        <span class="home-section-icon">👥</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Players</span>
+          <span class="home-section-desc" data-i18n>Anyone's stats and achievements.</span>
+        </div>
+      </a>
+    </div>
+    <div class="section-label" data-i18n>Villains</div>
+    <div class="home-group" data-group="villains">
+      <a class="home-section-link" href="villains.html">
+        <span class="home-section-icon">🎭</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Villains</span>
+          <span class="home-section-desc" data-i18n>How each villain does, with its guide and cards.</span>
+        </div>
+      </a>
+      <a class="home-section-link" href="faq.html">
+        <span class="home-section-icon">📜</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>F.A.Q.</span>
+          <span class="home-section-desc" data-i18n>The official rules and their clarifications.</span>
+        </div>
+      </a>
+    </div>
+    <div class="section-label" data-i18n>Menu</div>
+    <div class="home-group" data-group="you">
+      <a class="home-section-link in-only" href="profile.html">
+        <span class="home-section-icon">👤</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Profile</span>
+          <span class="home-section-desc" data-i18n>Your stats, achievements and games.</span>
+        </div>
+      </a>
+      <a class="home-section-link in-only" href="notifications.html">
+        <span class="home-section-icon">🔔</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Notifications</span>
+          <span class="home-section-desc" data-i18n>Games and tournaments waiting for you.</span>
+        </div>
+      </a>
+      <a class="home-section-link in-only" href="account.html">
+        <span class="home-section-icon">🔑</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Account</span>
+          <span class="home-section-desc" data-i18n>Avatar, boxes and sign-in.</span>
+        </div>
+      </a>
+      <a class="home-section-link out-only" href="sign-in.html">
+        <span class="home-section-icon">🔑</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Sign in</span>
+          <span class="home-section-desc" data-i18n>To record games and have your own page.</span>
+        </div>
+      </a>
+      <a class="home-section-link" href="settings.html">
+        <span class="home-section-icon">⚙️</span>
+        <div class="home-section-text">
+          <span class="home-section-name" data-i18n>Settings</span>
+          <span class="home-section-desc" data-i18n>Theme, text size and language.</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <h2 class="home-faq-title home-start-title release-only" data-i18n>Sections</h2>
+  <div class="home-start release-only">
     <a class="home-section-link" href="new-game.html">
       <span class="home-section-icon">⚔️</span>
       <div class="home-section-text">
