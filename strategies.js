@@ -1,10 +1,11 @@
 // Strategies page: how to play each villain and how to stop it
 // (asset/data/strategies.json, loadStrategies). In Italian the guides of
 // Villainous Italia, as they wrote them, published with their permission; in
-// English the community wiki's strategy sections (CC BY-SA). A villain with no
-// Italian guide shows the wiki's text. strategies.html shows the villains,
-// ?vil=<villain> one villain's. In the style of the F.A.Q. (faq.js): the
-// search looks in the villain you're on, from the list in all of them.
+// English the community wiki's strategy sections (CC BY-SA). Each language
+// stands on its own: a villain without a text in yours isn't in the list.
+// strategies.html shows the villains, ?vil=<villain> one villain's. In the
+// style of the F.A.Q. (faq.js): the search looks in the villain you're on, from
+// the list in all of them.
 
 let stData  = {};
 let stBoxes = {};     // as faqBoxes (faq.js): a villain's box, pace and its box's year
@@ -110,7 +111,7 @@ function render() {
   const root = document.getElementById('stRoot');
   root.className = '';
   const q = document.getElementById('stSearchInput').value;
-  if (stVil === undefined) root.innerHTML = _stBackHTML() + emptyStateHTML('⚠️', t('No strategies here'), t('There are none for “{villain}” yet.', { villain: _esc(new URLSearchParams(location.search).get('vil') || '') }));
+  if (stVil === undefined) root.innerHTML = _stBackHTML() + emptyStateHTML('⚠️', t('No strategies here'), t('There are none for “{villain}” yet.', { villain: _esc(villainName(new URLSearchParams(location.search).get('vil') || '')) }));
   else if (q.trim())       root.innerHTML = _stResultsHTML(q);
   else                     root.innerHTML = stVil ? _stVillainHTML(stVil) : _stListHTML();
 }

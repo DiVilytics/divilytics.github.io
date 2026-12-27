@@ -281,8 +281,11 @@ async function _fetchVillain(charName) {
   return { buckets: (buckets || []).slice().sort((a, b) => order(a) < order(b) ? -1 : 1), avg: avgs, solo: soloOf };
 }
 
-// Villains with no text in strategies.json (tools/check-data.mjs checks it).
-const NO_STRATEGIES = new Set(['Prince Hans', 'Ernesto de la Cruz']);
+// Villains with no strategies in each language (tools/check-data.mjs checks it).
+const NO_STRATEGIES = {
+  en: ['Prince Hans', 'Ernesto de la Cruz'],
+  it: ['Prince Hans', 'Ernesto de la Cruz', 'Sanderson Sisters'],
+};
 
 async function _renderCharIdentity() {
   const [objectives, guides, decks, faq] = await Promise.all([loadObjectives(), loadVillainGuides(), loadVillainDecks(), loadFaq()]);
@@ -305,7 +308,7 @@ async function _renderCharIdentity() {
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
   // Its strategies, on the beta (strategies.html): the reworks have none yet.
-  const stratLink  = !IS_BETA ? '' : !/\[/.test(csChar.name) && !NO_STRATEGIES.has(csChar.name)
+  const stratLink  = !IS_BETA ? '' : !/\[/.test(csChar.name) && !NO_STRATEGIES[LANG].includes(csChar.name)
     ? `<span class="char-meta-item"><a class="char-guide-link" href="strategies.html?vil=${encodeURIComponent(csChar.name)}">${t('Strategies')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('Strategies')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.

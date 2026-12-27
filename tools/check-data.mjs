@@ -71,11 +71,13 @@ for (const f of ['asset/data/changelog.json', 'asset/data/changelog.it.json']) {
 // those villains.js lists (NO_STRATEGIES), so its links open something ────────
 {
   const st = data['asset/data/strategies.json'], stIt = data['asset/data/strategies.it.json'];
-  const none = new Set([...read('villains.js').match(/NO_STRATEGIES = new Set\(\[(.*?)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
-  for (const v of Object.keys(data['asset/data/villain-guides.json']).filter(v => !v.includes('['))) {
-    if (v in st === none.has(v)) errors.push(`strategies.json: ${v} ${none.has(v) ? "has text: take it out of villains.js's NO_STRATEGIES" : 'is missing'}`);
+  const src = read('villains.js').match(/NO_STRATEGIES = (\{[\s\S]*?\});/)[1];
+  for (const [lang, x, f] of [['en', st, 'strategies.json'], ['it', stIt, 'strategies.it.json']]) {
+    const none = [...src.match(new RegExp(`${lang}: \\[(.*?)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+    for (const v of Object.keys(data['asset/data/villain-guides.json']).filter(v => !v.includes('['))) {
+      if (v in x === none.includes(v)) errors.push(`${f}: ${v} ${v in x ? "has text: take it out of villains.js's NO_STRATEGIES" : 'is missing'}`);
+    }
   }
-  for (const v of Object.keys(stIt)) if (!(v in st)) errors.push(`strategies.it.json: ${v} isn't in strategies.json`);
   for (const [v, e] of Object.entries(stIt)) for (const n of Object.values(e.names || {})) {
     const d = data['asset/data/villain-decks.json'][v];
     if (![...d.villain, ...d.fate, ...(d.extra || []).flatMap(x => x.cards)].some(c => c.name === n)) errors.push(`strategies.it.json: ${v} has no card "${n}"`);

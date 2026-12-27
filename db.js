@@ -414,11 +414,12 @@ async function loadObjectives() {
 
 // Strategies: { villain: { url?, rev?, names? (cardLinker's `also`), groups: [{ id, title?, items: [{ term?,
 // actions?, text }] }] } }. English from the community wiki (url and rev: the
-// page and its version), Italian from Villainous Italia's guides, a villain at a
-// time; one without its guide stays the wiki's. Shown on strategies.html.
+// page and its version), Italian from Villainous Italia's guides. Unlike the
+// other files, each language stands on its own: a villain without a text in
+// yours isn't there. Shown on strategies.html.
 let _strategies = null;
 async function loadStrategies() {
-  if (!_strategies) _strategies = await _fetchJsonLocalized(DATA_STRATEGIES_URL);
+  if (!_strategies) _strategies = await _fetchJson(LANG === 'en' ? DATA_STRATEGIES_URL : DATA_STRATEGIES_URL.replace(/\.json$/, `.${LANG}.json`));
   return _strategies;
 }
 
