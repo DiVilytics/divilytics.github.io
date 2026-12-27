@@ -28,9 +28,9 @@
     #sub { display: flex; justify-content: center; gap: 8px; padding: 6px 4px 0; }
     #sub button { color: var(--text); }
     #bar { display: flex; justify-content: space-around; padding: 6px 4px; }
-    #bar button, #sub button { flex-direction: column; gap: 2px; padding: 4px 5px; font-size: calc(11px * var(--ts)); }
-    #menu i { display: flex; align-items: center; justify-content: center; height: 26px; font-style: normal; font-size: 20px; }
-    #bar img { width: 26px; height: 26px; object-fit: contain; }
+    #bar button, #sub button { flex-direction: column; gap: 2px; padding: 5px 7px 4px; font-size: calc(12px * var(--ts)); }
+    #menu i { display: flex; align-items: center; justify-content: center; height: 30px; font-style: normal; font-size: 25px; }
+    #menu img { width: 30px; height: 30px; object-fit: contain; }
     #bar .guest img { opacity: 0.4; }
     #bar [data-tab="you"] img { border-radius: 50%; object-fit: cover; }
     #menu [data-dot]::after { content: attr(data-dot); position: absolute; top: 0; left: calc(50% + 8px); min-width: 12px; height: 12px; border-radius: 6px;
@@ -42,6 +42,7 @@
       #sub { padding: 2px 8px 8px; }
       #bar { justify-content: center; gap: 8px; }
       #bar button, #sub button { flex-direction: row; gap: 8px; padding: 4px 14px; font-size: calc(13px * var(--ts)); }
+      #menu i { font-size: 20px; height: 26px; } #menu img { width: 26px; height: 26px; }
       #menu [data-dot]::after { left: 32px; }
     }
   </style>
@@ -68,7 +69,6 @@ const SUB_ICO = { 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'lea
 const signedIn = () => { try { return !!me().user || !!localStorage.getItem(NAV_LS); } catch (_) { return !!me().user; } };
 const NAV_LS = 'divilytics:navAvatar';
 const TABS = [
-  { id: 'home',     name: () => 'Home',                           subs: () => [['index.html']] },
   { id: 'games',    name: () => word('Games', 'Partite'),         subs: () => [['game-log.html', '', ['claim.html']]], ico: '🕒' },
   { id: 'play',     name: () => word('Play', 'Gioca'),            ico: '⚔️',
     subs: () => [['new-game.html', word('New game', 'Nuova partita')], ['tournaments.html', word('Tournaments', 'Tornei'), ['tournament-game.html']]] },
@@ -76,9 +76,10 @@ const TABS = [
     subs: () => [['leaderboard.html', word('Leaderboard', 'Classifica')], ['charts.html', word('Charts', 'Grafici')]] },
   { id: 'villains', name: () => word('Villains', 'Cattivi'),      ico: '🎭',
     subs: () => [['villains.html', word('Villains', 'Cattivi')], ['faq.html', 'F.A.Q.']] },
-  // Yours, with your avatar; signed out, Sign in: one page, the button and the settings.
+  // Yours, with your avatar, and the home page as Info (the landing page: no
+  // entry lit there); signed out, Sign in: one page, the button and the settings.
   { id: 'you',      name: () => signedIn() ? word('You', 'Tu') : word('Sign in', 'Accedi'),
-    subs: () => signedIn() ? [['players.html', word('Profile', 'Profilo')], ['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']]]
+    subs: () => signedIn() ? [['players.html', word('Profile', 'Profilo')], ['notifications.html', word('Notifications', 'Notifiche')], ['account.html', 'Account', ['connect.html']], ['index.html', 'Info']]
       : [['players.html']] },
 ];
 
@@ -106,12 +107,13 @@ function openSub(id) { opened = id; paintBar(); }
 function paintBar() {
   const page = pageOf(), game = live(), notif = frameWin().document.querySelector('.nav-notif')?.textContent;
   const isIn = ([p, , more = []]) => p === page || more.includes(page);
-  const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()));
+  const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()) && page !== 'index.html');
   let avatar = null;
   try { avatar = localStorage.getItem(NAV_LS); } catch (_) {}
   const light = document.documentElement.getAttribute('data-theme') === 'light';
   const img = src => { const i = document.createElement('img'); i.alt = ''; i.src = src; return i.outerHTML; };
-  const ico = { home: img(`asset/logos/logo-clear-${light ? 'w' : 'b'}.svg`), you: img(avatar || 'asset/players/default.svg') };
+  const logo = img(`asset/logos/logo-clear-${light ? 'w' : 'b'}.svg`);
+  const ico = { you: img(avatar || 'asset/players/default.svg') };
   draw(bar, TABS.map(x => {
     const dot = x.id === 'play' && game ? ' data-dot=""' : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
     return `<button type="button" data-tab="${x.id}" class="${x.id === 'you' && !signedIn() ? 'guest' : ''}${x.id === 'play' && game && !game.liveStart ? 'paused' : ''}${x.id === opened ? ' open' : ''}" ${x.subs().length > 1 ? `aria-expanded="${x.id === opened}"` : ''}${dot}${x === tab && (!opened || x.id === opened) ? ' aria-current="page"' : ''}>
@@ -119,7 +121,7 @@ function paintBar() {
   }).join(''));
   const subs = TABS.find(x => x.id === opened)?.subs() || [];
   sub.hidden = !subs.length;
-  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && tab?.id === opened ? ' aria-current="page"' : ''}${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : ''}><i aria-hidden="true">${SUB_ICO[x[0]]}</i><span>${x[1] || ''}</span></button>`).join(''));
+  draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : ''}><i aria-hidden="true">${SUB_ICO[x[0]] || logo}</i><span>${x[1] || ''}</span></button>`).join(''));
   // While the timer runs, on its page: no menu, no wrong taps; nor over a sheet.
   menu.hidden = !!frameWin().document.querySelector('.overlay.open') || !!(game && game.liveStart && page === (game.tournament ? 'tournaments.html' : 'new-game.html'));
 }
@@ -147,7 +149,7 @@ function dress() {
     nav { position: static !important; height: 0 !important; padding: 0 !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     nav > :not(.settings-panel) { display: none !important; }
     /* Room for the menu, over the page. */
-    main { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+    main { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
     @media (min-width: 760px) { body { padding-top: 50px !important; } }
     /* The settings, a section of the account page (settings()). */
     #settingsPanel { position: static !important; display: flex !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
@@ -171,7 +173,8 @@ function dressLater() {
   if (page === 'players.html' && root?.querySelector('.empty') && !signedIn() && !new URLSearchParams(frameWin().location.search).get('nick')) {
     d.querySelector('main').innerHTML = `<div class="page-header"><h2><span class="page-ico" aria-hidden="true">🔑</span><span>${word('Sign in', 'Accedi')}</span></h2></div>
       <p class="page-intro">${word('To record games, claim your villains and have your own page. Free, with Google or Discord.', 'Per registrare partite, rivendicare i tuoi cattivi e avere la tua pagina. Gratis, con Google o Discord.')}</p>
-      <button class="btn btn-primary" type="button" onclick="goToSignIn()" style="margin-bottom: 20px">${word('Sign in', 'Accedi')}</button><div id="nt-end"></div>`;
+      <button class="btn btn-primary" type="button" onclick="goToSignIn()" style="margin-bottom: 20px">${word('Sign in', 'Accedi')}</button><div id="nt-end"></div>
+      <p style="margin-top: 8px"><a href="index.html" style="color: var(--accent); font-weight: 600; text-decoration: none">${word('About DiVilytics', 'Info su DiVilytics')} ›</a></p>`;
     settings(d.getElementById('nt-end'));
   }
 }
@@ -191,7 +194,7 @@ window.addEventListener('storage', () => {
 });
 
 // Back from signing in, the session is in this page's address: kept first.
-db.auth.getSession().finally(() => { view.src = 'game-log.html'; });
+db.auth.getSession().finally(() => { view.src = 'index.html'; });
 </script>
 </body>
 </html>
