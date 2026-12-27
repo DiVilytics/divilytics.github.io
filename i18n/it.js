@@ -938,6 +938,7 @@ window.I18N.it = {
     "Your code couldn't load": "Il tuo codice non si è caricato",
     "Keep it to yourself. If someone else plays on your browser, clear it there first, or their games become yours. Games played before you pasted it can't be added.": "Tienilo per te. Se sul tuo browser gioca qualcun altro, cancellalo prima da lì, o le sue partite diventano tue. Le partite giocate prima di incollarlo non si possono aggiungere.",
     "Your code": "Il tuo codice",
+    "Home and settings": "Home e impostazioni",
     "Does someone else have your code?": "Qualcun altro ha il tuo codice?",
     "Change it": "Cambialo",
     "Change code": "Cambia codice",

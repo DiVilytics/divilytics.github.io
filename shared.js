@@ -471,25 +471,25 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home on top, then (after a gap) the pages in the order of
-// the version's own bar. The beta: its menu's entries (menu.js), a gap between
-// one and the next. The release: the nav's order, the F.A.Q. under the Villains
+// In the help list: Home with the settings (as in the beta's menu), the others
+// under Pages. The beta: its menu's entries (menu.js), a gap between one and the
+// next, Play first as on its home page. The release: the nav's order, the F.A.Q. under the Villains
 // (it's part of them), then the avatar menu's Account and Notifications.
 const _KBD_PAGES = IS_BETA ? [
-  ['h', 'index.html',       'Home', { gapAfter: true }],
+  ['h', 'index.html',       'Home'],
+  ['n', 'new-game.html',    'New Game'],
+  ['t', 'tournaments.html', 'Tournaments', { gapAfter: true }],
   ['g', 'game-log.html',    'Game Log', { gapAfter: true }],
   ['l', 'leaderboard.html', 'Leaderboard'],
   ['c', 'charts.html',      'Charts'],
   ['p', 'players.html',     'Players', { gapAfter: true }],
-  ['n', 'new-game.html',    'New Game'],
-  ['t', 'tournaments.html', 'Tournaments', { gapAfter: true }],
   ['v', 'villains.html',    'Villains'],
   ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
   ['m', 'profile.html',     'Profile'],
   ['r', 'notifications.html', 'Notifications'],
   ['a', 'account.html',     'Account'],
 ] : [
-  ['h', 'index.html',       'Home', { gapAfter: true }],
+  ['h', 'index.html',       'Home'],
   ['n', 'new-game.html',    'New Game'],
   ['t', 'tournaments.html', 'Tournaments'],
   ['g', 'game-log.html',    'Game Log'],
@@ -572,12 +572,12 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
         <div class="kbd-help-title">${_esc(t('Keyboard shortcuts'))}</div>
         <div class="kbd-help-groups">
           <div class="kbd-help-col">
-          ${group(t('Pages'), _KBD_PAGES.map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
+          ${group(t('Pages'), _KBD_PAGES.filter(([k]) => k !== 'h').map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
           ${group(t('During a game'), [['⏯︎', t('Pause or resume the timer')], ['⏮︎', t('Previous round')], ['⏭︎', t('Next round')]],
                   t('Media keys, headphones and Bluetooth clickers, on New Game.'))}
           </div>
           <div class="kbd-help-col">
-          ${group(t('Settings'), [..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
+          ${group(t('Home and settings'), [['H', t('Home'), true], ..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
           ${group(t('Other'), [['/', t('Search box')], ['←', t('Previous tab')], ['→', t('Next tab')], ['?', t('This list')]])}
           </div>
         </div>
