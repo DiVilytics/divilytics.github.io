@@ -65,13 +65,17 @@ let pfRecordedLimit  = PF_GAMES_FIRST;   // the games they recorded without play
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
+// profile.html: the same page, always your own: no search, no nickname in its
+// address, and Sign in first.
+const MY_PAGE = document.querySelector('main').hasAttribute('data-own');
+
 async function init() {
   setActiveNav('players.html');
   const authReady = initAuth();
-  _attachPlayerSearch();
+  if (!MY_PAGE) _attachPlayerSearch();
 
   const params = new URLSearchParams(location.search);
-  pfNick = (params.get('nick') || '').trim();
+  pfNick = MY_PAGE ? '' : (params.get('nick') || '').trim();
 
   // The nickname in the link is enough for the name, Share and the filters: they
   // show at once, the avatar as soon as the profile arrives, the stats last. Your
@@ -84,10 +88,10 @@ async function init() {
     await authReady;
     const loggedUser    = getCurrentUser();
     const loggedProfile = getCurrentProfile();
-    if (loggedUser && loggedProfile?.nickname && !params.has('search')) {   // ?search: to look for someone else
+    if (loggedUser && loggedProfile?.nickname) {
       pfNick = loggedProfile.nickname;
       profileReady = Promise.resolve(loggedProfile);
-      history.replaceState(null, '', `players.html?nick=${encodeURIComponent(pfNick)}`);
+      if (!MY_PAGE) history.replaceState(null, '', `players.html?nick=${encodeURIComponent(pfNick)}`);
     } else if (loggedUser && !loggedProfile) {
       document.title = `DiVilytics | ${t('Player')}`;
       document.getElementById('pfRoot').className = '';
@@ -98,6 +102,8 @@ async function init() {
       document.getElementById('pfRoot').className = '';
       document.getElementById('pfRoot').innerHTML = pfDvWanted
         ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your {app} games.', { app: ONLINE_APPS[pfDvWanted] }),
+          `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
+        : MY_PAGE ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your stats, achievements and games.'),
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
         : emptyStateHTML('👤', t('No player selected'), t('Open a profile by tapping a nickname on the leaderboard or a game card.'));
       return;
@@ -786,7 +792,7 @@ function startPlayerTour({ fromLink = false } = {}) {
   const showFilters = open => () => filters.show(open);
   const withHeader = sel => () => { const el = document.querySelector(sel); return el ? [el.previousElementSibling, el] : []; };
   startTour([
-    { el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') },
+    ...MY_PAGE ? [] : [{ el: '.page-header .cs-search', prep: showFilters(false), text: t('Search any player by nickname.') }],
     { el: '.pf-identity-row', prep: showFilters(false), text: t('The player: tap the avatar to enlarge it, since when they\'re on DiVilytics, their XP. The QR code\'s icon shares their page.') },
     { el: '#pfIdentity .pf-links', prep: showFilters(false), text: t('Their <b>achievements</b>, each worth XP, and their <b>tournaments</b>, with their medals: all time, each in its own sheet.') },
     { el: ['#pfRoot .fp-row', '#pfRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the number of players (or Solo), the year or the month. Everything below follows them.') + (Object.keys(pfDv).length ? ' ' + t('<b>Online games</b> shows only the games of an app you linked.') : '') },
@@ -796,7 +802,7 @@ function startPlayerTour({ fromLink = false } = {}) {
     { el: () => [document.getElementById('pfGamesList')?.previousElementSibling, document.querySelector('#pfGamesList > *')], prep: showFilters(false), text: t('Their games, newest first; <b>👑 Wins only</b> keeps the ones they won.') },
   ], { id: 'player', onEnd: () => {
     filters.show(false);
-    if (fromLink) history.length > 1 ? history.back() : location.replace('players.html');
+    if (fromLink) history.length > 1 ? history.back() : location.replace(MY_PAGE ? 'profile.html' : 'players.html');
   } });
 }
 

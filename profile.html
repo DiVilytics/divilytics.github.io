@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title data-i18n>DiVilytics | Profile</title>
+  <meta name="robots" content="noindex">
+  <script src="lang.js"></script>
+  <script src="i18n/it.js"></script>
+  <link rel="preload" href="asset/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="/asset/favicon/favicon-96x96.png?v=20260603b" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
+  <link rel="shortcut icon" href="/asset/favicon/favicon.ico?v=20260603b" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/asset/favicon/apple-touch-icon.png?v=20260603b" />
+  <meta name="apple-mobile-web-app-title" content="DiVilytics" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="/asset/favicon/site.webmanifest?v=20260603b" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6MTR91YL11"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6MTR91YL11');
+  </script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html"><img src="asset/logos/logo-clear-b.svg" alt="DiVilytics | Disney Villainous Analytics"></a>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="new-game.html" title="New Game" data-i18n-attr="title">⚔️</a>
+      <a href="tournaments.html" title="Tournaments" data-i18n-attr="title">🏟️</a>
+      <a href="game-log.html" title="Game Log" data-i18n-attr="title">🕒</a>
+      <a href="leaderboard.html" title="Leaderboard" data-i18n-attr="title">🏆</a>
+      <a href="villains.html" title="Villains" data-i18n-attr="title">🎭</a>
+      <a class="active" href="players.html" id="navProfile" title="Player" data-i18n-attr="title">👤</a>
+      <a href="charts.html" title="Charts" data-i18n-attr="title">📊</a>
+    </div>
+    <div class="nav-auth" id="navAuth"></div>
+  </div>
+</nav>
+
+<!-- Your own page (players.js, as players.html): only signed in, no search. -->
+<main data-own>
+  <div class="page-header align-top">
+    <div>
+      <h2><span class="page-ico" aria-hidden="true">👤</span><span data-i18n>Profile</span></h2>
+    </div>
+  </div>
+  <!-- ⓘ: Show me around a player's page (startPlayerTour, tour.js): grayed until a player is on it. -->
+  <p class="page-intro"><span data-i18n>Your stats, achievements and games.</span>
+    <button class="tn-info" id="pfTourBtn" disabled data-tour="player" type="button" onclick="startPlayerTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
+
+  <div id="pfIdentity"></div>
+
+  <!-- Moved into the filter panel (filter-panel.js), the funnel beside the summary. -->
+  <div class="fp-src hidden" id="pfControls">
+    <!-- Table size: All / Players menu / Solo (size-filter.js) -->
+    <div id="pfSize"></div>
+    <!-- Period: All time / Year / Month (period-filter.js) -->
+    <div id="pfPeriod"></div>
+    <!-- Online games: a button per app linked, on your own page (players.js) -->
+    <div id="pfApps" class="pill-group"></div>
+    <!-- That app's games against the AI: Included | Excluded -->
+    <div id="pfAi" class="pill-group"></div>
+  </div>
+
+  <div id="pfRoot" class="spinner" data-i18n>Loading…</div>
+</main>
+
+<!-- Achievements ›, Tournaments › (players.js): all time, whatever the
+     filters; before the detail sheet, which opens on top of them. -->
+<div class="overlay" id="pfAchOverlay" onclick="if(event.target===this) closeOverlay('pfAchOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="pfAchTitle" data-i18n>Achievements</h3>
+      <button class="sheet-close" onclick="closeOverlay('pfAchOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="pfAch"></div>
+  </div>
+</div>
+<div class="overlay" id="pfToursOverlay" onclick="if(event.target===this) closeOverlay('pfToursOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="pfToursTitle" data-i18n>Tournaments</h3>
+      <button class="sheet-close" onclick="closeOverlay('pfToursOverlay')">×</button>
+    </div>
+    <div class="sheet-body" id="pfTours"></div>
+  </div>
+</div>
+
+<!-- Achievement detail sheet -->
+<div class="overlay" id="achOverlay" onclick="if(event.target===this) _closeAchOverlay()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="achTitle" data-i18n>Achievement</h3>
+      <button class="sheet-close" onclick="_closeAchOverlay()">×</button>
+    </div>
+    <div class="sheet-body" id="achBody"></div>
+  </div>
+</div>
+
+
+<!-- Share profile QR sheet -->
+<div class="overlay" id="pfQrOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="pfQrTitle" data-i18n>Share profile</h3>
+      <button class="sheet-close" onclick="closeProfileQR()">×</button>
+    </div>
+    <div class="sheet-body">
+      <p class="modal-hint" data-i18n>Others can scan this to view this player profile.</p>
+      <div class="qr-wrap">
+        <div id="pfQrCode"></div>
+      </div>
+      <div class="qr-url-row">
+        <div class="qr-url" id="qrUrlText"></div>
+        <button class="pf-btn" onclick="copyQrUrl()" title="Copy link" data-i18n-attr="title">⎘</button>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary" onclick="closeProfileQR()" data-i18n>Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- The delete-game confirmation sheet is injected on demand by openConfirmSheet (ui.js). -->
+
+<script>applyI18n();   // the page's own text in its language before the scripts below load (lang.js)</script>
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="vendor/qrcodejs-1.0.0.min.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+  <script src="theme.js"></script>
+  <script src="ui.js"></script>
+  <script src="avatar.js"></script>
+  <script src="achievements.js"></script>
+  <script src="stats-table.js"></script>
+  <script src="search.js"></script>
+  <script src="game-card.js"></script>
+  <script src="shared.js"></script>
+<script src="period-filter.js"></script>
+<script src="size-filter.js"></script>
+<script src="filter-panel.js"></script>
+<script src="solo.js"></script>
+<script src="tournament-rules.js"></script>
+<script src="tour.js"></script>
+<script src="players.js"></script>
+</body>
+</html>
