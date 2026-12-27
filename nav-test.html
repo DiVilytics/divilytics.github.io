@@ -20,17 +20,24 @@
        pages: a list of the same glass, right over it (placeSub()). */
     #menu { position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); }
     #menu[hidden], #sub[hidden] { display: none; }
-    #bar, #sub { background: var(--nav-bg); border: 1px solid rgba(124, 106, 247, 0.35); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    /* Glass: nearly clear, the page's colors vivid through it, light caught on
+       its rim (brighter on top) and a sheen down from it. */
+    :root { --glass: rgba(24, 20, 48, 0.32); --sheen: rgba(255, 255, 255, 0.10); --rim: rgba(255, 255, 255, 0.20); --rim-top: rgba(255, 255, 255, 0.42); }
+    :root[data-theme="light"] { --glass: rgba(240, 238, 255, 0.38); --sheen: rgba(255, 255, 255, 0.55); --rim: rgba(255, 255, 255, 0.65); --rim-top: #fff; }
+    #bar, #sub { background: linear-gradient(var(--sheen), transparent 55%), var(--glass); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 0 0 1px var(--rim), inset 0 1.5px 1px var(--rim-top), inset 0 -6px 12px -8px var(--rim-top);
+      backdrop-filter: blur(9px) saturate(1.9); -webkit-backdrop-filter: blur(9px) saturate(1.9); }
+    #sub { --glass: rgba(24, 20, 48, 0.62); }
+    :root[data-theme="light"] #sub { --glass: rgba(240, 238, 255, 0.62); }   /* a list to read: a little less clear */
     #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 26px; }
     #sub { position: absolute; left: 0; bottom: calc(100% + 8px); padding: 5px; border-radius: 20px; animation: sub-in 0.16s ease-out; }
     @keyframes sub-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
-    #menu button { display: flex; align-items: center; min-width: 0; background: none; border: 0; color: var(--muted); font-family: inherit; font-weight: 600;
+    #menu button { display: flex; align-items: center; min-width: 0; background: none; border: 0; color: var(--text); font-family: inherit; font-weight: 600;
       white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s; }
-    #menu button[aria-current], #bar button.open { color: color-mix(in srgb, var(--accent) 55%, var(--text)); background: color-mix(in srgb, var(--accent) 20%, transparent); }
+    #menu button[aria-current], #bar button.open { color: color-mix(in srgb, var(--accent) 55%, var(--text)); background: linear-gradient(var(--sheen), transparent 60%), color-mix(in srgb, var(--accent) 26%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 1.5px 1px var(--rim-top); }
     #bar button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 22px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
     #sub button { width: 100%; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 15px; font-size: calc(14px * var(--ts)); }
-    #sub button:not([aria-current]) { color: var(--text); }
     #menu i { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
     #sub i { font-size: 21px; }
     #menu img { width: 30px; height: 30px; object-fit: contain; }
