@@ -55,9 +55,6 @@
 <iframe id="view" title="DiVilytics"></iframe>
 <div id="menu" role="navigation"><div id="sub" hidden></div><div id="bar"></div></div>
 
-<script src="vendor/supabase-js-2.121.0.js"></script>
-<script src="config.js"></script>
-<script src="db.js"></script>
 <script>
 const it   = () => { try { return (localStorage.getItem('lang') || LANG) === 'it'; } catch (_) { return LANG === 'it'; } };
 const word = (en, ital) => it() ? ital : en;
@@ -87,11 +84,13 @@ const TABS = [
 ];
 
 const frameWin = () => view.contentWindow;
-const pageOf   = () => frameWin().location.pathname.split('/').pop() || 'index.html';
-const go       = page => { frameWin().location.href = page; };
+// The page shown, or the one on its way: its entry lights up at the tap.
+let going = 'index.html';
+const shown    = () => { const p = frameWin().location.pathname; return p === 'blank' ? null : p.split('/').pop() || 'index.html'; };
+const pageOf   = () => going || shown() || 'index.html';
+const go       = page => { going = page; frameWin().location.href = page; paintBar(); };
 const me       = () => { try { return { user: frameWin().getCurrentUser(), nick: frameWin().getCurrentProfile()?.nickname }; } catch (_) { return {}; } };
-const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_KEY)); } catch (_) { return null; } };
-const LIVE_KEY = LIVE_GAME_KEY;
+const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_GAME_KEY)); } catch (_) { return null; } };
 
 // Your own page, or someone else's (then no entry is lit).
 function isYours() {
@@ -105,10 +104,23 @@ function draw(el, html) {
   el._html = html;
   el.innerHTML = html;
 }
+// The notifications' count: the last one known, until the page has read its own.
+let notifKept = '', notifSince = 0;
+try { notifKept = sessionStorage.getItem('nt-notif') || ''; } catch (_) {}
+function notifCount() {
+  const n = frameWin().document.querySelector('.nav-notif')?.textContent || '';
+  if (!signedIn()) notifKept = '';
+  else if (n) { notifKept = n; notifSince = 0; }
+  else if (!me().user) notifSince = 0;
+  else if (!notifSince) notifSince = Date.now();
+  else if (Date.now() - notifSince > 3000) notifKept = '';
+  try { sessionStorage.setItem('nt-notif', notifKept); } catch (_) {}
+  return notifKept;
+}
 let opened = null;   // the entry whose second row shows: until a page is picked, or a tap elsewhere
 function openSub(id) { opened = id; paintBar(); }
 function paintBar() {
-  const page = pageOf(), game = live(), notif = frameWin().document.querySelector('.nav-notif')?.textContent;
+  const page = pageOf(), game = live(), notif = notifCount();
   const isIn = ([p, , more = []]) => p === page || more.includes(page);
   const tab  = TABS.find(x => x.subs().some(isIn) && (x.id !== 'you' || isYours()) && page !== 'index.html');
   let avatar = null;
@@ -141,11 +153,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') openSub(null
 // The page in the frame: no menu bar of its own.
 function dress() {
   const d = frameWin().document;
-  if (pageOf() === 'sign-in.html') {   // not in a frame: Google and Discord refuse it
+  if (shown() === 'sign-in.html') {   // not in a frame: Google and Discord refuse it
     location.href = `sign-in.html?returnTo=${encodeURIComponent(location.origin + location.pathname)}`;
     return;
   }
-  if (!d.querySelector('nav') || d.getElementById('nt-style')) return;
+  if (!d.head || d.getElementById('nt-style')) return;   // as soon as there's a head: the page's own bar never shows
   d.addEventListener('pointerdown', () => opened && openSub(null), true);   // a tap on the page folds the second row
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && opened) openSub(null); }, true);
   d.head.insertAdjacentHTML('beforeend', `<style id="nt-style">
@@ -172,7 +184,7 @@ function settings(before) {
   d.getElementById('nt-settings').append(panel);
 }
 function dressLater() {
-  const d = frameWin().document, page = pageOf();
+  const d = frameWin().document, page = shown();
   const intro = d.querySelector('.page-intro span');
   if (page === 'villains.html' && intro && !intro._nt) {   // without the F.A.Q.
     intro._nt = true;
@@ -189,9 +201,18 @@ function dressLater() {
   }
 }
 
-const tick = () => { try { if (frameWin().document.readyState !== 'loading' && frameWin().location.pathname !== 'blank') { dress(); dressLater(); paintBar(); } } catch (_) {} };
-view.addEventListener('load', tick);
-setInterval(tick, 150);
+// Before every frame is drawn: the menu first, then the page under it.
+function tick() {
+  try {
+    if (shown() === going) going = null;
+    if (shown()) dress();
+    if (shown() && frameWin().document.readyState !== 'loading') dressLater();
+    paintBar();
+  } catch (_) {}
+  requestAnimationFrame(tick);
+}
+view.addEventListener('load', () => { if (shown()) going = null; });
+tick();
 
 // The settings changed in the frame: the bar follows.
 window.addEventListener('storage', () => {
@@ -203,6 +224,11 @@ window.addEventListener('storage', () => {
   bar._html = sub._html = null;
 });
 
+</script>
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script>
 // Back from signing in, the session is in this page's address: kept first.
 db.auth.getSession().finally(() => { view.src = 'index.html'; });
 </script>
