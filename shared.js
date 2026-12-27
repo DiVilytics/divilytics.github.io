@@ -354,9 +354,8 @@ function _paintNotifCount() {
 // (Auto / Light / Dark, theme.js), the text size and the language (EN / IT,
 // lang.js; switching reloads the page). It lives in the nav itself (not in
 // #navAuth, which is repainted on sign-in), and closes after a choice, on a tap
-// outside it, or on Escape (KEYBOARD). On the beta it isn't a panel: its
-// switches are the Settings page (settings.html), without the account (the menu
-// has it).
+// outside it, or on Escape (KEYBOARD). On the beta its switches are in the
+// menu's own list (menu.js).
 function _settingsAccountHTML() {
   const cached = (!_currentUser && !_authResolved) ? _cachedNavAvatar() : null;
   if (!_currentUser && !cached) {
@@ -375,22 +374,21 @@ function _renderSettingsAccount() {
 function _settingsPanel() {
   let panel = document.getElementById('settingsPanel');
   if (panel) return panel;
-  const page = document.getElementById('settingsPage');
-  const host = page || document.querySelector('nav');
-  if (!host) return null;
+  const nav = document.querySelector('nav');
+  if (!nav) return null;
   const btn = (attr, val, label, title) =>
     `<button class="seg-btn" type="button" ${attr}="${val}"${title ? ` title="${title}"` : ''}>${label}</button>`;
   panel = document.createElement('div');
   panel.id = 'settingsPanel';
-  panel.className = page ? 'settings-panel on-page' : 'settings-panel';
-  panel.setAttribute('role', page ? 'group' : 'dialog');
+  panel.className = 'settings-panel';
+  panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', t('Settings'));
-  panel.innerHTML = `${page ? '' : `
+  panel.innerHTML = `
     <div class="settings-row">
       <span class="settings-lbl">${t('Account')}</span>
       <div id="settingsAccount">${_settingsAccountHTML()}</div>
       <div id="settingsNotif"></div>
-    </div>`}
+    </div>
     <div class="settings-row">
       <span class="settings-lbl">${t('Theme')}</span>
       <div class="seg">${btn('data-theme-opt', 'auto', `<span class="settings-ico">🌗</span>${t('Auto')}`)}${btn('data-theme-opt', 'light', `<span class="settings-ico">☀️</span>${t('Light')}`)}${btn('data-theme-opt', 'dark', `<span class="settings-ico">🌙</span>${t('Dark')}`)}</div>
@@ -413,7 +411,7 @@ function _settingsPanel() {
   });
   panel.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
   _updateTextSizeBtns(panel);
-  host.appendChild(panel);
+  nav.appendChild(panel);
   _updateThemeBtn();
   _paintNotifCount();   // its Notifications row
   return panel;
@@ -489,7 +487,6 @@ const _KBD_PAGES = [
   ...IS_BETA ? [['m', 'profile.html', 'Profile']] : [],   // Menu's pages
   ['a', 'account.html',     'Account'],
   ['r', 'notifications.html', 'Notifications'],
-  ...IS_BETA ? [['s', 'settings.html', 'Settings']] : [],
 ];
 // The beta first, then in the order of the settings panel: theme, text size,
 // language. The help list leaves a gap between the groups.

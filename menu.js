@@ -18,14 +18,14 @@ const _MENU_TABS = [
   { id: 'play',     name: t('Play'),     ico: '⚔️',
     pages: () => [['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), ['tournament-game.html']]] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.']] },
-  // Your pages, then the app's (after a line). The home page is Info: opened,
-  // no entry is lit.
+  // Your pages, then (after a line) the home page as Info (opened, no entry is
+  // lit) and the settings' switches (_menuSettingsHTML).
   { id: 'you',      name: t('Menu'),
     pages: () => [...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
-      : [['sign-in.html', t('Sign in')]]), ['settings.html', t('Settings')], ['index.html', t('Info')]] },
+      : [['sign-in.html', t('Sign in')]]), ['index.html', t('Info')]] },
 ];
 const _MENU_ICO = { 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
-  'villains.html': '🎭', 'faq.html': '📜', 'profile.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑', 'settings.html': '⚙️' };
+  'villains.html': '🎭', 'faq.html': '📜', 'profile.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
 
 // Kept in the browser. The first two are shared.js's and config.js's
 // (NAV_AUTH_LS, LIVE_GAME_KEY), whose files load after this one.
@@ -135,14 +135,45 @@ function paintMenu() {
     const [href, name] = p, file = href.split('?')[0];
     const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : href !== file ? ' class="live" data-dot=""' : '';
     const ico = _MENU_ICO[file] || '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">';
-    return `<a href="${_menuEsc(href)}"${file === 'settings.html' ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
-  }).join(''));
+    return `<a href="${_menuEsc(href)}"${file === 'index.html' ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
+  }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML() : ''));
+  _paintMenuSettings();
   list.hidden = !pages.length;
   document.getElementById('menuShade').classList.toggle('on', !!pages.length);
   _placeMenuList();
 
   // While a game's timer runs, on its page: no menu, no wrong taps.
   _menuEl.hidden = !!game?.liveStart && (game.tournament ? ['tournaments.html', 'tournament-game.html'] : ['new-game.html']).includes(page);
+}
+
+// The settings: theme, text size and language, switched right in the list, which
+// stays open to try them (the language loads the page again). Its id is the
+// release's panel's, so setTheme and setTextSize (their keys too) light the choice.
+function _menuSettingsHTML() {
+  const row = (label, attr, opts) => `<div class="seg" role="group" aria-label="${_menuEsc(label)}">${opts.map(([val, face, name]) =>
+    `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
+  const a = '<span class="ts-a">A</span>';
+  return `<div id="settingsPanel" class="menu-settings">
+    ${row(t('Theme'), 'data-theme-opt', [['auto', '🌗', t('Auto')], ['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')]])}
+    ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
+    ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}
+  </div>`;
+}
+function _paintMenuSettings() {
+  let theme = 'auto';
+  try { theme = localStorage.getItem('theme') || 'auto'; } catch (_) {}
+  const now = { themeOpt: theme, textOpt: document.documentElement.dataset.text || 'medium', lang: LANG };
+  document.querySelectorAll('#menuList .seg-btn').forEach(b => {
+    const [key, val] = Object.entries(b.dataset)[0];
+    b.classList.toggle('on', val === now[key]);
+    b.setAttribute('aria-pressed', val === now[key]);
+  });
+}
+function _pickMenuSetting({ themeOpt, textOpt, lang }) {
+  if (themeOpt) setTheme(themeOpt);
+  if (textOpt)  setTextSize(textOpt);
+  if (lang)     setLang(lang);
+  _paintMenuSettings();
 }
 
 // The list, centered over its entry, within the bar's ends.
@@ -173,6 +204,7 @@ if (IS_BETA) {
   document.getElementById('menuShade').addEventListener('click', closeMenu);
   _menuEl.addEventListener('click', e => {
     const btn = e.target.closest('button'), link = e.target.closest('a');
+    if (btn?.matches('.seg-btn')) return _pickMenuSetting(btn.dataset);
     if (btn) return openMenu(_menuOpen === btn.dataset.tab ? null : btn.dataset.tab);
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // in a new tab: this page stays as it is
     const href = link.getAttribute('href');

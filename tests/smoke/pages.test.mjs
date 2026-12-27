@@ -41,7 +41,7 @@ for (const base of ['', '/beta']) {
     test(`every page opens without errors: ${base || '/'} in ${lang}`, async () => {
       const failed = [];
       for (const f of PAGES) {
-        if (['strength.html', 'settings.html', 'profile.html'].includes(f) && !base) continue;   // the release sends it home
+        if (['strength.html', 'profile.html'].includes(f) && !base) continue;   // the release sends it home
         const { errors, close } = await open(`${server.url}${base}/${f}${QUERY[f] || ''}`, lang);
         if (errors.length) failed.push(`${f}: ${errors.join(' | ')}`);
         await close();

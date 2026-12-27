@@ -89,7 +89,7 @@ const _HOME_SECTIONS = ['new-game.html', 'tournaments.html', 'game-log.html', 'l
 
 // The beta: its menu, entry by entry in the bar's order, each with its list open
 // and its pages' lines from the cards. Menu's list goes in parts: your pages,
-// your account (or signing in), then Settings and Info.
+// your account (or signing in), then Info and the settings.
 function _homeMenuSteps(account) {
   const line  = a => `<b>${a.querySelector('.home-section-name').innerHTML}</b>: ${_lowerFirst(a.querySelector('.home-section-desc').innerHTML)}`;
   const lines = (id, hrefs) => [...document.querySelectorAll(`.home-menu [data-group="${id}"] .home-section-link`)]
@@ -103,7 +103,7 @@ function _homeMenuSteps(account) {
       ? { el: '#menuList', prep: () => openMenu(x.id), text: lines(x.id) }
       : { el: `#menuBar [data-tab="${x.id}"]`, prep: closeMenu, text: lines(x.id) }),
     ...getCurrentUser() ? [you(mine, lines('you', mine)), you(['account.html'], account)] : [you(['sign-in.html'], account)],
-    you(['settings.html', 'index.html'], `${lines('you', ['settings.html'])}<br>${t('<b>Info</b>: this page.')}`),
+    { el: [row('index.html'), '#menuList .menu-settings'], prep: () => openMenu('you'), text: t('<b>Info</b> is this page. Under it, the <b>theme</b>, the <b>text size</b> and the <b>language</b>: the list stays open while you try them.') },
   ];
 }
 const _lowerFirst = s => s[0].toLowerCase() + s.slice(1);
