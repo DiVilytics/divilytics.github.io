@@ -14,7 +14,7 @@ const CONNECT_STEPS = {
   ],
   'villainous-online': () => [
     t('Get your code here: it doesn\'t expire.'),
-    t('Paste it in {app}, where you enter your name. That browser remembers it.', { app: ONLINE_APPS['villainous-online'] }),
+    t('Paste it in {app}, where you enter your name. The browser remembers it; on another one, paste the same code.', { app: ONLINE_APPS['villainous-online'] }),
     t('The games you play from then on join your player page. Those between people count in your stats.'),
   ],
 };
