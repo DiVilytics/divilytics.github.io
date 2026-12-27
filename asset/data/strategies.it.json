@@ -1,5 +1,8 @@
 {
  "Captain Hook": {
+  "names": {
+   "Polveri di Fata": "Pixie Dust"
+  },
   "groups": [
    {
     "id": "intro",
@@ -8,7 +11,7 @@
       "text": "L'obiettivo di Capitan Uncino consiste nello sconfiggere Peter Pan alla Jolly Roger."
      },
      {
-      "text": "Per poter compiere questa impresa, Uncino deve riuscire a trovare e a giocare la Mappa dell'Isola che non c'è per sbloccare l'Albero dell'Impiccato. Dopodiché, Peter Pan deve essere rivelato dal mazzo Fato, da Uncino stesso o da un suo avversario, e giocato all'Alberto dell'Impiccato. Quindi, Peter Pan dovrà essere mosso fino alla Jolly Roger dove Uncino potrà sconfiggerlo con i suoi Alleati."
+      "text": "Per poter compiere questa impresa, Uncino deve riuscire a trovare e a giocare la Mappa dell'Isola che non c'è per sbloccare l'Albero dell'Impiccato. Dopodiché, Peter Pan deve essere rivelato dal mazzo Fato, da Uncino stesso o da un suo avversario, e giocato all'Albero dell'Impiccato. Quindi, Peter Pan dovrà essere mosso fino alla Jolly Roger dove Uncino potrà sconfiggerlo con i suoi Alleati."
      },
      {
       "text": "Peter Pan può essere rivelato e giocato prima o dopo aver sbloccato l'Albero dell'Impiccato; non c'è un ordine preciso da seguire."
@@ -156,7 +159,7 @@
      },
      {
       "term": "Eroe - Wendy",
-      "text": "Più tempo Wendy rimarrà nel Reame, più gli altri Eroi ne beneficeranno. Usata in combinazione con gli Schernire e le Polvere di Fata, Wendy potrà contribuire a rendere sempre più difficili da sconfiggere gli Eroi più potenti del mazzo Fato di Uncino, generalmente Tic Tac e i Bimbi Sperduti. Non assegnate mai a Wendy una copia di Schernire, in quanto Uncino vorrà liberarsi di lei quanto prima e finireste con lo sprecarla."
+      "text": "Più tempo Wendy rimarrà nel Reame, più gli altri Eroi ne beneficeranno. Usata in combinazione con gli Schernire e le Polveri di Fata, Wendy potrà contribuire a rendere sempre più difficili da sconfiggere gli Eroi più potenti del mazzo Fato di Uncino, generalmente Tic Tac e i Bimbi Sperduti. Non assegnate mai a Wendy una copia di Schernire, in quanto Uncino vorrà liberarsi di lei quanto prima e finireste con lo sprecarla."
      }
     ]
    },
@@ -205,7 +208,7 @@
        "Ottieni 1 Potere | Gioca una carta",
        "Fato | Scarta carte"
       ],
-      "text": "- Luogo fondamentale per Uncino in quanto dispone dell'azione Scartare carte sempre disponibile: questo vi permette di scorrere il vostro mazzo alla ricerca della Mappa, sopratutto nelle fasi iniziali se non l'avete ancora in vostro possesso\n- Utile per il Fato che può sempre essere scagliato"
+      "text": "- Luogo fondamentale per Uncino in quanto dispone dell'azione Scartare carte sempre disponibile: questo vi permette di scorrere il vostro mazzo alla ricerca della Mappa, soprattutto nelle fasi iniziali se non l'avete ancora in vostro possesso\n- Utile per il Fato che può sempre essere scagliato"
      },
      {
       "term": "La Laguna delle Sirene",
@@ -221,7 +224,7 @@
        "Fato | Ottieni 2 Potere",
        "Muovi un Eroe | Gioca una carta"
       ],
-      "text": "- Unico Luogo con l'azione Muovere un Eroe, che è fondamentale per spostare Peter Pan una volta giocato qua fino alla Jolly Roger\n- Permette di ottenere una discreta quantità di Potere, sopratutto se riuscite a sbloccarlo nelle fasi iniziali\n- Se giocate qua il Cannone, che vi permette di aggiungere l'azione Scontro ad un Luogo, potete spostare Peter Pan dalla Roccia del Teschio alla Jolly Roger e sconfiggerlo nello stesso turno"
+      "text": "- Unico Luogo con l'azione Muovere un Eroe, che è fondamentale per spostare Peter Pan una volta giocato qua fino alla Jolly Roger\n- Permette di ottenere una discreta quantità di Potere, soprattutto se riuscite a sbloccarlo nelle fasi iniziali\n- Se giocate qua il Cannone, che vi permette di aggiungere l'azione Scontro ad un Luogo, potete spostare Peter Pan dalla Roccia del Teschio alla Jolly Roger e sconfiggerlo nello stesso turno"
      }
     ]
    }
@@ -350,7 +353,7 @@
       "text": "Il più grande deficit di Malefica è che i suoi progressi sono visibili a tutti, per cui tenete sempre d'occhio le carte Fato che sono state pescate dal mazzo. Cercate soprattutto di non far stagnare troppo tempo gli Eroi nel vostro Reame, per non essere soggetti alla Spada della Verità e a C'era una Volta in Sogno."
      },
      {
-      "text": "Cercate anche di tenere nelle vostra mano sempre una Maledizione di riserva, se temete che una di quelle che avete piazzato rischi di essere scartata a breve."
+      "text": "Cercate anche di tenere nella vostra mano sempre una Maledizione di riserva, se temete che una di quelle che avete piazzato rischi di essere scartata a breve."
      },
      {
       "text": "La scelta delle Maledizioni da giocare è anche fondamentale. Ad esempio, la combinazione di 2/3 Fuoco Verde insieme a 2/1 Sonno Senza Sogni è vulnerabile soltanto a Re Stefano e a Fauna. Oppure, se tutti gli Eroi con 4 o più Forza sono già stati giocati o scartati, una combinazione di Fuoco Verde e Foresta di Rovi può soltanto essere fermata da C'era una Volta in Sogno."
@@ -374,7 +377,7 @@
      },
      {
       "term": "Eroe - Aurora",
-      "text": "Aurora è sempre una buona scelta per contrastare Malefica. E' in grado di scartare Foresta di Rovi e ha almeno due possibilità su tre di far spuntare un altro Eroe. Nel caso in cui la successiva carta Fato rivelata non sia un Eroe, andrà rimessa in cima al mazzo, dando però modo a Malefica di preparare un'eventuale contromisura."
+      "text": "Aurora è sempre una buona scelta per contrastare Malefica. È in grado di scartare Foresta di Rovi e ha almeno due possibilità su tre di far spuntare un altro Eroe. Nel caso in cui la successiva carta Fato rivelata non sia un Eroe, andrà rimessa in cima al mazzo, dando però modo a Malefica di preparare un'eventuale contromisura."
      },
      {
       "term": "Eroe - Fauna",
@@ -429,10 +432,10 @@
       "text": "La Spada della Verità e C'era una Volta in un Sogno acquistano maggiore importanza se ci sono diversi Eroi nel Reame di Malefica, cosa di cui dovreste sempre accertarvi. Prediligete Flora, Serena e Filippo per assegnare la Spada e, se riuscite, varrebbe anche la pena sparpagliare le Guardie per il Reame, Maledizioni permettendo, in modo da avere sempre un eventuale certezza di poter giocare C'era una Volta in un Sogno se Malefica preferirà risparmiare Potere e ignorarle."
      },
      {
-      "text": "Giocare Aurora con criterio può essere fondamentale. Tenente sempre a mente quali carte Fato sono già state giocate, in modo da avere una certezza quasi matematica di poter tirar fuori un altro Eroe che possa scartare una Maledizione, preferibilmente Re Stefano."
+      "text": "Giocare Aurora con criterio può essere fondamentale. Tenete sempre a mente quali carte Fato sono già state giocate, in modo da avere una certezza quasi matematica di poter tirar fuori un altro Eroe che possa scartare una Maledizione, preferibilmente Re Stefano."
      },
      {
-      "text": "Non sottovalutate mai Malefica solo perché il suo obiettivo è sempre ben visibile! E' in grado di accumulare un gran quantità di Potere con Svanire e con il Corvo e di scagliare Maledizioni quando meno ve lo aspettate. Cercate di tenerla sempre sotto pressione, per costringerla a spendere tempo e risorse per liberarsi di Eroi molesti e cercate di non farle avere mai più di due Maledizioni in campo, specie se la Foresta, dove ha a disposizione due azioni Giocare una Carta, è libera da Eroi o da un Fuoco Verde."
+      "text": "Non sottovalutate mai Malefica solo perché il suo obiettivo è sempre ben visibile! È in grado di accumulare una gran quantità di Potere con Svanire e con il Corvo e di scagliare Maledizioni quando meno ve lo aspettate. Cercate di tenerla sempre sotto pressione, per costringerla a spendere tempo e risorse per liberarsi di Eroi molesti e cercate di non farle avere mai più di due Maledizioni in campo, specie se la Foresta, dove ha a disposizione due azioni Giocare una Carta, è libera da Eroi o da un Fuoco Verde."
      }
     ]
    },
@@ -454,7 +457,7 @@
        "Ottieni 2 Potere | Muovi alleato/oggetto",
        "Gioca una carta | Scarta carte"
       ],
-      "text": "- Luogo piuttosto importante sopratutto nelle prime fasi, per accumulare una discreta quantità di potere, e per scorrere il mazzo alla ricerca delle maledizioni usando l'azione Scartare carte\n- Può essere utile giocare qua il Fuoco Verde se usate la tattica di alternare il Corvo fra la Montagna Proibita e la Casetta (o fra la Casetta e la Foresta, in un’altra strategia)"
+      "text": "- Luogo piuttosto importante soprattutto nelle prime fasi, per accumulare una discreta quantità di potere, e per scorrere il mazzo alla ricerca delle maledizioni usando l'azione Scartare carte\n- Può essere utile giocare qua il Fuoco Verde se usate la tattica di alternare il Corvo fra la Montagna Proibita e la Casetta (o fra la Casetta e la Foresta, in un’altra strategia)"
      },
      {
       "term": "La Foresta",
@@ -676,7 +679,7 @@
        "Ottieni 1 Potere | Scarta carte",
        "Gioca una carta | Fato"
       ],
-      "text": "- Luogo utile durante la partita per il Fato sempre disponibile e, sopratutto, se non ci sono Eroi a coprire la parte superiore, l’azione Scartare carte"
+      "text": "- Luogo utile durante la partita per il Fato sempre disponibile e, soprattutto, se non ci sono Eroi a coprire la parte superiore, l’azione Scartare carte"
      },
      {
       "term": "La Chiesa di Fra Tac",
@@ -700,7 +703,7 @@
        "Vuoto",
        "Ottieni 3 Potere | Gioca una carta | Scarta carte"
       ],
-      "text": "- Luogo fondamentale in quanto, non avendo azioni nella parte superiore che potrebbero venir coperte dagli Eroi, quelle disponibili possono così essere sempre eseguite\n- Permette di ottenere una gran quantità di Potere e, sopratutto, di scartare sempre carte\n- Alternate lo spostamento fra qua e un altro Luogo per accumulare rapidamente Potere"
+      "text": "- Luogo fondamentale in quanto, non avendo azioni nella parte superiore che potrebbero venir coperte dagli Eroi, quelle disponibili possono così essere sempre eseguite\n- Permette di ottenere una gran quantità di Potere e, soprattutto, di scartare sempre carte\n- Alternate lo spostamento fra qua e un altro Luogo per accumulare rapidamente Potere"
      }
     ]
    }
@@ -785,7 +788,7 @@
      },
      {
       "term": "Condizione - Inganno x2 Copie",
-      "text": "Una delle Condizioni più potenti del gioco, dato che può interrompere all'improvviso i piani dell'avversario e rallentare il suo gioco per consentire a Jafar di raggiungere i suoi Oggetti chiave più in fretta. E' anche piuttosto semplice da attivare, considerando che diversi Cattivi avranno almeno due Oggetti nel loro Reame ad un certo punto, soprattutto Ursula o Rattigan. Ricordate sempre che valgono sia gli Oggetti del mazzo Cattivo che quelli del mazzo Fato."
+      "text": "Una delle Condizioni più potenti del gioco, dato che può interrompere all'improvviso i piani dell'avversario e rallentare il suo gioco per consentire a Jafar di raggiungere i suoi Oggetti chiave più in fretta. È anche piuttosto semplice da attivare, considerando che diversi Cattivi avranno almeno due Oggetti nel loro Reame ad un certo punto, soprattutto Ursula o Rattigan. Ricordate sempre che valgono sia gli Oggetti del mazzo Cattivo che quelli del mazzo Fato."
      },
      {
       "term": "Condizione - Manipolazione x2 Copie",
@@ -922,10 +925,10 @@
        "Gioca una carta | Attiva",
        "Scontro | Fato"
       ],
-      "text": "- Luogo utile sopratutto per il Fato sempre disponibile e per l’unica azione Scontro di cui dispone Jafar\n- Se non ci sono eroi a coprire le azioni superiori, può essere utile sopratutto per l’azione Attivare\n- Non è un luogo fondamentale per Jafar (in quanto lo Scontro non sempre è necessario poiché Jafar può anche usare Ipnotizzare o Ah, Sarei un Serpente?)"
+      "text": "- Luogo utile soprattutto per il Fato sempre disponibile e per l’unica azione Scontro di cui dispone Jafar\n- Se non ci sono eroi a coprire le azioni superiori, può essere utile soprattutto per l’azione Attivare\n- Non è un luogo fondamentale per Jafar (in quanto lo Scontro non sempre è necessario poiché Jafar può anche usare Ipnotizzare o Ah, Sarei un Serpente?)"
      },
      {
-      "term": "La Strade di Agrabah",
+      "term": "Le Strade di Agrabah",
       "actions": [
        "Ottieni 1 Potere | Fato",
        "Scarta carte | Gioca una carta"
@@ -938,7 +941,7 @@
        "Attiva | Gioca una carta",
        "Ottieni 3 Potere | Gioca una carta"
       ],
-      "text": "- Ottimo luogo per Jafar sopratutto nelle prime fasi della partita, prima di sbloccare la Caverna delle Meraviglie\n- Ottimo per ottenere 3 gettoni Potere, giocare ben due carte e attivare un’abilità"
+      "text": "- Ottimo luogo per Jafar soprattutto nelle prime fasi della partita, prima di sbloccare la Caverna delle Meraviglie\n- Ottimo per ottenere 3 gettoni Potere, giocare ben due carte e attivare un’abilità"
      },
      {
       "term": "La Caverna delle Meraviglie (bloccata fino a che Amuleto dello Scarabeo non viene giocato)",
@@ -1168,7 +1171,7 @@
        "Scarta carte | Muovi un alleato/oggetto",
        "Ottieni 2 Potere | Gioca una carta"
       ],
-      "text": "- Luogo molto utile per ottenere una discreta quantità di Potere\n- Se non ci sono Eroi a coprirne la parte superiore permette di scartare carte, così da scorrere il vostro mazzo alla ricerca di Guardie di Carta e di Tirare, e di muovere un alleato o un oggetto: quest'ultima azione si rivela utile se avete deciso di usare la strategia di utilizzare Pinco Panco e Panco Pinco per sconfiggere gli Eroi, così da poterli spostare all'occorrenza\n- Sopratutto ad inizio partita, spostatevi fra qua e Il Labirinto di Siepi per ottenere rapidamente molto Potere e avere le azioni più importanti"
+      "text": "- Luogo molto utile per ottenere una discreta quantità di Potere\n- Se non ci sono Eroi a coprirne la parte superiore permette di scartare carte, così da scorrere il vostro mazzo alla ricerca di Guardie di Carta e di Tirare, e di muovere un alleato o un oggetto: quest'ultima azione si rivela utile se avete deciso di usare la strategia di utilizzare Pinco Panco e Panco Pinco per sconfiggere gli Eroi, così da poterli spostare all'occorrenza\n- Soprattutto ad inizio partita, spostatevi fra qua e Il Labirinto di Siepi per ottenere rapidamente molto Potere e avere le azioni più importanti"
      },
      {
       "term": "Il Labirinto di Siepi",
@@ -1232,7 +1235,7 @@
      },
      {
       "term": "Oggetto - Tridente",
-      "text": "Il secondo oggetto chiave di Ursula, da trovare il prima possibile. Va giocato con strategia, in quanto dove viene posizionato è lo stesso luogo in cui poi verrà giocato Tritone. La strada più veloce è giocarlo alla Nave di Eric, se si è in possesso del Contratto Vincolante verde. E' possibile anche bloccarlo nel Covo di Ursula con Trasformazione, insieme alla Corona, ma ce ne sono solo tre copie, quindi è necessario dosarne per bene gli utilizzi."
+      "text": "Il secondo oggetto chiave di Ursula, da trovare il prima possibile. Va giocato con strategia, in quanto dove viene posizionato è lo stesso luogo in cui poi verrà giocato Tritone. La strada più veloce è giocarlo alla Nave di Eric, se si è in possesso del Contratto Vincolante verde. È possibile anche bloccarlo nel Covo di Ursula con Trasformazione, insieme alla Corona, ma ce ne sono solo tre copie, quindi è necessario dosarne per bene gli utilizzi."
      },
      {
       "term": "Oggetto - Calderone",
@@ -1418,7 +1421,7 @@
        "Gioca una carta | Scarta carte",
        "Ottieni 3 Potere | Gioca una carta"
       ],
-      "text": "- Luogo fondamentale per ottenere rapidamente Potere\n- Se non ci sono Eroi giocati sul luogo, permette di giocare fino a due carte in un solo turno, e di scartarne. Con entrambi i tipi di Azioni, questo luogo permette di scorrere il mazzo cattivo di Ursula, sopratutto nelle fasi iniziali"
+      "text": "- Luogo fondamentale per ottenere rapidamente Potere\n- Se non ci sono Eroi giocati sul luogo, permette di giocare fino a due carte in un solo turno, e di scartarne. Con entrambi i tipi di Azioni, questo luogo permette di scorrere il mazzo cattivo di Ursula, soprattutto nelle fasi iniziali"
      },
      {
       "term": "Il Palazzo (bloccato fino a che Trasformazione non viene giocata)",
@@ -1426,7 +1429,7 @@
        "Muovi un alleato/oggetto | Fato",
        "Muovi un eroe | Ottieni 2 Potere"
       ],
-      "text": "- Quando il Covo viene sbloccato, il Palazzo diventa bloccato\n- Unico luogo del Reame di Ursula senza Azione Giocare una carta\n- Utile per ottenere Potere\n- Fondamentale per l'azione Muovere un Eroe, che consente in questo modo di eliminare Eroi con Contratti Vincolanti spostandoli nel luogo del contratto - soprattutto se non si dispone di carte come Vortice o Floatsam/Jetsam\n- Se non c’è un Eroe assegnato, diventa utile per giocare un'Azione Fato"
+      "text": "- Quando il Covo viene sbloccato, il Palazzo diventa bloccato\n- Unico luogo del Reame di Ursula senza Azione Giocare una carta\n- Utile per ottenere Potere\n- Fondamentale per l'azione Muovere un Eroe, che consente in questo modo di eliminare Eroi con Contratti Vincolanti spostandoli nel luogo del contratto - soprattutto se non si dispone di carte come Vortice o Flotsam/Jetsam\n- Se non c’è un Eroe assegnato, diventa utile per giocare un'Azione Fato"
      }
     ]
    }
@@ -1663,7 +1666,7 @@
        "Ottieni 2 Potere | Attiva",
        "Scarta carte | Gioca una carta"
       ],
-      "text": "- Luogo importante per l'azione Scartare carte che può sempre essere svolta, permettendovi sopratutto nelle fasi iniziali di scorrere il mazzo alla ricerca degli Ingredienti\n- Molto utile per l'azione Attivare e per ottenere una discreta quantità di Potere\n- Se giocate uno degli Oggetti mentre vi trovate qua, avrete la possibilità di attivare subito il suo effetto"
+      "text": "- Luogo importante per l'azione Scartare carte che può sempre essere svolta, permettendovi soprattutto nelle fasi iniziali di scorrere il mazzo alla ricerca degli Ingredienti\n- Molto utile per l'azione Attivare e per ottenere una discreta quantità di Potere\n- Se giocate uno degli Oggetti mentre vi trovate qua, avrete la possibilità di attivare subito il suo effetto"
      },
      {
       "term": "La Miniera",
@@ -1740,7 +1743,7 @@
      },
      {
       "term": "Oggetto - Talismano",
-      "text": "La seconda condizione di vittoria di Facilier. E' sufficiente giocarlo, quindi cercate di trovarlo il prima possibile, sfruttando per bene l'azione Scarta Carte, e di giocarlo insieme a Controllare New Orleans, per cogliere gli avversari di sorpresa. Ci sono diversi Eroi nel mazzo Fato che possono sottrarvelo, quindi tenete sempre a portata di mano un buon Alleato o Forma di Rana per riprenderlo quanto prima."
+      "text": "La seconda condizione di vittoria di Facilier. È sufficiente giocarlo, quindi cercate di trovarlo il prima possibile, sfruttando per bene l'azione Scarta Carte, e di giocarlo insieme a Controllare New Orleans, per cogliere gli avversari di sorpresa. Ci sono diversi Eroi nel mazzo Fato che possono sottrarvelo, quindi tenete sempre a portata di mano un buon Alleato o Forma di Rana per riprenderlo quanto prima."
      },
      {
       "term": "Alleato/Oggetto - Spiriti Mascherati x3 copie",
@@ -1827,7 +1830,7 @@
      },
      {
       "term": "Eroe - Mamma Odie",
-      "text": "L'unico Eroe che non dovrebbe rubare il Talismano, in modo da far durare il suo effetto il più a lungo possibile, senza che Facilier sia costretto a sconfiggerla. E' sempre meglio cercare di giocarla prima che il Talismano sia entrato in campo o dopo che è già stato rubato."
+      "text": "L'unico Eroe che non dovrebbe rubare il Talismano, in modo da far durare il suo effetto il più a lungo possibile, senza che Facilier sia costretto a sconfiggerla. È sempre meglio cercare di giocarla prima che il Talismano sia entrato in campo o dopo che è già stato rubato."
      },
      {
       "term": "Eroe - Naveen",
@@ -1879,7 +1882,7 @@
       "text": "Creata non appena una delle carte giocate indica di essere inserita nella Pila della Sorte. Le carte possono essere inserite o rimosse solo quando indicato esplicitamente dalle stesse o da altre carte (del mazzo Cattivo o del mazzo Fato). Solo le carte del mazzo Cattivo possono essere inserite nella Pila. Quando le carte vengono pescate dalla Pila della Sorte per effetto di Dalle Carte Saprete, devono essere \"risolte\" come segue. Se hanno la dicitura Sorte in basso, fate ciò che c'è scritto e scartatele. Se non hanno la dicitura Sorte, scartatele direttamente. Rimischiate eventuali carte rimaste nella Pila della Sorte. Tutte le carte, tranne Dalle Carte Saprete e il Talismano, possono essere inserite nella Pila della Sorte."
      },
      {
-      "term": "Emporio Vodoo",
+      "term": "Emporio Voodoo",
       "actions": [
        "Ottieni 1 Potere | Fato",
        "Scontro | Gioca una carta"
@@ -1981,7 +1984,7 @@
      },
      {
       "term": "Condizione - I Pianeti si Allineano x3 Copie",
-      "text": "Nelle prime fasi di gioco, è sempre bene scartare questo Effetto pe raggiungere i Titani più velocemente. Nelle fasi finali, invece, quando sarà più probabile subire il Fato, costituisce un ottimo asso nella manica. Ricordate sempre che avete tre copie di questa carta e, soprattutto, che può liberare un qualunque numero di Titani in tutto il Reame!"
+      "text": "Nelle prime fasi di gioco, è sempre bene scartare questo Effetto per raggiungere i Titani più velocemente. Nelle fasi finali, invece, quando sarà più probabile subire il Fato, costituisce un ottimo asso nella manica. Ricordate sempre che avete tre copie di questa carta e, soprattutto, che può liberare un qualunque numero di Titani in tutto il Reame!"
      },
      {
       "term": "Effetto - Il Tallone di Achille x2 Copie",
@@ -1989,7 +1992,7 @@
      },
      {
       "term": "Effetto - L’Occhio delle Parche x2 Copie",
-      "text": "Nelle prime fasi del gioco può essere un buon investimento per recuperare velocemente i Titani. Tuttavia, è più opportuno un uso strategico di questo Effetto, per non rischiare di ritrovarsi un Alleato indesiderato. E' sempre meglio risparmiare Potere e cominciare scartando carte con l'apposita azione, tenendo a mente quanti Alleati sono finiti negli scarti e quindi quante probabilità ci sono che l'Occhio delle Parche recuperi un Titano."
+      "text": "Nelle prime fasi del gioco può essere un buon investimento per recuperare velocemente i Titani. Tuttavia, è più opportuno un uso strategico di questo Effetto, per non rischiare di ritrovarsi un Alleato indesiderato. È sempre meglio risparmiare Potere e cominciare scartando carte con l'apposita azione, tenendo a mente quanti Alleati sono finiti negli scarti e quindi quante probabilità ci sono che l'Occhio delle Parche recuperi un Titano."
      },
      {
       "term": "Effetto - Ade Regna! x2 Copie",
@@ -2151,7 +2154,7 @@
        "Gioca una carta| Ottieni 2 Potere",
        "Scontro | Muovi un alleato/oggetto"
       ],
-      "text": "- Luogo utile per ottenere una discreta quantità di Potere\n- Unico Luogo del Reame di Ade con l’azione Scontro\n- Utile soprattutto per l’azione Muovere un oggetto o un Alleato, per spostare i Titani. È sempre disponibile, anche quando in ogni altro Luogo è stato piazzato un Eroe a coprire le azioni superiori\n- Essendo il luogo dove giocare inizialmente i Titani, per poi spostarli verso il Monte Olimpo, cercate di tenere gli Eroi, sopratutto quelli che potrebbero bloccare o limitare gli spostamenti dei Titani, lontani da questo Luogo"
+      "text": "- Luogo utile per ottenere una discreta quantità di Potere\n- Unico Luogo del Reame di Ade con l’azione Scontro\n- Utile soprattutto per l’azione Muovere un oggetto o un Alleato, per spostare i Titani. È sempre disponibile, anche quando in ogni altro Luogo è stato piazzato un Eroe a coprire le azioni superiori\n- Essendo il luogo dove giocare inizialmente i Titani, per poi spostarli verso il Monte Olimpo, cercate di tenere gli Eroi, soprattutto quelli che potrebbero bloccare o limitare gli spostamenti dei Titani, lontani da questo Luogo"
      },
      {
       "term": "Tebe",
@@ -2413,7 +2416,7 @@
        "Gioca una carta | Scarta carte",
        "Ottieni 3 Potere | Gioca una carta"
       ],
-      "text": "- Luogo importante per accumulare rapidamente Potere\n- Ottimo Luogo per scorrere il proprio mazzo Cattivo sia con l'azione Scartare carte sia con le due azioni Giocare una carta, sopratutto nelle fasi iniziali alla ricerca della Regina Robot"
+      "text": "- Luogo importante per accumulare rapidamente Potere\n- Ottimo Luogo per scorrere il proprio mazzo Cattivo sia con l'azione Scartare carte sia con le due azioni Giocare una carta, soprattutto nelle fasi iniziali alla ricerca della Regina Robot"
      },
      {
       "term": "Il Big Ben",
@@ -2436,9 +2439,6 @@
   ]
  },
  "Scar": {
-  "names": {
-   "Musafa": "Mufasa"
-  },
   "groups": [
    {
     "id": "intro",
@@ -2563,7 +2563,7 @@
     "items": [
      {
       "term": "Effetto - Hakuna Matata x3 Copie",
-      "text": "Un'ottima carta per contrastare Scar. E' in grado di estrarre Eroi dalla Pila della Successione oppure spostare quelli in campo in posizioni meno favorevoli. Per il primo effetto, la priorità dovrebbe essere sempre Rafiki, seguito a ruota da Nala e Sarabi. Se si sceglie il secondo, l'ideale sarebbe allontanare qualunque Eroe dalla portata delle Iene oppure muovere Zazu in un punto poco congeniale per Scar.\nATTENZIONE: Scar può sempre utilizzare gli Hakuna Matata scartati per i propri fini con una copia di Sussurri."
+      "text": "Un'ottima carta per contrastare Scar. È in grado di estrarre Eroi dalla Pila della Successione oppure spostare quelli in campo in posizioni meno favorevoli. Per il primo effetto, la priorità dovrebbe essere sempre Rafiki, seguito a ruota da Nala e Sarabi. Se si sceglie il secondo, l'ideale sarebbe allontanare qualunque Eroe dalla portata delle Iene oppure muovere Zazu in un punto poco congeniale per Scar.\nATTENZIONE: Scar può sempre utilizzare gli Hakuna Matata scartati per i propri fini con una copia di Sussurri."
      },
      {
       "term": "Oggetto - Profezia x3 Copie",
@@ -2574,7 +2574,7 @@
       "text": "Una delle carte più temibili nel Mazzo Fato di Scar. Piazzato su un Eroe, costringerà Scar a spendere tempo e risorse solo per liberarsene, mantenendo comunque l'Eroe in campo. Rafiki, Mufasa e Simba sono dei bersagli ideali per il Bastone. Ricordate che, sebbene una Profezia non possa essere giocata su un Eroe con il Bastone, non vale lo stesso viceversa! Un Eroe con una Profezia e, successivamente, con il Bastone diventa la più grande spina nel fianco di Scar, specialmente se si tratta di Rafiki o Mufasa. Una buona strategia per liberarsi del Bastone è utilizzare Sussurri per recuperarlo dalla Pila degli Scarti e assegnarlo a Zazu, l'unico Eroe che fa veramente comodo tenere sempre in campo."
      },
      {
-      "term": "Eroe - Musafa",
+      "term": "Eroe - Mufasa",
       "text": "Sconfiggere Mufasa è il primo passo avanti verso la vittoria di Scar, quindi è imperativo che riusciate a giocarlo quando sarete assolutamente certi di poterlo sconfiggere nel minor tempo possibile. Più Mufasa rimane in campo, più sarà bersagliato dalle Profezie, dagli Hakuna Matata e dal terribile Bastone di Rafiki, rallentando Scar ancor prima di iniziare la sua Pila della Successione. Non appena le vostre Iene saranno pronte, potrete giocare Lunga Vita al Re, se sarete assolutamente sicuri di trovarlo in breve tempo, oppure recuperarlo dagli scarti con Sussurri, se sarà stato precedentemente scartato."
      },
      {
@@ -2587,7 +2587,7 @@
      },
      {
       "term": "Eroe - Rafiki",
-      "text": "Prima della sconfitta di Mufasa, Rafiki può essere una semplice seccatura che rallenta il gioco di Scar. Dopo la sconfitta di Mufasa, Rafiki può diventare un incubo! Una volta sconfitto, potrà continuare a rispuntare in campo grazie agli Hakuna Matata ed impedire a Scar di sconfiggere altri Eroi per cui si era eventualmente preparato. Rafiki con una Profezia, il suo Bastone o peggio con entrambi può diventare davvero un tormento quasi insormontabile! E' importante cercare di evitarlo il più possibile o di accumulare in fretta Eroi nella Pila della Successione in modo di incrementarne il totale e fare in modo che la rimozione di Rafiki non vi impedisca la vittoria. Qui entrano in gioco le due copie di Ingiustizia, da non scartare mai e poi mai, principalmente per riuscire ad aggirare Rafiki nelle fasi più avanzate del gioco."
+      "text": "Prima della sconfitta di Mufasa, Rafiki può essere una semplice seccatura che rallenta il gioco di Scar. Dopo la sconfitta di Mufasa, Rafiki può diventare un incubo! Una volta sconfitto, potrà continuare a rispuntare in campo grazie agli Hakuna Matata ed impedire a Scar di sconfiggere altri Eroi per cui si era eventualmente preparato. Rafiki con una Profezia, il suo Bastone o peggio con entrambi può diventare davvero un tormento quasi insormontabile! È importante cercare di evitarlo il più possibile o di accumulare in fretta Eroi nella Pila della Successione in modo di incrementarne il totale e fare in modo che la rimozione di Rafiki non vi impedisca la vittoria. Qui entrano in gioco le due copie di Ingiustizia, da non scartare mai e poi mai, principalmente per riuscire ad aggirare Rafiki nelle fasi più avanzate del gioco."
      },
      {
       "term": "Eroe - Sarabi",
@@ -2680,8 +2680,7 @@
  },
  "Yzma": {
   "names": {
-   "L’Altra Leva": "Wrong Lever",
-   "Chica": "Chicha"
+   "L’Altra Leva": "Wrong Lever"
   },
   "groups": [
    {
@@ -2829,7 +2828,7 @@
       "text": "Insieme a Tipo, è probabilmente la carta Fato che più danneggia Yzma a lungo andare. Assicuratevi sempre di sceglierla, quando possibile, anche perché Yzma dovrà per forza sconfiggerla e potrà essere riportata nei mazzi Fato da Occhio al Ritmo e i due Pezzenti.\nATTENZIONE: Se Chaca e Tipo sono insieme nel Reame, Yzma deve sconfiggerli entrambi, ma senza un ordine specifico."
      },
      {
-      "term": "Eroe - Chica",
+      "term": "Eroe - Chicha",
       "text": "Una buona carta Fato, il cui effetto dissuade Yzma dal visitare il luogo in cui viene giocata. L'unico inconveniente è che non si può scegliere il luogo dove posizionarla, dato che sarà dettato dalla sorte. Se dovesse capitare nella Giungla, diminuirà notevolmente il Potere accumulato da Yzma durante la partita."
      },
      {
@@ -2897,7 +2896,7 @@
        "Ottieni 2 Potere | Muovi un alleato/oggetto",
        "Scontro | Gioca una carta"
       ],
-      "text": "- Luogo fondamentale per poter eseguire gli scontri in quanto dispone dell'unica azione Scontro del Reame di Yzma\n- Utile per ottenere una discreta quantità di Potere sopratutto nelle fasi iniziali del gioco"
+      "text": "- Luogo fondamentale per poter eseguire gli scontri in quanto dispone dell'unica azione Scontro del Reame di Yzma\n- Utile per ottenere una discreta quantità di Potere soprattutto nelle fasi iniziali del gioco"
      },
      {
       "term": "La Casa di Pacha",
@@ -2905,7 +2904,7 @@
        "Gioca una carta | Ottieni 1 Potere",
        "Muovi alleato/oggetto | Fato"
       ],
-      "text": "- Il Luogo che verrà usato di meno, utile sopratutto per il Fato sempre disponibile e per spostare un alleato"
+      "text": "- Il Luogo che verrà usato di meno, utile soprattutto per il Fato sempre disponibile e per spostare un alleato"
      },
      {
       "term": "La Giungla",
@@ -2921,7 +2920,7 @@
        "Ottieni 1 Potere | Fato",
        "Scarta carte | Gioca una carta"
       ],
-      "text": "- Luogo importante per le azioni Scartare carte e Giocare una carta sempre disponibili: utile muoversi qua nel caso in cui su La Giungla siano giocati Eroi che ne coprano le azioni superiori\n- Se non ci sono Eroi, diventa utile per giocare un'azione Fato aggiuntiva sopratutto se ci si sposta da/verso La Casa di Pacha"
+      "text": "- Luogo importante per le azioni Scartare carte e Giocare una carta sempre disponibili: utile muoversi qua nel caso in cui su La Giungla siano giocati Eroi che ne coprano le azioni superiori\n- Se non ci sono Eroi, diventa utile per giocare un'azione Fato aggiuntiva soprattutto se ci si sposta da/verso La Casa di Pacha"
      }
     ]
    }
@@ -3134,7 +3133,7 @@
      },
      {
       "term": "Azioni aggiuntive",
-      "text": "Il mazzo di Gambadilegno dispone di quattro carte che fornisco azioni aggiuntive, sempre disponibili finchè la carta è in gioco nel vostro Reame. Queste carte, anche se vanno giocate nel Luogo richiesto, possono essere spostate in altri Luoghi tramite l'azione Spostare alleati o oggetti, a seconda delle necessità per i vostri obiettivi, conferendo al Luogo in cui si trovano l'azione extra indicata"
+      "text": "Il mazzo di Gambadilegno dispone di quattro carte che forniscono azioni aggiuntive, sempre disponibili finché la carta è in gioco nel vostro Reame. Queste carte, anche se vanno giocate nel Luogo richiesto, possono essere spostate in altri Luoghi tramite l'azione Spostare alleati o oggetti, a seconda delle necessità per i vostri obiettivi, conferendo al Luogo in cui si trovano l'azione extra indicata"
      },
      {
       "term": "Il Villaggio di Frontiera",
@@ -3222,7 +3221,7 @@
      },
      {
       "term": "Effetto - Quella Donna Infernale x2 Copie",
-      "text": "Questa carta trova la usa massima utilità soltanto quando ci sono degli Eroi particolarmente fastidiosi in campo; in situazione contraria, non esitate a scartarla. Muovere Eroi che non siete in grado di sconfiggere, può essere utile per liberare le azioni Attivazione coperte. Inoltre, potete usare Quella Donna Infernale anche per far finire gli Eroi nelle grinfie di Orazio o Gaspare, preferibilmente equipaggiati con un Attizzatoio, o scaraventare Rudy e Anita, Nilla o Pongo in luoghi dove non daranno più fastidio. Se non volete o non potete sconfiggere gli Eroi, la Campagna è il luogo preferibile per ammucchiarli, dove creeranno meno danno."
+      "text": "Questa carta trova la sua massima utilità soltanto quando ci sono degli Eroi particolarmente fastidiosi in campo; in situazione contraria, non esitate a scartarla. Muovere Eroi che non siete in grado di sconfiggere, può essere utile per liberare le azioni Attivazione coperte. Inoltre, potete usare Quella Donna Infernale anche per far finire gli Eroi nelle grinfie di Orazio o Gaspare, preferibilmente equipaggiati con un Attizzatoio, o scaraventare Rudy e Anita, Nilla o Pongo in luoghi dove non daranno più fastidio. Se non volete o non potete sconfiggere gli Eroi, la Campagna è il luogo preferibile per ammucchiarli, dove creeranno meno danno."
      },
      {
       "term": "Effetto - Che Vadano al Diavolo x2 Copie",
@@ -3395,7 +3394,7 @@
      },
      {
       "term": "Gettoni rivelati",
-      "text": "Quando indicato dalla carte, i Gettoni Cucciolo possono essere casualmente presi dalla riserva e rivelati: un gettone rivelato va posizionato nel Reame di Crudelia nel Luogo indicato sul gettone stesso, e indica la quantità di cuccioli che vale quando catturato.\nUna volta rivelati, i gettoni non possono più essere riposizionati coperti"
+      "text": "Quando indicato dalle carte, i Gettoni Cucciolo possono essere casualmente presi dalla riserva e rivelati: un gettone rivelato va posizionato nel Reame di Crudelia nel Luogo indicato sul gettone stesso, e indica la quantità di cuccioli che vale quando catturato.\nUna volta rivelati, i gettoni non possono più essere riposizionati coperti"
      },
      {
       "term": "Casa Radcliffe",
@@ -3411,7 +3410,7 @@
        "Gioca una carta | Muovi un alleato/oggetto",
        "Ottieni 3 Potere | Gioca una carta"
       ],
-      "text": "- È un buon Luogo per ottenere molto Potere in una sola volta e giocare fino a due carte nello stesso turno\n- L'azione Muovi un alleato o un oggetto si rivela utile sopratutto per sfruttare l’abilità della Decappottabile o per muovere Gaspare quando avrete un buon numero di Gettoni Cucciolo rivelati nel Reame"
+      "text": "- È un buon Luogo per ottenere molto Potere in una sola volta e giocare fino a due carte nello stesso turno\n- L'azione Muovi un alleato o un oggetto si rivela utile soprattutto per sfruttare l’abilità della Decappottabile o per muovere Gaspare quando avrete un buon numero di Gettoni Cucciolo rivelati nel Reame"
      },
      {
       "term": "La Vaccheria",
@@ -3419,7 +3418,7 @@
        "Scarta carte | Ottieni 1 Potere",
        "Gioca una carta | Fato"
       ],
-      "text": "- Probabilmente sarà il Luogo che userete meno durante la partita per le poche azioni utili, tenuto conto della meccanica e il mazzo di Crudelia. Tuttavia, dato che i Gettoni Cucciolo possono essere rivelati in ogni Luogo, non avete timore a visitarlo, se potete catturare un bel numero di cuccioli, e sfruttare le azioni Giocare una carta e Fato\n- Utile sopratutto per l'azione Scartare carte"
+      "text": "- Probabilmente sarà il Luogo che userete meno durante la partita per le poche azioni utili, tenuto conto della meccanica e il mazzo di Crudelia. Tuttavia, dato che i Gettoni Cucciolo possono essere rivelati in ogni Luogo, non avete timore a visitarlo, se potete catturare un bel numero di cuccioli, e sfruttare le azioni Giocare una carta e Fato\n- Utile soprattutto per l'azione Scartare carte"
      },
      {
       "term": "L'Antro dell'Inferno",
@@ -3427,7 +3426,7 @@
        "Muovi un alleato/oggetto | Attiva",
        "Gioca una carta | Ottieni 1 Potere | Scarta carte"
       ],
-      "text": "- Probabilmente il secondo Luogo più utile a Crudelia durante la partita, dopo Casa Radcliffe, per la presenza delle azioni Attivare (per le abilità di alcune carte) e Muovere un alleato o un oggetto (per la sua Decappottabile o per i suoi Alleati). Dato che queste azioni chiave possono essere coperte da Eroi, cercate di tenerlo il più possibile libero in quanto per poter svolgere queste due stesse azioni dovreste visitare due Luoghi diversi (Casa Radcliffe e La Campagna)\n- Utile per poter scartare carte, se nella Vaccheria ci sono Eroi a coprirne la azioni, e per giocare una carta"
+      "text": "- Probabilmente il secondo Luogo più utile a Crudelia durante la partita, dopo Casa Radcliffe, per la presenza delle azioni Attivare (per le abilità di alcune carte) e Muovere un alleato o un oggetto (per la sua Decappottabile o per i suoi Alleati). Dato che queste azioni chiave possono essere coperte da Eroi, cercate di tenerlo il più possibile libero in quanto per poter svolgere queste due stesse azioni dovreste visitare due Luoghi diversi (Casa Radcliffe e La Campagna)\n- Utile per poter scartare carte, se nella Vaccheria ci sono Eroi a coprirne le azioni, e per giocare una carta"
      }
     ]
    }
@@ -3765,7 +3764,7 @@
      },
      {
       "term": "Effetto - Non Riuscirai a Scappare, Guardiano di Porci! x2 Copie",
-      "text": "In ordine di difficoltà crescente, questo è il secondo metodo più efficace per reclamare la Pentola Magica. Assicuratevi, però, di posizionare un Alleato sufficientemente forte per sconfiggere Ewy prima di giocare questo Effetto. La presenza della maialina nel Reame più del dovuto può risultare davvero devastante, specie se gli avversari riuscissero ad assegnarle Dyrnwyn. Non Riuscirai a Scappare, però, può anche essere usata per sconfiggere metà degli Eroi nel mazzo Fato di Re Cornelius, senza usufruire di azioni Sconto o Alleati."
+      "text": "In ordine di difficoltà crescente, questo è il secondo metodo più efficace per reclamare la Pentola Magica. Assicuratevi, però, di posizionare un Alleato sufficientemente forte per sconfiggere Ewy prima di giocare questo Effetto. La presenza della maialina nel Reame più del dovuto può risultare davvero devastante, specie se gli avversari riuscissero ad assegnarle Dyrnwyn. Non Riuscirai a Scappare, però, può anche essere usata per sconfiggere metà degli Eroi nel mazzo Fato di Re Cornelius, senza usufruire di azioni Scontro o Alleati."
      },
      {
       "term": "Effetto - Noi Abbiamo Fatto un Patto x2 Copie",
@@ -3901,7 +3900,7 @@
      },
      {
       "term": "Nati dalla Pentola",
-      "text": "Dopo aver attivato la Pentola Magica, rivelando il Potere della Pentola Magica, ad inizio del vostro turno potete pagare 2 gettoni Potere per sostituire una copia di Soldati Antici con una di Nati dalla Pentola, nello stesso Luogo"
+      "text": "Dopo aver attivato la Pentola Magica, rivelando il Potere della Pentola Magica, ad inizio del vostro turno potete pagare 2 gettoni Potere per sostituire una copia di Soldati Antichi con una di Nati dalla Pentola, nello stesso Luogo"
      },
      {
       "term": "Morva",
@@ -3917,7 +3916,7 @@
        "Gioca una carta | Ottieni 3 Potere",
        "Gioca una carta | Scontro"
       ],
-      "text": "- Uno dei due Luoghi migliori per Re Cornelius\n- Cercate di tenere questo Luogo libero da Eroi in modo da poter aver disponibile il più possibile l’azione di ottenere 3 Potere e, sopratutto, la seconda azione di giocare una carta, utile per combinarla con la prima e giocare più carte alla volta\n- Unico Luogo con l’azione Scontro sempre disponibile"
+      "text": "- Uno dei due Luoghi migliori per Re Cornelius\n- Cercate di tenere questo Luogo libero da Eroi in modo da poter aver disponibile il più possibile l’azione di ottenere 3 Potere e, soprattutto, la seconda azione di giocare una carta, utile per combinarla con la prima e giocare più carte alla volta\n- Unico Luogo con l’azione Scontro sempre disponibile"
      },
      {
       "term": "Le Segrete",
@@ -3933,7 +3932,7 @@
        "Scontro | Scarta carte",
        "Gioca una carta | Muovi un alleato/oggetto"
       ],
-      "text": "- Secondo Luogo migliore per la manovra degli alleati qualora Le Segrete abbiano Eroi a coprirne le azioni superiori\n- È un Luogo molto versatile da utilizzare sopratutto per muovere alleati e ripulire Luoghi dove siano presenti Eroi"
+      "text": "- Secondo Luogo migliore per la manovra degli alleati qualora Le Segrete abbiano Eroi a coprirne le azioni superiori\n- È un Luogo molto versatile da utilizzare soprattutto per muovere alleati e ripulire Luoghi dove siano presenti Eroi"
      }
     ]
    }
@@ -4191,7 +4190,7 @@
        "Gioca una carta | Fato",
        "Gioca una carta | Ottieni 1 Potere"
       ],
-      "text": "- L’utilità di questo Luogo è molto situazionale: se libero da carte Fato, potete giocare ben due carte, quindi si dimostra fondamentale per eseguire delle potenti combinazioni di carte. Per questo motivo la sua utilità vari a seconda delle carte che avete in mano e allo stato della partita\n- Non è fondamentale per l'azione Fato o per ottenere 1 gettone Potere, pertanto sarà con buona probabilità il Luogo meno visitato"
+      "text": "- L’utilità di questo Luogo è molto situazionale: se libero da carte Fato, potete giocare ben due carte, quindi si dimostra fondamentale per eseguire delle potenti combinazioni di carte. Per questo motivo la sua utilità varia a seconda delle carte che avete in mano e allo stato della partita\n- Non è fondamentale per l'azione Fato o per ottenere 1 gettone Potere, pertanto sarà con buona probabilità il Luogo meno visitato"
      }
     ]
    }
@@ -4199,7 +4198,6 @@
  },
  "Lady Tremaine": {
   "names": {
-   "Campane Nunziali": "Wedding Bells",
    "Brutta Ladruncola": "You Little Thief!",
    "Bibbidi-Bobbidi-Bu": "Bibbidi-Bobbidi-Boo"
   },
@@ -4214,7 +4212,7 @@
       "text": "La Matrigna non possiede l'azione Scontro e ha soltanto tre Effetti che le consentono di sconfiggere gli Eroi. Tuttavia, tramite alcune carte, può piazzare dei Segnalini Trappola sugli Eroi. Fintantoché un Segnalino Trappola è piazzato su un Eroe, la sua abilità è annullata."
      },
      {
-      "text": "La Matrigna è un tipo di personaggio che gioca molto sulla difensiva, potendo godere di carte che le consentono di difendersi o di manipolare il proprio mazzo Fato. E' anche molto procedurale, dovendo soddisfare una lista di compiti per poter reclamare la vittoria, anche se non necessariamente in un ordine prestabilito."
+      "text": "La Matrigna è un tipo di personaggio che gioca molto sulla difensiva, potendo godere di carte che le consentono di difendersi o di manipolare il proprio mazzo Fato. È anche molto procedurale, dovendo soddisfare una lista di compiti per poter reclamare la vittoria, anche se non necessariamente in un ordine prestabilito."
      }
     ]
    },
@@ -4247,7 +4245,7 @@
       "text": "Avere la Chiave in gioco vuol dire avere sempre un sistema per intrappolare Eroi fastidiosi, se doveste averne estremo bisogno. Il lato negativo è quello di affollare la Stanza di Cenerentola, bloccando forse permanentemente le azioni superiori, tra cui una Muovere Oggetto/Alleato che potrebbe essere di vitale importanza per muovere Anastasia e Genoveffa. Tuttavia, se c’è la Scarpetta di Cristallo a bloccarvi quelle azioni e non avete modo di usare il Bastone, la Chiave può essere un buon ripiego temporaneo per liberarsi degli Eroi con effetti continuativi, come Gas o Cenerentola.\nATTENZIONE: la formulazione del testo lascerebbe intendere che la Chiave possa essere giocata solo e soltanto se Cenerentola è già in gioco, dato che l’abilità della carta quando entra in gioco non è formulata con il PUOI. Probabilmente è da considerarsi un refuso, dato che sarebbe altamente limitante per la funzione della Chiave, quindi, per convenzione, tendiamo a giocarla a prescindere da Cenerentola. Ricordatevi sempre, però, che Cenerentola con il Vestito da Ballo può essere mossa dalla Chiave, ma non intrappolata."
      },
      {
-      "term": "Oggetto - Campane Nunziali",
+      "term": "Oggetto - Campane Nuziali",
       "text": "Le Campane Nuziali sono il vostro ultimo passo verso la vittoria, per cui cercate di non scartarle mai, una volta pescate. Potete scegliere se tenere questa carta in mano in attesa di essere ad un passo dalla vittoria oppure di giocarla appena la trovate. Ci sono pro e contro per entrambe le strategie. Tenerla in mano può rallentare i vostri progressi nel trovare Anastasia, Genoveffa e l’Invito del Re e rende più probabile che Gas la renda più costosa da giocare successivamente. Giocarla subito, invece, la rende vulnerabile a Giac, facendovi rischiare di dover attendere di rimischiare il mazzo per poterla recuperare. Una possibile contromossa è giocare le Campane Nuziali nello stesso luogo di Lucifero, così da proteggerle dall’effetto di Giac. Ricordatevi, comunque, che, sfruttando C’è un’Ultima Occasione, potrete Attivare le Campane Nuziali in ogni luogo e quindi riuscire a vincere con un colpo a sorpresa."
      },
      {
@@ -4343,7 +4341,7 @@
      },
      {
       "term": "Eroe - Tobia",
-      "text": "l modo più strategico di sfruttare Tobia è quello di giocarlo nella Stanza di Cenerentola, specie se la Matrigna avrà deciso di giocare Lucifero nella Sala della Musica, insieme agli Oggetti chiave di cui dispone. In questo modo, Tobia coprirà un’azione Muovere Oggetto/Alleato, rallentando i tempi in cui la Matrigna sarà in grado di muovere nuovamente Lucifero e, quindi, lasciare gli Oggetti chiave esposti all’arrivo di Giac. Se Lucifero non fosse stato giocato, tanto vale anche piazzare Tobia in un luogo dove possa coprire azioni superiori particolarmente utili alla Matrigna nella fase corrente della partita."
+      "text": "Il modo più strategico di sfruttare Tobia è quello di giocarlo nella Stanza di Cenerentola, specie se la Matrigna avrà deciso di giocare Lucifero nella Sala della Musica, insieme agli Oggetti chiave di cui dispone. In questo modo, Tobia coprirà un’azione Muovere Oggetto/Alleato, rallentando i tempi in cui la Matrigna sarà in grado di muovere nuovamente Lucifero e, quindi, lasciare gli Oggetti chiave esposti all’arrivo di Giac. Se Lucifero non fosse stato giocato, tanto vale anche piazzare Tobia in un luogo dove possa coprire azioni superiori particolarmente utili alla Matrigna nella fase corrente della partita."
      },
      {
       "term": "Eroe - Cenerentola",
@@ -4403,7 +4401,7 @@
     "items": [
      {
       "term": "Eroi Intrappolati",
-      "text": "Alcune carte del mazzo cattivo vi permettono di intrappolare gli Eroi. Quando un Eroe e intrappolato, su di esso viene posto un segnalino Trappola: quell'Eroe è ancora in gioco, occupa gli spazi superiori del Reame, ma la sua abilità non è più attiva. L'unico Eroe che non può essere intrappolato è Cenerentola col Vestito da Ballo (sebbene possa essere mossa tramite effetto de La Chiave alla Stanza di Cenerentola)"
+      "text": "Alcune carte del mazzo cattivo vi permettono di intrappolare gli Eroi. Quando un Eroe è intrappolato, su di esso viene posto un segnalino Trappola: quell'Eroe è ancora in gioco, occupa gli spazi superiori del Reame, ma la sua abilità non è più attiva. L'unico Eroe che non può essere intrappolato è Cenerentola col Vestito da Ballo (sebbene possa essere mossa tramite effetto de La Chiave alla Stanza di Cenerentola)"
      },
      {
       "term": "La Sala da Ballo",
@@ -4419,7 +4417,7 @@
        "Gioca una carta | Muovi un alleato/oggetto",
        "Scarta carte | Ottieni 3 Potere"
       ],
-      "text": "- Una delle Scarpette di Cristallo viene giocata qua\n- Gli Eroi intrappolati da La Chiave vengono spostati qua\n- Raramente riuscirete a sfruttare tutte le azioni di questo luogo dato che con La Chiave potreste intrappolare qua gli Eroi che vengono giocati\n- Utile sopratutto nelle prime fasi della partita per ottenere rapidamente Potere"
+      "text": "- Una delle Scarpette di Cristallo viene giocata qua\n- Gli Eroi intrappolati da La Chiave vengono spostati qua\n- Raramente riuscirete a sfruttare tutte le azioni di questo luogo dato che con La Chiave potreste intrappolare qua gli Eroi che vengono giocati\n- Utile soprattutto nelle prime fasi della partita per ottenere rapidamente Potere"
      },
      {
       "term": "La Sala di Musica",
@@ -4427,7 +4425,7 @@
        "Fato | Ottieni 2 Potere",
        "Gioca una carta | Gioca una carta"
       ],
-      "text": "- Uno dei due Luoghi migliori per la Matrigna\n- Fornisce ben due azioni Giocare una carta, e anche se ci sono Eroi che vi possono impedire di ottenere Potere, potrete comunque visitarlo nel corso della partita per giocare fino a due carte alla volta, sopratutto per giocare certe combinazioni"
+      "text": "- Uno dei due Luoghi migliori per la Matrigna\n- Fornisce ben due azioni Giocare una carta, e anche se ci sono Eroi che vi possono impedire di ottenere Potere, potrete comunque visitarlo nel corso della partita per giocare fino a due carte alla volta, soprattutto per giocare certe combinazioni"
      },
      {
       "term": "Il Castello",
@@ -4435,7 +4433,7 @@
        "Gioca una carta | Scarta carte",
        "Fato | Ottieni 1 Potere"
       ],
-      "text": "- Una delle Scarpette di Cristallo viene giocata qua\n- Utile soprattutto per l’azione Fato sempre disponibile, sopratutto nelle ultime fasi di gioco quando il Fato de La Sala della Musica potrebbe essere coperto da un Eroe"
+      "text": "- Una delle Scarpette di Cristallo viene giocata qua\n- Utile soprattutto per l’azione Fato sempre disponibile, soprattutto nelle ultime fasi di gioco quando il Fato de La Sala della Musica potrebbe essere coperto da un Eroe"
      },
      {
       "term": "La Sala da Ballo (bloccata fino a quando Invito del Re non viene giocata)",
@@ -4443,7 +4441,7 @@
        "Vuoto",
        "Attiva | Gioca una carta | Muovi un alleato/oggetto"
       ],
-      "text": "- Il miglior Luogo del reame della Matrigna\n- Unico Luogo con l’azione Attivare\n- Le sue tre azioni sempre disponibili sono estremamente utili per attuare ottime combinazioni: Muovere un oggetto o un Alleato vi permetterà di spostare Anastasia col Vestito da Ballo o Genoveffa col Vestito da Ballo verso questo Luogo, mentre le due azioni Gioca una carta e Attivare sono utili se usate in contemporanea, ad esempio giocando e attivando Le Campane Nunziali"
+      "text": "- Il miglior Luogo del reame della Matrigna\n- Unico Luogo con l’azione Attivare\n- Le sue tre azioni sempre disponibili sono estremamente utili per attuare ottime combinazioni: Muovere un oggetto o un Alleato vi permetterà di spostare Anastasia col Vestito da Ballo o Genoveffa col Vestito da Ballo verso questo Luogo, mentre le due azioni Gioca una carta e Attivare sono utili se usate in contemporanea, ad esempio giocando e attivando Le Campane Nuziali"
      }
     ]
    }
@@ -4482,7 +4480,7 @@
      },
      {
       "term": "CHI ABBIAMO QUI? - EFFETTO x2 Copie",
-      "text": "Decisamente da scartare nelle prime fasi di gioco, ma diventa molto più utile man mano che la partita prosegue. Poter usufruire di un’azione Scontro ovunque si possa giocare una carta può davvero fare la differenza. Se dovesse esserci Sally a tenervi lontani dalle vostre due azioni Scontro, Chi Abbiamo Qui? può facilmente aiutarvi a liberavi di lei o, ancora meglio, a sconfiggere Jack per ottenere una vittoria a sorpresa."
+      "text": "Decisamente da scartare nelle prime fasi di gioco, ma diventa molto più utile man mano che la partita prosegue. Poter usufruire di un’azione Scontro ovunque si possa giocare una carta può davvero fare la differenza. Se dovesse esserci Sally a tenervi lontani dalle vostre due azioni Scontro, Chi Abbiamo Qui? può facilmente aiutarvi a liberarvi di lei o, ancora meglio, a sconfiggere Jack per ottenere una vittoria a sorpresa."
      },
      {
       "term": "È UNA VACANZA - EFFETTO",
@@ -5702,7 +5700,7 @@
      },
      {
       "term": "AMO DI MAUI - OGGETTO",
-      "text": "L’Amo di Maui è uno dei due vostri requisiti di vittoria, quindi sarà fondamentale cercare di trovarlo quanto prima. Scartate in maniera consistente finché non riuscite a recuperalo, soprattutto se gli avversari decideranno di non giocarvi contro l’Ora di Maui per non facilitarvi il compito. Dopodiché sarà a vostra discrezione se giocarlo subito o meno. Giocarlo subito vuol dire garantirvi spesso un buon introito di Potere ad ogni azione Fato, ma vi espone facilmente all’attacco degli avversari. Tenerlo in serbo per giocarlo come ultima mossa può essere una buona soluzione, ma dovrete essere rapidi a trovare il Cuore di Te Fiti e a sconfiggere Vaiana, prima che gli avversari possano riflettere sui rischi del lasciarvi indisturbati con solo una carta da giocare per la vittoria.\nATTENZIONE: quando l’Amo di Maui è sotto il vostro controllo e subite un’azione Fato, attendete che l’azione sia terminata prima di ottenere 2 gettoni Potere."
+      "text": "L’Amo di Maui è uno dei due vostri requisiti di vittoria, quindi sarà fondamentale cercare di trovarlo quanto prima. Scartate in maniera consistente finché non riuscite a recuperarlo, soprattutto se gli avversari decideranno di non giocarvi contro l’Ora di Maui per non facilitarvi il compito. Dopodiché sarà a vostra discrezione se giocarlo subito o meno. Giocarlo subito vuol dire garantirvi spesso un buon introito di Potere ad ogni azione Fato, ma vi espone facilmente all’attacco degli avversari. Tenerlo in serbo per giocarlo come ultima mossa può essere una buona soluzione, ma dovrete essere rapidi a trovare il Cuore di Te Fiti e a sconfiggere Vaiana, prima che gli avversari possano riflettere sui rischi del lasciarvi indisturbati con solo una carta da giocare per la vittoria.\nATTENZIONE: quando l’Amo di Maui è sotto il vostro controllo e subite un’azione Fato, attendete che l’azione sia terminata prima di ottenere 2 gettoni Potere."
      }
     ]
    },
@@ -5838,7 +5836,7 @@
     "title": "Strategie per contrastarlo",
     "items": [
      {
-      "text": "Contrastare Tamatoa è impegnativo e randomico tanto quanto giocarlo. Anche chi ce lo ha contro ha bisogno di una buona dose di fortuna per colpirlo dove più fa male e nel momento più opportuno. L’importante è non smettere mai di perderlo di vista, perché potrebbe prendere tutti di sorpresa e reclamare la vittoria all’ultimo secondo;"
+      "text": "Contrastare Tamatoa è impegnativo e randomico tanto quanto giocarlo. Anche chi ce lo ha contro ha bisogno di una buona dose di fortuna per colpirlo dove più fa male e nel momento più opportuno. L’importante è non perderlo mai di vista, perché potrebbe prendere tutti di sorpresa e reclamare la vittoria all’ultimo secondo;"
      },
      {
       "text": "Scagliare il Fato contro Maui è sempre complicato ad inizio partita. Se vedete che sta avendo difficoltà a trovare il Cuore di Te Fiti potreste anche decidere di ignorarlo. Se invece vi sentite fortunati, potete attaccarlo ad ogni momento, sperando di essere voi a trovare subito il Cuore e di scartarlo, così da rallentarlo notevolmente. Se non doveste trovare il Cuore, lo avvicinereste sempre di più al suo obiettivo, motivo per cui conviene giocargli contro Sono Ancora Capovolto oppure qualche Eroe a coprirgli le azioni Scartare e Ottenere Potere;"
