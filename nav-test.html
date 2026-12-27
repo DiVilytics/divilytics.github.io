@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>DiVilytics | Menu test</title>
+  <meta name="robots" content="noindex">
+  <script src="lang.js"></script>
+  <!-- Beta only: on the release, this page goes to the home page. -->
+  <script>if (!IS_BETA) location.replace('/');</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
+  <!-- A TEST PAGE, linked from nowhere: a menu bar of five entries at the bottom,
+       around the beta's real pages (in a frame, dressed by dress() below). No
+       other file knows about it: to drop the idea, delete this one. -->
+  <style>
+    body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    #view { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+    #bar { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--s1); border-top: 1px solid var(--border); }
+    #bar[hidden] { display: none; }
+    #bar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 0;
+      background: none; border: 0; border-radius: var(--rs); color: var(--muted); font-family: inherit; font-size: calc(11px * var(--ts)); font-weight: 600; cursor: pointer; }
+    #bar button[aria-current] { color: var(--accent); }
+    #bar i { display: flex; align-items: center; justify-content: center; height: 26px; font-style: normal; font-size: 20px; }
+    #bar img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-sizing: border-box; }
+    #bar [aria-current] img { box-shadow: 0 0 0 2px var(--accent); }
+    #bar .play i { width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--s1); font-size: 23px; }
+    #bar [data-dot]::after { content: attr(data-dot); position: absolute; top: -20px; left: calc(50% + 14px); min-width: 12px; height: 12px; border-radius: 6px;
+      background: var(--red); box-shadow: 0 0 0 2px var(--s1); font-size: 9px; line-height: 12px; color: #fff; text-align: center; }
+    #bar [data-dot].paused::after { background: var(--gold); }
+    #bar [data-tab="you"][data-dot]::after { top: 0; background: var(--accent); }
+    @media (min-width: 760px) {
+      #bar { order: -1; display: flex; justify-content: center; align-items: center; gap: 8px; border-top: 0; border-bottom: 1px solid var(--border); }
+      #bar button { flex-direction: row; gap: 8px; padding: 4px 14px; font-size: calc(13px * var(--ts)); }
+      #bar .play i { width: 34px; height: 34px; margin: 0; font-size: 18px; box-shadow: none; }
+      #bar [data-dot]::after, #bar [data-tab="you"][data-dot]::after { top: 0; left: 34px; }
+    }
+  </style>
+</head>
+<body>
+
+<iframe id="view" title="DiVilytics"></iframe>
+<div id="bar" role="navigation"></div>
+
+<script src="vendor/supabase-js-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script>
+const it   = () => { try { return (localStorage.getItem('lang') || LANG) === 'it'; } catch (_) { return LANG === 'it'; } };
+const word = (en, ital) => it() ? ital : en;
+const view = document.getElementById('view'), bar = document.getElementById('bar');
+
+// Each entry: its page, and the pages that belong to it.
+const TABS = [
+  { id: 'games',    ico: '🕒', name: () => word('Games', 'Partite'),     page: 'game-log.html',    of: ['game-log.html', 'claim.html'] },
+  { id: 'stats',    ico: '📊', name: () => word('Stats', 'Statistiche'), page: 'leaderboard.html', of: ['leaderboard.html', 'charts.html'] },
+  { id: 'play',     ico: '⚔️', name: () => word('Play', 'Gioca'),        page: 'new-game.html',    of: ['new-game.html', 'tournaments.html', 'tournament-game.html'] },
+  { id: 'villains', ico: '🎭', name: () => word('Villains', 'Cattivi'),  page: 'villains.html',    of: ['villains.html', 'faq.html'] },
+  { id: 'you',      ico: '',   name: () => word('You', 'Tu'),            page: 'players.html',     of: ['players.html', 'account.html', 'notifications.html', 'connect.html'] },
+];
+// The entries made of two pages: a switch on top of both.
+const SWITCHES = [
+  [['leaderboard.html', () => word('Leaderboard', 'Classifica')], ['charts.html', () => word('Charts', 'Grafici')]],
+  [['new-game.html', () => word('New game', 'Nuova partita')], ['tournaments.html', () => word('Tournaments', 'Tornei')]],
+];
+
+const frameWin = () => view.contentWindow;
+const pageOf   = () => frameWin().location.pathname.split('/').pop() || 'index.html';
+const go       = page => { frameWin().location.href = page; };
+const me       = () => { try { return { user: frameWin().getCurrentUser(), nick: frameWin().getCurrentProfile()?.nickname }; } catch (_) { return {}; } };
+const live     = () => { try { return JSON.parse(localStorage.getItem(LIVE_KEY)); } catch (_) { return null; } };
+const LIVE_KEY = LIVE_GAME_KEY;
+
+// Your own page, or someone else's (then no entry is lit).
+function isYours() {
+  const nick = new URLSearchParams(frameWin().location.search).get('nick') || new URLSearchParams(frameWin().location.search).get('player');
+  return pageOf() !== 'players.html' || !nick || nick === me().nick;
+}
+
+function paintBar() {
+  const page = pageOf(), game = live(), notif = frameWin().document.querySelector('.nav-notif')?.textContent;
+  const tab  = TABS.find(x => x.of.includes(page) && (x.id !== 'you' || isYours()))?.id;
+  let avatar = null;
+  try { avatar = localStorage.getItem(NAV_LS); } catch (_) {}
+  const html = TABS.map(x => {
+    const dot = x.id === 'play' && game ? ` data-dot=""` : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
+    return `<button type="button" data-tab="${x.id}" class="${x.id === 'play' ? 'play' : ''}${dot && game && !game.liveStart ? ' paused' : ''}"${dot}${x.id === tab ? ' aria-current="page"' : ''}>
+      <i aria-hidden="true">${x.id === 'you' ? '<img alt="">' : x.ico}</i><span>${x.name()}</span></button>`;
+  }).join('') ;
+  if (bar._html !== html || bar._avatar !== avatar) {
+    bar.innerHTML = bar._html = html; bar._avatar = avatar;
+    bar.querySelector('img').src = avatar || 'asset/players/default.svg';
+  }
+  // While the timer runs, on its page: no bar, no wrong taps.
+  bar.hidden = !!(game && game.liveStart && page === (game.tournament ? 'tournaments.html' : 'new-game.html'));
+}
+const NAV_LS = 'divilytics:navAvatar';
+bar.addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (b) go(TABS.find(x => x.id === b.dataset.tab).page);
+});
+
+// The page in the frame: its menu bar becomes the logo, not sticky (with the
+// bell and the gear on yours), a switch on top where the entry has two pages.
+function dress() {
+  const d = frameWin().document, page = pageOf(), nav = d.querySelector('nav'), main = d.querySelector('main');
+  if (page === 'sign-in.html') {   // not in a frame: Google and Discord refuse it
+    location.href = `sign-in.html?returnTo=${encodeURIComponent(location.origin + location.pathname)}`;
+    return;
+  }
+  if (!nav || !main || d.getElementById('nt-style')) return;
+  d.head.insertAdjacentHTML('beforeend', `<style id="nt-style">
+    nav { position: relative !important; background: none !important; border-bottom: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .nav-links, #navAuth { display: none !important; }
+    .nt-acts { display: flex; gap: 8px; }
+    .nt-acts > * { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--rs);
+      background: var(--s1); font-size: 17px; text-decoration: none; cursor: pointer; }
+    .nt-acts [data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+    .nt-switch { width: 100%; margin-bottom: var(--sp-block); }
+    .nt-switch a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .nt-back { display: inline-block; margin-bottom: var(--sp-group); color: var(--accent); font-size: calc(13px * var(--ts)); font-weight: 600; text-decoration: none; }
+  </style>`);
+  const sw = SWITCHES.find(s => s.some(([p]) => p === page));
+  if (sw) main.insertAdjacentHTML('afterbegin', `<div class="seg nt-switch">${sw.map(([p, name]) =>
+    `<a class="seg-btn${p === page ? ' on' : ''}" href="${p}">${name()}</a>`).join('')}</div>`);
+  if (['account.html', 'notifications.html'].includes(page)) main.insertAdjacentHTML('afterbegin', `<a class="nt-back" href="players.html">← ${word('Your page', 'La tua pagina')}</a>`);
+  dressYours();
+}
+// What waits for the sign-in check: run again until it's known.
+function dressYours() {
+  const d = frameWin().document, page = pageOf(), nav = d.querySelector('nav');
+  if (!nav || !d.getElementById('nt-style')) return;
+  const yours = page === 'players.html' && isYours();
+  let acts = d.querySelector('.nt-acts');
+  if (!yours) { acts?.remove(); return; }
+  if (!acts) {
+    nav.insertAdjacentHTML('beforeend', `<div class="nt-acts"><a href="notifications.html" title="${word('Notifications', 'Notifiche')}">🔔</a>
+      <button type="button" id="settingsBtn" title="${word('Account and settings', 'Account e impostazioni')}" aria-expanded="false">⚙️</button></div>`);
+    acts = nav.lastElementChild;
+    acts.querySelector('button').addEventListener('click', e => frameWin().toggleSettings(e));
+  }
+  const n = d.querySelector('.nav-notif')?.textContent, bell = acts.firstElementChild;
+  if (n) bell.dataset.n = n; else delete bell.dataset.n;
+  bell.hidden = !me().user; bell.style.display = me().user ? '' : 'none';
+  const empty = d.querySelector('#pfRoot .empty');
+  if (empty && !me().user && !empty.querySelector('button'))
+    empty.insertAdjacentHTML('beforeend', `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${word('Sign in', 'Accedi')}</button>`);
+}
+
+const tick = () => { try { if (frameWin().document.readyState !== 'loading' && frameWin().location.pathname !== 'blank') { dress(); dressYours(); paintBar(); } } catch (_) {} };
+view.addEventListener('load', tick);
+setInterval(tick, 150);
+
+// The settings changed in the frame: the bar follows.
+window.addEventListener('storage', () => {
+  const ts = localStorage.getItem('textSize'), th = localStorage.getItem('theme');
+  if (ts === 'small' || ts === 'large') document.documentElement.dataset.text = ts; else delete document.documentElement.dataset.text;
+  const light = th === 'light' || (th !== 'dark' && !matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.toggleAttribute('data-theme', light);
+  if (light) document.documentElement.setAttribute('data-theme', 'light');
+  bar._html = '';
+});
+
+// Back from signing in, the session is in this page's address: kept first.
+db.auth.getSession().finally(() => { view.src = 'game-log.html'; });
+</script>
+</body>
+</html>
