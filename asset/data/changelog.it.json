@@ -1,4 +1,11 @@
 {
+  "2026-12-28": {
+    "beta": true,
+    "title": "Un nuovo menù",
+    "items": [
+      "Una nuova barra del menù, in basso sul telefono e in alto sul computer, con profilo, account e impostazioni sotto Menu."
+    ]
+  },
   "2026-12-21": {
     "title": "Le tue partite online, nella tua pagina",
     "items": [
