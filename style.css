@@ -49,6 +49,16 @@
   src: url(asset/fonts/plus-jakarta-sans-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* What shows until it arrives: Arial at its measures (width, line), so the text
+   doesn't jump to its size when it does (seen at a language switch). */
+@font-face {
+  font-family: 'Jakarta Fallback'; font-weight: 400 500; src: local('Arial'), local('ArialMT');
+  size-adjust: 103.9%; ascent-override: 99.9%; descent-override: 21.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Jakarta Fallback'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 99.3%; ascent-override: 104.5%; descent-override: 22.3%; line-gap-override: 0%;
+}
 @font-face {
   font-family: 'Noto Sans Math'; font-display: swap;
   src: url(asset/fonts/noto-sans-math.woff2) format('woff2');
@@ -195,7 +205,7 @@ a:focus:not(:focus-visible) {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
   font-size: calc(15px * var(--ts));
