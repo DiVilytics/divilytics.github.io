@@ -10,29 +10,29 @@
   <script>if (!IS_BETA) location.replace('/');</script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/svg+xml" href="/asset/favicon/favicon.svg?v=20260603b" />
-  <!-- A TEST PAGE, linked from nowhere: a menu bar at the bottom, a second row
-       over it to pick the section's page, around the beta's real pages (in a frame, dressed by dress() below). No
+  <!-- A TEST PAGE, linked from nowhere: a menu bar floating at the bottom, a list
+       over its entry to pick the section's page, around the beta's real pages (in a frame, dressed by dress() below). No
        other file knows about it: to drop the idea, delete this one. -->
   <style>
     body { margin: 0; height: 100dvh; overflow: hidden; }
     #view { width: 100%; height: 100%; border: 0; display: block; }
-    /* The old menu bar's glass, over the page: it shows through, blurred. */
-    #menu { position: fixed; left: 0; right: 0; bottom: 0; background: var(--nav-bg); border-top: 1px solid rgba(124, 106, 247, 0.35); padding-bottom: env(safe-area-inset-bottom);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    /* The bar: a capsule of glass floating over the page. An entry's
+       pages: a list of the same glass, right over it (placeSub()). */
+    #menu { position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); }
     #menu[hidden], #sub[hidden] { display: none; }
-    #menu button { position: relative; display: flex; align-items: center; min-width: 0; background: none; border: 0; border-radius: var(--rs);
-      color: var(--muted); font-family: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    /* The page you're on (or the entry just opened): the old bar's pane of glass. */
-    #menu button[aria-current], #bar button.open { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
-    /* Each row shares the screen in equal columns, as many as its entries,
-       whatever their names; the buttons are of one size in both. */
-    #bar, #sub { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-    #sub { justify-items: center; padding: 6px 2px 0; }
-    #bar { padding: 6px 2px; }
-    #bar button, #sub button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 2px 4px; font-size: calc(11px * var(--ts)); }
-    #sub button { color: var(--text); min-width: calc((100vw - 4px) / 5); }
-    #menu i { position: relative; display: flex; align-items: center; justify-content: center; height: 30px; font-style: normal; font-size: 25px; }
+    #bar, #sub { background: var(--nav-bg); border: 1px solid rgba(124, 106, 247, 0.35); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    #bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 26px; }
+    #sub { position: absolute; left: 0; bottom: calc(100% + 8px); padding: 5px; border-radius: 20px; animation: sub-in 0.16s ease-out; }
+    @keyframes sub-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
+    #menu button { display: flex; align-items: center; min-width: 0; background: none; border: 0; color: var(--muted); font-family: inherit; font-weight: 600;
+      white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s; }
+    #menu button[aria-current], #bar button.open { color: color-mix(in srgb, var(--accent) 55%, var(--text)); background: color-mix(in srgb, var(--accent) 20%, transparent); }
+    #bar button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: 22px; font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
+    #sub button { width: 100%; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 15px; font-size: calc(14px * var(--ts)); }
+    #sub button:not([aria-current]) { color: var(--text); }
+    #menu i { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
+    #sub i { font-size: 21px; }
     #menu img { width: 30px; height: 30px; object-fit: contain; }
     #bar .guest img { opacity: 0.4; }
     #bar [data-tab="you"] img { border-radius: 50%; object-fit: cover; }
@@ -40,29 +40,32 @@
       background: var(--red); font-size: 9px; line-height: 12px; color: #fff; text-align: center; }
     #bar .paused i[data-dot]::after { background: var(--gold); }
     #bar [data-tab="you"] i[data-dot]::after, #sub i[data-dot]::after { background: var(--accent); }
+    /* The page, a little darker while the list is open: a tap on it closes the list. */
+    #shade { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.22); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
+    #shade.on { opacity: 1; pointer-events: auto; }
     @media (min-width: 760px) {
-      #menu { top: 0; bottom: auto; display: flex; flex-direction: column-reverse; border-top: 0; border-bottom: 1px solid rgba(124, 106, 247, 0.35); padding-bottom: 0; }
-      #sub { padding: 2px 0 8px; }
-      #bar, #sub { width: 700px; margin: 0 auto; }
-      #sub button { min-width: 140px; }
-      #bar { padding: 6px 0; }
-      #bar button, #sub button { flex-direction: row; gap: 8px; padding: 4px 14px; font-size: calc(13px * var(--ts)); }
+      #menu { top: 8px; bottom: auto; left: calc(50% - 350px); right: auto; width: 700px; }
+      #sub { bottom: auto; top: calc(100% + 8px); }
+      @keyframes sub-in { from { opacity: 0; transform: translateY(-10px) scale(0.94); } }
+      #bar button { flex-direction: row; gap: 8px; padding: 4px 0; font-size: calc(13px * var(--ts)); letter-spacing: 0; }
       #menu i { font-size: 20px; height: 26px; } #menu img { width: 26px; height: 26px; }
     }
+    @media (prefers-reduced-motion: reduce) { #sub { animation: none; } #shade { transition: none; } }
   </style>
 </head>
 <body>
 
 <iframe id="view" title="DiVilytics"></iframe>
+<div id="shade"></div>
 <div id="menu" role="navigation"><div id="sub" hidden></div><div id="bar"></div></div>
 
 <script>
 const it   = () => { try { return (localStorage.getItem('lang') || LANG) === 'it'; } catch (_) { return LANG === 'it'; } };
 const word = (en, ital) => it() ? ital : en;
 const view = document.getElementById('view'), menu = document.getElementById('menu'),
-      sub = document.getElementById('sub'), bar = document.getElementById('bar');
+      sub = document.getElementById('sub'), shade = document.getElementById('shade'), bar = document.getElementById('bar');
 
-// Each entry: its page, or the pages of its second row ([page, name, the
+// Each entry: its page, or the pages of its list ([page, name, the
 // other pages that belong to it]), with the page's own emoji (SUB_ICO).
 const SUB_ICO = { 'new-game.html': '⚔️', 'tournaments.html': '🏟️', 'leaderboard.html': '🏆', 'charts.html': '📊', 'villains.html': '🎭', 'faq.html': '📜',
   'players.html': '👤', 'notifications.html': '🔔', 'account.html': '🔑' };
@@ -118,7 +121,15 @@ function notifCount() {
   try { sessionStorage.setItem('nt-notif', notifKept); } catch (_) {}
   return notifKept;
 }
-let opened = null;   // the entry whose second row shows: until a page is picked, or a tap elsewhere
+let opened = null;   // the entry whose list shows: until a page is picked, or a tap elsewhere
+// The list, centered over its entry, within the bar's ends.
+function placeSub() {
+  const b = bar.querySelector('.open');
+  if (!b) return;
+  const x = b.offsetLeft + b.offsetWidth / 2, left = Math.max(0, Math.min(x - sub.offsetWidth / 2, menu.offsetWidth - sub.offsetWidth));
+  sub.style.left = `${left}px`;
+  sub.style.transformOrigin = `${x - left}px ${matchMedia('(min-width: 760px)').matches ? '0' : '100%'}`;
+}
 function openSub(id) { opened = id; paintBar(); }
 function paintBar() {
   const page = pageOf(), game = live(), notif = notifCount();
@@ -138,6 +149,8 @@ function paintBar() {
   const subs = TABS.find(x => x.id === opened)?.subs() || [];
   sub.hidden = !subs.length;
   draw(sub, subs.map(x => `<button type="button" data-page="${x[0]}"${isIn(x) && (tab?.id === opened || page === 'index.html') ? ' aria-current="page"' : ''}><i aria-hidden="true"${x[0] === 'notifications.html' && notif ? ` data-dot="${notif}"` : ''}>${SUB_ICO[x[0]] || logo}</i><span>${x[1] || ''}</span></button>`).join(''));
+  shade.classList.toggle('on', !!subs.length);
+  placeSub();
   // While the timer runs, on its page: no menu, no wrong taps; nor over a sheet.
   menu.hidden = !!frameWin().document.querySelector('.overlay.open') || !!(game && game.liveStart && page === (game.tournament ? 'tournaments.html' : 'new-game.html'));
 }
@@ -149,6 +162,7 @@ menu.addEventListener('click', e => {
   openSub(null);
   go(b.dataset.page || entry.subs()[0][0]);
 });
+shade.addEventListener('click', () => openSub(null));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') openSub(null); });
 
 // The page in the frame: no menu bar of its own.
@@ -159,14 +173,13 @@ function dress() {
     return;
   }
   if (!d.head || d.getElementById('nt-style')) return;   // as soon as there's a head: the page's own bar never shows
-  d.addEventListener('pointerdown', () => opened && openSub(null), true);   // a tap on the page folds the second row
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && opened) openSub(null); }, true);
   d.head.insertAdjacentHTML('beforeend', `<style id="nt-style">
     nav { position: static !important; height: 0 !important; padding: 0 !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     nav > :not(.settings-panel) { display: none !important; }
     /* Room for the menu, over the page. */
-    main { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
-    @media (min-width: 760px) { body { padding-top: 50px !important; } }
+    main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+    @media (min-width: 760px) { body { padding-top: 56px !important; } }
     /* The settings, a section of the account page (settings()). */
     #settingsPanel { position: static !important; display: flex !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
     /* The F.A.Q., a page beside Villains: no link between the two pages. A
