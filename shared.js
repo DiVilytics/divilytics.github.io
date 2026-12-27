@@ -471,10 +471,24 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home on top, then (after a gap) the pages in the nav's
-// order, the F.A.Q. under the Villains (it's part of them), then (after
-// another) Account and Notifications, the avatar menu's.
-const _KBD_PAGES = [
+// In the help list: Home on top, then (after a gap) the pages in the order of
+// the version's own bar. The beta: its menu's entries (menu.js), a gap between
+// one and the next. The release: the nav's order, the F.A.Q. under the Villains
+// (it's part of them), then the avatar menu's Account and Notifications.
+const _KBD_PAGES = IS_BETA ? [
+  ['h', 'index.html',       'Home', { gapAfter: true }],
+  ['g', 'game-log.html',    'Game Log', { gapAfter: true }],
+  ['l', 'leaderboard.html', 'Leaderboard'],
+  ['c', 'charts.html',      'Charts'],
+  ['p', 'players.html',     'Players', { gapAfter: true }],
+  ['n', 'new-game.html',    'New Game'],
+  ['t', 'tournaments.html', 'Tournaments', { gapAfter: true }],
+  ['v', 'villains.html',    'Villains'],
+  ['f', 'faq.html',         'F.A.Q.', { gapAfter: true }],
+  ['m', 'profile.html',     'Profile'],
+  ['r', 'notifications.html', 'Notifications'],
+  ['a', 'account.html',     'Account'],
+] : [
   ['h', 'index.html',       'Home', { gapAfter: true }],
   ['n', 'new-game.html',    'New Game'],
   ['t', 'tournaments.html', 'Tournaments'],
@@ -484,7 +498,6 @@ const _KBD_PAGES = [
   ['f', 'faq.html',         'F.A.Q.'],
   ['p', 'players.html',     'Players'],
   ['c', 'charts.html',      'Charts', { gapAfter: true }],
-  ...IS_BETA ? [['m', 'profile.html', 'Profile']] : [],   // Menu's pages
   ['a', 'account.html',     'Account'],
   ['r', 'notifications.html', 'Notifications'],
 ];
