@@ -628,10 +628,12 @@ function openDecks() {
 
 // Its realm in the zoom (showPictureLightbox, avatar.js), as printed: no round
 // mask. A villain with another side of it (Prince Hans, Frozen) shows both.
+// In Italian the Italian board; the [I2E] villains have only the English one.
 const REALM_SIDES = { 'Prince Hans': ['Prince Hans', 'Prince Hans Frozen'] };
 function openRealm() {
   const names = REALM_SIDES[csChar.name] || [csChar.name];
-  showPictureLightbox(names.map(n => `asset/realms/${n.replace(/ /g, '_')}.webp`));
+  const dir = LANG === 'it' && !/\[/.test(csChar.name) ? 'asset/realms/it/' : 'asset/realms/';
+  showPictureLightbox(names.map(n => `${dir}${n.replace(/ /g, '_')}.webp`));
 }
 
 // ── VILLAIN GUIDE ─────────────────────────────────────────────────────────────
