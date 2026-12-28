@@ -861,5 +861,27 @@
   "Ernesto de la Cruz": {
     "Forgetting Me": "Scegli un pezzo di foto. Gira tutti i pezzi di foto adiacenti.",
     "Seize Your Moment": "Scarta un Alleato dal Luogo in cui si trova Ernesto de la Cruz. Puoi scartare un qualsiasi numero di Eroi in quel Luogo. Gira un pezzo di foto per ogni Eroe così scartato."
+  },
+  "Sanderson Sisters": {
+    "Dance, Dance, Dance": "Scegli una delle seguenti Abilità per ogni Strega presente in questo momento nel tuo Reame. Ogni Abilità può essere usata una volta sola.\n• Muovi una Strega in un nuovo Luogo.\n• Muovi un Eroe in un nuovo Luogo.\n• Una Strega ottiene +1 Forza.",
+    "Just Enough Left": "Ottieni un'azione Scontro oppure Attivare.",
+    "Pay the Toll": "Ottieni un'azione Muovere un Eroe. Pesca 2 carte.",
+    "We're Home": "Trova una Strega e giocala nel Cottage delle Sorelle Sanderson senza pagarne il costo oppure muovi tutte le Streghe in gioco nel Cottage delle Sorelle Sanderson.",
+    "You Can't Save Your Friends": "Se ci sono Streghe in due Luoghi adiacenti nel tuo Reame, rimuovi un Oggetto in gioco. Se ci sono Streghe in tre Luoghi adiacenti, puoi rimuovere un secondo Oggetto.",
+    "Just a Bunch of Hocus Pocus": "Durante il suo turno, se un altro giocatore svolge un'azione Scontro, puoi giocare Solo Ridicole Superstizioni. Ottieni Gettoni Potere pari al numero di segnalini nel tuo Calderone delle Streghe.",
+    "Master!": "Muovi una Strega o un Eroe nella Città di Salem. Puoi pagare un Gettone Potere per ogni ulteriore Strega o Eroe che vuoi muovere nella Città di Salem.",
+    "We're Young... Well, Younger": "Durante il suo turno, se un altro giocatore ha svolto 3 o più azioni, puoi giocare Siamo Giovani... Beh, Ringiovanite. Muovi un Alleato o una Strega in un nuovo Luogo.",
+    "Make Thyself Known": "Trova una qualsiasi carta nel tuo mazzo o nella tua pila degli scarti e aggiungila alla tua mano.",
+    "Burning Rain of Death": "Questo giocatore scarta due carte a caso dalla mano delle Sorelle Sanderson. Muovi una Strega, un Alleato o un Eroe in un Luogo diverso.",
+    "Daylight Savings": "Gioca questa carta sulla carta Ricetta corrente. La pagina non può essere completata. Scarta Il Sole Sorgerà in Anticipo quando una Strega viene mossa al Cimitero di Salem.",
+    "Hallowed Ground": "Gioca Terra Consacrata su un Luogo. Terra Consacrata blocca le azioni come se fosse un Eroe. Le carte in questo Luogo non possono essere bersaglio di azioni Scontro o essere Attivate.",
+    "Salt": "Assegna Sale a un Eroe. Questo Eroe non può essere mosso, o essere bersaglio di azioni Scontro.",
+    "Allison Watts": "Quando Allison Watts viene giocata, trova Sale e assegnalo a un Eroe.",
+    "Binx": "Quando ti muovi nel Luogo in cui si trova Binx, rivela carte dal Mazzo Fato fino a che non riveli una carta Effetto. Gioca quella carta.\n\nNon puoi assegnare Oggetti e segnalini a Binx. Binx non può essere sconfitto.",
+    "Dani Dennison": "Fintanto che è in gioco, Dani Dennison deve essere sconfitta prima di qualsiasi altro Eroe.",
+    "Fire, It's Hot!": "Rimuovi una Strega e rimettila nel Mazzo Cattivo. Rimescola il Mazzo.",
+    "Max Dennison": "Quando viene giocato, se la Pozione della Vita è assegnata a un altro Eroe, spostala su Max Dennison. Fintanto che è in gioco, quando la Pozione della Vita è completa, deve essere assegnata a Max Dennison.",
+    "Sunrise": "Tutte le Streghe ottengono -1 Forza.",
+    "We Have a Child": "Scarta un Alleato. Rimescola la pila degli scarti del Mazzo Cattivo delle Sorelle Sanderson nel loro Mazzo Cattivo."
   }
 }
