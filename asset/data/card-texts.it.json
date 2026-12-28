@@ -859,8 +859,19 @@
     "Prince Phillip": "Quando il Principe Filippo viene giocato, puoi scartare tutti gli Alleati che si trovano nel suo stesso Luogo."
   },
   "Ernesto de la Cruz": {
+    "Security Guards": "Quando Sorveglianza viene giocata, puoi muovere un Eroe in quello stesso Luogo.",
+    "I Did All My Own Stunts": "Svolgi un'azione Muovere un Oggetto o un Alleato oppure un'azione Muovere un Eroe.",
+    "I Have a Great Great Grandson": "Trova Miguel Rivera e giocalo nel Luogo in cui si trova Ernesto de la Cruz.",
+    "Poco Loco": "Rivela carte dalla cima del tuo Mazzo Fato finché non riveli un Eroe. Gioca quell'Eroe e scarta il resto. Gira un pezzo di foto.",
+    "Extending His Stay": "Scegli una carta dalla pila degli scarti del Mazzo Cattivo e aggiungila alla tua mano. Rimescola la pila degli scarti del Mazzo Cattivo nel tuo mazzo.",
     "Forgetting Me": "Scegli un pezzo di foto. Gira tutti i pezzi di foto adiacenti.",
-    "Seize Your Moment": "Scarta un Alleato dal Luogo in cui si trova Ernesto de la Cruz. Puoi scartare un qualsiasi numero di Eroi in quel Luogo. Gira un pezzo di foto per ogni Eroe così scartato."
+    "From My Amazing Fans": "Durante il suo turno, se un altro giocatore ha un Alleato nel Luogo in cui si trova, puoi giocare Dai Miei Magnifici Fan. Pesca due carte dal tuo Mazzo Cattivo.",
+    "I Would Move Heaven and Earth": "Svolgi un'azione Scontro, poi gira un pezzo di foto.",
+    "Most Beloved Musician": "Durante il suo turno, se un altro giocatore svolge un'azione Giocare una Carta, puoi giocare Il Musicista Più Amato. Ottieni Gettoni Potere pari al costo di quella carta.",
+    "Seize Your Moment": "Scarta un Alleato dal Luogo in cui si trova Ernesto de la Cruz. Puoi scartare un qualsiasi numero di Eroi in quel Luogo. Gira un pezzo di foto per ogni Eroe così scartato.",
+    "Whatever It Takes": "Gira un pezzo di foto, poi scarta una carta dalla tua mano.",
+    "Bouncer": "Quando Buttafuori viene giocato, guarda le prime tre carte del tuo Mazzo Fato. Scarta un qualsiasi numero di Eroi e rimetti il resto in cima al mazzo in qualsiasi ordine.",
+    "Ernesto's Guitar": "Questo Luogo ottiene: azione Ottenere 2 Gettoni Potere."
   },
   "Sanderson Sisters": {
     "Dance, Dance, Dance": "Scegli una delle seguenti Abilità per ogni Strega presente in questo momento nel tuo Reame. Ogni Abilità può essere usata una volta sola.\n• Muovi una Strega in un nuovo Luogo.\n• Muovi un Eroe in un nuovo Luogo.\n• Una Strega ottiene +1 Forza.",
