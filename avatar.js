@@ -117,8 +117,13 @@ function _avatarLightbox() {
     overlay = document.createElement('div');
     overlay.id = 'avatarLightbox';
     overlay.className = 'avatar-lightbox';
-    // Any click anywhere on the overlay (image, backdrop, close button) dismisses.
-    overlay.onclick = () => closeAvatarLightbox();
+    // Any click on the overlay (image, backdrop, close button) dismisses, but on
+    // a picture it zooms in, and zoomed in it zooms back out.
+    overlay.onclick = e => {
+      const pic = e.target.closest('.picture-lightbox-img');
+      if (!e.target.closest('.avatar-lightbox-close') && (pic || overlay.classList.contains('zoomed'))) _togglePictureZoom(overlay, pic, e);
+      else closeAvatarLightbox();
+    };
     overlay.innerHTML = `
       <button class="avatar-lightbox-close" type="button" aria-label="${t('Close')}">×</button>
       <div id="avatarLightboxContent"></div>
@@ -129,18 +134,48 @@ function _avatarLightbox() {
 }
 
 function _openAvatarLightbox(overlay) {
+  overlay.classList.remove('zoomed');
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
 // Pictures as they are (a villain's realm): the same zoom, without the round
 // mask, one under the other. On a phone held upright a wide one would be
-// unreadable: there they turn a quarter, side by side (style.css).
+// unreadable: there they turn a quarter, side by side (style.css). A tap zooms
+// in on that point (then scroll, or drag with a mouse), another zooms out.
 function showPictureLightbox(srcs) {
   const overlay = _avatarLightbox();
   document.getElementById('avatarLightboxContent').innerHTML =
-    `<div class="picture-lightbox${srcs.length > 1 ? ' two' : ''}">${srcs.map(s => `<span class="picture-lightbox-cell"><img class="picture-lightbox-img" src="${_esc(s)}" alt="" onerror="this.parentNode.remove()"></span>`).join('')}</div>`;
+    `<div class="picture-lightbox${srcs.length > 1 ? ' two' : ''}"><div class="picture-lightbox-row">${srcs.map(s => `<span class="picture-lightbox-cell"><img class="picture-lightbox-img" src="${_esc(s)}" alt="" draggable="false" onerror="this.parentNode.remove()"></span>`).join('')}</div></div>`;
+  _dragToScroll(overlay.querySelector('.picture-lightbox'));
   _openAvatarLightbox(overlay);
+}
+
+// The tapped point of the picture stays under the finger.
+function _togglePictureZoom(overlay, pic, e) {
+  const before = pic && pic.getBoundingClientRect();
+  const zoomed = overlay.classList.toggle('zoomed');
+  if (!zoomed || !pic) return;
+  const after = pic.getBoundingClientRect();
+  const at = (start, size, from, to) => to[start] + (e[start === 'left' ? 'clientX' : 'clientY'] - from[start]) / from[size] * to[size];
+  overlay.querySelector('.picture-lightbox').scrollBy(
+    at('left', 'width', before, after) - e.clientX, at('top', 'height', before, after) - e.clientY);
+}
+
+// A mouse drags the zoomed picture; the click that ends a drag doesn't count.
+function _dragToScroll(box) {
+  let last = null, moved = false;
+  box.onpointerdown = e => { moved = false; if (e.pointerType === 'mouse' && e.button === 0) last = { x: e.clientX, y: e.clientY }; };
+  box.onpointermove = e => {
+    if (!last) return;
+    if (!(e.buttons & 1)) { last = null; return; }
+    if (!moved && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 5) return;
+    moved = true;
+    box.scrollBy(last.x - e.clientX, last.y - e.clientY);
+    last = { x: e.clientX, y: e.clientY };
+  };
+  box.onpointerup = () => { last = null; };
+  box.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
 }
 
 function showAvatarLightbox(value, fallback) {
@@ -161,6 +196,6 @@ function showAvatarLightbox(value, fallback) {
 function closeAvatarLightbox() {
   const overlay = document.getElementById('avatarLightbox');
   if (!overlay) return;
-  overlay.classList.remove('open');
+  overlay.classList.remove('open', 'zoomed');
   document.body.style.overflow = '';
 }

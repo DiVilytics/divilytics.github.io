@@ -1976,31 +1976,48 @@ select:disabled {
   cursor: zoom-out;
 }
 .picture-lightbox {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  touch-action: pan-x pan-y;   /* the tap zooms: a pinch would carry the × away */
+  --pw: min(1000px, 92vw);
+}
+.picture-lightbox-row {
   display: flex;
   flex-direction: column;
   gap: var(--sp-block);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
 }
+/* Zoomed in: the picture scrolls under the ×, which stays put. */
+.avatar-lightbox.zoomed .picture-lightbox {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  --pw: min(2000px, 184vw);
+}
+.avatar-lightbox.zoomed .picture-lightbox-row { flex: none; margin: auto; padding: 24px; }
+.avatar-lightbox.zoomed .picture-lightbox-img { cursor: zoom-out; }
 .picture-lightbox-img {
   display: block;
-  width: min(1000px, 92vw);
+  width: var(--pw);
   height: auto;
   border-radius: 8px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  cursor: zoom-out;
+  cursor: zoom-in;
 }
 /* A phone held upright: each picture (a realm, about 1000 by 285) turned a
    quarter, as long as the screen is tall, the first on the right (read with
    the phone turned left); the cell takes the turned size. */
 @media (orientation: portrait) and (max-width: 700px) {
   .picture-lightbox {
-    flex-direction: row-reverse;
     max-height: none;
     overflow: visible;
     --pw: min(1000px, 86vh, calc(92vw / 0.285));
   }
+  .picture-lightbox-row { flex-direction: row-reverse; }
   .picture-lightbox.two { --pw: min(1000px, 86vh, calc((92vw - var(--sp-block)) / 0.57)); }
+  .avatar-lightbox.zoomed .picture-lightbox { --pw: min(2000px, 190vh); }
   .picture-lightbox-cell {
     position: relative;
     width: calc(var(--pw) * 0.285);
@@ -2033,6 +2050,7 @@ select:disabled {
   padding: 0;
 }
 .avatar-lightbox-close:hover { background: rgba(255, 255, 255, 0.22); }
+.avatar-lightbox.zoomed .avatar-lightbox-close { background: rgba(0, 0, 0, 0.65); z-index: 1; }
 .avatar-picker {
   display: flex;
   flex-wrap: wrap;
