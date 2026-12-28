@@ -4,7 +4,7 @@
 // ── CHARACTER HELPERS ─────────────────────────────────────────────────────────
 
 function charImgSrc(name) {
-  return `asset/characters/${name.replace(/ /g, '_')}.webp`;
+  return `asset/villains/${name.replace(/ /g, '_')}.webp`;
 }
 
 function charImgHTML(name) {
