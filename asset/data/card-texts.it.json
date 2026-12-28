@@ -889,5 +889,20 @@
     "Max Dennison": "Quando viene giocato, se la Pozione della Vita è assegnata a un altro Eroe, spostala su Max Dennison. Fintanto che è in gioco, quando la Pozione della Vita è completa, deve essere assegnata a Max Dennison.",
     "Sunrise": "Tutte le Streghe ottengono -1 Forza.",
     "We Have a Child": "Scarta un Alleato. Rimescola la pila degli scarti del Mazzo Cattivo delle Sorelle Sanderson nel loro Mazzo Cattivo."
+  },
+  "Prince Hans": {
+    "Wolves": "I Lupi ottengono +1 Forza per ogni segnalino Anello di Ghiaccio presente in questo Luogo.",
+    "I Love Crazy": "Se Anna è in gioco, pesca due carte oppure ottieni un'azione Scontro. Se Anna non è in gioco, ottieni 3 Gettoni Potere o metti 2 segnalini Anello di Ghiaccio su altrettante azioni a tua scelta.",
+    "Monster!": "Se Elsa è in gioco, riempi un Luogo qualsiasi con segnalini Anello di Ghiaccio. Se Elsa non è in gioco, prendi 3 segnalini Anello di Ghiaccio e mettili su altrettante azioni a tua scelta.",
+    "Prince Hans In Charge": "Trova Elsa o Anna e giocala nel Luogo in cui si trova Il Principe Hans.",
+    "Sorcery!": "Prendi 4 segnalini Anello di Ghiaccio. Mettili su altrettante azioni a tua scelta.",
+    "A Real Howler in July": "Ottieni Gettoni Potere pari al numero di segnalini Anello di Ghiaccio presenti nel Luogo in cui si trova Il Principe Hans.",
+    "Don't Feel": "Durante il suo turno, se un altro giocatore ha un Alleato nel Luogo in cui si trova, puoi giocare Non Sentirò un Altro No. Puoi mettere 2 segnalini Anello di Ghiaccio su altrettante azioni a tua scelta.",
+    "Finish Each Other's Sandwiches": "Durante il suo turno, se un altro giocatore ha ottenuto Gettoni Potere, puoi giocare Sentirsi Davvero Simili. Scarta carte dalla tua mano pari al numero di Gettoni Potere ottenuti. Pesca fino ad avere 4 carte.",
+    "So Desperate For Love": "Se Anna è in gioco, rimuovi un qualsiasi altro Eroe tranne Elsa. Se Anna non è in gioco, in questo turno Il Principe Hans può svolgere un'azione non coperta da un Eroe da ogni Luogo adiacente.",
+    "You Froze Her Heart": "Se Elsa è in gioco, riduci la sua Forza di 1. Se Elsa non è in gioco, conta il numero di Eroi in gioco e metti altrettanti segnalini Anello di Ghiaccio su delle azioni a tua scelta.",
+    "Duke of Weselton": "Se Il Principe Hans si trova nello stesso Luogo del Duca di Weselton, puoi scegliere un Effetto dal tuo mazzo e aggiungerlo alla tua mano. Poi rimescola il tuo mazzo.",
+    "Erik": "Dopo che hai giocato un Effetto, puoi muovere un Alleato in un Luogo adiacente.",
+    "Francis": "Dopo che hai giocato un Effetto, puoi pescare una carta, dopodiché puoi scartare una carta dalla tua mano."
   }
 }
