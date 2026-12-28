@@ -903,6 +903,17 @@
     "You Froze Her Heart": "Se Elsa è in gioco, riduci la sua Forza di 1. Se Elsa non è in gioco, conta il numero di Eroi in gioco e metti altrettanti segnalini Anello di Ghiaccio su delle azioni a tua scelta.",
     "Duke of Weselton": "Se Il Principe Hans si trova nello stesso Luogo del Duca di Weselton, puoi scegliere un Effetto dal tuo mazzo e aggiungerlo alla tua mano. Poi rimescola il tuo mazzo.",
     "Erik": "Dopo che hai giocato un Effetto, puoi muovere un Alleato in un Luogo adiacente.",
-    "Francis": "Dopo che hai giocato un Effetto, puoi pescare una carta, dopodiché puoi scartare una carta dalla tua mano."
+    "Francis": "Dopo che hai giocato un Effetto, puoi pescare una carta, dopodiché puoi scartare una carta dalla tua mano.",
+    "Do You Want to Build a Snowman?": "Scegli e gioca un Eroe dalla pila degli scarti del Mazzo Fato del Principe Hans. Se Anna o Elsa sono nel Reame del Principe Hans, muovine una in un Luogo qualsiasi.",
+    "Let It Go": "Scegli un Eroe nel Reame del Principe Hans. Quell'Eroe ottiene +2 Forza.",
+    "The Love Experts": "Tutti gli altri Eroi che si trovano nello stesso Luogo degli Esperti in Amore ottengono +1 Forza.",
+    "True Love": "Rimuovi un segnalino Anello di Ghiaccio da ciascun Luogo.",
+    "Anna": "Anna non può essere sconfitta fintanto che ci sono altri Eroi nel suo stesso Luogo. Quando Anna viene sconfitta in un Luogo completamente ghiacciato, rimuovila dalla partita.",
+    "Elsa": "Il Principe Hans non può svolgere le azioni che hanno un segnalino Anello di Ghiaccio fintanto che si trova nello stesso Luogo di Elsa. Quando Elsa viene sconfitta in un Luogo completamente ghiacciato, rimuovila dalla partita.",
+    "Kristoff": "Quando Kristoff viene giocato, puoi muovere un Alleato in un qualsiasi Luogo.",
+    "Marshmallow": "Marshmallow ottiene +1 Forza per ogni segnalino Anello di Ghiaccio nel suo stesso Luogo.",
+    "Olaf": "Quando Il Principe Hans si muove nel Luogo in cui si trova Olaf, rimuovi un segnalino Anello di Ghiaccio da quel Luogo. Poi Il Principe Hans muove Olaf in un Luogo diverso.",
+    "Sven": "Quando Sven viene giocato, puoi muovere un altro Eroe in un Luogo qualsiasi.",
+    "The Real Frozen Heart": "Il Principe Hans perde tutti i suoi Gettoni Potere. Rimuovi un segnalino Anello di Ghiaccio dal Luogo in cui si trova Il Principe Hans."
   }
 }
