@@ -731,5 +731,76 @@
         "text": "Gli Eroi nel tuo Mazzo Fato ti rallenteranno. Gioca Alleati sulla parte bassa del tuo Reame per giocare le Maledizioni e per sconfiggere gli Eroi con l'Azione Scontro. Malignità e Forma di Drago ti potranno aiutare a sconfiggere gli Eroi."
       }
     ]
+  },
+  "Ernesto de la Cruz": {
+    "objective": "Ernesto de la Cruz è un amato musicista, attore, artista, eroe per molti... Ma soprattutto è un traditore e un IMPOSTORE che ruba le canzoni! Ha mantenuto il suo status privilegiato anche nella Terra delle Anime, ma il passato di Ernesto sta iniziando a venire alla luce a causa di Miguel Rivera, del resto della famiglia Rivera e dell'unica persona che ha vissuto la vera storia (ed è morta per essa), Héctor Rivera. Finché potrà mantenere il segreto ed eliminare la prova dei suoi crimini, cioè la foto e il ricordo di Héctor, il vero genio creativo, Ernesto potrà assicurarsi che il resto del mondo lo ricordi sempre come il Grande Eroe Ernesto de la Cruz!",
+    "sections": [
+      {
+        "title": "La foto",
+        "text": "L'unico oggetto in grado di indebolire il potente Ernesto de la Cruz è la foto di Héctor, Mamá Imelda e Coco Rivera, quindi deve essere distrutta. La foto è considerata distrutta quando tutti e sei i pezzi sono a faccia in giù.\n\nErnesto ha diverse carte nel mazzo che gli permettono di girare pezzi di foto. Una delle più potenti è Mi Sta Dimenticando. Scegli un pezzo di foto e gira tutti i pezzi adiacenti. Potranno essere due o tre pezzi, a seconda di quale pezzo viene scelto.\n\nCogli l'Attimo è una carta potente; permette a diversi pezzi di foto di essere girati assieme. Ernesto deve scartare almeno un Alleato per poter scartare un qualsiasi numero di Eroi in quel Luogo (incluso Héctor Rivera)."
+      },
+      {
+        "title": "La Famiglia Rivera",
+        "text": "Miguel è sia d'aiuto che d'intralcio per Ernesto de la Cruz, a seconda di chi stia giocando o muovendo la carta. Quando Miguel viene giocato, gira un pezzo di foto; Miguel può rivelare o nascondere pezzi di foto. Quando Miguel viene mosso, può rivelare o nascondere pezzi di foto a seconda del nuovo Luogo."
+      },
+      {
+        "title": "Héctor Rivera",
+        "text": "Ernesto non può vincere finché Héctor è in gioco, anche se tutti i pezzi di foto sono a faccia in giù. La Forza di Héctor è sempre pari a 1 più il numero di pezzi di foto a faccia in su. La sua Forza cambierà quindi molte volte durante i turni di Ernesto. Controlla bene la Forza di Héctor prima di svolgere un'azione Scontro."
+      }
+    ]
+  },
+  "Prince Hans": {
+    "objective": "Essendo il tredicesimo figlio maschio, il Principe Hans è disposto a inventarsi qualsiasi storia pur di diventare il principe di un Reame, e il Reame su cui ha messo gli occhi è Arendelle. Usando fascino, menzogne e lo sfortunato inverno senza fine causato da Elsa, ha intessuto un crudele piano per diventare il salvatore di Arendelle! Per far sì che i suoi malvagi piani abbiano successo, deve sconfiggere sia Elsa che Anna per prendere il loro trono e l'intero regno.",
+    "sections": [
+      {
+        "title": "Preparazione",
+        "text": "Inizia la partita con il Reame dal lato non ghiacciato.\n\nMetti un segnalino Anello di Ghiaccio su un'azione in ogni Luogo. Metti i rimanenti segnalini vicino alla tua plancia."
+      },
+      {
+        "title": "Ghiacciare Arendelle",
+        "text": "Elsa ha perso il controllo dei suoi poteri e sta portando ad Arendelle un inverno senza fine.\n\nMetti i segnalini Anello di Ghiaccio sulle varie azioni del Reame. Hans può usare qualsiasi azione non coperta, che sia ghiacciata o meno. Puoi mettere segnalini Anello di Ghiaccio sulle azioni anche se sono coperte dagli Eroi. Carte come Mostro! e Stregoneria! aiutano Hans a mettere segnalini Anello di Ghiaccio nel suo Reame.\n\nNota: Il Principe Hans può giocare un segnalino Anello di Ghiaccio in un qualsiasi Luogo se sconfigge un Eroe durante un'azione Scontro."
+      },
+      {
+        "title": "Inverno senza fine",
+        "text": "Una volta che tutte e sedici le azioni sono coperte con un segnalino Anello di Ghiaccio, rimuovi tutti i segnalini, annota i Luoghi in cui si trovano il Principe Hans, gli Alleati e gli Eroi e poi capovolgi la plancia del Reame. Rimetti il Principe Hans, gli Alleati e gli Eroi nel Reame Ghiacciato negli stessi Luoghi dove si trovavano. Metti segnalini Anello di Ghiaccio su due azioni in ogni Luogo. Questo conclude il turno del Principe Hans.\n\nHans deve riempire di nuovo le azioni con i segnalini Anello di Ghiaccio. Quando un Luogo ha 4 segnalini Anello di Ghiaccio, viene considerato completamente ghiacciato."
+      },
+      {
+        "title": "Il Duca e le sue Guardie",
+        "text": "Quando il Principe Hans si muove nel Luogo in cui si trova il Duca di Weselton, puoi attivare l'abilità del Duca in qualsiasi momento durante quel turno.\n\nLe abilità di Francis ed Erik sono sempre attive ed entrambe possono essere attivate quando viene giocato un Effetto."
+      },
+      {
+        "title": "Il potere di Elsa!",
+        "text": "Elsa ha un'abilità davvero formidabile. Il Principe Hans non può svolgere un'azione nel Luogo in cui si trova Elsa se sull'azione c'è un segnalino Anello di Ghiaccio. Il Principe Hans può aggirare questa restrizione con Amo le Follie e Una Tale Sete d'Amore per ottenere azioni."
+      },
+      {
+        "title": "Le Sorelle",
+        "text": "Una volta che un Luogo è completamente ghiacciato, il Principe Hans può sconfiggere lì Elsa o Anna. Se una delle due sorelle viene sconfitta in un Luogo completamente ghiacciato, non viene scartata. Invece, il Principe Hans dovrà metterla da parte. Quel personaggio non fa più parte della partita. Una volta sconfitte entrambe le sorelle, il Principe Hans sarà davvero il più Perfido dei Re!\n\nNota: Non è necessario che Anna ed Elsa vengano sconfitte nello stesso turno o nello stesso Luogo completamente ghiacciato per vincere la partita."
+      }
+    ]
+  },
+  "Sanderson Sisters": {
+    "objective": "Le Sorelle Sanderson, Winifred, Mary e Sarah, desiderano una cosa sola - vivere per sempre! Per raggiungere il loro malvagio obiettivo, devono preparare la Pozione della Vita e darla a uno tra Max, Dani o Allison, gli Eroi che stanno provando a ostacolarle. Maledicendo Salem e preparando la pozione, le Sorelle Sanderson torneranno giovani, belle e vivranno in eterno, diventando le Cattive più cattive di sempre!",
+    "sections": [
+      {
+        "title": "Preparazione",
+        "text": "Fai un mazzetto con le carte Ricetta in ordine di numero vicino al tuo Reame. Gira la prima carta, in modo che le carte formino una sorta di libro. Posiziona la tessera Calderone, i segnalini Ingrediente e il segnalino Pozione della Vita vicino alla tua plancia."
+      },
+      {
+        "title": "Le Sorelle Sanderson",
+        "text": "Oltre alla loro pedina, ogni Sorella Sanderson ha una carta Strega. Le Streghe hanno un'abilità tale che più Streghe sono in gioco, più la loro Forza cresce. Le Streghe sono considerate Alleati."
+      },
+      {
+        "title": "Preparare la Pozione della Vita",
+        "text": "Ci sono 6 pagine da seguire per creare la Pozione della Vita. Per preparare l'orribile elisir, devi soddisfare i requisiti di ogni carta. Quando scopri le carte, aprile come se fosse un libro.\n\nUna volta che la ricetta per preparare gli Ingredienti è completata, prendi i segnalini corrispondenti e mettili sul Calderone delle Streghe, poi segui le istruzioni sulla carta Ricetta successiva per aggiungere il prossimo Ingrediente. È possibile aggiungere un solo Ingrediente per turno."
+      },
+      {
+        "title": "Usare la Pozione della Vita",
+        "text": "Dopo aver preparato la Pozione della Vita, assegna il segnalino a un Eroe in gioco. Se non c'è alcun Eroe in gioco, assegnalo al prossimo Eroe che entra in gioco. Se per qualche motivo quell'Eroe viene rimosso dal gioco, assegnalo al prossimo Eroe che viene giocato.\n\nTutte e tre le carte Strega (le Sorelle stesse), la Pozione della Vita e la pedina Cattivo devono trovarsi nello stesso Luogo dell'Eroe. Sconfiggi l'Eroe per raggiungere il tuo Obiettivo.\n\nNota: Binx non può essere sconfitto con la Pozione della Vita."
+      },
+      {
+        "title": "Terra Consacrata e Sale",
+        "text": "Terra Consacrata segue regole diverse dagli altri Oggetti del Fato. Viene assegnata a un Luogo, non a un Eroe. Blocca ogni azione in quel Luogo, proprio come farebbe un Eroe. Non puoi svolgere un'azione Scontro in un Luogo dove sia presente Terra Consacrata. Sale funziona come ogni altro Oggetto del Fato."
+      }
+    ]
   }
 }

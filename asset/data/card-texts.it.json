@@ -857,5 +857,9 @@
     "King Stefan": "Quando Re Stefano viene giocato, puoi muovere Malefica in qualsiasi Luogo.",
     "Merryweather": "Le Maledizioni non possono essere giocate o mosse nel Luogo in cui si trova Serena.",
     "Prince Phillip": "Quando il Principe Filippo viene giocato, puoi scartare tutti gli Alleati che si trovano nel suo stesso Luogo."
+  },
+  "Ernesto de la Cruz": {
+    "Forgetting Me": "Scegli un pezzo di foto. Gira tutti i pezzi di foto adiacenti.",
+    "Seize Your Moment": "Scarta un Alleato dal Luogo in cui si trova Ernesto de la Cruz. Puoi scartare un qualsiasi numero di Eroi in quel Luogo. Gira un pezzo di foto per ogni Eroe così scartato."
   }
 }
