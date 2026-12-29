@@ -281,32 +281,32 @@ main { padding-bottom: calc(88px + var(--menu-bottom)); }
    if paused), your notifications. */
 #menu i { position: relative; display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; font-style: normal; font-size: 25px; }
 #menuList i { font-size: 21px; }
-#menu i img:not(.avatar-stack img), #menu .menu-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-#menu i .menu-logo { border-radius: 0; object-fit: contain; }
+#menu i img:not(.menu-logo, .avatar-stack img), #menu .menu-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+#menu i .menu-logo { flex: none; width: 38px; height: 38px; border-radius: 0; object-fit: contain; }   /* its drawing fills only part of it */
 #menu i[data-dot]::after {
-  content: attr(data-dot); position: absolute; top: -3px; left: calc(100% - 8px); min-width: 12px; height: 12px; border-radius: 6px;
+  content: attr(data-dot); position: absolute; top: -3px; left: var(--mark, 28px); transform: translateX(-50%); min-width: 12px; height: 12px; border-radius: 6px;
   background: var(--accent); font-size: 9px; line-height: 12px; color: #fff; text-align: center;
 }
-/* The page you're on, small on its entry's icon's corner. */
-#menuBar .menu-sub { position: absolute; right: -9px; bottom: -1px; display: flex; font-size: 0.56em; font-weight: 400; line-height: 1; }
+/* The page you're on, small on its entry's icon's corner, the dot right over
+   it: both centered on --mark. */
+#menuBar i { --mark: 31px; }
+#menuBar [data-tab="you"] i { --mark: 37px; }   /* clear of the logo and of BETA */
+#menuBar .menu-sub { position: absolute; left: var(--mark); bottom: -1px; transform: translateX(-50%); display: flex; font-size: 0.56em; font-weight: 400; line-height: 1; }
 #menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 15px; height: 15px; }
 /* The beta says so on its logo, over the entry's name. */
-html[data-beta] #menuBar .menu-logo { translate: 0 -3px; }
+html[data-beta] #menuBar .menu-logo { translate: 0 -5px; }
 html[data-beta] #menuBar [data-tab="you"] i::before {
-  content: 'beta'; position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%);
+  content: 'beta'; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
   font-size: 11.5px; font-weight: 800; font-variant-caps: all-small-caps; line-height: 10px; letter-spacing: 0.05em; color: var(--accent);
-}
-html[data-beta] #menuBar [data-tab="you"] .menu-sub { right: -15px; }   /* clear of it */
-@media (min-width: 760px) {
-  html[data-beta] #menuBar .menu-logo { translate: 0 -4px; }
-  html[data-beta] #menuBar [data-tab="you"] i:has(.menu-sub) { margin-right: 12px; }
-  html[data-beta] #menuBar [data-tab="you"] i::before { bottom: 2px; }
 }
 #menuBar [data-tab="play"] i[data-dot]::after, #menuList .live::after { background: var(--red); }
 #menuBar .paused i[data-dot]::after { background: var(--gold); }
 /* The page, a little darker while a list is open: a tap on it closes the list. */
 #menuShade { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, 0.22); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
 #menuShade.on { opacity: 1; pointer-events: auto; }
+/* A hair more blur while it's there: once it's gone the change has an iPhone
+   draw the bar's glass again, clear (menu.js, _shadeMenu). */
+#menuShade:not([hidden]) + #menu #menuBar { backdrop-filter: blur(9.2px) saturate(1.9); -webkit-backdrop-filter: blur(9.2px) saturate(1.9); }
 /* With a mouse: the entry under it lights up, its icon a little larger. */
 @media (hover: hover) {
   #menu i { transition: transform 0.15s ease-out; }
@@ -319,10 +319,12 @@ html[data-beta] #menuBar [data-tab="you"] .menu-sub { right: -15px; }   /* clear
   #menuList { bottom: auto; top: calc(100% + 8px); transform-origin: var(--from, 50%) 0; --rise: -10px; }
   #menuBar button, #menuBar a { flex-direction: row; gap: var(--sp-group); padding: 4px 0; font-size: calc(13px * var(--ts)); letter-spacing: 0; }
   #menu i { font-size: 20px; height: 26px; }
-  #menu i img:not(.avatar-stack img), #menu .menu-avatar { width: 26px; height: 26px; }
+  #menu i img:not(.menu-logo, .avatar-stack img), #menu .menu-avatar { width: 26px; height: 26px; }
+  #menu i .menu-logo { width: 32px; height: 32px; }
   /* Beside the name: room for the page's icon between the two. */
-  #menuBar .menu-sub { right: -8px; font-size: 0.65em; }
+  #menuBar .menu-sub { font-size: 0.65em; }
   #menuBar i:has(.menu-sub) { margin-right: 6px; }
+  #menuBar [data-tab="you"] i { --mark: 35px; margin-right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { #menuList { animation: none; } #menuShade { transition: none; } }
 .tour-on #menuShade { display: none; }   /* a tour (tour.js) dims the page itself */

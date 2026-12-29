@@ -143,11 +143,23 @@ function paintMenu() {
   }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML() : ''));
   _paintMenuSettings();
   list.hidden = !pages.length;
-  document.getElementById('menuShade').classList.toggle('on', !!pages.length);
+  _shadeMenu(!!pages.length);
   _placeMenuList();
 
   // While a game's timer runs, on its page: no menu, no wrong taps.
   _menuEl.hidden = !!game?.liveStart && (game.tournament ? ['tournaments.html', 'tournament-game.html'] : ['new-game.html']).includes(page);
+}
+
+// The page darkens under an open list. Once faded out the shade is taken off the
+// page: installed on an iPhone, the bar's glass kept its dark tint otherwise.
+let _menuShadeOff = 0;
+function _shadeMenu(on) {
+  const shade = document.getElementById('menuShade');
+  if (on === shade.classList.contains('on')) return;
+  clearTimeout(_menuShadeOff);
+  if (on) { shade.hidden = false; void shade.offsetWidth; }   // drawn once clear, so it fades in
+  else _menuShadeOff = setTimeout(() => { shade.hidden = true; }, 220);
+  shade.classList.toggle('on', on);
 }
 
 // The settings: theme, text size and language, switched right in the list, which
@@ -207,7 +219,7 @@ function closeMenu() {
 // ── START ─────────────────────────────────────────────────────────────────────
 
 document.currentScript.insertAdjacentHTML('afterend',
-  `<div id="menuShade"></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
+  `<div id="menuShade" hidden></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
 _menuEl = document.getElementById('menu');
 try {
   _menuOpen = sessionStorage.getItem(_MENU_REOPEN_SS);
