@@ -221,7 +221,9 @@ async function _fetchCompactGames(since = null) {
 let _officialUnchanged = false;
 async function keptOfficialGames() {
   const kept = await idbGet(_GAMES_KEY);
-  return Array.isArray(kept?.games) ? kept.games : null;
+  if (!Array.isArray(kept?.games)) return null;
+  _dataShown('games', await idbGet(`${KEPT_DATA_PREFIX}at:games`));
+  return kept.games;
 }
 const officialGamesUnchanged = () => _officialUnchanged;
 
@@ -251,6 +253,7 @@ function loadOfficialGames() {
       const latest = games.reduce((m, g) => (g.created_at && (!m || g.created_at > m) ? g.created_at : m), null);
       idbSet(_GAMES_KEY, { ...v, fmt, latest, games });   // in the background; a failure only means no copy
     }
+    dataFetched('games');
     return games;
   })().catch(e => { _officialGames = null; throw e; });
 }
@@ -298,12 +301,29 @@ async function idbSet(key, value) {
 // no set order go in a set one first (or the same data would look new).
 // Dropped on sign-out (shared.js).
 const KEPT_DATA_PREFIX = 'data:';
+// When what the page shows was last fetched, for the offline tag (offline.js):
+// by kind (a key up to its ':'), the last one read. What isn't the page's own
+// data doesn't count. null: kept before the dates were.
+const dataShown = new Map();
+function _dataShown(key, at) {
+  const kind = key.split(':')[0];
+  if (['profiles', 'gl_with_mode', 'oldest_game', 'boxes'].includes(kind)) return;
+  dataShown.set(kind, at);
+  document.dispatchEvent(new Event('datashown'));
+}
+// Fetched now, the same as the copy or not.
+function dataFetched(key) {
+  const at = Date.now();
+  idbSet(`${KEPT_DATA_PREFIX}at:${key}`, at);
+  _dataShown(key, at);
+}
 // The pages' HTML copies of before (view:…, 2026-12): dropped once.
 try { if (!localStorage.getItem('divilytics_views_dropped')) { idbDeletePrefix('view:'); localStorage.setItem('divilytics_views_dropped', '1'); } } catch (_) {}
 
 async function keptData(key) {
   const json = await idbGet(KEPT_DATA_PREFIX + key);
   if (typeof json !== 'string') return null;
+  _dataShown(key, await idbGet(`${KEPT_DATA_PREFIX}at:${key}`));
   try { return { value: JSON.parse(json), json }; } catch (_) { return null; }
 }
 
@@ -311,6 +331,7 @@ async function freshData(key, fetch, kept = null) {
   let value = null;
   try { value = await fetch(); } catch (e) { console.warn(`Couldn't load ${key}:`, e); }
   if (value == null) return null;
+  dataFetched(key);
   const json = JSON.stringify(value);
   if (json === kept?.json) return null;
   idbSet(KEPT_DATA_PREFIX + key, json);

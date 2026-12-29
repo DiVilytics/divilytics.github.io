@@ -403,6 +403,7 @@ async function tnLoad(id, { quiet = false } = {}) {
   await _tnLoadInvites();
   await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder), ...[...tnInvites.values()].map(i => i.invited_user)]);
   if (_tnIsOrg(getCurrentUser())) _tnDropInvite();   // already one of them
+  dataFetched(key);
   idbSet(KEPT_DATA_PREFIX + key, JSON.stringify({
     tour: tnTour, players: tnPlayers, tables: tnTables, organizers: tnOrganizers,
     invites: [...tnInvites.values()], profiles: [...tnProfiles.values()],

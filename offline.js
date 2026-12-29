@@ -47,12 +47,12 @@ async function _makeOfflineCopy() {
   }
   const css = await (await _offlineGet([...files].find(f => f.startsWith('style.css')), dev)).text();
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
-  // The villains' portraits, and your avatar.
+  // The villains' portraits and movers (tapped in a game), and your avatar.
   files.add('asset/players/default.svg');
   files.add('asset/audio/empty-light.mp3');   // the lock-screen controls (new-game-audio.js)
   const chars = await loadCharacters();
   if (!chars.length) return;
-  for (const c of chars) files.add(charImgSrc(c.name));
+  for (const c of chars) files.add(charImgSrc(c.name)).add(moverImgSrc(c.name));
   const me = _cachedNavAvatar(), built = me && parseAvatarRecipe(me);
   for (const f of built ? avatarLayerSrcs(built) : me ? [me] : []) if (f.startsWith('asset/')) files.add(f);
 
@@ -65,21 +65,27 @@ async function _makeOfflineCopy() {
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 
-// While there's no connection: a tag over the menu, at its right end, on every page
-// (gone with it in a game). Tapped, it says what the page can do.
+// While there's no connection: a tag over the menu, at its right end, on every
+// page (gone with it in a game). Tapped, it says when the page's data is from
+// (dataShown, db.js: the oldest of what it shows) and what can be done.
+function _offlineWhy() {
+  const page = location.pathname.split('/').pop().replace('.html', '');
+  if (page === 'new-game') return t("You're offline: you can play and save, the game uploads later.");
+  if (page === 'tournament-game') return t("You're offline: play on, and save the game once you're back online.");
+  // The games' copy only where it's all there is: beside it, it serves the filters.
+  const at = [...dataShown].filter(([kind]) => kind !== 'games' || dataShown.size === 1).map(([, x]) => x);
+  const from = !at.length ? '' : at.every(Boolean) ? t('Data updated on {date}', { date: fmtDateTime(new Date(Math.min(...at)).toISOString()) })
+    : t("You're offline: this is what was here on your last visit.");
+  return (page === 'tournaments' ? [from, t('Offline, tournaments can only be looked at.')] : [from || t("You're offline.")]).filter(Boolean).join('<br>');
+}
 function _offlineTag() {
   document.getElementById('offlineTag')?.remove();
   if (!isOffline()) return;
-  const page = location.pathname.split('/').pop().replace('.html', '');
-  const text = page === 'new-game' ? t("You're offline: you can play and save, the game uploads later.")
-    : page === 'tournaments' ? t("You're offline: you can look at the tournaments you've opened, not change them.")
-    : page === 'tournament-game' ? t("You're offline: play on, and save the game once you're back online.")
-    : ['leaderboard', 'charts', 'game-log', 'players', 'profile', 'villains'].includes(page) ? t("You're offline: this is what was here on your last visit.")
-    : t("You're offline.");
-  document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status"><i aria-hidden="true">📡</i> Offline</span><span class="offline-why">${text}</span></button>`);
+  document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status"><i aria-hidden="true">📡</i> Offline</span><span class="offline-why">${_offlineWhy()}</span></button>`);
   const tag = document.getElementById('offlineTag');
-  if (tag) tag.onclick = e => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.getAttribute('aria-expanded') !== 'true');
+  if (tag) tag.onclick = () => tag.setAttribute('aria-expanded', tag.getAttribute('aria-expanded') !== 'true');
 }
+document.addEventListener('datashown', () => { const el = document.querySelector('#offlineTag .offline-why'); if (el) el.innerHTML = _offlineWhy(); });
 
 if (OFFLINE_ON) {
   _offlineTag();

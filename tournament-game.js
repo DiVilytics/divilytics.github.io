@@ -110,8 +110,6 @@ function _tnRenderLive() {
     return `<button class="live-mover" type="button" onclick="tnTapPlaying(${s.position})" title="${_esc(s.name)}"${left.length > 1 ? '' : ' disabled'}>${moverImgHTML(s.character)}<span class="tg-mover-name">${_esc(s.name)}</span></button>`;
   }).join('');
 
-  _tnSyncTableOffline();
-
   const seat = pos => tnGame.seats.find(s => s.position === pos);
   const byPlace = new Map(results.map(r => [r.place, r]));
   const lastAction = tnGame.actions[tnGame.actions.length - 1];
@@ -133,7 +131,7 @@ function _tnRenderLive() {
 
   _setBtnLabel(document.getElementById('tnPauseBtn'), liveGame.isRunning ? t('Pause game') : t('Resume game'));
   document.getElementById('tnPauseBtn').disabled = done;
-  document.getElementById('tnSaveBtn').disabled = !done;
+  _tnSyncTableOffline();   // Save: once it's done, and online
   setVisible('tnLiveHint', !done);
 }
 

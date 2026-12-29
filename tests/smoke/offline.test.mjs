@@ -68,10 +68,16 @@ async function phone({ signedIn = false, version = 'v1' } = {}) {
 
 test('every page opens with no connection, the server gone', async () => {
   const p = await phone();
-  await p.open('index.html');
+  await p.open('leaderboard.html');
+  await p.page.waitForFunction(() => dataShown.get('lb'), null, { timeout: 15000 });
   await p.copied('v1');
   await p.ctx.setOffline(true);
   p.server.close();
+  // The tag says when what's shown is from; a page with nothing of the database, only that it's offline.
+  await p.open('leaderboard.html');
+  await p.page.waitForFunction(() => /^Data updated on \w+ \d+, \d{4}, \d/.test(document.querySelector('.offline-why')?.textContent));
+  await p.open('faq.html');
+  assert.equal(await p.page.textContent('.offline-why'), "You're offline.");
   for (const f of [...PAGES, '', 'villains.html?vil=Ursula', 'faq']) {
     await p.open(f);
     await p.page.waitForSelector('#offlineTag', { state: 'attached' });
@@ -222,5 +228,43 @@ test('Don\'t lock the screen: held only while a game runs, remembered', async ()
   await p.page.click('#tapResume', { timeout: 1500 }).catch(() => {});
   await p.page.click('#wakeBtn');
   await held(0);
+  await p.close();
+});
+
+test("a tournament table's game with no connection: opened from the menu, played on, saved once back", async () => {
+  const p = await phone({ signedIn: true });
+  const saves = [];
+  await p.ctx.route(/rpc\/save_tournament_table/, r => {
+    if (r.request().method() !== 'OPTIONS') saves.push(r.request().postDataJSON());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: 'null' });
+  });
+  await p.open('faq.html');
+  await p.page.evaluate(() => {
+    const seats = ['Ursula', 'Jafar'].map((character, position) => ({ position, player_id: `p${position}`, character, name: character }));
+    liveGame.markStarted(Date.now() - 600000);
+    liveGame.setTurns(3);
+    liveGame.persist({ slots: seats, tournament: { tourId: 'tour', tableId: 'tb', stage: 1, tableNo: 1, tourName: 'Cup', startedAt: Date.now() - 600000, seats, actions: [] } });
+  });
+  await p.copied('v1');
+  await p.ctx.setOffline(true);
+  await p.open('faq.html');
+  await p.page.evaluate(() => openMenu('play'));
+  await p.page.click('#menuList a');   // Game in progress
+  await p.page.waitForSelector('#tnLive:not(.hidden)');
+  await p.page.waitForFunction(() => { const m = [...document.querySelectorAll('#liveMovers img')]; return m.length === 2 && m.every(i => i.naturalWidth); });
+  await p.page.evaluate(() => { document.getElementById('tapResume').classList.add('hidden'); tnTapPlaying(0); });
+  await p.page.click('#tnPlaceWon');
+  assert.ok(await p.page.isVisible('#tgOffline'));
+  assert.ok(await p.page.isDisabled('#tnSaveBtn') && await p.page.isDisabled('#tnDiscardBtn'));
+  if (process.env.SHOTS) await p.page.screenshot({ path: `${process.env.SHOTS}/tg-offline.png` });
+  await p.open('tournament-game.html?table=tb');   // closed and opened again: as it was
+  await p.page.waitForSelector('#tnRanking .winner');
+  assert.ok(await p.page.isDisabled('#tnSaveBtn'));
+  await p.ctx.setOffline(false);
+  await p.page.waitForFunction(() => !document.getElementById('tnSaveBtn').disabled);
+  await p.page.evaluate(() => tnSaveGame());
+  await p.page.waitForURL(/tournaments\.html\?t=tour/);
+  assert.equal(saves.length, 1);
+  assert.equal(saves[0].results.length, 2);
   await p.close();
 });
