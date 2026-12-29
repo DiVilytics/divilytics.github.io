@@ -14,7 +14,7 @@ const _MENU_TABS = [
   { id: 'games',    name: t('Games'),    ico: '🕒', pages: () => [['game-log.html', t('Game Log'), ['claim.html']]] },
   { id: 'stats',    name: t('Stats'),    ico: '📈', pages: () => [['leaderboard.html', t('Leaderboard')], ['charts.html', t('Charts')], ['players.html', t('Players')]] },
   { id: 'play',     name: t('Play'),     ico: '⚔️',
-    pages: () => [['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), ['tournament-game.html']]] },
+    pages: () => [_menuGame() || ['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), _menuGame()?.[2] ? [] : ['tournament-game.html']]] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.'], ['strategies.html', t('Strategies')]] },
   // The home page, then your pages, then Account with the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
@@ -22,7 +22,7 @@ const _MENU_TABS = [
     pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
       : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]])] },
 ];
-const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournaments.html': '🏟️',
+const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournament-game.html': '⚔️', 'tournaments.html': '🏟️',
   'villains.html': '🎭', 'faq.html': '📜', 'strategies.html': '💡', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
 
 // Kept in the browser. The first two are shared.js's and config.js's
@@ -65,6 +65,15 @@ function _menuNotif() {
   let n = 0;
   try { n = +sessionStorage.getItem(_MENU_NOTIF_SS) || 0; } catch (_) {}
   return !_menuSignedIn() || !n ? '' : n > 9 ? '9+' : String(n);
+}
+
+// The game in progress or paused (there's at most one), in New Game's place: it
+// has to be saved or discarded before another. A tournament's is on its page.
+function _menuGame() {
+  const game = _menuKept(_MENU_LIVE_LS), table = game?.tournament;
+  if (!game) return null;
+  const name = game.liveStart ? t('Game in progress') : t('Game paused');
+  return table ? [`tournament-game.html?table=${table.tableId}`, name, ['tournament-game.html', 'new-game.html']] : ['new-game.html', name];
 }
 
 // Your tournaments in progress (you play in them or organize them, as on top
@@ -137,7 +146,7 @@ function paintMenu() {
   const pages = _MENU_TABS.find(x => x.id === _menuOpen)?.pages() || [];
   _menuDraw(list, pages.map((p, i) => {
     const [href, name] = p, file = href.split('?')[0];
-    const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : href !== file ? ' class="live" data-dot=""' : '';
+    const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : game && i === 0 && _menuOpen === 'play' ? ` class="live${game.liveStart ? '' : ' paused'}" data-dot=""` : href !== file ? ' class="live" data-dot=""' : '';
     const ico = _MENU_ICO[file] || avatar;   // your profile
     return `<a href="${_menuEsc(href)}"${_menuOpen === 'you' && (i === 1 || file === 'account.html') ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
   }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML(!signedIn) : ''));

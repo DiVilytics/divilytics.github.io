@@ -295,8 +295,8 @@ main { padding-bottom: calc(88px + var(--menu-bottom)); }
 #menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 15px; height: 15px; }
 /* The beta's logo is purple, the accent: what tells it from the release. */
 html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg); }   /* its fill is --accent */
-#menuBar [data-tab="play"] i[data-dot]::after, #menuList .live::after { background: var(--red); }
-#menuBar .paused i[data-dot]::after { background: var(--gold); }
+#menuBar [data-tab="play"] i[data-dot]::after, #menuList i.live[data-dot]::after { background: var(--red); }
+#menuBar .paused i[data-dot]::after, #menuList i.live.paused[data-dot]::after { background: var(--gold); }
 /* The page, a little darker while a list is open: a tap on it closes the list. */
 #menuShade { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, 0.22); opacity: 0; pointer-events: none; transition: opacity 0.16s; }
 #menuShade.on { opacity: 1; pointer-events: auto; }
