@@ -16,7 +16,7 @@ const _MENU_TABS = [
   { id: 'play',     name: t('Play'),     ico: '⚔️',
     pages: () => [['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), ['tournament-game.html']]] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.'], ['strategies.html', t('Strategies')]] },
-  // The home page, then your pages, then the settings' switches
+  // The home page, then your pages, then Account with the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
   { id: 'you',      name: t('Menu'),
     pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
@@ -139,8 +139,8 @@ function paintMenu() {
     const [href, name] = p, file = href.split('?')[0];
     const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : href !== file ? ' class="live" data-dot=""' : '';
     const ico = _MENU_ICO[file] || avatar;   // your profile
-    return `<a href="${_menuEsc(href)}"${_menuOpen === 'you' && i === 1 ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
-  }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML() : ''));
+    return `<a href="${_menuEsc(href)}"${_menuOpen === 'you' && (i === 1 || file === 'account.html') ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
+  }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML(!signedIn) : ''));
   _paintMenuSettings();
   list.hidden = !pages.length;
   _shadeMenu(!!pages.length);
@@ -165,11 +165,12 @@ function _shadeMenu(on) {
 // The settings: theme, text size and language, switched right in the list, which
 // stays open to try them (the language loads the page again, the list open
 // there from the start: _MENU_REOPEN_SS); their keys light the choice too.
-function _menuSettingsHTML() {
+// Under Account, one part with it; signed out, a part of their own (`line`).
+function _menuSettingsHTML(line) {
   const row = (label, attr, opts) => `<div class="seg" role="group" aria-label="${_menuEsc(label)}">${opts.map(([val, face, name]) =>
     `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
   const a = '<span class="ts-a">A</span>';
-  return `<div class="menu-settings after">
+  return `<div class="menu-settings${line ? ' after' : ''}">
     ${row(t('Theme'), 'data-theme-opt', [['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')], ['auto', '🌗', t('Auto')]])}
     ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
     ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}

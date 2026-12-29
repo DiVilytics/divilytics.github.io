@@ -334,7 +334,7 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home with the settings (as in the menu), the others under
+// In the help list: Home and Account with the settings (as in the menu), the others under
 // Pages: the menu's entries (menu.js), a gap between one and the next, Play
 // first as on the home page.
 const _KBD_PAGES = [
@@ -350,7 +350,7 @@ const _KBD_PAGES = [
   ['s', 'strategies.html',  'Strategies', { gapAfter: true }],
   ['m', 'profile.html',     'Profile'],
   ['r', 'notifications.html', 'Notifications'],
-  ['a', 'account.html',     'Account'],
+  ['a', 'account.html',     'Account'],   // in the help list, with the settings
 ];
 // The beta first, then in the order of the menu's settings: theme, text size,
 // language. The help list leaves a gap between the groups.
@@ -420,12 +420,12 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
         <div class="kbd-help-title">${_esc(t('Keyboard shortcuts'))}</div>
         <div class="kbd-help-groups">
           <div class="kbd-help-col">
-          ${group(t('Pages'), _KBD_PAGES.filter(([k]) => k !== 'h').map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
+          ${group(t('Pages'), _KBD_PAGES.filter(([k]) => k !== 'h' && k !== 'a').map(([k, , label, o]) => [k.toUpperCase(), t(label), o?.gapAfter]))}
           ${group(t('During a game'), [['⏯︎', t('Pause or resume the timer')], ['⏮︎', t('Previous round')], ['⏭︎', t('Next round')]],
                   t('Media keys, headphones and Bluetooth clickers, on New Game.'))}
           </div>
           <div class="kbd-help-col">
-          ${group(t('Home and settings'), [['H', t('Home'), true], ..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
+          ${group(t('Home and settings'), [['H', t('Home'), true], ['A', t('Account')], ..._KBD_SETTINGS.map(([k, label], i, all) => [k.toUpperCase(), t(label), i + 1 < all.length && _kbdSettingGroup(k) !== _kbdSettingGroup(all[i + 1][0])])])}
           ${group(t('Other'), [['/', t('Search box')], ['←', t('Previous tab')], ['→', t('Next tab')], ['?', t('This list')]])}
           </div>
         </div>
