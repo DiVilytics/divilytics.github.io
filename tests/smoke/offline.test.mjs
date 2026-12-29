@@ -149,8 +149,8 @@ test('the lock-screen sound plays with no connection, in parts as a browser asks
   await p.ctx.setOffline(true);
   await p.open('new-game.html');
   const r = await p.page.evaluate(async () => {
-    const x = await fetch('asset/audio/empty.mp3', { headers: { range: 'bytes=100-199' } });
-    const a = new Audio('asset/audio/empty.mp3');
+    const x = await fetch('asset/audio/empty-light.mp3', { headers: { range: 'bytes=100-199' } });
+    const a = new Audio('asset/audio/empty-light.mp3');
     a.muted = true;
     await a.play();
     return [x.status, (await x.arrayBuffer()).byteLength, x.headers.get('content-range').startsWith('bytes 100-199/'), a.duration > 50];

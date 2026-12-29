@@ -49,7 +49,7 @@ async function _makeOfflineCopy() {
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
   // The villains' portraits, and your avatar.
   files.add('asset/players/default.svg');
-  files.add('asset/audio/empty.mp3');   // the lock-screen controls (new-game-audio.js)
+  files.add('asset/audio/empty-light.mp3');   // the lock-screen controls (new-game-audio.js)
   const chars = await loadCharacters();
   if (!chars.length) return;
   for (const c of chars) files.add(charImgSrc(c.name));
