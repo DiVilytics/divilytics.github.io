@@ -47,13 +47,14 @@
          it (the hint right under them, until the game is over). -->
     <div class="live-movers tg-movers" id="liveMovers"></div>
     <p class="live-hint" id="tnLiveHint" data-i18n>Tap a villain's mover when they win or drop out. To undo, tap the last one in the ranking.</p>
+    <!-- The screen stays on while the game runs (new-game-audio.js). -->
+    <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"><span aria-hidden="true">📱</span> <span data-i18n>Screen always on</span></button>
     <div class="live-time" id="liveTime">00:00</div>
     <div class="live-turns">
       <button class="live-btn" id="liveMinusBtn" type="button" onclick="bumpTurn(-1)" disabled>−</button>
       <div class="live-turn-count"><span class="live-turn-num"><span id="liveTurnCount">1</span></span><span class="live-turn-lbl" data-i18n>round</span></div>
       <button class="live-btn" id="livePlusBtn" type="button" onclick="bumpTurn(1)">+</button>
     </div>
-    <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"><span aria-hidden="true">☀️</span> <span data-i18n>Keep the screen on</span></button>
     <div class="section-label" data-i18n>Ranking</div>
     <div class="tn-ranking" id="tnRanking"></div>
     <!-- The lock screen's album line (new-game-audio.js reads it). -->

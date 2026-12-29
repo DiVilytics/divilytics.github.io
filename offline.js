@@ -65,7 +65,7 @@ async function _makeOfflineCopy() {
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 
-// While there's no connection: a small tag on the menu's edge, on every page
+// While there's no connection: a small tag on the menu's edge, at its right end, on every page
 // (gone with it in a game). Tapped, it says what the page can do.
 function _offlineTag() {
   document.getElementById('offlineTag')?.remove();
@@ -76,7 +76,7 @@ function _offlineTag() {
     : page === 'tournament-game' ? t("You're offline: play on, and save the game once you're back online.")
     : ['leaderboard', 'charts', 'game-log', 'players', 'profile', 'villains'].includes(page) ? t("You're offline: this is what was here on your last visit.")
     : t("You're offline.");
-  document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status">Offline</span><span class="offline-why">${text}</span></button>`);
+  document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status"><i aria-hidden="true">📡</i> Offline</span><span class="offline-why">${text}</span></button>`);
   const tag = document.getElementById('offlineTag');
   if (tag) tag.onclick = e => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.getAttribute('aria-expanded') !== 'true');
 }

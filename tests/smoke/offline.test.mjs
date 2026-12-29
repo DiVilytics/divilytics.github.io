@@ -182,7 +182,7 @@ test('a tournament with no connection is only looked at; New tournament opens, n
   await p.close();
 });
 
-test('Keep the screen on: held only while a game runs, remembered', async () => {
+test('Screen always on: held only while a game runs, remembered', async () => {
   const p = await phone();
   await p.ctx.addInitScript(() => {
     window.held = 0;

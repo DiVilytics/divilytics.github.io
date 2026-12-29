@@ -161,7 +161,7 @@ liveGame.on('close', () => {
 window.addEventListener('pagehide', _audioStop);
 
 // ── THE SCREEN KEPT ON ────────────────────────────────────────────────────────
-// Keep the screen on, under the live game's rounds: while it's running and on
+// Screen always on, over the live game's timer: while it's running and on
 // screen, the phone doesn't lock by itself. Remembered on this device. Hidden
 // where the browser can't.
 
@@ -198,8 +198,8 @@ async function toggleKeepAwake() {
   if (await _syncWakeLock()) return;
   set(false);
   const label = document.querySelector('#wakeBtn [data-i18n]');
-  label.textContent = t('Not now: battery saving?');
-  setTimeout(() => { label.textContent = t('Keep the screen on'); }, 4000);
+  label.textContent = t('Not available now');
+  setTimeout(() => { label.textContent = t('Screen always on'); }, 4000);
 }
 
 if (navigator.wakeLock) {
