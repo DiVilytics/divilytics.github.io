@@ -31,7 +31,7 @@ window.I18N.it = {
     "You're offline: you can create it once you're back online, the form is kept.": "Sei offline: potrai crearlo quando torna la rete, quello che scrivi resta qui.",
     "<b>Keep the screen on</b>: the phone doesn't lock by itself while the game runs. Your choice is remembered for the next games.": "<b>Tieni lo schermo acceso</b>: il telefono non si blocca da solo mentre la partita è in corso. La scelta resta per le prossime partite.",
     "Keep the screen on": "Tieni lo schermo acceso",
-    "Not possible now: is battery saving on?": "Ora non si può: è attivo il risparmio energetico?",
+    "Not now: battery saving?": "Ora no: risparmio energetico?",
     "You're offline, and this wasn't opened before on this device.": "Sei offline, e questa pagina non era mai stata aperta su questo dispositivo.",
     "You're offline: you can play and save, the game uploads later.": "Sei offline: puoi giocare e salvare, la partita si caricherà dopo.",
     "You're offline: this is what was here on your last visit.": "Sei offline: qui vedi i dati dell'ultima visita.",

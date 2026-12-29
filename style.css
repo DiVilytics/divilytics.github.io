@@ -3079,7 +3079,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .claim-rows.solo .claim-row { border-style: dashed; border-color: var(--s4); }
 #claimRoot .solo-hint { text-align: center; }
 .live-signin { color: var(--text); background: var(--accent-d); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; }
-.wake-btn { display: block; margin: 0 auto var(--sp-block); }
+.wake-btn { display: block; max-width: 100%; margin: 0 auto var(--sp-block); }
 .wake-btn.hidden { display: none; }
 .wake-btn.on { background: var(--accent-d); border-color: var(--accent); }
 /* No connection (offline.js): a small tag on the menu's edge; tapped, why. */

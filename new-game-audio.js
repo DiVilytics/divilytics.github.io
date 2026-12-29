@@ -198,7 +198,7 @@ async function toggleKeepAwake() {
   if (await _syncWakeLock()) return;
   set(false);
   const label = document.querySelector('#wakeBtn [data-i18n]');
-  label.textContent = t('Not possible now: is battery saving on?');
+  label.textContent = t('Not now: battery saving?');
   setTimeout(() => { label.textContent = t('Keep the screen on'); }, 4000);
 }
 
