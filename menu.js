@@ -150,15 +150,15 @@ function paintMenu() {
   _menuEl.hidden = !!game?.liveStart && (game.tournament ? ['tournaments.html', 'tournament-game.html'] : ['new-game.html']).includes(page);
 }
 
-// The page darkens under an open list. Once faded out the shade is taken off the
-// page: installed on an iPhone, the bar's glass kept its dark tint otherwise.
-let _menuShadeOff = 0;
+// The page darkens under an open list, and clears at once when it closes: an
+// iPhone colors its status bar by whatever is fixed over the page, so a shade
+// fading out left it dark after the page. Off the page, not only clear: the
+// bar's glass kept its tint otherwise.
 function _shadeMenu(on) {
   const shade = document.getElementById('menuShade');
   if (on === shade.classList.contains('on')) return;
-  clearTimeout(_menuShadeOff);
-  if (on) { shade.hidden = false; void shade.offsetWidth; }   // drawn once clear, so it fades in
-  else _menuShadeOff = setTimeout(() => { shade.hidden = true; }, 220);
+  shade.hidden = !on;
+  if (on) void shade.offsetWidth;   // drawn once clear, so it fades in
   shade.classList.toggle('on', on);
 }
 
