@@ -34,6 +34,10 @@ async function _makeOfflineCopy() {
   const copy = await caches.open(name);
   if (!dev && await copy.match(_OFFLINE_READY)) return;
 
+  return whileDownloading(_downloadCopy(copy, name, dev));
+}
+
+async function _downloadCopy(copy, name, dev) {
   // The pages, and the scripts and pictures they name. All of this version: with
   // another one out meanwhile, its own pages make its copy.
   const files = new Set(_offlineData()), pages = [];
@@ -71,12 +75,13 @@ async function _makeOfflineCopy() {
 function _offlineWhy() {
   const page = location.pathname.split('/').pop().replace('.html', '');
   if (page === 'new-game') return t("You're offline: you can play and save, the game uploads later.");
-  if (page === 'tournament-game') return t("You're offline: play on, and save the game once you're back online.");
   // The games' copy only where it's all there is: beside it, it serves the filters.
   const at = [...dataShown].filter(([kind]) => kind !== 'games' || dataShown.size === 1).map(([, x]) => x);
   const from = !at.length ? '' : at.every(Boolean) ? t('Data updated on {date}', { date: fmtDateTime(new Date(Math.min(...at)).toISOString()) })
     : t("You're offline: this is what was here on your last visit.");
-  return (page === 'tournaments' ? [from, t('Offline, tournaments can only be looked at.')] : [from || t("You're offline.")]).filter(Boolean).join('<br>');
+  const can = { tournaments: t('Offline, tournaments can only be looked at.'),
+    'tournament-game': t("Play on, and save the game once you're back online.") }[page];
+  return [from, can].filter(Boolean).join('<br>') || t("You're offline.");
 }
 function _offlineTag() {
   document.getElementById('offlineTag')?.remove();
@@ -85,6 +90,10 @@ function _offlineTag() {
   const tag = document.getElementById('offlineTag');
   if (tag) tag.onclick = () => tag.setAttribute('aria-expanded', tag.getAttribute('aria-expanded') !== 'true');
 }
+// A tap anywhere else closes it, or Esc.
+const _closeOfflineTag = () => document.getElementById('offlineTag')?.setAttribute('aria-expanded', 'false');
+document.addEventListener('click', e => { if (!e.target.closest?.('#offlineTag')) _closeOfflineTag(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') _closeOfflineTag(); });
 document.addEventListener('datashown', () => { const el = document.querySelector('#offlineTag .offline-why'); if (el) el.innerHTML = _offlineWhy(); });
 
 if (OFFLINE_ON) {

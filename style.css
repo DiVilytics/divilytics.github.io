@@ -256,7 +256,17 @@ main { padding-bottom: calc(88px + var(--menu-bottom)); }
   background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   backdrop-filter: blur(9px) saturate(1.9); -webkit-backdrop-filter: blur(9px) saturate(1.9);
 }
-#menuBar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: var(--menu-r); }
+/* Downloading (whileDownloading, db.js): a thin light around the bar's edge. */
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes menu-turn { to { --turn: 360deg; } }
+#menuBar::after {
+  content: ''; position: absolute; inset: -1px; padding: 1.5px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: conic-gradient(from var(--turn), transparent 55%, var(--accent) 97%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html.downloading #menuBar::after { opacity: 1; animation: menu-turn 1.6s linear infinite; }
+#menuBar { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: var(--menu-r); }
 #menuList {
   display: flex; flex-direction: column; gap: 2px; position: absolute; left: 0; bottom: calc(100% + 8px); max-width: 260px; padding: 5px;
   border-radius: 16px; background: var(--glass-list); transform-origin: var(--from, 50%) 100%; animation: menu-list-in 0.16s ease-out;
@@ -327,7 +337,7 @@ html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg)
   #menuBar i:has(.menu-sub) { margin-right: 6px; }
   #menuBar [data-tab="you"] i { --mark: 35px; margin-right: 10px; }
 }
-@media (prefers-reduced-motion: reduce) { #menuList { animation: none; } #menuShade { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.downloading #menuBar::after { animation: none; background: var(--accent); opacity: 0.5; } #menuList { animation: none; } #menuShade { transition: none; } }
 .tour-on #menuShade { display: none; }   /* a tour (tour.js) dims the page itself */
 .tour-no-menu #menu { display: none; }   /* its game in progress, as a real one (_drawMenu) */
 /* The light theme's logo, wherever the clear one is. */

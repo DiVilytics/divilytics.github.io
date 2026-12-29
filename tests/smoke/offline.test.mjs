@@ -123,6 +123,44 @@ test('a game with no connection, the sign-in run out: recorded as yours, uploade
   await p.close();
 });
 
+test('Account with no connection: your boxes, not changed; the tag closes with a tap outside', async () => {
+  const p = await phone({ signedIn: true });
+  await p.open('account.html');
+  await p.page.waitForSelector('.box-option.selected');
+  await p.copied('v1');
+  await p.ctx.setOffline(true);
+  await p.open('account.html');
+  await p.page.waitForSelector('.box-option.selected');
+  const boxes = () => p.page.$$eval('.box-option.selected', a => a.map(b => b.dataset.box));
+  assert.deepEqual(await boxes(), ['Wicked to the Core']);
+  await p.page.click('.box-option:not(.selected)');
+  await p.page.waitForSelector('#boxesErr.show');
+  assert.deepEqual(await boxes(), ['Wicked to the Core']);
+  await p.page.click('#offlineTag');
+  assert.match(await p.page.innerText('#offlineTag[aria-expanded="true"] .offline-why'), /^Data updated on/);
+  await p.page.click('h1, h2, .page-title');
+  await p.page.waitForSelector('#offlineTag[aria-expanded="false"]');
+  await p.close();
+});
+
+test("the menu's light: while a copy is downloaded, not with no connection", async () => {
+  const p = await phone(), lit = () => p.page.evaluate(() => document.documentElement.classList.contains('downloading'));
+  let let_go; const held = new Promise(r => { let_go = r; });
+  await p.ctx.route(/empty-light\.mp3/, async r => { await held; await r.continue(); });
+  await p.open('faq.html');
+  await p.page.waitForFunction(() => document.documentElement.classList.contains('downloading'), null, { timeout: 15000 });
+  let_go();
+  await p.copied('v1');
+  await p.page.waitForFunction(() => !document.documentElement.classList.contains('downloading'));
+  await p.ctx.setOffline(true);
+  await p.page.evaluate(() => { whileDownloading(new Promise(() => {})); });
+  await p.page.waitForTimeout(700);
+  assert.equal(await lit(), false);
+  await p.open('new-game.html');
+  assert.equal(await p.page.textContent('.offline-why'), "You're offline: you can play and save, the game uploads later.");
+  await p.close();
+});
+
 test('a new version: seen at once online, kept whole for offline, the old one gone', async () => {
   const p = await phone();
   const version = () => p.page.evaluate(() => ASSET_VERSION);

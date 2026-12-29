@@ -222,13 +222,13 @@ let _officialUnchanged = false;
 async function keptOfficialGames() {
   const kept = await idbGet(_GAMES_KEY);
   if (!Array.isArray(kept?.games)) return null;
-  _dataShown('games', await idbGet(`${KEPT_DATA_PREFIX}at:games`));
+  await dataKept('games');
   return kept.games;
 }
 const officialGamesUnchanged = () => _officialUnchanged;
 
 function loadOfficialGames() {
-  return _officialGames ||= (async () => {
+  return _officialGames ||= whileDownloading((async () => {
     const v = await gamesVersion();
     if (!v) {
       const kept = navigator.onLine === false && await keptOfficialGames();
@@ -255,7 +255,7 @@ function loadOfficialGames() {
     }
     dataFetched('games');
     return games;
-  })().catch(e => { _officialGames = null; throw e; });
+  })()).catch(e => { _officialGames = null; throw e; });
 }
 
 // ── INDEXEDDB ─────────────────────────────────────────────────────────────────
@@ -301,6 +301,25 @@ async function idbSet(key, value) {
 // no set order go in a set one first (or the same data would look new).
 // Dropped on sign-out (shared.js).
 const KEPT_DATA_PREFIX = 'data:';
+// While something newer is downloaded (a page's data, a new version's copy,
+// offline.js), a thin light runs around the menu (html.downloading, style.css):
+// only past 0.4 s, or it would flash at every page, and then for 0.8 s at least.
+let _downloads = 0, _downloadTimer = null, _downloadSince = 0;
+function whileDownloading(promise) {
+  if (navigator.onLine === false) return promise;
+  const root = document.documentElement;
+  if (!_downloads++) {
+    clearTimeout(_downloadTimer);
+    if (!root.classList.contains('downloading')) _downloadTimer = setTimeout(() => { _downloadSince = Date.now(); root.classList.add('downloading'); }, 400);
+  }
+  const done = () => {
+    if (--_downloads) return;
+    clearTimeout(_downloadTimer);
+    _downloadTimer = setTimeout(() => root.classList.remove('downloading'), Math.max(0, _downloadSince + 800 - Date.now()));
+  };
+  promise.then(done, done);
+  return promise;
+}
 // When what the page shows was last fetched, for the offline tag (offline.js):
 // by kind (a key up to its ':'), the last one read. What isn't the page's own
 // data doesn't count. null: kept before the dates were.
@@ -311,6 +330,8 @@ function _dataShown(key, at) {
   dataShown.set(kind, at);
   document.dispatchEvent(new Event('datashown'));
 }
+// Shown from a copy: its date.
+async function dataKept(key) { _dataShown(key, await idbGet(`${KEPT_DATA_PREFIX}at:${key}`)); }
 // Fetched now, the same as the copy or not.
 function dataFetched(key) {
   const at = Date.now();
@@ -323,13 +344,13 @@ try { if (!localStorage.getItem('divilytics_views_dropped')) { idbDeletePrefix('
 async function keptData(key) {
   const json = await idbGet(KEPT_DATA_PREFIX + key);
   if (typeof json !== 'string') return null;
-  _dataShown(key, await idbGet(`${KEPT_DATA_PREFIX}at:${key}`));
+  await dataKept(key);
   try { return { value: JSON.parse(json), json }; } catch (_) { return null; }
 }
 
 async function freshData(key, fetch, kept = null) {
   let value = null;
-  try { value = await fetch(); } catch (e) { console.warn(`Couldn't load ${key}:`, e); }
+  try { value = await whileDownloading(fetch()); } catch (e) { console.warn(`Couldn't load ${key}:`, e); }
   if (value == null) return null;
   dataFetched(key);
   const json = JSON.stringify(value);

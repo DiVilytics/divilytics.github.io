@@ -26,10 +26,20 @@ async function init() {
   _acctOrganized = organizedRes.count || 0;
   _acctChars      = chars;
   _acctBoxInfo    = boxInfo;
-  _acctOwnedBoxes = new Set((ownedRes.data || []).map(r => r.box));
+  // No connection: your boxes as kept (pace-filter.js keeps the same).
+  if (ownedRes.error) {
+    _acctOwnedBoxes = new Set((await keptData(`boxes:${user.id}`))?.value);
+    await dataKept(`account:${user.id}`);
+  } else {
+    _acctOwnedBoxes = new Set(ownedRes.data.map(r => r.box));
+    _keepBoxes();
+    dataFetched(`account:${user.id}`);
+  }
   await _loadIdentities();
   _renderPage();
 }
+
+const _keepBoxes = () => idbSet(`${KEPT_DATA_PREFIX}boxes:${getCurrentUser().id}`, JSON.stringify([..._acctOwnedBoxes]));
 
 async function _loadIdentities() {
   try {
@@ -139,8 +149,8 @@ async function _toggleBox(box) {
     if (wasOwned) _acctOwnedBoxes.add(box);
     else          _acctOwnedBoxes.delete(box);
     if (btn) btn.classList.toggle('selected', wasOwned);
-    showError('boxesErr', error.message);
-  }
+    showError('boxesErr', isOffline() ? t("You're offline: change your boxes once you're back online.") : error.message);
+  } else _keepBoxes();
 }
 
 // ── DATA EXPORT ──────────────────────────────────────────────────────────────

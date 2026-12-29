@@ -377,12 +377,13 @@ async function tnLoad(id, { quiet = false } = {}) {
   const key  = `tn:${id}:${getCurrentUser()?.id || ''}`;
   const kept = quiet ? null : await keptData(key);
   if (kept) _tnShow(kept.value);
-  const [tourRes, playersRes, tablesRes, orgsRes] = await Promise.all([
+  const loading = Promise.all([
     db.from('tournaments').select('*').eq('id', id).maybeSingle(),
     db.from('tournament_players').select('*').eq('tournament_id', id).order('joined_at'),
     db.from('tournament_tables').select('*, tournament_seats(*)').eq('tournament_id', id).order('stage').order('table_no'),
     db.from('tournament_organizers').select('user_id').eq('tournament_id', id).order('added_at'),
   ]);
+  const [tourRes, playersRes, tablesRes, orgsRes] = await (quiet ? loading : whileDownloading(loading));
   const error = tourRes.error || playersRes.error || tablesRes.error || orgsRes.error;
   if ((quiet || kept) && error) { _tnSchedulePoll(); return; }
   root.className = '';
