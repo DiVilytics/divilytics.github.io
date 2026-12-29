@@ -3412,8 +3412,8 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .home-faq-title.home-start-title { margin-top: var(--sp-section); }
 .home-start { display: flex; flex-direction: column; gap: var(--sp-group); }
 /* The beta's (.home-menu): an entry of the menu each, its pages in one card. */
-.home-menu { margin-top: var(--sp-section); }
-.home-menu .section-label { margin-bottom: 0; }
+.home-menu { margin-top: calc(var(--sp-block) + var(--sp-group)); }
+.home-menu .section-label { margin: 0; }
 .home-menu .section-label:not(:first-child) { margin-top: var(--sp-group); }
 .home-group { border-radius: var(--r); overflow: hidden; background: var(--s1); }
 .home-group .home-section-link { border-radius: 0; }
