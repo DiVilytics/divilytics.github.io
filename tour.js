@@ -246,7 +246,7 @@ function _tourMakeRoom() {
   const spare = bottom - top - r.height - need - edge;
   window.scrollBy({ top: r.top - top - edge - Math.max(0, spare / 2), behavior: 'instant' });
   r = _tourRect();
-  if (vh - r.bottom >= need || r.top - top >= need || r.height + need + edge > vh - top) return;
+  if (vh - r.bottom >= need || r.top >= need || r.height + need + edge > vh) return;
   window.scrollBy({ top: r.bottom - (bottom - edge), behavior: 'instant' });   // the page's end: the bubble above it
 }
 

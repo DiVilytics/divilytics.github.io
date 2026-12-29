@@ -1,5 +1,6 @@
 // ── THE MENU ──────────────────────────────────────────────────────────────────
-// A bar floating at the bottom of a phone's screen, on top of a wide one: five
+// A bar floating at the bottom of a phone's screen, on top of a wide one and in
+// an iPhone's Safari (not installed): five
 // entries, each opening the list of its pages over it (Games, with one page,
 // goes straight there). On the beta its logo is purple (style.css, THE MENU).
 //
