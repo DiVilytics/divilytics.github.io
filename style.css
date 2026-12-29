@@ -3358,9 +3358,8 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .qr-seg .seg-btn[data-q="signup"].on { background: var(--accent); color: #fff; }
 .qr-seg .seg-btn[data-q="org"].on    { background: var(--gold); color: #fff; }
 .btn.btn-gold { background: var(--gold); color: #fff; }   /* Done, with Organizers on */
-/* Install / Share: their own row under the tagline, so the title keeps the full width. */
-.home-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
-.home-actions .qr-btn { margin-left: auto; }
+/* Install / Share, beside the title. */
+.home-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin: calc((30px * var(--ts) - var(--h-ctl)) / 2) 0; }
 /* Install sheet: numbered steps, a little air between them. */
 .install-steps { margin: 12px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px;
   font-size: calc(14px * var(--ts)); line-height: 1.5; color: var(--text); }
