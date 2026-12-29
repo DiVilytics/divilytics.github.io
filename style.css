@@ -3082,21 +3082,21 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .wake-btn { display: block; max-width: 100%; margin: var(--sp-block) auto 0; }
 .wake-btn.hidden { display: none; }
 .wake-btn.on, .wake-btn.on:hover { background: var(--accent-d); border-color: var(--accent); }
-/* No connection (offline.js): a small tag on the menu's edge; tapped, why. */
+/* No connection (offline.js): over the menu, apart from it, as one of its
+   lists; tapped, it opens on what the page can do. On a computer, in the
+   screen's corner. */
 .offline-tag {
-  position: absolute; right: 10px; top: -4px; transform: translateY(-50%); width: max-content; max-width: min(330px, calc(100vw - 32px));
-  padding: 2px 9px 2px 7px; border: 1px solid var(--border); border-radius: 12px; background: var(--s2); color: var(--muted);
-  font-family: inherit; font-size: calc(11.5px * var(--ts)); font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer;
+  position: absolute; right: 0; bottom: calc(100% + 8px); box-sizing: border-box; width: max-content; max-width: min(330px, 100%); min-height: 40px;
+  padding: 8px 15px; border: 1px solid var(--glass-edge); border-radius: 16px; background: var(--glass-list); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(9px) saturate(1.9); -webkit-backdrop-filter: blur(9px) saturate(1.9);
+  color: var(--text); font-family: inherit; font-size: calc(14px * var(--ts)); font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer;
 }
-#menu .offline-tag i { display: inline; font-size: 1.05em; filter: grayscale(1); }
+#menu .offline-tag i { display: inline; margin-right: 3px; font-size: 1.1em; }
 .offline-tag .offline-why { display: none; }
-.offline-tag[aria-expanded="true"] { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; padding: 8px 14px; }
-.offline-tag[aria-expanded="true"] .offline-why { display: block; font-weight: 400; font-size: calc(13px * var(--ts)); color: var(--text); }
+.offline-tag[aria-expanded="true"] .offline-why { display: block; margin-top: 2px; font-weight: 400; font-size: calc(13px * var(--ts)); }
 #menuList:not([hidden]) ~ .offline-tag { visibility: hidden; }
-@media (min-width: 760px) {
-  .offline-tag { top: calc(100% + 3px); }
-  .offline-tag[aria-expanded="true"] { top: calc(100% + 8px); bottom: auto; }
-}
+body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); }   /* the page's end clear of it */
+@media (min-width: 760px) { .offline-tag { position: fixed; right: 16px; bottom: 16px; max-width: 330px; } }
 .waiting-line {   /* games still to upload (waiting-games.js) */
   display: flex; justify-content: space-between; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px;
   background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text); font-size: calc(14px * var(--ts)); font-weight: 600; text-decoration: none;

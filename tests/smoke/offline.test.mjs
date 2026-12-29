@@ -100,8 +100,9 @@ test('a game with no connection, the sign-in run out: recorded as yours, uploade
     ['Ursula', 'Jafar'].forEach((n, i) => Object.assign(orderSlots[i], { char: n, isMe: i === 0, isWinner: i === 1 }));
     renderOrderSlots();
   });
-  // The offline tag over the page's end doesn't take Save's tap.
-  assert.ok(await p.page.evaluate(() => { const r = submitBtn.getBoundingClientRect(); return !document.elementFromPoint(r.x + r.width / 2, Math.min(r.y + r.height / 2, innerHeight - 90))?.closest('#offlineTag'); }));
+  // At the page's end the offline tag is clear of Save.
+  await p.page.evaluate(() => window.scrollTo(0, 1e5));
+  assert.ok(await p.page.evaluate(() => submitBtn.getBoundingClientRect().bottom <= offlineTag.getBoundingClientRect().top));
   await p.page.click('#submitBtn');
   await p.page.waitForSelector('#waitingLine:not(.hidden)');
   await p.page.click('#waitingLine');
@@ -184,7 +185,7 @@ test('a tournament with no connection is only looked at; New tournament opens, n
   await p.close();
 });
 
-test('Screen always on: held only while a game runs, remembered', async () => {
+test('Don\'t lock the screen: held only while a game runs, remembered', async () => {
   const p = await phone();
   await p.ctx.addInitScript(() => {
     window.held = 0;

@@ -65,7 +65,7 @@ async function _makeOfflineCopy() {
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 
-// While there's no connection: a small tag on the menu's edge, at its right end, on every page
+// While there's no connection: a tag over the menu, at its right end, on every page
 // (gone with it in a game). Tapped, it says what the page can do.
 function _offlineTag() {
   document.getElementById('offlineTag')?.remove();
