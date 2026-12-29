@@ -67,7 +67,6 @@ let _glFresh        = null;   // the first page fetched again behind the kept on
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('game-log.html');
   await initAuth(async () => {
     await pace.loadOwnedBoxes();
     pace.updatePaceUI();

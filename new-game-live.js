@@ -207,7 +207,7 @@ function _saveLiveState() {
     fTurns:    document.getElementById('fTurns')?.value    || '',
   });
   _saveDraft();
-  updateLiveGameNavBadge();
+  paintMenu();
 }
 
 function _clearLiveState() {
@@ -215,7 +215,7 @@ function _clearLiveState() {
   _underway = false;
   if (_saveIntervalId) { clearInterval(_saveIntervalId); _saveIntervalId = null; }
   _updateDiscardBtn();
-  updateLiveGameNavBadge();
+  paintMenu();
 }
 
 // The date a fresh page shows (set on load and after a discard), so editing it

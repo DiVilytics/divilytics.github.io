@@ -42,11 +42,9 @@ for (const base of ['', '/beta']) {
     test(`every page opens without errors: ${base || '/'} in ${lang}`, async () => {
       const failed = [];
       for (const f of PAGES) {
-        if (['strength.html', 'profile.html'].includes(f) && !base) continue;   // the release sends it home
+        if (f === 'strength.html' && !base) continue;   // the release sends it home
         const { page, errors, close } = await open(`${server.url}${base}/${f}${QUERY[f] || ''}`, lang);
-        // The release's nav, or the beta's menu in its place (menu.js).
-        const bars = await page.evaluate(() => ['nav', '#menuBar'].map(s => !!document.querySelector(s)?.getClientRects().length));
-        if (bars.join() !== (base ? 'false,true' : 'true,false')) errors.push(`nav, menu shown: ${bars}`);
+        if (!await page.isVisible('#menuBar')) errors.push('no menu');   // menu.js
         if (errors.length) failed.push(`${f}: ${errors.join(' | ')}`);
         await close();
       }

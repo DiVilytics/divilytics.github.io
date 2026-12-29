@@ -50,7 +50,6 @@ const _lbKey = () => `${lbTab}:${size.value()}:${size.level()}:${period.id()}`;
 // works at once; each is fetched again behind it and the board drawn again only
 // if something changed. The first time, as before: it waits for them.
 async function init() {
-  setActiveNav('leaderboard.html');
   const [chars, kept] = await Promise.all([loadCharacters(), keptData('profiles'), initAuth()]);
   lbChars      = chars;
   lbCharBoxMap = Object.fromEntries(chars.map(c => [c.name, c.box]));

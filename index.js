@@ -80,14 +80,12 @@ _initChangelogCard();
 
 // ── TOUR ─────────────────────────────────────────────────────────────────────
 // Show me around (ⓘ by the tagline): Install and Share (made for the
-// table), the menu's icons one by one, each with its section card's line,
-// then signing in or your account (avatar, boxes) (tour.js). The ⓘ
+// table), then the menu, its last part signing in or your account
+// (_homeMenuSteps, tour.js). The ⓘ
 // glows until the tour is opened, as every tour's; signed in for the first
 // time after that, it glows again (tour id 'home-account': the account step
 // says something else signed in).
-const _HOME_SECTIONS = ['new-game.html', 'tournaments.html', 'game-log.html', 'leaderboard.html', 'villains.html', 'players.html', 'charts.html'];
-
-// The beta: its menu, entry by entry in the bar's order, each with its list open
+// The menu, entry by entry in the bar's order, each with its list open
 // and its pages' lines from the cards. Menu's list goes in parts: your pages,
 // your account (or signing in), then the settings.
 function _homeMenuSteps(account) {
@@ -111,18 +109,11 @@ const _lowerFirst = s => s[0].toLowerCase() + s.slice(1);
 function startHomeTour() {
   const signedIn = !!getCurrentUser();
   const account = signedIn
-    ? IS_BETA ? t('Your <b>account</b>: tick the boxes you own, and <b>My boxes</b> in the draw pool then draws only villains you have. Your online games and how you sign in are here too.') : t('Your <b>account</b>: pick an avatar (one of the images, or build your own) and tick the boxes you own: <b>My boxes</b> in the draw pool then draws only villains you have.')
+    ? t('Your <b>account</b>: tick the boxes you own, and <b>My boxes</b> in the draw pool then draws only villains you have. Your online games and how you sign in are here too.')
     : t('<b>Sign in</b> with Discord or Google and pick a nickname: the name the others see, on the Leaderboard too. You can browse everything without an account; you need one to record or claim a game.');
-  // A section's step: "<b>Villains</b>: how each villain does…", its card's text.
-  const step = href => {
-    const card = document.querySelector(`.home-start.release-only a[href="${href}"]`);
-    const desc = card.querySelector('.home-section-desc').textContent;
-    return { el: `.nav-links a[href="${href}"]`,
-             text: `<b>${_esc(card.querySelector('.home-section-name').textContent)}</b>: ${_esc(_lowerFirst(desc))}` };
-  };
   startTour([
     { el: ['.home-actions .qr-btn', '#installBtn'], prep: closeMenu, text: t('DiVilytics is made for the table: it works in any phone\'s browser. <b>📲 Install</b>, when your browser offers it, puts it on your home screen, full screen like an app; the QR code\'s icon shares it with the others.') },
-    ...IS_BETA ? _homeMenuSteps(account) : [..._HOME_SECTIONS.map(step), { el: '#navAuth', text: account }],
+    ..._homeMenuSteps(account),
   ], { id: 'home', onEnd: closeMenu });
   if (signedIn) markTourSeen('home-account');
   _homeTourBtn();

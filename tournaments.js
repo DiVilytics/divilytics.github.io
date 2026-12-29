@@ -37,7 +37,6 @@ let   tnSnapshot  = '';       // the data last drawn: a reload redraws only on a
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('tournaments.html');
   const params = new URLSearchParams(location.search);
   await initAuth(() => _tnAuthChanged());
   [tnChars, tnBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);

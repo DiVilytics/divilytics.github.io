@@ -20,7 +20,6 @@ let liveTimerId = null;
 let tnSaveTimer = null;
 
 async function init() {
-  setActiveNav('tournaments.html');
   await initAuth(() => {});
   // Show me around from a link (a tournament's Your game): the
   // tour over a demo game, whatever runs here; at the end, back to the link.
@@ -62,7 +61,7 @@ async function init() {
 function _tnPersist() {
   if (!tnGame || tgTouring) return;   // the tour's demo is never saved
   liveGame.persist({ slots: tnGame.seats, tournament: tnGame });
-  updateLiveGameNavBadge();
+  paintMenu();
 }
 
 // The places: winners from the top, drops from the bottom; with one villain
@@ -233,7 +232,7 @@ function _tnLeave() {
   clearInterval(tnSaveTimer);
   liveGame.clear();
   liveGame.emit('close');
-  updateLiveGameNavBadge();
+  paintMenu();
   location.replace(`tournaments.html?t=${tourId}`);
 }
 

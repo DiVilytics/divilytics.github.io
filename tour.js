@@ -26,14 +26,14 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble, shade, resize, moved, sl
 // A tour's version: raised by one when its steps change (a step added, gone or
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
 const TOUR_VERSIONS = {
-  home: IS_BETA ? 4 : 2, 'home-account': IS_BETA ? 3 : 2,   // 2026-12-15: Before you start in, the Tutorial out; the beta, 2026-12-27: its menu
+  home: 4, 'home-account': 3,   // 2026-12-27: the menu
   'new-game': 2,                // 2026-12-15: the game's QR code at the end
-  villains: IS_BETA ? 3 : 2,    // 2026-12-16: the F.A.Q. on top; the beta, 2026-12-27: in the menu instead
-  faq: IS_BETA ? 3 : 2,         // 2026-12-16: the F.A.Q. under the Villains (←); the beta, 2026-12-27: beside them
+  villains: 3,                  // 2026-12-27: the F.A.Q. in the menu
+  faq: 3,                       // 2026-12-27: beside the Villains, no ←
   organizers: 2,                // 2026-12-16: the tournaments' list first
-  account: 3,                   // 2026-12-24: Online games; 2026-12-27: its new sections, on the beta avatar and nickname on Profile
-  villain: IS_BETA ? 3 : 2,     // 2026-12-17: its realm; the beta, 2026-12-27: its strategies
-  player: IS_BETA ? 3 : 2,             // 2026-12-16: achievements and tournaments in sheets; the beta, 2026-12-27: the pencil
+  account: 4,                   // 2026-12-29: avatar and nickname on Profile
+  villain: 3,                   // 2026-12-27: its strategies
+  player: 3,                    // 2026-12-27: the pencil
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;
 const _tourSeenKey = id => `divilytics_tour_seen_${id}`;
@@ -207,13 +207,13 @@ function _tourRect() {
 }
 const _TOUR_PAD = 6, _TOUR_GAP = 10, _TOUR_EDGE = 8;   // around the lit box, to the bubble, to the window's edge
 
-// The part of the window the page shows: without the menu (the beta's, over the
-// page at the bottom or on top) or the release's nav. Not for a step in the menu
+// The part of the window the page shows: without the menu (over the page at
+// the bottom or on top). Not for a step in the menu
 // itself, or in what covers it (a sheet, Tap to continue).
 function _tourArea() {
   const area = { top: 0, bottom: window.innerHeight };
-  if (_tourEl(_tour.steps[_tour.i])?.closest('#menu, nav, .overlay, .tap-resume')) return area;
-  for (const bar of document.querySelectorAll('#menu, nav')) {
+  if (_tourEl(_tour.steps[_tour.i])?.closest('#menu, .overlay, .tap-resume')) return area;
+  for (const bar of document.querySelectorAll('#menu')) {
     const r = bar.getBoundingClientRect();
     if (!r.height || r.bottom <= 0 || r.top >= window.innerHeight) continue;
     if (r.top + r.bottom < window.innerHeight) area.top = Math.max(area.top, r.bottom);

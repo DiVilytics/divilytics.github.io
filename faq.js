@@ -159,9 +159,6 @@ function _menuHTML() {
 }
 
 // A topic's ← link (ui.js): up to the F.A.Q.'s menu.
-// The menu lives under the Villains (its card on top of their roster): its ← goes there.
-// On the beta it's a page beside them, in the menu: no ←.
-const _menuBackHTML = () => IS_BETA ? '' : backLinkHTML({ parent: { href: 'villains.html', label: t('Villains'), is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') } });
 const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.', is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 function _groupsHTML(groups, solo = false) {
@@ -287,7 +284,7 @@ function render() {
   root.className = '';
   const q = document.getElementById('faqSearchInput').value;
   if (q.trim())                   root.innerHTML = faqTopic ? _topicResultsHTML(q) : _resultsHTML(q);
-  else if (faqTopic === null)     root.innerHTML = _menuBackHTML() + _menuHTML();
+  else if (faqTopic === null)     root.innerHTML = _menuHTML();
   else if (faqTopic === FAQ_GENERAL) root.innerHTML = _generalHTML();
   else if (faqTopic === FAQ_SOLO)    root.innerHTML = _soloHTML();
   else if (_rulebooks()[faqTopic])   root.innerHTML = _rulebookHTML(faqTopic);
@@ -298,7 +295,6 @@ function render() {
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('villains.html');   // the F.A.Q. is part of the Villains
   initAuth();
 
   let chars, info;

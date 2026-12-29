@@ -1,16 +1,14 @@
 // ── THEME ─────────────────────────────────────────────────────────────────────
 // Light / dark / auto theme: applied before first paint (lang.js), persisted in
-// localStorage, and reflected into the nav logo, favicon and mobile address-bar
-// color. `_updateThemeBtn` / `_updateThemeIcons` are called by shared.js when it
-// (re)paints the nav, so theme.js must load before shared.js. The theme is
-// chosen in the nav's settings panel (shared.js) via `setTheme`.
+// localStorage, and reflected into the favicon and mobile address-bar color. The
+// theme is chosen in the menu's settings (menu.js) via `setTheme`.
 
 let _autoMql = null;
 
 function _onAutoChange(e) {
   if (e.matches) document.documentElement.removeAttribute('data-theme');
   else           document.documentElement.setAttribute('data-theme', 'light');
-  _updateThemeBtn();
+  _paintMenuSettings();   // menu.js
   _updateThemeIcons();
 }
 
@@ -28,7 +26,7 @@ function _applyTheme(state) {
     _autoMql.addEventListener('change', _onAutoChange);
   }
   localStorage.setItem('theme', state);
-  _updateThemeBtn();
+  _paintMenuSettings();   // menu.js
   _updateThemeIcons();
 }
 
@@ -40,11 +38,6 @@ if ((localStorage.getItem('theme') || 'auto') === 'auto') {
 }
 
 function _updateThemeIcons() {
-  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  // The bar is see-through (style.css): the logo has a clear background.
-  const asset = `asset/logos/logo-clear-${isLight ? 'w' : 'b'}.svg`;
-  const navImg = document.querySelector('.nav-brand img');
-  if (navImg) navImg.src = asset;
   _updateFavicon();
   _updateThemeColor();
 }
@@ -93,12 +86,5 @@ function _updateFavicon() {
 _updateFavicon();
 _updateThemeColor();
 
-// Theme choice from the settings panel (shared.js): 'auto' | 'light' | 'dark'.
+// Theme choice from the menu's settings: 'auto' | 'light' | 'dark'.
 function setTheme(state) { _applyTheme(state); }
-
-// Highlight the current choice in the settings panel, if it's on the page.
-function _updateThemeBtn() {
-  const current = localStorage.getItem('theme') || 'auto';
-  document.querySelectorAll('#settingsPanel [data-theme-opt]').forEach(b =>
-    b.classList.toggle('on', b.dataset.themeOpt === current));
-}

@@ -78,7 +78,6 @@ const pace = createPaceFilter({
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('new-game.html');
 
   // Build the default layout synchronously, the date and the two starter rows,
   // BEFORE the network awaits, so the form doesn't render empty (0 rows, no date,

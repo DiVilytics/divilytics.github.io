@@ -93,7 +93,7 @@ function _tnTiesLine() {
 function _tnRankRowHTML(playerId, rank, medals, mine, sub, valueHTML) {
   const p = tnPlayers.find(x => x.id === playerId);
   const prof = p?.user_id ? tnProfiles.get(p.user_id) : null;
-  const avatar = prof ? avatarHTML(resolveAvatar(prof)) : '<img class="player-avatar nav-avatar-guest" src="asset/players/default.svg" alt="">';
+  const avatar = prof ? avatarHTML(resolveAvatar(prof)) : '<img class="player-avatar guest-avatar" src="asset/players/default.svg" alt="">';
   const name = prof
     ? `<a class="row-name row-name-link" href="players.html?nick=${encodeURIComponent(prof.nickname)}">${_esc(tnPlayerName(p))}</a>`
     : `<span class="row-name">${_esc(tnPlayerName(p))}</span>`;
@@ -338,7 +338,7 @@ async function _tnSaveTableResult(tableId, entering) {
   // The recording phone saved it first: its result stands.
   if (error?.message === 'saved_from_phone') { await _tnAfter(error); return; }
   if (error) { showError('tnEditErr', _tnErrorMsg(error)); throw error; }
-  if (entering && _tnSavedGame()?.tournament?.tableId === tableId) { liveGame.clear(); liveGame.emit('close'); updateLiveGameNavBadge(); }
+  if (entering && _tnSavedGame()?.tournament?.tableId === tableId) { liveGame.clear(); liveGame.emit('close'); paintMenu(); }
   await tnLoad(tnTour.id);
 }
 

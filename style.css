@@ -106,7 +106,6 @@
 
 :root {
   --bg: #000000;
-  --nav-bg: color-mix(in srgb, var(--bg) 40%, transparent);   /* as Tap to continue */
   --s1: #111;
   --s2: #1a1a1a;
   --s3: #222;
@@ -140,7 +139,6 @@
 
 [data-theme="light"] {
   --bg: #ffffff;
-  --nav-bg: color-mix(in srgb, var(--bg) 40%, transparent);
   --s1: #f8f8f8;
   --s2: #f0f0f0;
   --s3: #e8e8e8;
@@ -222,176 +220,20 @@ body {
   input, textarea, .qr-url, .faq-item { -webkit-user-select: text; user-select: text; }
 }
 
-/* ── NAV ──────────────────────────────────────────────────────────── */
-nav {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  height: 54px;
-  background: var(--nav-bg);
-  border-bottom: 1px solid var(--border);
-  /* See-through glass, as Tap to continue (.tap-resume): the page shows
-     through, blurred, lightly tinted with its background. */
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.nav-brand {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
-  letter-spacing: -0.02em;
-  display: flex;
-  align-items: center;
-}
-.nav-brand img { height: calc(1.65 * var(--nav-ico, calc(17px * var(--ts)))); width: auto; display: block; }   /* the icons' size (--nav-ico) grows it: 28px at the default text size */
-/* The light logo from the first paint (theme.js also sets it, later). */
-:root[data-theme="light"] .nav-brand img { content: url(asset/logos/logo-clear-w.svg); }
-.nav-right { display: flex; align-items: center; gap: 4px; }
-.nav-auth  { position: relative; display: flex; align-items: center; gap: 6px; padding-left: 6px; border-left: 1px solid var(--border); margin-left: 2px; }
-/* Your open notifications (beta), on the avatar's top right corner, to the
-   notifications page. */
-.nav-notif {
-  position: absolute; top: -3px; right: -6px; width: 14px; height: 14px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; background: var(--accent); color: #fff; box-shadow: 0 0 0 1.5px var(--bg);
-  font-size: 8.5px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none;
-}
-/* Until shared.js fills it, at the end of the page, #navAuth keeps the room of
-   its avatar, so the icons beside it don't jump on every page. */
-.nav-auth:empty::after { content: ''; width: 28px; height: 28px; }   /* .nav-avatar */
-
-.nav-links { display: flex; gap: 2px; }
-
-/* The nav is icons: they follow the text size too (Settings), on a phone as
-   far as the room between the logo and the avatar allows (below). */
-.nav-links a {
-  position: relative;
-  font-size: calc(17px * var(--ts));
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  height: var(--h-ctl);
-  padding: 0 9px;
-  border-radius: var(--rs);
-  transition: color 0.15s, background 0.15s;
-}
-
-.nav-links a.has-live-game::after,
-.nav-links a.has-paused-game::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 2px solid var(--bg);   /* the nav is see-through: a solid ring keeps the dot apart from its icon */
-}
-.nav-links a.has-live-game::after   { background: var(--red);  animation: livePulse 1.2s ease-in-out infinite; }
-.nav-links a.has-paused-game::after { background: var(--gold); }
-
-/* The page you're on: a pane of glass on the glass bar, a faint fill of the
-   text color, a hairline edge and a light catch along the top. */
-.nav-links a.active {
-  color: var(--text);
-  background: color-mix(in srgb, var(--text) 9%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent),
-              inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-/* Nav avatar (signed-in indicator) */
-.nav-avatar-link {
-  display: flex;
-  align-items: center;
-  border-radius: 50%;
-  text-decoration: none;
-}
-/* Signed in: a very thin ring of the accent around your avatar. */
-.nav-avatar-link.active .nav-avatar {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent);
-}
-.nav-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid transparent;
-  display: block;
-  transition: opacity 0.15s;
-}
-
-/* Icon-only nav buttons (sign in / sign out) */
-.nav-avatar-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-.nav-avatar-guest {
-  opacity: 0.4;
-}
-/* Settings panel (the nav's avatar opens it): the account, then the theme,
-   text size and language switches, under the nav's right edge. The nav is
-   sticky, so the panel is positioned against it. */
-.settings-panel {
-  position: absolute; top: calc(100% + 6px); right: 1rem; z-index: 45;
-  display: none; flex-direction: column; gap: 10px;
-  padding: 12px; min-width: 220px;
-  background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.settings-panel.open { display: flex; }
-.settings-row { display: flex; flex-direction: column; gap: 6px; }
-.settings-lbl { font-size: calc(11px * var(--ts)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.settings-panel .seg { width: 100%; }
-.settings-panel .seg-btn {
-  flex: 1; padding: 0 8px;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.settings-ico { margin-right: 6px; }
-/* Text size: each option is shown at its own size (12px × 1, × 1.125, × 1.25). */
-.settings-panel [data-text-opt="small"]  { font-size: 12px; }
-.settings-panel [data-text-opt="medium"] { font-size: 13.5px; }
-.settings-panel [data-text-opt="large"]  { font-size: 15px; }
+/* No account behind an avatar. */
+.guest-avatar { opacity: 0.4; }
+/* Text size: each option's letter at its own size. */
 .ts-a { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; }
 [data-text-opt="small"] .ts-a  { font-size: 11px; }
 [data-text-opt="medium"] .ts-a { font-size: 14px; }
 [data-text-opt="large"] .ts-a  { font-size: 17px; }
 
-/* The account: your avatar and nickname, to the account page (Sign in for a
-   guest), framed like the switches under it. */
-.settings-account {
-  display: flex; align-items: center; gap: var(--sp-group); width: 100%;
-  height: var(--h-ctl); padding: 0 10px 0 5px;
-  background: var(--s2); border: 1px solid var(--border); border-radius: var(--rs);
-  font-family: inherit; font-size: calc(12px * var(--ts)); font-weight: 600;
-  color: var(--text); text-decoration: none; cursor: pointer;
-}
-.settings-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.settings-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.settings-go { color: var(--muted); }
-/* Notifications (beta), under the account: the bell, the count, to their page. */
-#settingsNotif:empty { display: none; }
-.settings-notif-ico { width: 26px; text-align: center; flex-shrink: 0; }
-
-/* ── THE BETA'S MENU (menu.js) ────────────────────────────────────────
-   In place of the nav: a capsule of flat glass (nearly clear, the page's colors
+/* ── THE MENU (menu.js) ───────────────────────────────────────────────
+   A capsule of flat glass (nearly clear, the page's colors
    vivid through it, a card's border, a light shadow) floating at the bottom of
    a phone's screen, on top of a wide one. An entry's pages: a list of the same
    glass over it. The page keeps room for it at its end (on top when wide). */
-html[data-beta] nav { display: none; }
-html[data-beta] main { padding-bottom: calc(88px + var(--menu-bottom)); }
+main { padding-bottom: calc(88px + var(--menu-bottom)); }
 :root { --glass: rgba(24, 20, 48, 0.32); --glass-list: rgba(24, 20, 48, 0.68); --glass-edge: rgba(255, 255, 255, 0.16); }
 :root[data-theme="light"] { --glass: rgba(240, 238, 255, 0.38); --glass-list: rgba(240, 238, 255, 0.68); --glass-edge: var(--border); }
 /* Its place: near the edge of a square screen; on a round one (an iPhone's safe
@@ -445,6 +287,12 @@ html[data-beta] main { padding-bottom: calc(88px + var(--menu-bottom)); }
   content: attr(data-dot); position: absolute; top: -3px; left: calc(100% - 8px); min-width: 12px; height: 12px; border-radius: 6px;
   background: var(--accent); font-size: 9px; line-height: 12px; color: #fff; text-align: center;
 }
+/* The beta says so on its logo, over the entry's name. */
+html[data-beta] #menuBar .menu-logo { translate: 0 -4px; }
+html[data-beta] #menuBar [data-tab="you"] i::before {
+  content: 'beta'; position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
+  font-size: 11.5px; font-weight: 800; font-variant-caps: all-small-caps; line-height: 10px; letter-spacing: 0.05em; color: var(--accent);
+}
 #menuBar [data-tab="play"] i[data-dot]::after, #menuList .live::after { background: var(--red); }
 #menuBar .paused i[data-dot]::after { background: var(--gold); }
 /* The page, a little darker while a list is open: a tap on it closes the list. */
@@ -457,7 +305,7 @@ html[data-beta] main { padding-bottom: calc(88px + var(--menu-bottom)); }
   #menu :is(a, #menuBar button):not([aria-current]):not(.open):hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 }
 @media (min-width: 760px) {
-  html[data-beta] body { padding-top: 56px; }
+  body { padding-top: 56px; }
   #menu { top: 8px; bottom: auto; left: calc(50% - 350px); right: auto; width: 700px; }
   #menuList { bottom: auto; top: calc(100% + 8px); transform-origin: var(--from, 50%) 0; --rise: -10px; }
   #menuBar button, #menuBar a { flex-direction: row; gap: var(--sp-group); padding: 4px 0; font-size: calc(13px * var(--ts)); letter-spacing: 0; }
@@ -1945,7 +1793,7 @@ select:disabled {
   flex-shrink: 0;
 }
 /* On fire (players.js): on their max win streak, the avatar ringed in the gold
-   of the Max streak box, as the nav rings yours in the accent. */
+   of the Max streak box, in the accent. */
 .player-avatar-lg.on-fire { box-shadow: 0 0 0 2px var(--gold); }
 .zoomable { cursor: zoom-in; }
 
@@ -2071,7 +1919,7 @@ select:disabled {
 
 /* ── COMPOSITE AVATAR (recipe) ────────────────────────────────────── */
 /* A built avatar renders as a sized box (it reuses the same size class as a
-   plain <img>, e.g. .player-avatar / .nav-avatar) with the part PNGs stacked
+   plain <img>, e.g. .player-avatar / .menu-avatar) with the part PNGs stacked
    inside and clipped to the circle. */
 .avatar-stack {
   position: relative;
@@ -3615,7 +3463,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 .acct-identity-info { display: flex; flex-direction: column; gap: 4px; }
 .acct-nick { font-size: calc(20px * var(--ts)); font-weight: 700; color: var(--text); }
-.acct-nick-link { color: inherit; text-decoration: none; }
 .acct-change-nick { align-self: flex-start; margin-top: 6px; }
 /* Sign-up's sheet (shared.js): the picked avatar large, beside the nickname. */
 .nick-identity { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -3795,11 +3642,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* ── HOVER STATES (pointer devices only) ─────────────────────────── */
 @media (hover: hover) {
-  .nav-links a:hover                        { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
-  .nav-brand:hover                          { opacity: 0.65; }
-  .nav-avatar:hover                         { opacity: 0.75; }
-  .nav-avatar-btn:hover .nav-avatar-guest   { opacity: 0.7; }
-  .settings-account:hover                   { border-color: var(--muted); }
   a.chip:hover                              { border-color: var(--s4); }
   a.chip.winner:hover                       { border-color: rgba(240, 165, 0, 0.5); }
   .chip-char a.char-link:hover              { text-decoration: underline; text-underline-offset: 2px; }
@@ -3816,7 +3658,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   .home-ack a:hover                    { text-decoration: underline; }
   .back-link:hover, .faq-title-link:hover,
   .faq-credit a:hover                       { text-decoration: underline; }
-  .acct-nick-link:hover                     { text-decoration: underline; text-underline-offset: 2px; }
   .lb-row:hover                             { background: var(--s2); }
   .pf-identity:hover                        { opacity: 1; }
   .live-btn:hover:not(:disabled)            { background: var(--s3); border-color: var(--s4); }
@@ -3880,19 +3721,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   /* Charts scale down on phones, so bump the in-SVG text up to stay legible. */
   .ch-ax, .ch-axlbl, .ch-cellval { font-size: 12.5px; }
   .ch-lbl                        { font-size: 13.5px; }
-}
-
-/* Phones: the nav's icons share the room between the logo and the avatar,
-   each up to 44px wide, and follow the text size as far as that room allows,
-   so they never overlap: with the default text 20px from a 360px phone up,
-   17 on the narrowest; Large up to 22.5. */
-@media (max-width: 480px) {
-  .nav-right { flex: 1; min-width: 0; justify-content: flex-end; margin-left: 12px; }
-  .nav-links { flex: 1; min-width: 0; justify-content: flex-end; }
-  nav { --nav-ico: clamp(15px, min(calc(18px * var(--ts)), calc((100vw - 140px) * 0.095)), 24px); }
-  .nav-links a { flex: 1 1 0; min-width: 0; max-width: 44px; height: 40px; padding: 0; justify-content: center; font-size: var(--nav-ico); }
-  .nav-brand img { height: calc(1.4 * var(--nav-ico)); }   /* 28px with 20px icons */
-  .nav-avatar, .nav-auth:empty::after { width: 32px; height: 32px; }
 }
 
 @media (max-width: 360px) {

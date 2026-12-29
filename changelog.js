@@ -15,7 +15,6 @@ function _entryHTML(day, entry, unseen) {
 }
 
 async function init() {
-  setActiveNav('changelog.html');
   const [log] = await Promise.all([loadChangelog(), initAuth()]);
   const days = Object.keys(log).sort().reverse();
   const root = document.getElementById('clRoot');

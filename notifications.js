@@ -5,7 +5,7 @@
 // who named you, as which name, and the games it covers (their cards, your
 // seat marked pending), with Accept (the games go on your page, all at once)
 // and Decline (nobody can invite you to them again; you can still claim them
-// yourself with their QR code). The count beside the nav's avatar follows
+// yourself with their QR code). The menu's count follows
 // (refreshNotificationCount, shared.js).
 
 // The database's refusals (accept_invite / decline_invite), as players read them.

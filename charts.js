@@ -965,7 +965,6 @@ function _attachZoom(svg) {
 // ── INIT ───────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('charts.html');
   await initAuth();
   _renderPicker();
   // Tap a chart element (bar, dot, slice, cell) to pin its stats in the caption;

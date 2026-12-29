@@ -29,17 +29,6 @@ async function init() {
   _acctOwnedBoxes = new Set((ownedRes.data || []).map(r => r.box));
   await _loadIdentities();
   _renderPage();
-
-  if (IS_BETA) return;
-  // A language switch brings back the avatar tab and an image picked but not
-  // applied yet (the Build tab keeps its work itself, avatar-builder.js).
-  const saved = takeViewState();
-  if (saved?.avatarTab === 'builder') _showAvatarTab('builder');
-  else if (saved?.pending && saved.pending !== _acctAvatar) _previewAvatar(saved.pending);
-  keepViewState(() => ({
-    avatarTab: document.getElementById('avatarTabBuilder')?.classList.contains('on') ? 'builder' : 'photos',
-    pending:   _pendingAvatar,
-  }));
 }
 
 async function _loadIdentities() {
@@ -64,11 +53,6 @@ function _renderPage() {
   const root = document.getElementById('acctRoot');
   root.className = '';
   root.innerHTML = `
-    ${IS_BETA ? '' : `<div class="acct-section">
-      <div class="section-label">${t('My Profile')}</div>
-      ${profileEditHTML()}
-    </div>`}
-
     <div class="acct-section">
       <div class="section-label">${t('My boxes')}</div>
       <div class="err" id="boxesErr"></div>
@@ -108,7 +92,6 @@ function _renderPage() {
   `;
 
   renderMyUploads();   // games-csv.js
-  if (!IS_BETA) startProfileEdit();   // the beta: on your profile (players.js)
   _buildBoxPicker();
 }
 
@@ -443,8 +426,6 @@ init();
 function startAccountTour() {
   const withLabel = sel => () => { const el = document.querySelector(sel); return el ? [el.closest('.acct-section')?.querySelector('.section-label'), el] : []; };
   startTour([
-    ...IS_BETA ? [] : [{ el: '.acct-identity', text: t('Your nickname opens your player page; <b>Change nickname</b> changes it everywhere.') },
-    { el: '.avatar-tab-row', text: t('Your <b>avatar</b>: one of the <b>Images</b>, or <b>Build</b> your own (body, face, eyes, hair and more over a color). <b>Random</b> shuffles one, <b>Apply</b> saves it, <b>Default</b> puts back the first one.') }],
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
     { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
     { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games and your tournaments.') },

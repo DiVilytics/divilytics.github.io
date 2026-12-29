@@ -32,7 +32,6 @@ const _csFiltered = () => !!csPeriod && (!csPeriod.isAll() || !!csSrf.get());
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('villains.html');
   const params   = new URLSearchParams(location.search);
   const charName = (params.get('vil') || '').trim();
   // Detail view: the way back shows before any data loads (to its box once
@@ -74,17 +73,8 @@ async function renderRosterPage(scrollBox) {
 
   const root = document.getElementById('csRoot');
   root.className = '';
-  // On top, the whole F.A.Q. (a villain's page links to its own topic; on the
-  // beta it's a page of the menu instead); then the roster.
   root.innerHTML =
-    `<a class="home-section-link cs-faq-link release-only" href="faq.html">
-       <span class="home-section-icon">📜</span>
-       <div class="home-section-text">
-         <span class="home-section-name">${t('Disney Villainous F.A.Q.')}</span>
-         <span class="home-section-desc">${t('The official rules, plus clarifications, general and villain by villain.')}</span>
-       </div>
-     </a>
-     <div class="cs-roster-controls">
+    `<div class="cs-roster-controls">
        <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
        ${_rosterViewSegHTML()}
      </div>
@@ -307,8 +297,8 @@ async function _renderCharIdentity() {
   const faqLink    = faq.villains?.[csChar.name]?.length
     ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
-  // Its strategies, on the beta (strategies.html): the reworks have none yet.
-  const stratLink  = !IS_BETA ? '' : !/\[/.test(csChar.name) && !NO_STRATEGIES[LANG].includes(csChar.name)
+  // Its strategies (strategies.html): the reworks have none yet.
+  const stratLink  = !/\[/.test(csChar.name) && !NO_STRATEGIES[LANG].includes(csChar.name)
     ? `<span class="char-meta-item"><a class="char-guide-link" href="strategies.html?vil=${encodeURIComponent(csChar.name)}">${t('Strategies')} ›</a></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('Strategies')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.
@@ -686,16 +676,13 @@ async function openGuide() {
 function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
     { el: '#csSearchWrap', text: t('Type a name to go straight to a villain.') },
-    { el: '#csRoot .cs-faq-link', text: t('The <b>F.A.Q.</b>: the rules and their clarifications, general and villain by villain.') },
     { el: '.cs-roster-seg', text: t('<b>Groups</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
   ], { id: 'villains' });
   const showFilters = open => () => csFilters?.show(open);
   startTour([
     { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
-    { el: '#csIdentity .char-meta', prep: showFilters(false), text: IS_BETA
-      ? t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>, its <b>strategies</b>.')
-      : t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>') },
+    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>, its <b>strategies</b>.') },
     { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
     { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },
     { el: '#csRoot .cs-table', prep: showFilters(false), text: t('Its results by number of players; the column\'s menu picks the number shown. Tap a row: the matchups below are those of that table size.') },

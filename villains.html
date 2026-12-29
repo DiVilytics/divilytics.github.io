@@ -33,21 +33,6 @@
 </head>
 <body>
 
-<nav>
-  <a class="nav-brand" href="index.html"><img src="asset/logos/logo-clear-b.svg" alt="DiVilytics | Disney Villainous Analytics"></a>
-  <div class="nav-right">
-    <div class="nav-links">
-      <a href="new-game.html" title="New Game" data-i18n-attr="title">⚔️</a>
-      <a href="tournaments.html" title="Tournaments" data-i18n-attr="title">🏟️</a>
-      <a href="game-log.html" title="Game Log" data-i18n-attr="title">🕒</a>
-      <a href="leaderboard.html" title="Leaderboard" data-i18n-attr="title">🏆</a>
-      <a class="active" href="villains.html" title="Villains" data-i18n-attr="title">🎭</a>
-      <a href="players.html" id="navProfile" title="Player" data-i18n-attr="title">👤</a>
-      <a href="charts.html" title="Charts" data-i18n-attr="title">📊</a>
-    </div>
-    <div class="nav-auth" id="navAuth"></div>
-  </div>
-</nav>
 <script src="menu.js"></script>
 
 <main>
@@ -61,7 +46,7 @@
     </div>
   </div>
   <!-- ⓘ: Show me around, the roster's or a villain's (startVillainsTour, tour.js). -->
-  <p class="page-intro"><span class="release-only" data-i18n>Stats, matchups, guides and cards for every villain, and the rules' F.A.Q.</span><span class="beta-only" data-i18n>Stats, matchups, guides and cards for every villain.</span>
+  <p class="page-intro"><span data-i18n>Stats, matchups, guides and cards for every villain.</span>
     <button class="tn-info" id="csTourBtn" data-tour="villains" type="button" onclick="startVillainsTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
   <a class="back-link hidden" id="csBack" href="villains.html"></a>
 

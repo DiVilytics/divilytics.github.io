@@ -69,14 +69,11 @@ let pfRecordedLimit  = PF_GAMES_FIRST;   // the games they recorded without play
 // address, and Sign in first.
 const _PF_PENCIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg>';
 const MY_PAGE = document.querySelector('main').hasAttribute('data-own');
-// players.html with no nickname: your own page on the release; on the beta, no
-// player picked (profile.html is yours).
-const OWN_FIRST = MY_PAGE || !IS_BETA;
+// players.html with no nickname: no player picked.
 
 async function init() {
-  // The beta: an online app's link (?app=…) is for your own page.
-  if (!OWN_FIRST && pfDvWanted) { location.replace(`profile.html${location.search}`); return; }
-  setActiveNav('players.html');
+  // An online app's link (?app=…) is for your own page.
+  if (!MY_PAGE && pfDvWanted) { location.replace(`profile.html${location.search}`); return; }
   const authReady = initAuth();
   if (!MY_PAGE) _attachPlayerSearch();
 
@@ -94,7 +91,7 @@ async function init() {
     await authReady;
     const loggedUser    = getCurrentUser();
     const loggedProfile = getCurrentProfile();
-    if (loggedUser && loggedProfile?.nickname && OWN_FIRST) {
+    if (loggedUser && loggedProfile?.nickname && MY_PAGE) {
       pfNick = loggedProfile.nickname;
       profileReady = Promise.resolve(loggedProfile);
       if (!MY_PAGE) history.replaceState(null, '', `players.html?nick=${encodeURIComponent(pfNick)}`);
@@ -111,7 +108,7 @@ async function init() {
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
         : MY_PAGE ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your stats, achievements and games.'),
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
-        : emptyStateHTML(IS_BETA ? '👥' : '👤', t('No player selected'), t('Search a nickname above, or tap one on the leaderboard or a game card.'));
+        : emptyStateHTML('👥', t('No player selected'), t('Search a nickname above, or tap one on the leaderboard or a game card.'));
       if (!MY_PAGE && !pfDvWanted) {   // the search has its own tour
         const btn = document.getElementById('pfTourBtn');
         btn.disabled = false;

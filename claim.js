@@ -62,7 +62,6 @@ function lineupEditable(user) {
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('');
   await initAuth(() => render());
   setBackLink('claimBack', _claimBack());
   attachLocationAutocomplete('editLocation', 'editLocationDropdown');

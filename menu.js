@@ -1,14 +1,12 @@
-// ── THE BETA'S MENU ───────────────────────────────────────────────────────────
+// ── THE MENU ──────────────────────────────────────────────────────────────────
 // A bar floating at the bottom of a phone's screen, on top of a wide one: five
 // entries, each opening the list of its pages over it (Games, with one page,
-// goes straight there). Only on the beta: the release keeps its nav (each
-// page's <nav>, shared.js), which the beta hides (style.css, THE BETA'S MENU).
+// goes straight there). On the beta its logo says BETA (style.css, THE MENU).
 //
-// Loaded right after <nav>, before the page itself, and drawn at once from what
+// Loaded first in <body>, before the page itself, and drawn at once from what
 // the browser keeps (your avatar, the notifications' count, a game in progress,
 // your tournaments), so it never flickers in. shared.js draws it again
-// (paintMenu) when any of them changes. On the release every function here does
-// nothing.
+// (paintMenu) when any of them changes.
 
 // An entry: its name, its icon (none: the logo) and its pages
 // [address, name, the other pages that belong to it].
@@ -30,7 +28,7 @@ const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.
 // Kept in the browser. The first two are shared.js's and config.js's
 // (NAV_AUTH_LS, LIVE_GAME_KEY), whose files load after this one.
 const _MENU_AVATAR_LS  = 'divilytics:navAvatar';
-const _MENU_LIVE_LS    = 'divilytics_live_game_beta';
+const _MENU_LIVE_LS    = 'divilytics_live_game' + (IS_BETA ? '_beta' : '');
 const _MENU_DRAWN_LS   = 'divilytics_menu_avatar';   // { src, html }: your avatar as drawn (one built from parts needs avatar.js)
 const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name }] }
 const _MENU_NOTIF_SS   = 'divilytics_menu_notif';    // sessionStorage: the last count read
@@ -150,13 +148,12 @@ function paintMenu() {
 
 // The settings: theme, text size and language, switched right in the list, which
 // stays open to try them (the language loads the page again, the list open
-// there from the start: _MENU_REOPEN_SS). Its id is the
-// release's panel's, so setTheme and setTextSize (their keys too) light the choice.
+// there from the start: _MENU_REOPEN_SS); their keys light the choice too.
 function _menuSettingsHTML() {
   const row = (label, attr, opts) => `<div class="seg" role="group" aria-label="${_menuEsc(label)}">${opts.map(([val, face, name]) =>
     `<button class="seg-btn" type="button" ${attr}="${val}" title="${_menuEsc(name)}" aria-label="${_menuEsc(name)}">${face}</button>`).join('')}</div>`;
   const a = '<span class="ts-a">A</span>';
-  return `<div id="settingsPanel" class="menu-settings after">
+  return `<div class="menu-settings after">
     ${row(t('Theme'), 'data-theme-opt', [['light', '☀️', t('Light')], ['dark', '🌙', t('Dark')], ['auto', '🌗', t('Auto')]])}
     ${row(t('Text size'), 'data-text-opt', [['small', a, t('Small')], ['medium', a, t('Medium')], ['large', a, t('Large')]])}
     ${row(t('Language'), 'data-lang', [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']])}
@@ -205,33 +202,31 @@ function closeMenu() {
 
 // ── START ─────────────────────────────────────────────────────────────────────
 
-if (IS_BETA) {
-  document.currentScript.insertAdjacentHTML('afterend',
-    `<div id="menuShade"></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
-  _menuEl = document.getElementById('menu');
-  try {
-    _menuOpen = sessionStorage.getItem(_MENU_REOPEN_SS);
-    sessionStorage.removeItem(_MENU_REOPEN_SS);
-  } catch (_) {}
-  document.getElementById('menuList').classList.toggle('still', !!_menuOpen);   // it was there: no animation
-  paintMenu();
+document.currentScript.insertAdjacentHTML('afterend',
+  `<div id="menuShade"></div><div id="menu" role="navigation" aria-label="${_menuEsc(t('Menu'))}"><div id="menuList" hidden></div><div id="menuBar"></div></div>`);
+_menuEl = document.getElementById('menu');
+try {
+  _menuOpen = sessionStorage.getItem(_MENU_REOPEN_SS);
+  sessionStorage.removeItem(_MENU_REOPEN_SS);
+} catch (_) {}
+document.getElementById('menuList').classList.toggle('still', !!_menuOpen);   // it was there: no animation
+paintMenu();
 
-  document.getElementById('menuShade').addEventListener('click', closeMenu);
-  _menuEl.addEventListener('click', e => {
-    const btn = e.target.closest('button'), link = e.target.closest('a');
-    if (btn?.matches('.seg-btn')) return _pickMenuSetting(btn.dataset);
-    if (btn) return openMenu(_menuOpen === btn.dataset.tab ? null : btn.dataset.tab);
-    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // in a new tab: this page stays as it is
-    const href = link.getAttribute('href');
-    if (href === 'sign-in.html') {   // and back to this page once signed in
-      e.preventDefault();
-      if (_menuPage() === href) return closeMenu();
-      goToSignIn();
-    }
-    _menuGoing = href;
-    openMenu(null);
-  });
-  // Back to this page as it was left (the browser's Back): nothing on its way.
-  window.addEventListener('pageshow', e => { if (e.persisted) { _menuGoing = null; openMenu(null); } });
-  window.addEventListener('resize', _placeMenuList);
-}
+document.getElementById('menuShade').addEventListener('click', closeMenu);
+_menuEl.addEventListener('click', e => {
+  const btn = e.target.closest('button'), link = e.target.closest('a');
+  if (btn?.matches('.seg-btn')) return _pickMenuSetting(btn.dataset);
+  if (btn) return openMenu(_menuOpen === btn.dataset.tab ? null : btn.dataset.tab);
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // in a new tab: this page stays as it is
+  const href = link.getAttribute('href');
+  if (href === 'sign-in.html') {   // and back to this page once signed in
+    e.preventDefault();
+    if (_menuPage() === href) return closeMenu();
+    goToSignIn();
+  }
+  _menuGoing = href;
+  openMenu(null);
+});
+// Back to this page as it was left (the browser's Back): nothing on its way.
+window.addEventListener('pageshow', e => { if (e.persisted) { _menuGoing = null; openMenu(null); } });
+window.addEventListener('resize', _placeMenuList);

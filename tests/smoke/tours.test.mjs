@@ -1,6 +1,6 @@
 // The tours go through every step (a step whose element is missing would be
 // skipped), and each can be read: its bubble inside the window, not over what
-// it's about. On the release, and on the beta with its menu at the bottom (the
+// it's about. On the release, and on the beta with the menu at the bottom (the
 // smallest phone, Safari's bars taken off, large text) and on top (a computer).
 // Real data, signed out; analytics blocked (pages.test.mjs).
 import { describe, test, before, after } from 'node:test';
@@ -37,7 +37,7 @@ const look = () => {
   // An element with room for the bubble above or below it is never covered.
   const over = Math.min(b.bottom, s.bottom) - Math.max(b.top, s.top);
   if (over > 1 && s.height + b.height + 30 < innerHeight) bad.push(`the bubble covers ${Math.round(over)}px of it`);
-  // The menu (the beta's) stays in sight, never over the lit element; a game in progress has none.
+  // The menu stays in sight, never over the lit element; a game in progress has none.
   const menu = document.getElementById('menu'), el = _tourEl(_tour.steps[_tour.i]);
   const shown = !!menu?.getClientRects().length && getComputedStyle(menu).visibility === 'visible', none = !!_tour.steps[_tour.i].noMenu;
   if (menu && shown === none) bad.push(none ? 'the menu is over a game in progress' : 'the menu is hidden');

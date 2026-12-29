@@ -26,9 +26,7 @@ function profileEditHTML() {
     <div class="acct-identity">
       <span id="acctAvatarPreviewWrap"></span>
       <div class="acct-identity-info">
-        <div class="acct-nick">${_acctNick && !IS_BETA
-          ? `<a class="acct-nick-link" href="players.html?nick=${encodeURIComponent(_acctNick)}" title="${t('View my player page')}">${_esc(_acctNick)}</a>`
-          : _esc(_acctNick || '-')}</div>
+        <div class="acct-nick">${_esc(_acctNick || '-')}</div>
         ${metaLn ? `<div class="pf-since">${_esc(metaLn)}</div>` : ''}
         <button class="btn btn-ghost btn-sm acct-change-nick" onclick="changeNickname()">${t('Change nickname')}</button>
       </div>

@@ -82,36 +82,9 @@ const liveGame = (() => {
   };
 })();
 
-// ── NAV ───────────────────────────────────────────────────────────────────────
-
-let _activeNavFile = '';
-
-function setActiveNav(filename) {
-  _activeNavFile = filename;
-  document.querySelectorAll('.nav-links a').forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === filename);
-  });
-  updateLiveGameNavBadge();
-}
-
-// Reads the saved live game from localStorage and tags its nav link (New Game's)
-// with `.has-live-game` (red, pulsing) or `.has-paused-game` (gold) so users
-// see at a glance that a game is open. Safe to call repeatedly.
-// A tournament table's game (tournaments.js) puts the dot on 🏟️ instead.
-function updateLiveGameNavBadge() {
-  paintMenu();   // the beta's menu (menu.js), with its own dot
-  const links = document.querySelectorAll('.nav-links a[href$="new-game.html"], .nav-links a[href$="tournaments.html"]');
-  links.forEach(a => a.classList.remove('has-live-game', 'has-paused-game'));
-
-  const state = liveGame.loadSaved();
-  if (!state) return;
-  const page = state.tournament ? 'tournaments.html' : 'new-game.html';
-  document.querySelector(`.nav-links a[href$="${page}"]`)?.classList.add(state.liveStart ? 'has-live-game' : 'has-paused-game');
-}
-
-// Cross-tab sync: another tab may have started/stopped a game.
+// Cross-tab sync: another tab may have started/stopped a game (the menu's dot).
 window.addEventListener('storage', e => {
-  if (e.key === liveGame.KEY) updateLiveGameNavBadge();
+  if (e.key === liveGame.KEY) paintMenu();
 });
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
@@ -237,7 +210,7 @@ function getCurrentUser()    { return _currentUser; }
 function getCurrentProfile() { return _currentProfile; }
 
 // Best-guess sign-in status for a synchronous first paint: the real value once
-// the session check has resolved, otherwise the cached nav-avatar hint ("was
+// the session check has resolved, otherwise the kept avatar's hint ("was
 // signed in last time"). Lets UI render the right state immediately; if the
 // cache is wrong it self-corrects on the next render after auth resolves.
 function isLikelySignedIn() {
@@ -283,41 +256,17 @@ async function signOut() {
   if (_authChangeHook) _authChangeHook(null, null);
 }
 
+// Your avatar kept for the menu (menu.js), dropped once surely signed out.
 function _updateAuthUI() {
-  const el = document.getElementById('navAuth');
-  if (!el) return;
-
-  // The avatar opens the settings panel, the account on top (SETTINGS PANEL).
-  const menuBtn = (cls, title, inner) =>
-    `<button class="${cls}" id="settingsBtn" type="button" onclick="toggleSettings(event)" title="${title}" aria-haspopup="true" aria-expanded="false">${inner}</button>`;
-  const avatarLink = src =>
-    menuBtn('nav-avatar-btn nav-avatar-link active', t('Account and settings'), avatarHTML(src, { cls: 'nav-avatar' }));
-
-  // Before the session check resolves, fall back to the cached avatar (if any) so
-  // a returning user sees their icon immediately rather than a guest flash.
-  const cached = (!_currentUser && !_authResolved) ? _cachedNavAvatar() : null;
-
-  if (_currentUser) {
-    const avatarSrc = resolveAvatar(_currentProfile);
-    _setCachedNavAvatar(avatarSrc);
-    el.innerHTML = avatarLink(avatarSrc);
-  } else if (cached) {
-    el.innerHTML = avatarLink(cached);
-  } else {
-    if (_authResolved) _setCachedNavAvatar(null);   // confirmed signed out, drop the cache
-    el.innerHTML = menuBtn('nav-avatar-btn', t('Sign in and settings'), '<img class="nav-avatar nav-avatar-guest" src="asset/players/default.svg" alt="">');
-  }
-  _renderSettingsAccount();
+  if (_currentUser) _setCachedNavAvatar(resolveAvatar(_currentProfile));
+  else if (_authResolved) _setCachedNavAvatar(null);
   _paintNotifCount();
-  _updateThemeBtn();
-  _updateThemeIcons();
 }
 
 // ── NOTIFICATIONS ─────────────────────────────────────────────────────
 // Your open invitations to games you played (pending players, PLAYERS_SPEC.md)
 // and to tournament names (an organizer's):
-// their count beside the nav's avatar (to notifications.html), and a
-// Notifications row under the account in the settings panel. Counted once per
+// their count on the menu (menu.js). Counted once per
 // page once signed in (refreshNotificationCount: again after an answer).
 let _notifCount = 0;
 async function refreshNotificationCount() {
@@ -336,87 +285,9 @@ async function refreshNotificationCount() {
 }
 function _paintNotifCount() {
   paintMenu();
-  const el = document.getElementById('navAuth');
-  el?.querySelector('.nav-notif')?.remove();
-  if (el && _currentUser && _notifCount) {
-    const label = _esc(tn(_notifCount, '{n} notification', '{n} notifications'));
-    el.insertAdjacentHTML('beforeend', `<a class="nav-notif" href="notifications.html" title="${label}" aria-label="${label}">${_notifCount > 9 ? '9+' : _notifCount}</a>`);
-  }
-  const row = document.getElementById('settingsNotif');
-  if (row) row.innerHTML = _currentUser
-    ? `<a class="settings-account settings-notif" href="notifications.html"><span class="settings-notif-ico" aria-hidden="true">🔔</span><span class="settings-nick">${t('Notifications')}</span>${_notifCount ? `<span class="badge visible">${_notifCount}</span>` : ''}<span class="settings-go">›</span></a>`
-    : '';
 }
 
-// ── SETTINGS PANEL ───────────────────────────────────────────────────────────
-// The avatar in the nav opens a small panel: the account on top (your avatar
-// and nickname, to the account page; Sign in for a guest), then the theme
-// (Auto / Light / Dark, theme.js), the text size and the language (EN / IT,
-// lang.js; switching reloads the page). It lives in the nav itself (not in
-// #navAuth, which is repainted on sign-in), and closes after a choice, on a tap
-// outside it, or on Escape (KEYBOARD). On the beta its switches are in the
-// menu's own list (menu.js).
-function _settingsAccountHTML() {
-  const cached = (!_currentUser && !_authResolved) ? _cachedNavAvatar() : null;
-  if (!_currentUser && !cached) {
-    return `<button class="settings-account" type="button" onclick="goToSignIn()"><img class="settings-avatar nav-avatar-guest" src="asset/players/default.svg" alt=""><span class="settings-nick">${t('Sign in')}</span><span class="settings-go">›</span></button>`;
-  }
-  const src  = _currentUser ? resolveAvatar(_currentProfile) : cached;
-  const nick = _currentProfile?.nickname;
-  return `<a class="settings-account" href="account.html">${avatarHTML(src, { cls: 'settings-avatar' })}<span class="settings-nick">${nick ? _esc(nick) : t('Account')}</span><span class="settings-go">›</span></a>`;
-}
-
-function _renderSettingsAccount() {
-  const row = document.getElementById('settingsAccount');
-  if (row) row.innerHTML = _settingsAccountHTML();
-}
-
-function _settingsPanel() {
-  let panel = document.getElementById('settingsPanel');
-  if (panel) return panel;
-  const nav = document.querySelector('nav');
-  if (!nav) return null;
-  const btn = (attr, val, label, title) =>
-    `<button class="seg-btn" type="button" ${attr}="${val}"${title ? ` title="${title}"` : ''}>${label}</button>`;
-  panel = document.createElement('div');
-  panel.id = 'settingsPanel';
-  panel.className = 'settings-panel';
-  panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', t('Settings'));
-  panel.innerHTML = `
-    <div class="settings-row">
-      <span class="settings-lbl">${t('Account')}</span>
-      <div id="settingsAccount">${_settingsAccountHTML()}</div>
-      <div id="settingsNotif"></div>
-    </div>
-    <div class="settings-row">
-      <span class="settings-lbl">${t('Theme')}</span>
-      <div class="seg">${btn('data-theme-opt', 'light', `<span class="settings-ico">☀️</span>${t('Light')}`)}${btn('data-theme-opt', 'dark', `<span class="settings-ico">🌙</span>${t('Dark')}`)}${btn('data-theme-opt', 'auto', `<span class="settings-ico">🌗</span>${t('Auto')}`)}</div>
-    </div>
-    <div class="settings-row">
-      <span class="settings-lbl">${t('Text size')}</span>
-      <div class="seg">${btn('data-text-opt', 'small', `<span class="settings-ico ts-a">A</span>${t('Small')}`)}${btn('data-text-opt', 'medium', `<span class="settings-ico ts-a">A</span>${t('Medium')}`)}${btn('data-text-opt', 'large', `<span class="settings-ico ts-a">A</span>${t('Large')}`)}</div>
-    </div>
-    <div class="settings-row">
-      <span class="settings-lbl">${t('Language')}</span>
-      <div class="seg">${btn('data-lang', 'en', '<span class="settings-ico">🌐</span>EN', 'English')}${btn('data-lang', 'it', '<span class="settings-ico">🌐</span>IT', 'Italiano')}</div>
-    </div>`;
-  panel.addEventListener('click', e => {
-    const b = e.target.closest('.seg-btn');
-    if (!b) return;
-    if (b.dataset.themeOpt) setTheme(b.dataset.themeOpt);
-    if (b.dataset.textOpt)  setTextSize(b.dataset.textOpt);
-    if (b.dataset.lang)     setLang(b.dataset.lang);   // reloads, unless it's already the language
-    _closeSettings();
-  });
-  panel.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
-  _updateTextSizeBtns(panel);
-  nav.appendChild(panel);
-  _updateThemeBtn();
-  _paintNotifCount();   // its Notifications row
-  return panel;
-}
-
+// ── TEXT SIZE ─────────────────────────────────────────────────────────────────
 // Text size: Small, Medium (default) or Large, kept in localStorage like the
 // theme. The scale is CSS (--ts); a 'resize' event re-runs the layouts that
 // measure text (the New Game legend, the game cards' details line, the buttons'
@@ -426,38 +297,11 @@ function setTextSize(size) {
   if (size === 'medium') delete document.documentElement.dataset.text;
   else document.documentElement.dataset.text = size;
   try { localStorage.setItem('textSize', size); } catch (_) {}
-  _updateTextSizeBtns();
+  _paintMenuSettings();   // menu.js
   window.dispatchEvent(new Event('resize'));
 }
 
-function _updateTextSizeBtns(panel = document.getElementById('settingsPanel')) {
-  const cur = document.documentElement.dataset.text || 'medium';
-  panel?.querySelectorAll('[data-text-opt]').forEach(b => b.classList.toggle('on', b.dataset.textOpt === cur));
-}
-
-function toggleSettings(e) {
-  e?.stopPropagation();
-  const panel = _settingsPanel();
-  if (!panel) return;
-  const open = !panel.classList.contains('open');
-  panel.classList.toggle('open', open);
-  document.getElementById('settingsBtn')?.setAttribute('aria-expanded', String(open));
-}
-
-// Returns whether the panel was open.
-function _closeSettings() {
-  const panel = document.getElementById('settingsPanel');
-  if (!panel || !panel.classList.contains('open')) return false;
-  panel.classList.remove('open');
-  document.getElementById('settingsBtn')?.setAttribute('aria-expanded', 'false');
-  return true;
-}
-document.addEventListener('click', e => {
-  if (!e.target.closest('#settingsPanel, #settingsBtn')) _closeSettings();
-});
-
-// Paint the nav immediately, the cached avatar for a returning user, else the
-// sign-in button, before the async session check, so nothing flickers in.
+// The menu again, now with avatar.js, before the session check.
 _updateAuthUI();
 
 // ── KEYBOARD ─────────────────────────────────────────────────────────────────
@@ -471,11 +315,10 @@ _updateAuthUI();
 // new-game-audio.js) aren't characters, so they never match. The match is on
 // the character typed, so it follows the keyboard layout.
 
-// In the help list: Home with the settings (as in the beta's menu), the others
-// under Pages. The beta: its menu's entries (menu.js), a gap between one and the
-// next, Play first as on its home page. The release: the nav's order, the F.A.Q. under the Villains
-// (it's part of them), then the avatar menu's Account and Notifications.
-const _KBD_PAGES = IS_BETA ? [
+// In the help list: Home with the settings (as in the menu), the others under
+// Pages: the menu's entries (menu.js), a gap between one and the next, Play
+// first as on the home page.
+const _KBD_PAGES = [
   ['h', 'index.html',       'Home'],
   ['n', 'new-game.html',    'New Game'],
   ['t', 'tournaments.html', 'Tournaments', { gapAfter: true }],
@@ -489,20 +332,8 @@ const _KBD_PAGES = IS_BETA ? [
   ['m', 'profile.html',     'Profile'],
   ['r', 'notifications.html', 'Notifications'],
   ['a', 'account.html',     'Account'],
-] : [
-  ['h', 'index.html',       'Home'],
-  ['n', 'new-game.html',    'New Game'],
-  ['t', 'tournaments.html', 'Tournaments'],
-  ['g', 'game-log.html',    'Game Log'],
-  ['l', 'leaderboard.html', 'Leaderboard'],
-  ['v', 'villains.html',    'Villains'],
-  ['f', 'faq.html',         'F.A.Q.'],
-  ['p', 'players.html',     'Players'],
-  ['c', 'charts.html',      'Charts', { gapAfter: true }],
-  ['a', 'account.html',     'Account'],
-  ['r', 'notifications.html', 'Notifications'],
 ];
-// The beta first, then in the order of the settings panel: theme, text size,
+// The beta first, then in the order of the menu's settings: theme, text size,
 // language. The help list leaves a gap between the groups.
 const _kbdSettingGroup = k => '[]\\'.includes(k) ? 'theme' : '-0='.includes(k) ? 'text' : k === 'b' ? 'beta' : 'lang';
 const _KBD_SETTINGS = [
@@ -517,8 +348,6 @@ const _KBD_SETTINGS = [
   ['e',  'English',     () => setLang('en')],
   ['i',  'Italiano',    () => setLang('it')],
 ];
-
-function _withShortcut(title, key) { return `${title} (${key.toUpperCase()})`; }
 
 function _isTextField(el) {
   return el instanceof Element && (el.isContentEditable || el.matches('input, textarea, select'));
@@ -535,7 +364,6 @@ function _goToPage(file) {
   }
   // Closed first, so going Back to this page doesn't show them still open.
   _toggleKbdHelp(false);
-  _closeSettings();
   closeMenu();
   location.href = file;
 }
@@ -591,7 +419,7 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
 }
 
 // Escape closes one thing, the topmost: this list, the avatar zoom, a sheet
-// (as dragging it down does, ui.js), the settings panel, the menu's list (beta). With nothing open it
+// (as dragging it down does, ui.js), the menu's list. With nothing open it
 // leaves the text field, so the shortcuts work again.
 function _escape() {
   if (_kbdHelpOpen()) { _toggleKbdHelp(false); return true; }
@@ -599,7 +427,7 @@ function _escape() {
   const sheets = document.querySelectorAll('.overlay.open');
   const sheet = sheets[sheets.length - 1];
   if (sheet) return !sheet.classList.contains('no-drag') && _closeSheetByDrag(sheet);
-  if (_closeSettings() || closeMenu()) return true;
+  if (closeMenu()) return true;
   const el = document.activeElement;
   if (_isTextField(el)) { el.blur(); return true; }
   return false;
@@ -659,17 +487,6 @@ function segArrow(seg, dir) {
   btns[(i + dir + btns.length) % btns.length].click();
 }
 
-// The nav icons' tooltips name their key ("New Game (N)"), once applyI18n
-// (lang.js, on DOMContentLoaded too but registered earlier) has translated them.
-document.addEventListener('DOMContentLoaded', () => {
-  for (const [key, file] of _KBD_PAGES) {
-    document.querySelectorAll(`.nav-links a[href="${file}"]`).forEach(a => {
-      a.title = _withShortcut(a.title, key);
-      a.setAttribute('aria-keyshortcuts', key.toUpperCase());
-    });
-  }
-});
-
 // ── NICKNAME MODAL ────────────────────────────────────────────────────────────
 
 let _nickMode      = 'create';  // 'create' | 'update'
@@ -716,9 +533,7 @@ function _openNicknameModal(onSuccess) {
   if (!document.getElementById('nicknameOverlay')) return;
   document.getElementById('nicknameOverlay').classList.add('no-drag');   // required: no dragging it away
   document.getElementById('nickModalTitle').textContent = t('Choose your nickname and avatar');
-  document.getElementById('nickModalHint').textContent  = IS_BETA
-    ? t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Profile page.")
-    : t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Account page.");
+  document.getElementById('nickModalHint').textContent  = t("Your nickname identifies you on game records and the leaderboard, with your avatar beside it. You can change both later from your Profile page.");
   document.getElementById('nickInput').value = '';
   _buildNickAvatarPicker();
   document.getElementById('nickSaveBtn').textContent = t('Save');

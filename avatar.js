@@ -1,7 +1,7 @@
 // ── AVATAR ─────────────────────────────────────────────────────────────────────
 // Everything to do with player avatars: resolving the stored value, the builder
 // "recipe" model, rendering to markup, and the click-to-zoom lightbox. Depends
-// on `_esc` (db.js). Loaded before shared.js, which renders the nav avatar.
+// on `_esc` (db.js). Loaded before shared.js, which keeps the menu's avatar.
 
 function resolveAvatar(profile) {
   return profile?.avatar_url || profile?.default_avatar || 'asset/players/default.svg';
@@ -75,7 +75,7 @@ function avatarLayerSrcs(recipe) {
 // ── AVATAR RENDERING ──────────────────────────────────────────────────────────
 // THE single place avatars become markup. `value` is a raw avatar_url (plain
 // path or recipe). Use this everywhere an avatar is shown.
-//   cls        – base size class ('player-avatar', 'player-avatar-lg', 'nav-avatar', …)
+//   cls        – base size class ('player-avatar', 'player-avatar-lg', 'menu-avatar', …)
 //   extraClass – extra classes (e.g. 'zoomable')
 //   id         – element id
 //   lightbox   – wire up click-to-zoom

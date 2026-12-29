@@ -119,7 +119,6 @@ function render() {
 // ── BOOT ──────────────────────────────────────────────────────────────────────
 
 async function init() {
-  setActiveNav('villains.html');
   initAuth();
 
   let chars, info;

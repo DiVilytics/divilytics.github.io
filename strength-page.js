@@ -9,7 +9,6 @@
 
 
 async function init() {
-  setActiveNav('');
   await initAuth();
   const root = document.getElementById('stRoot');
   let all, chars, profiles;
