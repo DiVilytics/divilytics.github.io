@@ -110,6 +110,8 @@ function _tnRenderLive() {
     return `<button class="live-mover" type="button" onclick="tnTapPlaying(${s.position})" title="${_esc(s.name)}"${left.length > 1 ? '' : ' disabled'}>${moverImgHTML(s.character)}<span class="tg-mover-name">${_esc(s.name)}</span></button>`;
   }).join('');
 
+  _tnSyncTableOffline();
+
   const seat = pos => tnGame.seats.find(s => s.position === pos);
   const byPlace = new Map(results.map(r => [r.place, r]));
   const lastAction = tnGame.actions[tnGame.actions.length - 1];
@@ -236,6 +238,18 @@ function _tnLeave() {
   location.replace(`tournaments.html?t=${tourId}`);
 }
 
+// With no connection the game goes on here, but isn't saved or given back: the
+// tournament's other phones wouldn't know.
+function _tnSyncTableOffline() {
+  if (!tnGame) return;
+  const off = isOffline() && !tgTouring;
+  document.getElementById('tnSaveBtn').disabled = off || !_tnPlaces().done;
+  document.getElementById('tnDiscardBtn').disabled = off;
+  setVisible('tgOffline', off);
+}
+window.addEventListener('online', _tnSyncTableOffline);
+window.addEventListener('offline', _tnSyncTableOffline);
+
 async function tnSaveGame() {
   const { results, done } = _tnPlaces();
   if (!done) return;
@@ -262,7 +276,9 @@ function tnDiscardGame() {
     danger:       true,
     onConfirm:    async () => {
       // Saved meanwhile by the organizer, or no longer there: nothing to give back, just let go of it.
-      await db.rpc('release_tournament_table', { target_table: tnGame.tableId });
+      // No answer at all: kept, or the table would stay taken.
+      const { error } = await db.rpc('release_tournament_table', { target_table: tnGame.tableId });
+      if (error && !error.code) return showError('tnLiveErr', _tnErrorMsg(error));
       _tnLeave();
     },
   });
@@ -314,6 +330,7 @@ function startTableTour({ fromLink = false } = {}) {
     { el: '#tnRanking', prep: state([won, drop]), noMenu: true, text: t('The ranking fills as you go, each place with its time and round. Tapped by mistake? Tap the last one placed to undo it.') },
     { el: ['#liveTime', '.live-turns'], prep: state([won, drop]), noMenu: true, text: t('As in New Game: the timer runs from the start; tap + when the first player is up again.') },
     { el: ['.tap-resume-ico', '.tap-resume-title'], prep: state([won, drop], false, true), noMenu: true, text: t('Lock the phone and the game keeps going: the lock-screen controls, headphones and Bluetooth clickers run it (⏯ pause, ⏭ next round, ⏮ previous). After a reload this screen asks for one tap to turn them back on.') },
+    ...navigator.wakeLock ? [{ el: '#wakeBtn', prep: state([won, drop]), noMenu: true, text: t('<b>Keep the screen on</b>: the phone doesn\'t lock by itself while the game runs. Your choice is remembered for the next games.') }] : [],
     { el: ['#tnRanking', '#tgFooter'], prep: state([won, drop, { position: 3, place: 2, minutes: 34, round: 6, dropped: false }]), text: t('With one villain left, it takes the free place and the game stops (an undo starts it again). <b>Save game</b> sends the result to the tournament; <b>Discard game</b> frees the table for another phone.') },
   ], { id: 'table-game', onEnd: () => fromLink && history.length > 1 ? history.back() : location.replace(back) });
 }

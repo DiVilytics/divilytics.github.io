@@ -106,7 +106,15 @@ onBeforeSignIn(() => {
 // organizers' code (their QR code, which only organizers can read and share).
 // They are all alike: each can do everything, add organizers and remove any
 // of them, themselves included, as long as one is left.
-const _tnIsOrg = user => !!user && tnOrganizers.includes(user.id);
+// With no connection a tournament is only looked at: nobody organizes, claims,
+// joins or starts a table (its phones must agree). A game this phone already
+// has goes on. The tour's demo is as ever.
+const _tnViewOnly = () => isOffline() && !tnTouring;
+const _tnIsOrg = user => !!user && !_tnViewOnly() && tnOrganizers.includes(user.id);
+for (const e of ['online', 'offline']) window.addEventListener(e, () => {
+  if (_tnFormOpen()) _tnSyncOffline();
+  else if (tnTour && !tnTouring) { tnRenderTournament(); if (!isOffline()) tnLoad(tnTour.id, { quiet: true }); }
+});
 
 // The organizers' code from their QR code: an invitation, kept on this phone
 // until it's used (Become an organizer) or you already are one.
@@ -496,7 +504,7 @@ function tnRenderTournament() {
       ${isOrg && !lobby && !ko && tournamentMoreStages(tnTour)
         ? `<button class="add-row-btn tn-late-btn" type="button" onclick="tnAddLatePlayer()">${t('+ Add player')}</button>
            <p class="tn-hint">${t('A player added now plays from stage {n}, starting from 0 points.', { n: tnTour.current_stage + 1 })}</p>` : ''}
-      ${!user && _tnCode() && tnPlayers.some(p => !p.user_id)
+      ${!user && !_tnViewOnly() && _tnCode() && tnPlayers.some(p => !p.user_id)
         ? `<p class="tn-hint">${t('Sign in to claim your name.')} <button class="btn btn-ghost btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button></p>` : ''}
       ${_tnOrganizersHTML(user, isOrg)}`
       : tnView === 'standings' ? (ko ? _tnBracketHTML(mine) : _tnStandingsHTML(mine)) : _tnTablesHTML(mine)}
@@ -572,7 +580,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
   const avatar = prof
     ? avatarHTML(resolveAvatar(prof), { cls: 'order-slot-portrait' })
     : '<img class="order-slot-portrait" src="asset/players/default.svg" alt="">';
-  const canClaim = !p.user_id && !!user && !mine && (!!_tnCode() || isOrg);
+  const canClaim = !_tnViewOnly() && !p.user_id && !!user && !mine && (!!_tnCode() || isOrg);
   // Drops in saved games, and a withdrawal (the standings leave them out).
   const drops = tnTables.filter(tb => tb.game_id && tb.seats.some(x => x.player_id === p.id && x.dropped)).length;
   const inv = !p.user_id && isOrg ? tnInvites.get(p.id) : null;
@@ -588,7 +596,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
     isOrg && !p.user_id && !tnTouring ? (inv
       ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnCancelInvite('${inv.id}')">${t('Withdraw invite')}</button>`
       : `<button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenInvite('${p.id}')">${t('Invite')}</button>`) : '',
-    isMine   ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnRelease('${p.id}')">${t('Release')}</button>` : '',
+    isMine && !_tnViewOnly() ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnRelease('${p.id}')">${t('Release')}</button>` : '',
     isOrg && !lobby && !tnTour.finished_at
       ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnWithdraw('${p.id}', ${p.withdrawn_after == null})">${p.withdrawn_after == null ? t('Withdraw') : t('Bring back')}</button>` : '',
   ].join('');
@@ -604,7 +612,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
 // Opened with the organizers' QR code and not one of them yet: the invitation,
 // with Become an organizer (Sign in first, when signed out).
 function _tnInviteHTML(user, isOrg) {
-  if (!_tnInvite() || isOrg) return '';
+  if (!_tnInvite() || isOrg || _tnViewOnly()) return '';
   return `
     <div class="claim-game-info tn-you">
       <div class="claim-date">${t('Organize this tournament')}</div>
@@ -944,7 +952,7 @@ const _tnSavedGame = () => liveGame.loadSaved();
 // Who can record a table: an organizer, or a player at it who claimed their name.
 function _tnCanRecord(tb) {
   const user = getCurrentUser();
-  if (!user || tb.saved_at || tb.seats.length < 2) return false;
+  if (!user || _tnViewOnly() || tb.saved_at || tb.seats.length < 2) return false;
   if (_tnIsOrg(user)) return true;
   const mine = tnPlayers.find(p => p.user_id === user.id);
   return !!mine && tb.seats.some(s => s.player_id === mine.id);

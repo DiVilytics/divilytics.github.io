@@ -49,6 +49,7 @@ async function _makeOfflineCopy() {
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
   // The villains' portraits, and your avatar.
   files.add('asset/players/default.svg');
+  files.add('asset/audio/empty.mp3');   // the lock-screen controls (new-game-audio.js)
   const chars = await loadCharacters();
   if (!chars.length) return;
   for (const c of chars) files.add(charImgSrc(c.name));
@@ -64,21 +65,26 @@ async function _makeOfflineCopy() {
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 
-// A line on top while there's no connection.
-function _offlineLine() {
-  document.getElementById('offlineLine')?.remove();
-  if (navigator.onLine !== false) return;
+// While there's no connection: a small tag on the menu's edge, on every page
+// (gone with it in a game). Tapped, it says what the page can do.
+function _offlineTag() {
+  document.getElementById('offlineTag')?.remove();
+  if (!isOffline()) return;
   const page = location.pathname.split('/').pop().replace('.html', '');
   const text = page === 'new-game' ? t("You're offline: you can play and save, the game uploads later.")
-    : ['leaderboard', 'charts', 'game-log', 'players', 'profile', 'villains', 'tournaments'].includes(page) ? t("You're offline: this is what was here on your last visit.")
+    : page === 'tournaments' ? t("You're offline: you can look at the tournaments you've opened, not change them.")
+    : page === 'tournament-game' ? t("You're offline: play on, and save the game once you're back online.")
+    : ['leaderboard', 'charts', 'game-log', 'players', 'profile', 'villains'].includes(page) ? t("You're offline: this is what was here on your last visit.")
     : t("You're offline.");
-  document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<p class="offline-line" id="offlineLine" role="status">${text}</p>`);
+  document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status">Offline</span><span class="offline-why">${text}</span></button>`);
+  const tag = document.getElementById('offlineTag');
+  if (tag) tag.onclick = e => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.getAttribute('aria-expanded') !== 'true');
 }
 
 if (OFFLINE_ON) {
-  _offlineLine();
-  window.addEventListener('online', _offlineLine);
-  window.addEventListener('offline', _offlineLine);
+  _offlineTag();
+  window.addEventListener('online', _offlineTag);
+  window.addEventListener('offline', _offlineTag);
   // Added to the home screen from the beta, it opens the beta: the release's pages can't open offline yet.
   document.querySelector('link[rel="manifest"]')?.setAttribute('href', 'asset/favicon/site-beta.webmanifest');
   if (navigator.serviceWorker && window.caches) {

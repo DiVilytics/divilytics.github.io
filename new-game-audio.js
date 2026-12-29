@@ -159,3 +159,53 @@ liveGame.on('close', () => {
 });
 
 window.addEventListener('pagehide', _audioStop);
+
+// ── THE SCREEN KEPT ON ────────────────────────────────────────────────────────
+// Keep the screen on, under the live game's rounds: while it's running and on
+// screen, the phone doesn't lock by itself. Remembered on this device. Hidden
+// where the browser can't.
+
+const KEEP_AWAKE_KEY = 'divilytics_keep_awake';
+let _wakeLock = null, _wakeAsked = false;
+const _keepAwake = () => { try { return localStorage.getItem(KEEP_AWAKE_KEY) === '1'; } catch (_) { return false; } };
+
+function _paintWakeBtn() {
+  const btn = document.getElementById('wakeBtn');
+  btn.classList.toggle('on', _keepAwake());
+  btn.setAttribute('aria-pressed', _keepAwake());
+}
+
+// The lock as it should be now (the browser drops it whenever the page is
+// hidden). False if it was refused: a phone saving its battery does.
+async function _syncWakeLock() {
+  const wanted = () => _keepAwake() && liveGame.isRunning && document.visibilityState === 'visible';
+  if (!navigator.wakeLock || _wakeAsked) return true;
+  if (!wanted()) { _wakeLock?.release().catch(() => {}); _wakeLock = null; return true; }
+  if (_wakeLock) return true;
+  _wakeAsked = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    _wakeLock = lock;
+    lock.addEventListener('release', () => { if (_wakeLock === lock) _wakeLock = null; });
+  } catch (_) { return false; } finally { _wakeAsked = false; }
+  if (!wanted()) return _syncWakeLock();   // paused or turned off meanwhile
+  return true;
+}
+
+async function toggleKeepAwake() {
+  const set = on => { try { localStorage.setItem(KEEP_AWAKE_KEY, on ? '1' : '0'); } catch (_) {} _paintWakeBtn(); };
+  set(!_keepAwake());
+  if (await _syncWakeLock()) return;
+  set(false);
+  const label = document.querySelector('#wakeBtn [data-i18n]');
+  label.textContent = t('Not possible now: is battery saving on?');
+  setTimeout(() => { label.textContent = t('Keep the screen on'); }, 4000);
+}
+
+if (navigator.wakeLock) {
+  _paintWakeBtn();
+  setVisible('wakeBtn', true);
+  for (const e of ['start', 'stop', 'close']) liveGame.on(e, _syncWakeLock);
+  document.addEventListener('visibilitychange', _syncWakeLock);
+  document.addEventListener('pointerdown', _syncWakeLock);   // refused without a tap: at the first one
+}

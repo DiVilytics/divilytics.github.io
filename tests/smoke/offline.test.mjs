@@ -74,7 +74,7 @@ test('every page opens with no connection, the server gone', async () => {
   p.server.close();
   for (const f of [...PAGES, '', 'villains.html?vil=Ursula', 'faq']) {
     await p.open(f);
-    await p.page.waitForSelector('#offlineLine');
+    await p.page.waitForSelector('#offlineTag', { state: 'attached' });
     assert.ok(await p.page.isVisible('#menuBar'), f);
     await p.page.waitForTimeout(400);
   }
@@ -136,5 +136,86 @@ test('a new version: seen at once online, kept whole for offline, the old one go
   await p.ctx.setOffline(true);
   await p.open('new-game.html');
   assert.equal(await version(), 'v2');
+  await p.close();
+});
+
+test('the lock-screen sound plays with no connection, in parts as a browser asks', async () => {
+  const p = await phone();
+  await p.open('index.html');
+  await p.copied('v1');
+  await p.ctx.setOffline(true);
+  await p.open('new-game.html');
+  const r = await p.page.evaluate(async () => {
+    const x = await fetch('asset/audio/empty.mp3', { headers: { range: 'bytes=100-199' } });
+    const a = new Audio('asset/audio/empty.mp3');
+    a.muted = true;
+    await a.play();
+    return [x.status, (await x.arrayBuffer()).byteLength, x.headers.get('content-range').startsWith('bytes 100-199/'), a.duration > 50];
+  });
+  assert.deepEqual(r, [206, 100, true, true]);
+  await p.close();
+});
+
+test('a tournament with no connection is only looked at; New tournament opens, not saved', async () => {
+  const p = await phone({ signedIn: true });
+  const id = '00000000-0000-4000-8000-0000000000aa';
+  await p.open('tournaments.html?new');
+  await p.page.waitForSelector('#tnForm:not(.hidden)');
+  // A tournament of yours as kept: you organize it and play in it.
+  await p.page.evaluate(async ([id, me]) => {
+    const tour = { id, name: 'Forbidden Mountain Cup', event_date: '2026-12-29', current_stage: 1, table_size: 2, stages: 2, format: 'points', scoring: 'official', villain_pool: ['Ursula', 'Jafar'], organizer: me };
+    const seats = [['p1', 'Ursula'], ['p2', 'Jafar']].map(([player_id, character], position) => ({ player_id, character, position }));
+    await idbSet(`${KEPT_DATA_PREFIX}tn:${id}:${me}`, JSON.stringify({ tour, players: [{ id: 'p1', name: 'Norrell', user_id: me, withdrawn_after: null }, { id: 'p2', name: 'Bea', user_id: null, withdrawn_after: null }],
+      tables: [{ id: 'tb', tournament_id: id, stage: 1, table_no: 1, seats }], organizers: [me], invites: [], profiles: [{ id: me, nickname: 'Norrell' }] }));
+  }, [id, USER]);
+  await p.copied('v1');
+  await p.ctx.setOffline(true);
+  await p.page.waitForFunction(() => document.getElementById('tnFormSave').disabled);
+  assert.ok(await p.page.isVisible('#tnFormOffline'));
+  await p.open(`tournaments.html?t=${id}`);
+  await p.page.waitForSelector('.tn-you');
+  await p.page.waitForTimeout(500);
+  const does = () => p.page.evaluate(() => [...document.querySelectorAll('#tnRoot [onclick]')].map(b => b.getAttribute('onclick').split('(')[0])
+    .filter(f => !['tnToggleOptions', 'tnHelp', 'tnShare', 'tnSetView', 'startTournamentTour'].includes(f)));
+  assert.deepEqual(await does(), []);
+  if (process.env.SHOTS) await p.page.screenshot({ path: `${process.env.SHOTS}/tn-offline.png` });
+  await p.close();
+});
+
+test('Keep the screen on: held only while a game runs, remembered', async () => {
+  const p = await phone();
+  await p.ctx.addInitScript(() => {
+    window.held = 0;
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+      held++;
+      const l = new EventTarget();
+      l.release = async () => { held--; l.dispatchEvent(new Event('release')); };
+      return l;
+    } } });
+  });
+  await p.open('new-game.html');
+  await p.page.evaluate(() => _whenFormReady);
+  const held = n => p.page.waitForFunction(n => held === n, n);
+  const start = () => p.page.evaluate(() => {
+    ['Ursula', 'Jafar'].forEach((n, i) => { orderSlots[i].char = n; });
+    renderOrderSlots();
+    startLive();
+  });
+  await start();
+  await p.page.waitForSelector('#wakeBtn:not(.on)');
+  await held(0);
+  await p.page.click('#wakeBtn');
+  await held(1);
+  if (process.env.SHOTS) await p.page.screenshot({ path: `${process.env.SHOTS}/wake.png` });
+  await p.page.evaluate(() => stopLive());
+  await held(0);
+  await p.page.evaluate(() => startLive());
+  await held(1);
+  await p.open('new-game.html');   // reloaded: still on, the game still running
+  await p.page.waitForSelector('#wakeBtn.on');
+  await held(1);
+  await p.page.click('#tapResume', { timeout: 1500 }).catch(() => {});
+  await p.page.click('#wakeBtn');
+  await held(0);
   await p.close();
 });

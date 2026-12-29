@@ -67,6 +67,8 @@
       <div class="live-turn-count"><span class="live-turn-num"><span id="liveTurnCount">1</span><span class="live-turn-max" id="liveTurnMax"></span></span><span class="live-turn-lbl" data-i18n>round</span></div>
       <button class="live-btn" id="livePlusBtn" type="button" onclick="bumpTurn(1)">+</button>
     </div>
+    <!-- The screen stays on while the game runs (new-game-audio.js). -->
+    <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"><span aria-hidden="true">☀️</span> <span data-i18n>Keep the screen on</span></button>
     <!-- Solo: the Phantom's die, rolled by + (new-game.js). -->
     <!-- Solo: the last round, said plainly (new-game.js). -->
     <p class="solo-last hidden" id="liveLast" role="status"></p>

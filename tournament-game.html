@@ -53,12 +53,14 @@
       <div class="live-turn-count"><span class="live-turn-num"><span id="liveTurnCount">1</span></span><span class="live-turn-lbl" data-i18n>round</span></div>
       <button class="live-btn" id="livePlusBtn" type="button" onclick="bumpTurn(1)">+</button>
     </div>
+    <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"><span aria-hidden="true">☀️</span> <span data-i18n>Keep the screen on</span></button>
     <div class="section-label" data-i18n>Ranking</div>
     <div class="tn-ranking" id="tnRanking"></div>
     <!-- The lock screen's album line (new-game-audio.js reads it). -->
     <input type="hidden" id="fLocation">
+    <p class="live-hint hidden" id="tgOffline" role="status" data-i18n>You're offline: the game goes on, and saves once you're back online.</p>
     <div class="new-game-footer" id="tgFooter">
-      <button class="btn btn-danger" type="button" onclick="tnDiscardGame()" data-i18n>Discard game</button>
+      <button class="btn btn-danger" id="tnDiscardBtn" type="button" onclick="tnDiscardGame()" data-i18n>Discard game</button>
       <button class="btn btn-primary" type="button" id="tnPauseBtn" onclick="tnTogglePause()" data-i18n>Pause game</button>
       <button class="btn btn-save" type="button" id="tnSaveBtn" onclick="tnSaveGame()" disabled data-i18n>Save game</button>
     </div>

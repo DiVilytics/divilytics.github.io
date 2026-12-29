@@ -15,7 +15,12 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
-  if (r.headers.has('range') || r.headers.has('x-offline-copy')) return;   // sounds; offline.js filling the copy
+  if (r.headers.has('x-offline-copy')) return;   // offline.js filling the copy
+  // A sound is asked for in parts: from the copy only with no connection at all.
+  if (r.headers.has('range')) {
+    if (navigator.onLine === false) e.respondWith(part(r, url));
+    return;
+  }
   e.respondWith(answer(r, url));
 });
 
@@ -32,6 +37,16 @@ async function kept(r, url) {
   // A page, whatever its address asks for; with or without .html, as on GitHub Pages.
   const p = url.pathname;
   return best.match(p.endsWith('/') ? `${p}index.html` : /\.\w+$/.test(p) ? p : `${p}.html`);
+}
+
+async function part(r, url) {
+  const c = await kept(r, url);
+  if (!c) return fetch(r);
+  const all = await c.blob(), [, from, to] = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range')) || [0, 0, ''];
+  const end = Math.min(to === '' ? Infinity : +to, all.size - 1);
+  return new Response(all.slice(+from, end + 1), { status: 206, headers: {
+    'content-type': c.headers.get('content-type'), 'content-length': end + 1 - from, 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${end}/${all.size}`,
+  } });
 }
 
 async function answer(r, url) {

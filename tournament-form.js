@@ -42,6 +42,7 @@ async function tnOpenForm(tour) {
   setVisible('tnIntroHelp', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');
   _tnSyncSignInNote();
+  _tnSyncOffline();
   clearError('tnFormErr');
   _tnFillSettings(tour);
   // Once a game has started: only the name and the date (fixing a typo).
@@ -716,6 +717,17 @@ async function tnSaveForm() {
   const form = _tnReadForm();
   if (form.error) return showError('tnFormErr', form.error);
   return tnFormFor ? _tnSaveEdit(form) : _tnSaveNew(form, user);
+}
+
+// With no connection the form is filled in (New tournament's is kept as its
+// draft) but not saved.
+function _tnSyncOffline() {
+  const off = isOffline() && !tnTouring;
+  document.getElementById('tnFormSave').disabled = off;
+  document.getElementById('tnFormOffline').textContent = !off ? '' : tnFormFor
+    ? t("You're offline: it saves once you're back online.")
+    : t("You're offline: you can create it once you're back online, the form is kept.");
+  setVisible('tnFormOffline', off);
 }
 
 // Signed out, under New tournament's buttons: what Create tournament does.

@@ -3079,7 +3079,25 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .claim-rows.solo .claim-row { border-style: dashed; border-color: var(--s4); }
 #claimRoot .solo-hint { text-align: center; }
 .live-signin { color: var(--text); background: var(--accent-d); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; }
-.offline-line { margin-bottom: 14px; color: var(--muted); font-size: calc(13px * var(--ts)); text-align: center; }   /* offline.js */
+.wake-btn { display: block; margin: 0 auto var(--sp-block); }
+.wake-btn.hidden { display: none; }
+.wake-btn.on { background: var(--accent-d); border-color: var(--accent); }
+/* No connection (offline.js): a small tag on the menu's edge; tapped, why. */
+.offline-tag {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); width: max-content; max-width: min(330px, calc(100vw - 32px));
+  padding: 1px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--s2); color: var(--muted);
+  font-family: inherit; font-size: calc(10.5px * var(--ts)); font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer;
+}
+.offline-tag::before { content: ''; position: absolute; inset: -14px -10px -4px; }   /* easier to tap */
+.offline-tag .offline-why { display: none; }
+.offline-tag[aria-expanded="true"] { top: auto; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 8px 14px; }
+.offline-tag[aria-expanded="true"] .offline-why { display: block; font-weight: 400; font-size: calc(13px * var(--ts)); color: var(--text); }
+#menuList:not([hidden]) ~ .offline-tag { visibility: hidden; }
+@media (min-width: 760px) {
+  .offline-tag { top: calc(100% + 3px); }
+  .offline-tag::before { inset: -4px -10px -14px; }
+  .offline-tag[aria-expanded="true"] { top: calc(100% + 8px); bottom: auto; }
+}
 .waiting-line {   /* games still to upload (waiting-games.js) */
   display: flex; justify-content: space-between; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px;
   background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text); font-size: calc(14px * var(--ts)); font-weight: 600; text-decoration: none;
