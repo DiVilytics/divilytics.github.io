@@ -2,7 +2,7 @@
 // One page per app of ONLINE_APPS (config.js), so the app can send its players
 // straight to theirs: what linking does, step by step, and the code to paste
 // there (or Sign in, which comes back here). Digital Villainous links an
-// account with a one-time code (dv-link.js); Villainous on Render has none, so
+// account with a one-time code (dv-link.js); Villainous Online has none, so
 // its code lasts (play-code.js). Without an app, or an unknown one: the list,
 // as in Account.
 
