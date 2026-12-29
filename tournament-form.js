@@ -722,7 +722,7 @@ async function tnSaveForm() {
 // With no connection the form is filled in (New tournament's is kept as its
 // draft) but not saved.
 function _tnSyncOffline() {
-  const off = isOffline() && !tnTouring;
+  const off = workingOffline() && !tnTouring;
   document.getElementById('tnFormSave').disabled = off;
   document.getElementById('tnFormOffline').textContent = !off ? '' : tnFormFor
     ? t("You're offline: it saves once you're back online.")

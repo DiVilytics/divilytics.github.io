@@ -109,7 +109,7 @@ onBeforeSignIn(() => {
 // With no connection a tournament is only looked at: nobody organizes, claims,
 // joins or starts a table (its phones must agree). A game this phone already
 // has goes on. The tour's demo is as ever.
-const _tnViewOnly = () => isOffline() && !tnTouring;
+const _tnViewOnly = () => workingOffline() && !tnTouring;
 const _tnIsOrg = user => !!user && !_tnViewOnly() && tnOrganizers.includes(user.id);
 for (const e of ['online', 'offline']) window.addEventListener(e, () => {
   if (_tnFormOpen()) _tnSyncOffline();

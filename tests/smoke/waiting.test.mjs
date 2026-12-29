@@ -49,7 +49,8 @@ async function phone() {
   it.page = await ctx.newPage();
   it.page.on('pageerror', e => it.errors.push(e.message));
   it.shot = async name => { if (process.env.SHOTS) { await it.page.waitForTimeout(400); await it.page.screenshot({ path: `${process.env.SHOTS}${name}.png` }); } };
-  it.open = async f => { await it.page.goto(`${server.url}/beta/${f}`); await it.page.waitForFunction(() => getCurrentProfile()); };
+  it.at = '/beta/';
+  it.open = async f => { await it.page.goto(`${server.url}${it.at}${f}`); await it.page.waitForFunction(() => getCurrentProfile()); };
   it.form = async () => { await it.open('new-game.html'); await it.page.evaluate(() => _whenFormReady); };
   it.fill = names => it.page.evaluate(names => {
     setPastGame(true);
@@ -115,6 +116,22 @@ test('the answer lost: sent again, it is still one game; one game links to its p
   assert.deepEqual([p.games.size, p.seats.size, (await p.waiting()).filter(w => !w.done).length], [1, 2, 0]);
   assert.match(await p.page.getAttribute('#uploadedNote a', 'href'), new RegExp([...p.games.keys()][0]));
   await p.shot('5-one');
+  await p.close();
+});
+
+test('the release: nothing waits, and Save again after a lost answer is still one game', async () => {
+  const p = await phone();
+  p.at = '/';
+  await p.form();
+  p.net = 'lost';
+  await p.fill(['Ursula', 'Jafar']);
+  await p.save();
+  await p.page.waitForFunction(() => /No connection|Nessuna connessione|connessione/i.test(document.getElementById('err').textContent));
+  assert.deepEqual([(await p.waiting()).length, p.games.size], [0, 1]);
+  p.net = 'on';
+  await p.save();
+  await p.page.waitForURL(/claim\.html/);
+  assert.deepEqual([p.games.size, p.seats.size], [1, 2]);
   await p.close();
 });
 

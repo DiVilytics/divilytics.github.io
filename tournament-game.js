@@ -240,7 +240,7 @@ function _tnLeave() {
 // tournament's other phones wouldn't know.
 function _tnSyncTableOffline() {
   if (!tnGame) return;
-  const off = isOffline() && !tgTouring;
+  const off = workingOffline() && !tgTouring;
   document.getElementById('tnSaveBtn').disabled = off || !_tnPlaces().done;
   document.getElementById('tnDiscardBtn').disabled = off;
   setVisible('tgOffline', off);

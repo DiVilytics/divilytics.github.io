@@ -161,6 +161,21 @@ test("the menu's light: while a copy is downloaded, not with no connection", asy
   await p.close();
 });
 
+test('the release: nothing of offline (no copy, no tag, no tab, tournaments as ever)', async () => {
+  const p = await phone({ signedIn: true }), open = f => p.page.goto(`${p.server.url}/${f}`, { timeout: 15000 });
+  await open('notifications.html');
+  await p.page.waitForSelector('#ntSwitch .seg');
+  assert.deepEqual(await p.page.$$eval('#ntSwitch .seg-btn', b => b.map(x => x.textContent)), ['Received', 'Sent']);
+  await open('tournaments.html?new');
+  await p.page.waitForSelector('#tnFormSave');
+  await p.page.waitForTimeout(3500);   // past when the copy would start
+  assert.deepEqual(await p.page.evaluate(async () => [(await caches.keys()).length, (await navigator.serviceWorker.getRegistrations()).length]), [0, 0]);
+  await p.ctx.setOffline(true);
+  await p.page.waitForFunction(() => isOffline());
+  assert.ok(!await p.page.$('#offlineTag') && !await p.page.isDisabled('#tnFormSave') && !await p.page.isVisible('#tnFormOffline'));
+  await p.close();
+});
+
 test('a new version: seen at once online, kept whole for offline, the old one gone', async () => {
   const p = await phone();
   const version = () => p.page.evaluate(() => ASSET_VERSION);

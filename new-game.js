@@ -1190,6 +1190,7 @@ function stopLive() {
 
 // ── SUBMIT (Save game) ────────────────────────────────────────────────────────
 
+let _unanswered = null;   // { same, saved }: the last game sent, as it was (submitForm)
 async function submitForm() {
   clearError('err');
 
@@ -1243,14 +1244,18 @@ async function submitForm() {
     ...(soloMode ? { variant: 'solo', solo_level: soloLevel } : {}),
   };
 
-  // Its ids are picked here, so that sent twice it's still one game (waiting-games.js).
-  const saved = { id: crypto.randomUUID(), game: gameData, seats: ps.map(p => ({ id: crypto.randomUUID(), ...p })) };
+  // Its ids are picked here, so that sent twice it's still one game
+  // (waiting-games.js): Save again after no answer sends the same.
+  const same = JSON.stringify([gameData, ps]);
+  if (_unanswered?.same !== same) _unanswered = { same, saved: { id: crypto.randomUUID(), game: gameData, seats: ps.map(p => ({ id: crypto.randomUUID(), ...p })) } };
+  const { saved } = _unanswered;
   const sent  = await sendGame(saved);
   btn.disabled = false;
   if (!sent.ok) {
     if (sent.error) return showErr(sent.error);
     // No connection: on the beta it waits on this phone, and the page is ready for another.
     if (!IS_BETA || !keepWaitingGame(saved)) return showErr(t('No connection. Try again later.'));
+    _unanswered = null;   // another one, even alike, is another game
     _doDiscard();
     return window.scrollTo(0, 0);   // to the line that says so
   }

@@ -6,6 +6,8 @@
 // isn't in it: pages keep what they showed last (keptData, db.js).
 // Loaded on every page, last of the shared scripts.
 const OFFLINE_ON = IS_BETA;   // off, a browser that has it drops it at its next visit
+// Used with no connection: the tournaments are to look at (tournaments.js and its form, tournament-game.js).
+const workingOffline = () => OFFLINE_ON && isOffline();
 
 // Every page, but the 404 and the test ones (tests/unit/offline.test.mjs checks).
 const OFFLINE_PAGES = ['index', 'new-game', 'tournaments', 'tournament-game', 'game-log', 'claim', 'leaderboard', 'charts', 'players', 'villains',
