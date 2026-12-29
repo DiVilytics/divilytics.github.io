@@ -3088,7 +3088,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   padding: 2px 9px 2px 7px; border: 1px solid var(--border); border-radius: 12px; background: var(--s2); color: var(--muted);
   font-family: inherit; font-size: calc(11.5px * var(--ts)); font-weight: 600; line-height: 1.4; text-align: center; cursor: pointer;
 }
-.offline-tag::before { content: ''; position: absolute; inset: -14px -10px -4px; }   /* easier to tap */
 #menu .offline-tag i { display: inline; font-size: 1.05em; filter: grayscale(1); }
 .offline-tag .offline-why { display: none; }
 .offline-tag[aria-expanded="true"] { top: auto; right: 0; bottom: calc(100% + 8px); transform: none; padding: 8px 14px; }
@@ -3096,7 +3095,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 #menuList:not([hidden]) ~ .offline-tag { visibility: hidden; }
 @media (min-width: 760px) {
   .offline-tag { top: calc(100% + 3px); }
-  .offline-tag::before { inset: -4px -10px -14px; }
   .offline-tag[aria-expanded="true"] { top: calc(100% + 8px); bottom: auto; }
 }
 .waiting-line {   /* games still to upload (waiting-games.js) */

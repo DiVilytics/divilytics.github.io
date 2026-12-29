@@ -100,6 +100,8 @@ test('a game with no connection, the sign-in run out: recorded as yours, uploade
     ['Ursula', 'Jafar'].forEach((n, i) => Object.assign(orderSlots[i], { char: n, isMe: i === 0, isWinner: i === 1 }));
     renderOrderSlots();
   });
+  // The offline tag over the page's end doesn't take Save's tap.
+  assert.ok(await p.page.evaluate(() => { const r = submitBtn.getBoundingClientRect(); return !document.elementFromPoint(r.x + r.width / 2, Math.min(r.y + r.height / 2, innerHeight - 90))?.closest('#offlineTag'); }));
   await p.page.click('#submitBtn');
   await p.page.waitForSelector('#waitingLine:not(.hidden)');
   await p.page.click('#waitingLine');
