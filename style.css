@@ -290,15 +290,11 @@ main { padding-bottom: calc(88px + var(--menu-bottom)); }
 /* The page you're on, small on its entry's icon's corner, the dot right over
    it: both centered on --mark. */
 #menuBar i { --mark: 31px; }
-#menuBar [data-tab="you"] i { --mark: 37px; }   /* clear of the logo and of BETA */
+#menuBar [data-tab="you"] i { --mark: 37px; }   /* clear of the logo */
 #menuBar .menu-sub { position: absolute; left: var(--mark); bottom: -1px; transform: translateX(-50%); display: flex; font-size: 0.56em; font-weight: 400; line-height: 1; }
 #menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 15px; height: 15px; }
-/* The beta says so on its logo, over the entry's name. */
-html[data-beta] #menuBar .menu-logo { translate: 0 -5px; }
-html[data-beta] #menuBar [data-tab="you"] i::before {
-  content: 'beta'; position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
-  font-size: 11.5px; font-weight: 800; font-variant-caps: all-small-caps; line-height: 10px; letter-spacing: 0.05em; color: var(--accent);
-}
+/* The beta's logo is purple, the accent: what tells it from the release. */
+html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg); }   /* its fill is --accent */
 #menuBar [data-tab="play"] i[data-dot]::after, #menuList .live::after { background: var(--red); }
 #menuBar .paused i[data-dot]::after { background: var(--gold); }
 /* The page, a little darker while a list is open: a tap on it closes the list. */

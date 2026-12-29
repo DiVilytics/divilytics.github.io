@@ -1,7 +1,7 @@
 // ── THE MENU ──────────────────────────────────────────────────────────────────
 // A bar floating at the bottom of a phone's screen, on top of a wide one: five
 // entries, each opening the list of its pages over it (Games, with one page,
-// goes straight there). On the beta its logo says BETA (style.css, THE MENU).
+// goes straight there). On the beta its logo is purple (style.css, THE MENU).
 //
 // Loaded first in <body>, before the page itself, and drawn at once from what
 // the browser keeps (your avatar, the notifications' count, a game in progress,
