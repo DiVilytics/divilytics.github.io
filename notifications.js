@@ -93,7 +93,7 @@ async function ntLoad() {
     ntOpened = true;
     root.innerHTML = ntMode === 'sent'
       ? emptyStateHTML('📤', t('No invitations waiting'), t('Those you send, from a game\'s page, an upload or a tournament, show here until they\'re answered.'))
-      : emptyStateHTML('🔔', t('No notifications'), t('When someone names you in a game or invites you to a tournament, the invitation shows up here.'));
+      : emptyStateHTML('📥', t('No notifications'), t('When someone names you in a game or invites you to a tournament, the invitation shows up here.'));
     return;
   }
   ntOpened = true;

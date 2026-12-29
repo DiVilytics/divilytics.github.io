@@ -3095,6 +3095,11 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   html:lang(en) .page-header:has(> #ngModeSeg) { --ng-f: min(calc(20px * var(--ts)), calc((100vw - 86px) / 11.1)); }
   .page-header:has(> #ngModeSeg) h2 { font-size: var(--ng-f); white-space: nowrap; }
   .page-header > #ngModeSeg .seg-btn { padding: 0 6px; font-size: min(calc(11px * var(--ts)), calc(var(--ng-f) * 0.55)); }
+  /* Notifications' three, the same way. */
+  .page-header:has(> #ntSwitch) { --ng-f: min(calc(20px * var(--ts)), calc((100vw - 90px) / 12.4)); }
+  html:lang(en) .page-header:has(> #ntSwitch) { --ng-f: min(calc(20px * var(--ts)), calc((100vw - 90px) / 13.3)); }
+  .page-header:has(> #ntSwitch) h2 { font-size: var(--ng-f); white-space: nowrap; }
+  .page-header > #ntSwitch .seg-btn { padding: 0 4px; font-size: min(calc(11px * var(--ts)), calc(var(--ng-f) * 0.55)); }
 }
 .game-card.solo { border-style: dashed; border-color: var(--s4); }
 .home-section-link.faq-solo-link, .home-faq-item.faq-solo { border: 1px dashed var(--s4); }
@@ -3126,7 +3131,8 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   display: flex; justify-content: space-between; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 10px;
   background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text); font-size: calc(14px * var(--ts)); font-weight: 600; text-decoration: none;
 }
-#ntSwitch .badge { display: inline-block; margin-left: 4px; }
+#ntSwitch .seg-btn { position: relative; }
+#ntSwitch .badge { display: block; position: absolute; z-index: 1; top: -9px; right: -5px; }   /* on the corner, as the filters' */
 .waiting-line.hidden { display: none; }
 .waiting-card { margin-bottom: 10px; cursor: default; }
 .waiting-card a { pointer-events: none; }   /* no connection, no page to go to */

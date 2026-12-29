@@ -29,7 +29,7 @@ const STORAGE_SCOPE = IS_BETA ? '_beta' : '';
 // (connect.html?app=<id>, connect.js); the id is its games' source.
 const ONLINE_APPS = {
   'digital-villainous': 'Digital Villainous',
-  'villainous-online':  'Villainous on Render',
+  'villainous-online':  'Villainous Online',
 };
 // Its name in a link, as its players know it.
 const ONLINE_APP_ALIAS = { 'villainous-on-render': 'villainous-online' };
