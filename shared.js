@@ -138,6 +138,7 @@ async function initAuth(onChange) {
   }
 
   db.auth.onAuthStateChange(async (event, session) => {
+    if (IS_BETA && !session && event !== 'SIGNED_OUT' && _keptSession()) return;   // no connection to renew it (db.js)
     _authResolved = true;
     const prevId = _currentUser?.id;
     _currentUser = session?.user || null;

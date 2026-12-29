@@ -2,7 +2,29 @@
 // SUPABASE_URL and SUPABASE_ANON_KEY come from config.js (loaded earlier).
 
 const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// With no connection (the beta, offline.js) the database's requests fail at
+// once, instead of being tried again for seconds.
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, !IS_BETA ? {} : { global: { fetch: (url, o) =>
+  navigator.onLine === false && String(url?.url || url).includes('/rest/')
+    ? Promise.resolve(new Response('{"message":"offline"}', { status: 599, headers: { 'content-type': 'application/json' } }))
+    : fetch(url, o) } });
+
+// A sign-in lasts an hour, then it's renewed, which takes a connection: without
+// one you're still who you were (nothing can be sent meanwhile anyway). When
+// the renewal is refused instead, supabase drops the kept session, and so do we.
+function _keptSession() {
+  try { const s = JSON.parse(localStorage.getItem(db.auth.storageKey)); return s?.user && s.access_token ? s : null; } catch (_) { return null; }
+}
+if (IS_BETA) {
+  const get = db.auth.getSession.bind(db.auth);
+  db.auth.getSession = async () => {
+    const kept = _keptSession(), asKept = { data: { session: kept }, error: null };
+    if (!kept) return get();
+    if (navigator.onLine === false) return asKept;
+    const late = new Promise(done => setTimeout(done, 5000, asKept));
+    return Promise.race([late, get().then(r => r.data.session || !_keptSession() ? r : asKept)]);
+  };
+}
 
 // ── UTILITIES ─────────────────────────────────────────────────────────────────
 
@@ -206,7 +228,10 @@ const officialGamesUnchanged = () => _officialUnchanged;
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
     const v = await gamesVersion();
-    if (!v) return (await _fetchCompactGames()).games;
+    if (!v) {
+      const kept = navigator.onLine === false && await keptOfficialGames();
+      return kept || (await _fetchCompactGames()).games;
+    }
     const kept = await idbGet(_GAMES_KEY);
     let games, fmt = kept?.fmt;
     if (kept?.changed === v.changed && kept.added === v.added && Array.isArray(kept.games)) {

@@ -74,8 +74,10 @@ function createPaceFilter({
   async function loadOwnedBoxes() {
     const user = getCurrentUser();
     if (!user) { ownedBoxes = new Set(); return; }
-    const { data } = await db.from('profile_boxes').select('box').eq('user_id', user.id);
-    ownedBoxes = new Set((data || []).map(r => r.box));
+    const { data, error } = await db.from('profile_boxes').select('box').eq('user_id', user.id);
+    const key = `boxes:${user.id}`, boxes = error ? (await keptData(key))?.value : data.map(r => r.box);   // no connection: as last time
+    if (!error) idbSet(KEPT_DATA_PREFIX + key, JSON.stringify(boxes));
+    ownedBoxes = new Set(boxes || []);
   }
 
   // Re-sync every pill's class from the current excluded set.

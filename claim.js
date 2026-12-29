@@ -83,7 +83,7 @@ async function init() {
     .maybeSingle();
 
   // A malformed id (22P02: not a uuid) is a wrong link, like a missing game.
-  if (gameErr && gameErr.code !== '22P02') return showClaimError(t("Couldn't load the game"), t('Try reloading the page.'), gameErr);
+  if (gameErr && gameErr.code !== '22P02') return showClaimError(t("Couldn't load the game"), loadErrorHint(), gameErr);
   if (!game) return showClaimError(t('Game not found'), t('It may have been deleted, or the link is wrong.'));
 
   const { data: players, error: playersErr } = await db
@@ -91,7 +91,7 @@ async function init() {
     .select('*')
     .eq('game_id', gameId);
 
-  if (playersErr) return showClaimError(t("Couldn't load the game"), t('Try reloading the page.'), playersErr);
+  if (playersErr) return showClaimError(t("Couldn't load the game"), loadErrorHint(), playersErr);
 
   await attachTournaments([game]);   // a tournament's game: changed only from its tournament
   claimPlayers = players || [];

@@ -1,0 +1,98 @@
+// ── THE COPY FOR WHEN THERE'S NO CONNECTION ───────────────────────────────────
+// The beta: every page opens without a connection too, from a copy kept on this
+// device (the browser's Cache Storage) that sw.js answers with. It's made by
+// itself, in the background, once per version and language: a new version makes
+// a new copy, and the old one goes only once that's whole. The database's data
+// isn't in it: pages keep what they showed last (keptData, db.js).
+// Loaded on every page, last of the shared scripts.
+const OFFLINE_ON = IS_BETA;   // off, a browser that has it drops it at its next visit
+
+// Every page, but the 404 and the test ones (tests/unit/offline.test.mjs checks).
+const OFFLINE_PAGES = ['index', 'new-game', 'tournaments', 'tournament-game', 'game-log', 'claim', 'leaderboard', 'charts', 'players', 'villains',
+  'faq', 'strategies', 'profile', 'notifications', 'account', 'sign-in', 'connect', 'changelog'].map(p => `${p}.html`);
+
+const _OFFLINE_BASE   = new URL('./', location.href).pathname;   // as sw.js's
+const _OFFLINE_COPIES = `offline:${_OFFLINE_BASE}:`;
+const _OFFLINE_READY  = `${_OFFLINE_BASE}offline-ready`;
+
+// The data files, in this language (the loaders, db.js).
+function _offlineData() {
+  const it = url => url.replace(/\.json$/, `.${LANG}.json`), en = LANG === 'en';
+  return [DATA_BOX_INFO_URL, DATA_CHARACTER_EXTRA_BOXES_URL, DATA_DECKS_URL, en ? DATA_STRATEGIES_URL : it(DATA_STRATEGIES_URL),
+    ...[DATA_OBJECTIVES_URL, DATA_FAQ_URL, DATA_TOURNAMENT_HELP_URL, DATA_CHANGELOG_URL, DATA_GUIDES_URL].flatMap(u => en ? [u] : [u, it(u)]),
+    ...en ? [DATA_ERRATA_URL] : [DATA_CARD_NAMES_URL, DATA_CARD_TEXTS_URL].map(u => u.replace('{lang}', LANG))].map(_versioned);
+}
+
+async function _offlineGet(url, fresh) {
+  const r = await fetch(url, { headers: { 'x-offline-copy': '1' }, cache: fresh ? 'no-cache' : 'default' });
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  return r;
+}
+
+async function _makeOfflineCopy() {
+  const name = `${_OFFLINE_COPIES}${ASSET_VERSION}:${LANG}`, dev = ASSET_VERSION === 'dev';   // locally: again at every visit
+  const copy = await caches.open(name);
+  if (!dev && await copy.match(_OFFLINE_READY)) return;
+
+  // The pages, and the scripts and pictures they name. All of this version: with
+  // another one out meanwhile, its own pages make its copy.
+  const files = new Set(_offlineData()), pages = [];
+  for (const p of OFFLINE_PAGES) {
+    const r = await _offlineGet(p, true), html = await r.clone().text();
+    for (const [, f] of html.matchAll(/(?:src|href)="((?!https?:|\/|data:)[^"#$]+\.(?:js|css|svg|png|webp)(?:\?[^"]*)?)"/g)) {
+      if (!dev && /\.(js|css)\?/.test(f) && !f.endsWith(`?v=${ASSET_VERSION}`)) return;
+      files.add(f);
+    }
+    pages.push([p, r]);
+  }
+  const css = await (await _offlineGet([...files].find(f => f.startsWith('style.css')), dev)).text();
+  for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
+  // The villains' portraits, and your avatar.
+  files.add('asset/players/default.svg');
+  const chars = await loadCharacters();
+  if (!chars.length) return;
+  for (const c of chars) files.add(charImgSrc(c.name));
+  const me = _cachedNavAvatar(), built = me && parseAvatarRecipe(me);
+  for (const f of built ? avatarLayerSrcs(built) : me ? [me] : []) if (f.startsWith('asset/')) files.add(f);
+
+  const list = [...files];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let f; (f = list.shift());) if (dev || !await copy.match(f)) await copy.put(f, await _offlineGet(f, dev));
+  }));
+  for (const [p, r] of pages) await copy.put(p, r);
+  await copy.put(_OFFLINE_READY, new Response(String(Date.now())));
+  for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
+}
+
+// A line on top while there's no connection.
+function _offlineLine() {
+  document.getElementById('offlineLine')?.remove();
+  if (navigator.onLine !== false) return;
+  const page = location.pathname.split('/').pop().replace('.html', '');
+  const text = page === 'new-game' ? t("You're offline: you can play and save, the game uploads later.")
+    : ['leaderboard', 'charts', 'game-log', 'players', 'profile', 'villains', 'tournaments'].includes(page) ? t("You're offline: this is what was here on your last visit.")
+    : t("You're offline.");
+  document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<p class="offline-line" id="offlineLine" role="status">${text}</p>`);
+}
+
+if (OFFLINE_ON) {
+  _offlineLine();
+  window.addEventListener('online', _offlineLine);
+  window.addEventListener('offline', _offlineLine);
+  // Added to the home screen from the beta, it opens the beta: the release's pages can't open offline yet.
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', 'asset/favicon/site-beta.webmanifest');
+  if (navigator.serviceWorker && window.caches) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    // Once the page is done, one tab at a time; what fails is tried again at the next page.
+    window.addEventListener('load', () => setTimeout(() => {
+      if (navigator.onLine === false || navigator.connection?.saveData) return;
+      const make = () => _makeOfflineCopy().catch(e => console.warn("Couldn't keep the copy for offline:", e));
+      if (navigator.locks) navigator.locks.request(_OFFLINE_COPIES, { ifAvailable: true }, lock => lock && make()); else make();
+    }, 3000));
+    // Installed: asks the browser not to clear what's kept here (games to upload too).
+    if (window.matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.().catch(() => {});
+  }
+} else if (navigator.serviceWorker?.controller) {
+  navigator.serviceWorker.getRegistration().then(r => r?.unregister());
+  caches.keys().then(names => names.filter(n => n.startsWith(_OFFLINE_COPIES)).forEach(n => caches.delete(n)));
+}

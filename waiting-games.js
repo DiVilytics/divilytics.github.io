@@ -41,7 +41,7 @@ async function sendGame({ id, game, seats }) {
   return Promise.race([late, _sendGame(id, game, seats).catch(() => ({ offline: true }))]);
 }
 async function _sendGame(id, game, seats) {
-  const noAnswer = r => !r.status || r.status >= 500 || r.status === 408 || r.status === 429;
+  const noAnswer = r => !r.status || r.status >= 500 || r.status === 401 || r.status === 408 || r.status === 429;   // 401: the session to renew
   const there    = r => r.error.code === '23505';   // sent before
   // The session may have run out meanwhile, and renewing it takes a connection.
   const { data: { session } } = await db.auth.getSession();
@@ -118,9 +118,10 @@ function _paintWaiting() {
   if (typeof ntPaintGames === 'function') ntPaintGames();
 }
 
-// Offline the page can't open: said here, instead of the browser's error.
+// Offline, before the copy is in place (offline.js), the page can't open: said
+// here, instead of the browser's error.
 function openWaitingGames(e) {
-  if (navigator.onLine !== false) return;
+  if (navigator.onLine !== false || navigator.serviceWorker?.controller) return;
   e.preventDefault();
   showError('err', t("You're offline: the list opens once you're back online."));
 }

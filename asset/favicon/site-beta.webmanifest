@@ -1,0 +1,36 @@
+{
+  "id": "/beta/",
+  "name": "DiVilytics",
+  "short_name": "DiVilytics",
+  "start_url": "/beta/",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/asset/favicon/web-app-manifest-192x192.png?v=20260603b",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/asset/favicon/web-app-manifest-512x512.png?v=20260603b",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/asset/favicon/web-app-manifest-192x192.png?v=20260603b",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/asset/favicon/web-app-manifest-512x512.png?v=20260603b",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "display": "standalone"
+}

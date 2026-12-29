@@ -466,11 +466,13 @@ function emptyStateHTML(icon, title, text = '', action = '') {
   return `<div class="empty"><div class="empty-icon">${icon}</div><h3>${title}</h3>${text ? `<p>${text}</p>` : ''}${action}</div>`;
 }
 
+const loadErrorHint = () => navigator.onLine === false
+  ? t("You're offline, and this wasn't opened before on this device.") : t('Try reloading the page.');
 // What couldn't load: ⚠️, its title and to try again. The error itself goes to
 // the console (it means nothing to players).
 function loadErrorHTML(title, error) {
   if (error) console.warn(title, error);
-  return emptyStateHTML('⚠️', title, t('Try reloading the page.'));
+  return emptyStateHTML('⚠️', title, loadErrorHint());
 }
 
 // ── OVERLAYS ──────────────────────────────────────────────────────────────────

@@ -222,6 +222,15 @@ async function renderDetailPage(charName) {
     if (d?.error) { error = d.error; return null; }
     return d;
   }, kept);
+  // Never opened, and no connection: from the games kept on the device.
+  if (!fresh && !kept && keptGames) {
+    csGames = keptGames;
+    const { buckets, avg } = _csFilteredStats();
+    csBuckets = buckets; csAvg = avg;
+    csLoading = false;
+    render();
+    return;
+  }
   if (!fresh && !kept) {
     csLoading = false;
     _showCsEmpty(loadErrorHTML(t("Couldn't load the stats"), error));

@@ -80,10 +80,8 @@ test('no connection: the game waits, the page is ready for another, both upload 
   await p.save();
   await p.page.waitForFunction(() => waitingGames().length === 2);
   assert.equal(p.games.size, 0);
-  // Offline, Notifications can't open: said on the page.
-  await p.page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));
-  await p.page.click('#waitingLine');
-  await p.page.waitForSelector('#err.show');
+  await p.page.click('#waitingLine');   // to Notifications, Games
+  await p.page.waitForSelector('#ntWaiting');
   await p.shot('3-offline');
   p.nickname = 'Renamed';   // changed on another device meanwhile
   p.net = 'on';
