@@ -303,24 +303,18 @@ async function idbSet(key, value) {
 const KEPT_DATA_PREFIX = 'data:';
 // While something newer is downloaded (a page's data, a new version's copy,
 // offline.js), a thin light runs around the menu (html.downloading, style.css):
-// only past 0.4 s, or it would flash at every page, and then for 0.8 s at
-// least; at the end it fades still running (.fading), then stops.
-let _downloads = 0, _downloadTimer = null, _downloadSince = 0;
+// only past 0.4 s, or it would flash at every page; at the end it fades still
+// running (.fading), then stops.
+let _downloads = 0, _downloadTimer = null;
 function whileDownloading(promise) {
   if (navigator.onLine === false) return promise;
   const lit = document.documentElement.classList;
   const after = (ms, fn) => { clearTimeout(_downloadTimer); _downloadTimer = setTimeout(fn, ms); };
-  if (!_downloads++) after(400, () => {
-    if (!lit.contains('downloading') || lit.contains('fading')) _downloadSince = Date.now();
-    lit.add('downloading');
-    lit.remove('fading');
-  });
+  if (!_downloads++) after(400, () => { lit.add('downloading'); lit.remove('fading'); });
   const done = () => {
     if (--_downloads) return;
-    after(Math.max(0, _downloadSince + 800 - Date.now()), () => {
-      lit.add('fading');
-      after(1000, () => lit.remove('downloading', 'fading'));
-    });
+    lit.add('fading');
+    after(1000, () => lit.remove('downloading', 'fading'));
   };
   promise.then(done, done);
   return promise;
