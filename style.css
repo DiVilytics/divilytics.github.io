@@ -3086,8 +3086,6 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .live-signin { color: var(--text); background: var(--accent-d); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; }
 .wake-btn { display: block; max-width: 100%; margin: var(--sp-block) auto 0; }
 .wake-btn.hidden { display: none; }
-.wake-btn svg { width: 1.35em; height: 1.35em; margin-right: 3px; vertical-align: -0.28em; }
-.wake-btn.on svg { color: var(--accent); }
 .wake-btn.on, .wake-btn.on:hover { background: var(--accent-d); border-color: var(--accent); }
 /* No connection (offline.js): over the menu, apart from it, as one of its
    lists; tapped, it opens on what the page can do. On a computer, in the

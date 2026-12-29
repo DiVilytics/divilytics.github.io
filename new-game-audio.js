@@ -169,14 +169,11 @@ const KEEP_AWAKE_KEY = 'divilytics_keep_awake';
 let _wakeLock = null, _wakeAsked = false;
 const _keepAwake = () => { try { return localStorage.getItem(KEEP_AWAKE_KEY) === '1'; } catch (_) { return false; } };
 
-// A padlock, its shackle closed or swung open beside it (the two emoji look the
-// same this small).
-const _lockSVG = (shackle, x) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shackle}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="${x}" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg>`;
 // It says what the screen does now, not what a tap would do.
 function _paintWakeBtn(text) {
   const btn = document.getElementById('wakeBtn'), on = _keepAwake();
   btn.classList.toggle('on', on);
-  btn.innerHTML = text || (on ? `${_lockSVG('M13 11V7a4 4 0 0 1 8 0v3', 3)} ${t('The screen stays on')}` : `${_lockSVG('M8 11V7a4 4 0 0 1 8 0v4', 5)} ${t('The screen locks by itself')}`);
+  btn.textContent = text || (on ? `🔓 ${t('The screen stays on')}` : `🔒 ${t('The screen locks by itself')}`);
 }
 
 // The lock as it should be now (the browser drops it whenever the page is
