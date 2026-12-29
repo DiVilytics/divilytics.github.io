@@ -28,15 +28,33 @@ const ntError = e => {
 // all for the rest, an upload's name can cover many), its count always whole.
 const NT_PAGE = 20, NT_SHOWN = 3;
 // Received (to you: Accept / Decline) or Sent (yours still waiting: Cancel),
-// the switch on top, remembered on this browser.
+// the switch on top, remembered on this browser. On the beta also Games: saved
+// with no connection, from this device alone (waiting-games.js); opened by
+// ?games, or by itself when there's nothing else.
 let ntMode = (() => { try { return localStorage.getItem('divilytics_nt_mode') === 'sent' ? 'sent' : 'received'; } catch (_) { return 'received'; } })();
 function setNtMode(mode) {
   ntMode = mode;
-  try { localStorage.setItem('divilytics_nt_mode', mode); } catch (_) {}
+  try { if (mode !== 'games') localStorage.setItem('divilytics_nt_mode', mode); } catch (_) {}
   ntLoad();
 }
 function _ntSwitchHTML() {
-  return segHTML([['received', 'Received'], ['sent', 'Sent']].map(([id, l]) => ({ id, label: t(l) })), ntMode, id => `setNtMode('${id}')`);
+  // How many are to be seen in Received and in Games; the tour's demo has none.
+  const n = ntTouring ? {} : { received: _notifCount, games: waitingNotifCount() };
+  return segHTML([['received', 'Received'], ['sent', 'Sent'], ...(IS_BETA ? [['games', 'Games']] : [])]
+    .map(([id, l]) => ({ id, label: t(l) + (IS_BETA && n[id] ? `<span class="badge">${n[id]}</span>` : '') })), ntMode, id => `setNtMode('${id}')`);
+}
+// The counts changed.
+function ntPaintSwitch() {
+  const el = document.getElementById('ntSwitch');
+  if (el.innerHTML && !ntTouring) el.innerHTML = _ntSwitchHTML();
+}
+// Games: drawn again when they change.
+function ntPaintGames() {
+  if (ntMode !== 'games' || ntTouring || !(getCurrentUser() || waitingGames().length)) return;
+  const root = document.getElementById('ntRoot');
+  root.innerHTML = waitingListHTML()
+    || emptyStateHTML('⚔️', t('No games to upload'), t('Games saved with no connection show here until they upload.'));
+  layoutGameCardMeta(root);
 }
 // ← / → Received / Sent (shared.js); not during the tour's demo.
 const pageArrow = dir => !ntTouring && segArrow(document.querySelector('#ntSwitch .seg'), dir);
@@ -47,6 +65,7 @@ let ntMore = false;   // more invitations after these
 // Each load has its number: one overtaken by a newer (signing in and the
 // switch at once) is dropped, so an invitation is never listed twice.
 let ntLoadNo = 0;
+let ntOpened = false;   // the first list has been drawn
 
 async function ntLoad() {
   if (ntTouring) return;   // the tour's demo stays; it loads at the end
@@ -54,6 +73,7 @@ async function ntLoad() {
   const root = document.getElementById('ntRoot');
   root.classList.remove('spinner');
   const me = getCurrentUser();
+  if (!me && ntMode === 'games' && waitingGames().length) return ntPaintGames();
   if (!me) {
     document.getElementById('ntSwitch').innerHTML = '';
     root.innerHTML = emptyStateHTML('🔔', t('Notifications'), t('Sign in to see your invitations.'),
@@ -61,17 +81,22 @@ async function ntLoad() {
     return;
   }
   document.getElementById('ntSwitch').innerHTML = _ntSwitchHTML();
+  if (ntMode === 'games') { ntOpened = true; return ntPaintGames(); }
   ntInvites = [];
   const [ok, tours] = await Promise.all([ntLoadPage(no), ntLoadTours()]);
   if (no !== ntLoadNo) return;   // a newer load draws the list
+  // Nothing received (or it can't load), and a game to upload: that one, on opening.
+  if (ntMode === 'received' && !ntOpened && waitingNotifCount() && !(ok && tours && ntInvites.length + tours.length)) return setNtMode('games');
   if (!ok || !tours) { root.innerHTML = loadErrorHTML(t('Could not load your notifications.')); return; }
   ntTours = tours;
   if (!ntInvites.length && !ntTours.length) {
+    ntOpened = true;
     root.innerHTML = ntMode === 'sent'
       ? emptyStateHTML('📤', t('No invitations waiting'), t('Those you send, from a game\'s page, an upload or a tournament, show here until they\'re answered.'))
       : emptyStateHTML('🔔', t('No notifications'), t('When someone names you in a game or invites you to a tournament, the invitation shows up here.'));
     return;
   }
+  ntOpened = true;
   ntRender();
 }
 
@@ -348,6 +373,12 @@ function startNotificationsTour() {
     ntRender();
     root.inert = true;
   };
+  // Games: one waiting, made up.
+  const games = () => {
+    show('games')();
+    root.innerHTML = waitingListHTML([{ id: '', game: game(3, 1, 8, 47), seats: [seat(3, 0, 'Ursula', { user_id: 'tour-me', nickname: 'Sam' }), seat(3, 1, 'Jafar', { is_winner: true })] }], []);
+    layoutGameCardMeta(root);
+  };
   startTour([
     { el: '#ntSwitch', prep: show('received'), text: t('Signed in, your invitations: <b>Received</b>, for you to answer, and <b>Sent</b>, yours still waiting for an answer.') },
     { el: '#ntt-tour-t .nt-head', prep: show('received'), text: t('An organizer invites you to a <b>tournament</b>, as one of its names. These stay on top.') },
@@ -356,6 +387,7 @@ function startNotificationsTour() {
     { el: '#nt-tour-g .nt-game-actions', prep: show('received'), text: t('With more than one game, each has its own <b>Accept</b> and <b>Decline</b>: say no to a game that wasn\'t yours.') },
     { el: '#nt-tour-g > .nt-actions', prep: show('received'), text: t('<b>Accept all</b> puts them on your page and in your stats. <b>Decline all</b>: nobody can invite you to them again, but you can still claim one with its QR code.') },
     { el: ['#ntSwitch', '#ntt-tour-t .nt-actions'], prep: show('sent'), text: t('In <b>Sent</b>, those you made from a game\'s page, an upload or a tournament, until they\'re answered: <b>Cancel</b> withdraws one.') },
+    ...(IS_BETA ? [{ el: ['#ntSwitch', '#ntWaiting'], prep: games, text: t('In <b>Games</b>, those saved with no connection: they wait on this phone and upload by themselves once you\'re back online.') }] : []),
   ], { id: 'notifications', onEnd: () => {
     ntTouring = false;
     ntMode = realMode;
@@ -367,6 +399,7 @@ function startNotificationsTour() {
 }
 
 (async () => {
+  if (IS_BETA && new URLSearchParams(location.search).has('games')) ntMode = 'games';
   await initAuth(() => ntLoad());
   ntLoad();
   if (new URLSearchParams(location.search).has('tour')) startNotificationsTour();

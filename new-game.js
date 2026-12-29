@@ -1242,19 +1242,16 @@ async function submitForm() {
     ...(soloMode ? { variant: 'solo', solo_level: soloLevel } : {}),
   };
 
-  const { data: g, error } = await db.from('games').insert(gameData).select().single();
-  if (error) {
-    btn.disabled    = false;
-    btn.textContent = t('Save game');
-    return showErr(error.message);
-  }
-
-  const { error: seatsErr } = await db.from('game_players').insert(ps.map(p => ({ game_id: g.id, ...p })));
-  if (seatsErr) {
-    await db.from('games').delete().eq('id', g.id);   // no game without its players
-    btn.disabled    = false;
-    btn.textContent = t('Save game');
-    return showErr(seatsErr.message);
+  // Its ids are picked here, so that sent twice it's still one game (waiting-games.js).
+  const saved = { id: crypto.randomUUID(), game: gameData, seats: ps.map(p => ({ id: crypto.randomUUID(), ...p })) };
+  const sent  = await sendGame(saved);
+  btn.disabled = false;
+  if (!sent.ok) {
+    if (sent.error) return showErr(sent.error);
+    // No connection: on the beta it waits on this phone, and the page is ready for another.
+    if (!IS_BETA || !keepWaitingGame(saved)) return showErr(t('No connection. Try again later.'));
+    _doDiscard();
+    return window.scrollTo(0, 0);   // to the line that says so
   }
 
   // Clear live state (we just saved the game) and notify hooks
@@ -1265,7 +1262,7 @@ async function submitForm() {
 
   // The game's page, with the QR code on top for the other players; there the
   // lineup and the details can be checked and fixed (claim.js).
-  location.replace(`claim.html?game=${g.id}&saved=1`);
+  location.replace(`claim.html?game=${saved.id}&saved=1`);
 }
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────

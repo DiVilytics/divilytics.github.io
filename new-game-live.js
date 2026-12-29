@@ -22,6 +22,7 @@ function _renderLiveInfo() {
 
 function setLiveUI(on) {
   setVisible('formContent',   !on);
+  setVisible('waitingBox',    !on);
   setVisible('ngModeSeg',     !on);
   setVisible('liveContent',    on);
   setVisible('footerDefault', !on);

@@ -323,6 +323,7 @@ async function confirmDeleteAccount() {
   const { error } = await db.rpc('delete_my_account');
   if (error) return fail(error.message);
 
+  _keepWaiting(_waitingAll().filter(w => w.user !== user.id));   // its games never uploaded (waiting-games.js)
   await db.auth.signOut({ scope: 'local' });   // the account is gone: only this browser is left to clear
   location.href = 'index.html';
 }

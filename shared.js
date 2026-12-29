@@ -155,9 +155,11 @@ async function initAuth(onChange) {
     }
 
     if (_authChangeHook) _authChangeHook(_currentUser, _currentProfile);
+    waitingGamesAuth();   // waiting-games.js
   });
 
   _updateAuthUI();
+  waitingGamesAuth();
 
   // Force nickname setup if logged in but no profile yet
   // (e.g. user closed the tab before finishing setup and came back).
@@ -245,7 +247,17 @@ function goToSignIn() {
   window.location.href = `sign-in.html?returnTo=${returnTo}`;
 }
 
+// With games still to upload, it asks first (they stay on the device, waiting-games.js).
 async function signOut() {
+  const n = IS_BETA ? waitingGames().length : 0;
+  if (!n) return _signOut();
+  openConfirmSheet({
+    id: 'signOutOverlay', title: _waitingLabel(n), confirmLabel: t('Sign out'),
+    bodyHTML: `<p class="confirm-text">${t('Only on this phone for now: to upload, sign in again with this account.')}</p>`,
+    onConfirm: _signOut,
+  });
+}
+async function _signOut() {
   await db.auth.signOut();
   idbDeletePrefix(KEPT_DATA_PREFIX);   // the pages' data kept for a quick open (keptData, db.js)
   _keepProfile(null);
@@ -268,7 +280,10 @@ function _updateAuthUI() {
 // and to tournament names (an organizer's):
 // their count on the menu (menu.js). Counted once per
 // page once signed in (refreshNotificationCount: again after an answer).
-let _notifCount = 0;
+// On the beta, with the games waiting on this device to upload, and those
+// uploaded (waiting-games.js).
+let _notifCount = 0, _notifCounted = false;   // counted: until then the menu keeps the last count
+const _notifTotal = () => _notifCount + (typeof waitingNotifCount === 'function' ? waitingNotifCount() : 0);   // its file loads after this one
 async function refreshNotificationCount() {
   if (!_currentUser) _notifCount = 0;
   else {
@@ -279,12 +294,15 @@ async function refreshNotificationCount() {
     ]);
     _notifCount = (games.error ? 0 : games.count || 0) + (tours.error ? 0 : tours.count || 0);
   }
-  keepMenuNotif(_notifCount);
+  _notifCounted = true;
   refreshMenuTours();
   _paintNotifCount();
 }
 function _paintNotifCount() {
+  const n = _notifTotal();
+  if (_authResolved && (n || _notifCounted)) keepMenuNotif(n);
   paintMenu();
+  if (typeof ntPaintSwitch === 'function') ntPaintSwitch();   // notifications.js
 }
 
 // ── TEXT SIZE ─────────────────────────────────────────────────────────────────

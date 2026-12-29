@@ -47,6 +47,9 @@
 
   <div class="err" id="err"></div>
 
+  <!-- The beta: games saved with no connection, still to upload (waiting-games.js); not over a game in progress. -->
+  <div id="waitingBox"><a class="waiting-line hidden" id="waitingLine" href="notifications.html?games" onclick="openWaitingGames(event)"></a></div>
+
   <!-- LIVE PANEL, shown only while a live game is running -->
   <div id="liveContent" class="hidden">
     <div class="live-status" data-i18n>Game in progress</div>
@@ -245,6 +248,7 @@
 <script src="search.js"></script>
 <script src="game-card.js"></script>
 <script src="shared.js"></script>
+<script src="waiting-games.js"></script>
 <script src="pace-filter.js"></script>
 <script src="solo.js"></script>
 <script src="tour.js"></script>
