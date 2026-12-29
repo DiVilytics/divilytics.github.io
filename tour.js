@@ -5,9 +5,10 @@
 //
 //   startTour(steps, { id, onEnd })
 //     steps: [{ el: selector, [selectors] (lit together) or () => element, text,
-//     prep?: () => void, optional?: true }],
+//     prep?: () => void, optional?: true, noMenu?: true }],
 //     prep runs before its step is shown (a step whose element is missing or
-//     hidden is skipped; `optional` says it may be, for the smoke tests); onEnd runs once, however the tour stops (Done, ×
+//     hidden is skipped; `optional` says it may be, for the smoke tests);
+//     noMenu: a game in progress, which has no menu (menu.js); onEnd runs once, however the tour stops (Done, ×
 //     or Esc; a tap on the dimmed page does nothing).
 //
 // id names the tour (new-game, organizers, table-game): once started, it's
@@ -92,7 +93,7 @@ function endTour(callOnEnd = true) {
   _tour = null;
   resize.disconnect();
   spot.remove(); bubble.remove(); shade.remove();
-  document.documentElement.classList.remove('tour-on');
+  document.documentElement.classList.remove('tour-on', 'tour-no-menu');
   document.removeEventListener('keydown', _tourKey, true);
   document.removeEventListener('load', _tourPlace, true);
   for (const ev of ['transitionend', 'animationend']) document.removeEventListener(ev, _tourSettled, true);
@@ -144,6 +145,7 @@ function _tourRender(from) {
   bubble.querySelector('.tour-back')?.addEventListener('click', () => _tourGo(-1));
   bubble.querySelector('.tour-next').onclick = () => _tourGo(1);
   const el = _tourEl(steps[i]);
+  document.documentElement.classList.toggle('tour-no-menu', !!steps[i].noMenu);
   const show = () => {
     if (!_tour || _tour.i !== i) return;
     const spot = _tour.spot, waited = spot.style.visibility === 'hidden';
@@ -176,6 +178,7 @@ function _tourSlide(from) {
   const { spot, bubble } = _tour, to = { spot: spot.getBoundingClientRect(), bubble: bubble.getBoundingClientRect(), y: window.scrollY };
   const run = _tour.sliding = {}, start = performance.now();
   const at = (a, b, k) => a + (b - a) * k;
+  const where = () => (_tourRect()?.top ?? 0) + window.scrollY, was = where();
   const frame = now => {
     if (!_tour || _tour.sliding !== run) return;
     const p = Math.min(1, Math.max(0, (now - start) / _TOUR_MS)), k = 1 - (1 - p) ** 3;
@@ -185,9 +188,10 @@ function _tourSlide(from) {
       _tourMakeRoom();
       return _tourPlace();
     }
+    const by = where() - was;   // an image loaded above it meanwhile: that much further down
     window.scrollTo({ top: at(from.y, to.y, k), behavior: 'instant' });
-    for (const side of ['left', 'top', 'width', 'height']) spot.style[side] = `${at(from.spot[side], to.spot[side], k)}px`;
-    for (const side of ['left', 'top']) bubble.style[side] = `${at(from.bubble[side], to.bubble[side], k)}px`;
+    for (const side of ['left', 'top', 'width', 'height']) spot.style[side] = `${at(from.spot[side], to.spot[side] + (side === 'top' ? by : 0), k)}px`;
+    for (const side of ['left', 'top']) bubble.style[side] = `${at(from.bubble[side], to.bubble[side] + (side === 'top' ? by : 0), k)}px`;
     requestAnimationFrame(frame);
   };
   frame(start);

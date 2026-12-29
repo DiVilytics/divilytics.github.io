@@ -37,10 +37,11 @@ const look = () => {
   // An element with room for the bubble above or below it is never covered.
   const over = Math.min(b.bottom, s.bottom) - Math.max(b.top, s.top);
   if (over > 1 && s.height + b.height + 30 < innerHeight) bad.push(`the bubble covers ${Math.round(over)}px of it`);
-  // The menu (the beta's) stays in sight, and never over the lit element.
+  // The menu (the beta's) stays in sight, never over the lit element; a game in progress has none.
   const menu = document.getElementById('menu'), el = _tourEl(_tour.steps[_tour.i]);
-  if (menu && getComputedStyle(menu).visibility !== 'visible') bad.push('the menu is hidden');
-  if (menu && !el.closest('#menu, .overlay, .tap-resume')) {
+  const shown = !!menu?.getClientRects().length && getComputedStyle(menu).visibility === 'visible', none = !!_tour.steps[_tour.i].noMenu;
+  if (menu && shown === none) bad.push(none ? 'the menu is over a game in progress' : 'the menu is hidden');
+  if (shown && !el.closest('#menu, .overlay, .tap-resume')) {
     const m = menu.getBoundingClientRect(), hid = Math.min(m.bottom, s.bottom) - Math.max(m.top, s.top);
     if (hid > 1) bad.push(`the menu covers ${Math.round(hid)}px of it`);
   }

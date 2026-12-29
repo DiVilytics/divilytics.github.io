@@ -170,6 +170,7 @@ async function startNewGameTour() {
   if (document.getElementById('rulesBody')?.classList.contains('open')) toggleRules();
   const pool = _tourPool();
   orderSlots = Array.from({ length: 4 }, (_, i) => ({ id: orderNextId++, char: pool[i] || '', isMe: i === 0 && !!getCurrentUser(), isWinner: false }));
+  orderSlots.forEach(s => { if (s.char) new Image().src = moverImgSrc(s.char); });   // in by the game's steps
   orderUnknown = false;
   document.getElementById('fLocation').value = t('Forbidden Mountain');
   renderOrderSlots();
@@ -193,10 +194,10 @@ async function startNewGameTour() {
     // The chances to win (_renderOdds), shown on the demo's rows.
     { el: '#orderSlots', prep: form, text: t('The badge on each portrait is that villain\'s <b>chance to win</b>, with its bar: worked out from thousands of recorded games, counting only the villains and the play order, never the players. Drag a row to another seat and see how the order changes it.') },
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
-    { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
-    { el: '#liveMovers', prep: live(), text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
-    { el: ['.tap-resume-ico', '.tap-resume-title'], prep: live(true), text: t('Lock the phone and the game keeps going: the lock-screen controls, headphones and Bluetooth clickers run it (⏯ pause, ⏭ next round, ⏮ previous). After a reload this screen asks for one tap to turn them back on.') },
-    { el: '#footerLive', prep: live(), text: t('<b>Pause game</b> stops the timer: from there you save the game, or start it again.') },
+    { el: ['#liveTime', '.live-turns'], prep: live(), noMenu: true, text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
+    { el: '#liveMovers', prep: live(), noMenu: true, text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
+    { el: ['.tap-resume-ico', '.tap-resume-title'], prep: live(true), noMenu: true, text: t('Lock the phone and the game keeps going: the lock-screen controls, headphones and Bluetooth clickers run it (⏯ pause, ⏭ next round, ⏮ previous). After a reload this screen asks for one tap to turn them back on.') },
+    { el: '#footerLive', prep: live(), noMenu: true, text: t('<b>Pause game</b> stops the timer: from there you save the game, or start it again.') },
     { el: '#footerDefault', prep: paused, text: t('Paused: <b>Resume game</b> starts the timer again; <b>Save game</b> saves the game with its duration and rounds (Edit details fixes them later).') },
     { el: '#qrOverlay .qr-wrap', prep: qr, text: t('Saved, the game\'s page opens with its <b>QR code</b>: pass the phone around, the others scan it and claim their villain, so the game goes on their profile too. It\'s on the game\'s page whenever you need it again.') },
   ], { id: 'new-game', onEnd: () => location.replace(location.pathname) });
@@ -212,6 +213,7 @@ function _tourPaused(on) {
 // made-up time and rounds, no game started, nothing saved.
 function _tourLive(on) {
   if (!on) { setVisible('tapResume', false); return setLiveUI(false); }
+  if (document.getElementById('liveContent').classList.contains('hidden')) window.scrollTo(0, 0);   // from the top, as a real one starts
   _renderLiveInfo();
   document.getElementById('liveTime').textContent = '23:47';
   document.getElementById('liveTurnCount').textContent = '4';

@@ -466,6 +466,7 @@ html[data-beta] main { padding-bottom: calc(88px + var(--menu-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { #menuList { animation: none; } #menuShade { transition: none; } }
 .tour-on #menuShade { display: none; }   /* a tour (tour.js) dims the page itself */
+.tour-no-menu #menu { display: none; }   /* its game in progress, as a real one (_drawMenu) */
 /* The light theme's logo, wherever the clear one is. */
 :root[data-theme="light"] :is(.home-logo, .menu-logo) { content: url(asset/logos/logo-clear-w.svg); }
 /* What shows only signed in, or only signed out (html[data-signed-in], menu.js). */
