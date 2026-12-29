@@ -112,6 +112,13 @@ async function init() {
         : MY_PAGE ? emptyStateHTML('👤', t('Your player page'), t('Sign in to see your stats, achievements and games.'),
           `<button class="btn btn-primary btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button>`)
         : emptyStateHTML(IS_BETA ? '👥' : '👤', t('No player selected'), t('Search a nickname above, or tap one on the leaderboard or a game card.'));
+      if (!MY_PAGE && !pfDvWanted) {   // the search has its own tour
+        const btn = document.getElementById('pfTourBtn');
+        btn.disabled = false;
+        btn.dataset.tour = 'players';
+        btn.classList.toggle('tour-new', !tourSeen('players'));
+        if (params.has('tour')) startPlayerTour();
+      }
       return;
     }
   }
@@ -811,11 +818,15 @@ function closeProfileQR() {
 // the context set via setAchievementsContext() in render().
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
-// Show me around (ⓘ by the intro, grayed until a player is on the page): the
-// page shown, yours signed in or the one visited (tour.js). ?tour starts it;
-// at its end such a link goes back where it came from.
+// Show me around (ⓘ by the intro, grayed while the page loads): the
+// page shown, yours signed in or the one visited (tour.js), or with no player
+// the search (tour id 'players'). ?tour starts it; at its end a player's such
+// link goes back where it came from.
 function startPlayerTour({ fromLink = false } = {}) {
-  if (!pfNick) return;
+  if (!pfNick) return MY_PAGE ? undefined : startTour([
+    { el: '.page-header .cs-search', text: t('Search any player by nickname.') },
+    { el: '#pfRoot', text: t('The player picked opens here: their stats, villains, achievements, tournaments and games, with a tour of its own. A nickname tapped on the leaderboard or a game card opens it too.') },
+  ], { id: 'players' });
   const showFilters = open => () => filters.show(open);
   const withHeader = sel => () => { const el = document.querySelector(sel); return el ? [el.previousElementSibling, el] : []; };
   startTour([

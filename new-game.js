@@ -135,6 +135,7 @@ async function init() {
   // Re-render now that chars are loaded (fills the selects), auth is resolved and
   // any draft is back, then start saving it.
   renderOrderSlots();
+  _formReady();
   _draftReady = true;   // from now on every change is saved (not this load: the hour counts from the last change)
   if (!poolRestored) pace.defaultToMine();   // boxes marked on the Account page: draw from those
   pace.updatePaceUI();
@@ -155,9 +156,12 @@ async function init() {
 // the live state), and the page reloads at the end, so your form and draw
 // pool come back as they were. Not over a game in progress.
 let _touring = false;
+let _formReady;   // called once the villains are in (init)
+const _whenFormReady = new Promise(done => { _formReady = done; });
 
-function startNewGameTour() {
+async function startNewGameTour() {
   if (liveGame.hasSession) return showError('err', t('A game is in progress: finish or discard it first, then the tour can start.'));
+  await _whenFormReady;   // the ⓘ tapped early: the demo needs the villains
   _touring = true;
   // The demo: Play now, 4 players with villains from your draw pool, you on the first row.
   if (pastGame) setPastGame(false);

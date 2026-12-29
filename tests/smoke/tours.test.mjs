@@ -23,7 +23,7 @@ const TOURS = [
   ['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour'],
   ['game-log.html', 'startGameLogTour', '#root .game-card'], ['leaderboard.html', 'startLeaderboardTour', '#lb .lb-row'],
   ['villains.html', 'startVillainsTour', '.char-roster-item'], ['villains.html?vil=Maleficent', 'startVillainsTour', '#csRoot .cs-mu .mu-grid'],
-  ['players.html?nick=Norrell', 'startPlayerTour', '#pfGamesList .game-card'], ['charts.html', 'startChartsTour', '#chartStage svg'],
+  ['players.html', 'startPlayerTour', '#pfTourBtn:not(:disabled)'], ['players.html?nick=Norrell', 'startPlayerTour', '#pfGamesList .game-card'], ['charts.html', 'startChartsTour', '#chartStage svg'],
   ['faq.html', 'startFaqTour', '#faqRoster .char-roster-item'], ['faq.html?topic=Maleficent', 'startFaqTour', '#faqRoot .faq-item'],
   ['strategies.html', 'startStrategiesTour', '#stRoster .char-roster-item'], ['strategies.html?vil=Maleficent', 'startStrategiesTour', '#stRoot .faq-item'], ['notifications.html', 'startNotificationsTour'],
 ];
@@ -37,8 +37,13 @@ const look = () => {
   // An element with room for the bubble above or below it is never covered.
   const over = Math.min(b.bottom, s.bottom) - Math.max(b.top, s.top);
   if (over > 1 && s.height + b.height + 30 < innerHeight) bad.push(`the bubble covers ${Math.round(over)}px of it`);
-  const menu = document.getElementById('menu'), about = String(_tour.steps[_tour.i].el).includes('#menu');
-  if (menu && (getComputedStyle(menu).visibility === 'visible') !== about) bad.push(about ? 'the menu is hidden' : 'the menu is in the way');
+  // The menu (the beta's) stays in sight, and never over the lit element.
+  const menu = document.getElementById('menu'), el = _tourEl(_tour.steps[_tour.i]);
+  if (menu && getComputedStyle(menu).visibility !== 'visible') bad.push('the menu is hidden');
+  if (menu && !el.closest('#menu, .overlay, .tap-resume')) {
+    const m = menu.getBoundingClientRect(), hid = Math.min(m.bottom, s.bottom) - Math.max(m.top, s.top);
+    if (hid > 1) bad.push(`the menu covers ${Math.round(hid)}px of it`);
+  }
   return { i: _tour.i, bad: bad.map(x => `step ${_tour.i + 1}: ${x}`) };
 };
 
@@ -48,9 +53,9 @@ async function walkTour(page, start) {
   const must = await page.evaluate(async start => { await window[start](); return _tour.steps.flatMap((st, i) => st.optional ? [] : [i]); }, start);
   const seen = [], bad = [];
   for (let k = 0; k < 50; k++) {
-    // The lit box slides to it (0.2s): looked at once still.
+    // The lit box slides to it (0.2s), the page with it: looked at once still.
     await page.waitForTimeout(300);
-    await page.waitForFunction(() => !document.querySelector('.tour-spot') || !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target?.matches?.('.tour-spot, #menuList')), null, { timeout: 3000 }).catch(() => {});
+    await page.waitForFunction(() => !_tour || (!_tour.sliding && !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target?.matches?.('#menuList'))), null, { timeout: 3000 }).catch(() => {});
     const step = await page.evaluate(look).catch(() => null);
     if (!step) break;
     seen.push(step.i);

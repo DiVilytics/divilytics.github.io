@@ -20,7 +20,7 @@
 // Keys: → / Enter next, ← back, Esc stops. Follows the page's scroll, size and
 // text size; colors from the theme's tokens (style.css, .tour-*).
 
-let _tour = null;   // { steps, i, onEnd, spot, bubble }
+let _tour = null;   // { steps, i, onEnd, spot, bubble, shade, resize, moved, sliding }
 
 // A tour's version: raised by one when its steps change (a step added, gone or
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
@@ -92,7 +92,7 @@ function endTour(callOnEnd = true) {
   _tour = null;
   resize.disconnect();
   spot.remove(); bubble.remove(); shade.remove();
-  document.documentElement.classList.remove('tour-on', 'tour-menu');
+  document.documentElement.classList.remove('tour-on');
   document.removeEventListener('keydown', _tourKey, true);
   document.removeEventListener('load', _tourPlace, true);
   for (const ev of ['transitionend', 'animationend']) document.removeEventListener(ev, _tourSettled, true);
@@ -113,6 +113,9 @@ function _tourPutBack() {
 // The next (or previous) step whose element is on the page.
 function _tourGo(dir) {
   const t0 = _tour;
+  // Where the lit box, the bubble and the page are now: the step slides from there.
+  const from = t0.i < 0 ? null : { spot: t0.spot.getBoundingClientRect(), bubble: t0.bubble.getBoundingClientRect(), y: window.scrollY };
+  t0.sliding = null;
   _tourPutBack();
   let i = t0.i;
   for (;;) {
@@ -123,10 +126,10 @@ function _tourGo(dir) {
     if (_tourShown(_tourEl(t0.steps[i]))) break;
   }
   t0.i = i;
-  _tourRender();
+  _tourRender(from);
 }
 
-function _tourRender() {
+function _tourRender(from) {
   const { steps, i, bubble } = _tour;
   const last = i === steps.length - 1;
   bubble.innerHTML = `
@@ -141,16 +144,14 @@ function _tourRender() {
   bubble.querySelector('.tour-back')?.addEventListener('click', () => _tourGo(-1));
   bubble.querySelector('.tour-next').onclick = () => _tourGo(1);
   const el = _tourEl(steps[i]);
-  // The beta's menu floats over the page: out of the way, but for its own steps.
-  document.documentElement.classList.toggle('tour-menu', !!el.closest('#menu'));
   const show = () => {
     if (!_tour || _tour.i !== i) return;
     const spot = _tour.spot, waited = spot.style.visibility === 'hidden';
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });   // what scrolls around it (a sheet)
     _tourMakeRoom();
-    if (waited) spot.style.transition = 'none';   // it appears in place, not sliding from the step before
     _tourPlace();
-    if (waited) { void spot.offsetWidth; spot.style.transition = ''; }
+    // It appears in place when it had to wait; otherwise it slides there, the page with it.
+    if (!waited && from) _tourSlide(from);
     spot.style.visibility = _tour.bubble.style.visibility = '';
     bubble.querySelector('.tour-next').focus({ preventScroll: true });
   };
@@ -164,8 +165,32 @@ function _tourRender() {
     Promise.race([Promise.all(moving.map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 600))]).then(show);
   } else {
     show();
-    requestAnimationFrame(show);   // once the step's layout has settled
   }
+}
+
+// From the step before to this one: the page's scroll, the lit box and the
+// bubble move together, in one go. What the page does meanwhile waits (_tourPlace).
+const _TOUR_MS = 220;
+function _tourSlide(from) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { spot, bubble } = _tour, to = { spot: spot.getBoundingClientRect(), bubble: bubble.getBoundingClientRect(), y: window.scrollY };
+  const run = _tour.sliding = {}, start = performance.now();
+  const at = (a, b, k) => a + (b - a) * k;
+  const frame = now => {
+    if (!_tour || _tour.sliding !== run) return;
+    const p = Math.min(1, Math.max(0, (now - start) / _TOUR_MS)), k = 1 - (1 - p) ** 3;
+    if (p === 1) {   // there, and once more on the page as it is now (its layout may have settled since)
+      _tour.sliding = null;
+      window.scrollTo({ top: to.y, behavior: 'instant' });
+      _tourMakeRoom();
+      return _tourPlace();
+    }
+    window.scrollTo({ top: at(from.y, to.y, k), behavior: 'instant' });
+    for (const side of ['left', 'top', 'width', 'height']) spot.style[side] = `${at(from.spot[side], to.spot[side], k)}px`;
+    for (const side of ['left', 'top']) bubble.style[side] = `${at(from.bubble[side], to.bubble[side], k)}px`;
+    requestAnimationFrame(frame);
+  };
+  frame(start);
 }
 
 // The step's box in the window: with several elements, around all of them.
@@ -178,40 +203,67 @@ function _tourRect() {
 }
 const _TOUR_PAD = 6, _TOUR_GAP = 10, _TOUR_EDGE = 8;   // around the lit box, to the bubble, to the window's edge
 
-// In the middle of the window the element may leave no room for the bubble
-// above or below it, though both would fit: the page scrolls it to the top, or
-// (at the page's end) to the bottom. What doesn't scroll with the page (a
-// sheet, Tap to continue) is moved up itself, until the next step.
+// The part of the window the page shows: without the menu (the beta's, over the
+// page at the bottom or on top) or the release's nav. Not for a step in the menu
+// itself, or in what covers it (a sheet, Tap to continue).
+function _tourArea() {
+  const area = { top: 0, bottom: window.innerHeight };
+  if (_tourEl(_tour.steps[_tour.i])?.closest('#menu, nav, .overlay, .tap-resume')) return area;
+  for (const bar of document.querySelectorAll('#menu, nav')) {
+    const r = bar.getBoundingClientRect();
+    if (!r.height || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+    if (r.top + r.bottom < window.innerHeight) area.top = Math.max(area.top, r.bottom);
+    else area.bottom = Math.min(area.bottom, r.top);
+  }
+  return area;
+}
+
+// The page moves only when it must: the element hidden (even in part), or no
+// room for the bubble above or below it. Then both go in the middle of the
+// window; when they don't fit, the element's start goes on top. What doesn't
+// scroll with the page (a sheet, Tap to continue) is moved up itself, until the
+// next step.
 function _tourMakeRoom() {
-  const vh = window.innerHeight, need = _tour.bubble.offsetHeight + _TOUR_PAD + _TOUR_GAP + _TOUR_EDGE, edge = _TOUR_PAD + _TOUR_EDGE;
-  const fits = r => !r || vh - r.bottom >= need || r.top >= need;
+  const { top, bottom } = _tourArea(), vh = window.innerHeight, edge = _TOUR_PAD + _TOUR_EDGE;
+  const need = _tour.bubble.offsetHeight + _TOUR_PAD + _TOUR_GAP + _TOUR_EDGE;
+  const el = _tourEl(_tour.steps[_tour.i]), fixed = el.closest('.sheet, .tap-resume-card');
   let r = _tourRect();
-  if (fits(r) || r.height + need + edge > vh) return;
-  const fixed = _tourEl(_tour.steps[_tour.i]).closest('.sheet, .tap-resume-card');
+  if (!r || el.closest('#menu')) return;
   if (fixed) {
+    if (vh - r.bottom >= need || r.top >= need || r.height + need + edge > vh) return;
     fixed.style.translate = `0 ${Math.round(vh - need - r.bottom)}px`;
     _tour.moved = fixed;
     return;
   }
-  window.scrollBy({ top: r.top - edge, behavior: 'instant' });
+  const seen = r => r.top - _TOUR_PAD >= top && r.bottom + _TOUR_PAD <= bottom;
+  if (seen(r) && (bottom - r.bottom >= need || r.top - top >= need)) return;
+  // The bubble may go over the menu (dimmed), if that's the only room.
+  const spare = bottom - top - r.height - need - edge;
+  window.scrollBy({ top: r.top - top - edge - Math.max(0, spare / 2), behavior: 'instant' });
   r = _tourRect();
-  if (!fits(r)) window.scrollBy({ top: r.bottom - (vh - edge), behavior: 'instant' });
+  if (vh - r.bottom >= need || r.top - top >= need || r.height + need + edge > vh - top) return;
+  window.scrollBy({ top: r.bottom - (bottom - edge), behavior: 'instant' });   // the page's end: the bubble above it
 }
 
-// The lit box around the element, and the bubble under it (above it when
-// there's no room below), kept inside the window.
+// The lit box around the element (never over the menu), and the bubble under it
+// (above it when there's no room below), kept inside the window.
 function _tourPlace() {
-  const r = _tour && _tourRect();
+  if (!_tour || _tour.sliding) return;
+  const r = _tourRect();
   if (!r) return;
-  const pad = _TOUR_PAD, gap = _TOUR_GAP;
-  Object.assign(_tour.spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
-  const b = _tour.bubble, bw = b.offsetWidth, bh = b.offsetHeight;
+  const pad = _TOUR_PAD, gap = _TOUR_GAP, area = _tourArea();
+  const y1 = area.top ? Math.max(r.top - pad, area.top) : r.top - pad;
+  const y2 = area.bottom < window.innerHeight ? Math.min(r.bottom + pad, area.bottom) : r.bottom + pad;
+  Object.assign(_tour.spot.style, { left: `${r.left - pad}px`, top: `${y1}px`, width: `${r.width + 2 * pad}px`, height: `${Math.max(0, y2 - y1)}px` });
+  const b = _tour.bubble, bw = b.offsetWidth, bh = b.offsetHeight, edge = _TOUR_EDGE;
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   const below = r.bottom + pad + gap, above = r.top - pad - gap - bh;
-  // Room on neither side: over the element's end farther from the window's middle.
-  const top = below + bh <= vh - 8 ? below : above >= 8 ? above : r.top > vh - r.bottom ? 8 : Math.min(below, vh - bh - 8);
-  const left = Math.max(8, Math.min(r.left + r.width / 2 - bw / 2, vw - bw - 8));
-  Object.assign(b.style, { left: `${left}px`, top: `${Math.max(8, top)}px` });
+  // Clear of the menu if it can, else over it; with room on neither side, over
+  // the element's end farther from the window's middle.
+  const top = below + bh <= area.bottom - edge ? below : above >= area.top + edge ? above
+    : below + bh <= vh - edge ? below : above >= edge ? above : r.top > vh - r.bottom ? edge : Math.min(below, vh - bh - edge);
+  const left = Math.max(edge, Math.min(r.left + r.width / 2 - bw / 2, vw - bw - edge));
+  Object.assign(b.style, { left: `${left}px`, top: `${Math.max(edge, top)}px` });
 }
 
 // The page's own movement ended (not the lit box's): place it again.
