@@ -124,7 +124,11 @@ function paintMenu() {
     const cls  = [x.id === 'play' && game && !game.liveStart && 'paused', open && 'open'].filter(Boolean).join(' ');
     const dot  = x.id === 'play' && game ? ' data-dot=""' : x.id === 'you' && notif ? ` data-dot="${notif}"` : '';
     const lit  = x === tab ? ' aria-current="page"' : '';
-    const body = `<i aria-hidden="true"${dot}>${x.ico || logo}</i><span>${x.name}</span>`;
+    // The page you're on, small beside its entry's icon, unless it's the same.
+    const file = x === tab && pages.length > 1 && pages.find(isIn)[0].split('?')[0];
+    const ico  = file && (_MENU_ICO[file] || avatar);   // your profile: the avatar
+    const sub  = ico && ico !== x.ico ? `<b class="menu-sub">${ico}</b>` : '';
+    const body = `<i aria-hidden="true"${dot}>${x.ico || logo}${sub}</i><span>${x.name}</span>`;
     return pages.length > 1
       ? `<button type="button" data-tab="${x.id}" class="${cls}" aria-expanded="${open}"${lit}>${body}</button>`
       : `<a href="${pages[0][0]}" data-tab="${x.id}" class="${cls}"${lit}>${body}</a>`;
