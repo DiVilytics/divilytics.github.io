@@ -206,9 +206,11 @@ test('Don\'t lock the screen: held only while a game runs, remembered', async ()
   });
   await start();
   await p.page.waitForSelector('#wakeBtn:not(.on)');
+  assert.match(await p.page.textContent('#wakeBtn'), /locks by itself/);
   await held(0);
   await p.page.click('#wakeBtn');
   await held(1);
+  assert.match(await p.page.textContent('#wakeBtn'), /stays on/);
   if (process.env.SHOTS) await p.page.screenshot({ path: `${process.env.SHOTS}/wake.png` });
   await p.page.evaluate(() => stopLive());
   await held(0);

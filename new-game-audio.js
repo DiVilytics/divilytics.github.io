@@ -161,7 +161,7 @@ liveGame.on('close', () => {
 window.addEventListener('pagehide', _audioStop);
 
 // ── THE SCREEN KEPT ON ────────────────────────────────────────────────────────
-// Don't lock the screen, over the live game's timer: while it's running and on
+// A button over the live game's timer: while it's running and on
 // screen, the phone doesn't lock by itself. Remembered on this device. Hidden
 // where the browser can't.
 
@@ -169,10 +169,11 @@ const KEEP_AWAKE_KEY = 'divilytics_keep_awake';
 let _wakeLock = null, _wakeAsked = false;
 const _keepAwake = () => { try { return localStorage.getItem(KEEP_AWAKE_KEY) === '1'; } catch (_) { return false; } };
 
-function _paintWakeBtn() {
-  const btn = document.getElementById('wakeBtn');
-  btn.classList.toggle('on', _keepAwake());
-  btn.setAttribute('aria-pressed', _keepAwake());
+// It says what the screen does now, not what a tap would do.
+function _paintWakeBtn(text) {
+  const btn = document.getElementById('wakeBtn'), on = _keepAwake();
+  btn.classList.toggle('on', on);
+  btn.textContent = text || (on ? `🔓 ${t('The screen stays on')}` : `🔒 ${t('The screen locks by itself')}`);
 }
 
 // The lock as it should be now (the browser drops it whenever the page is
@@ -197,9 +198,8 @@ async function toggleKeepAwake() {
   set(!_keepAwake());
   if (await _syncWakeLock()) return;
   set(false);
-  const label = document.querySelector('#wakeBtn [data-i18n]');
-  label.textContent = t('Not available now');
-  setTimeout(() => { label.textContent = t('Don\'t lock the screen'); }, 4000);
+  _paintWakeBtn(t('Not available now'));
+  setTimeout(_paintWakeBtn, 4000);
 }
 
 if (navigator.wakeLock) {
