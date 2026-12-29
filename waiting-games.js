@@ -101,7 +101,7 @@ async function _uploadWaiting() {
 }
 
 // ── SHOWN ─────────────────────────────────────────────────────────────────────
-// On New Game a line (#waitingLine) to Notifications, Games (notifications.js):
+// On New Game a line (#waitingLine) to Notifications, Offline (notifications.js):
 // the ones waiting and, until opened or closed, those uploaded. Both count as
 // notifications (refreshNotificationCount, shared.js).
 

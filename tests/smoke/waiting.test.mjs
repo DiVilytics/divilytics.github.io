@@ -80,7 +80,7 @@ test('no connection: the game waits, the page is ready for another, both upload 
   await p.save();
   await p.page.waitForFunction(() => waitingGames().length === 2);
   assert.equal(p.games.size, 0);
-  await p.page.click('#waitingLine');   // to Notifications, Games
+  await p.page.click('#waitingLine');   // to Notifications, Offline
   await p.page.waitForSelector('#ntWaiting');
   await p.shot('3-offline');
   p.nickname = 'Renamed';   // changed on another device meanwhile
@@ -189,7 +189,7 @@ test('waiting, in Notifications: listed and counted, uploaded from there', async
   await p.page.waitForSelector('#waitingLine:not(.hidden)');
   p.refuse = 'games';   // online, but not taken yet
   p.net = 'on';
-  await p.page.click('#waitingLine');   // to Notifications, Games
+  await p.page.click('#waitingLine');   // to Notifications, Offline
   await p.page.waitForFunction(() => location.pathname.endsWith('notifications.html') && typeof getCurrentProfile === 'function' && getCurrentProfile());
   await p.page.waitForSelector('#ntRoot .waiting-why');
   await p.shot('10-notifications-waiting');

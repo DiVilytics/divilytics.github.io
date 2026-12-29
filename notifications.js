@@ -38,9 +38,9 @@ function setNtMode(mode) {
   ntLoad();
 }
 function _ntSwitchHTML() {
-  // How many are to be seen in Received and in Games; the tour's demo has none.
+  // How many are to be seen in Received and in Offline; the tour's demo has none.
   const n = ntTouring ? {} : { received: _notifCount, games: waitingNotifCount() };
-  return segHTML([['received', 'Received'], ['sent', 'Sent'], ...(IS_BETA ? [['games', 'Games']] : [])]
+  return segHTML([['received', 'Received'], ['sent', 'Sent'], ...(IS_BETA ? [['games', 'Offline']] : [])]
     .map(([id, l]) => ({ id, label: t(l) + (IS_BETA && n[id] ? `<span class="badge">${n[id]}</span>` : '') })), ntMode, id => `setNtMode('${id}')`);
 }
 // The counts changed.
@@ -53,7 +53,7 @@ function ntPaintGames() {
   if (ntMode !== 'games' || ntTouring || !(getCurrentUser() || waitingGames().length)) return;
   const root = document.getElementById('ntRoot');
   root.innerHTML = waitingListHTML()
-    || emptyStateHTML('⚔️', t('No games to upload'), t('Games saved with no connection show here until they upload.'));
+    || emptyStateHTML('📡', t('No games to upload'), t('Games saved with no connection show here until they upload.'));
   layoutGameCardMeta(root);
 }
 // ← / → Received / Sent (shared.js); not during the tour's demo.
@@ -387,7 +387,7 @@ function startNotificationsTour() {
     { el: '#nt-tour-g .nt-game-actions', prep: show('received'), text: t('With more than one game, each has its own <b>Accept</b> and <b>Decline</b>: say no to a game that wasn\'t yours.') },
     { el: '#nt-tour-g > .nt-actions', prep: show('received'), text: t('<b>Accept all</b> puts them on your page and in your stats. <b>Decline all</b>: nobody can invite you to them again, but you can still claim one with its QR code.') },
     { el: ['#ntSwitch', '#ntt-tour-t .nt-actions'], prep: show('sent'), text: t('In <b>Sent</b>, those you made from a game\'s page, an upload or a tournament, until they\'re answered: <b>Cancel</b> withdraws one.') },
-    ...(IS_BETA ? [{ el: ['#ntSwitch', '#ntWaiting'], prep: games, text: t('In <b>Games</b>, those saved with no connection: they wait on this phone and upload by themselves once you\'re back online.') }] : []),
+    ...(IS_BETA ? [{ el: ['#ntSwitch', '#ntWaiting'], prep: games, text: t('In <b>Offline</b>, the games saved with no connection: they wait on this phone and upload by themselves once you\'re back online.') }] : []),
   ], { id: 'notifications', onEnd: () => {
     ntTouring = false;
     ntMode = realMode;

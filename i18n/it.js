@@ -41,7 +41,7 @@ window.I18N.it = {
     "You're offline: the list opens once you're back online.": "Sei offline: l'elenco si apre quando torna la connessione.",
     "No games to upload": "Nessuna partita da caricare",
     "Games saved with no connection show here until they upload.": "Le partite salvate senza connessione restano qui finché non vengono caricate.",
-    "In <b>Games</b>, those saved with no connection: they wait on this phone and upload by themselves once you're back online.": "In <b>Partite</b>, quelle salvate senza connessione: aspettano su questo telefono e si caricano da sole quando torni online.",
+    "In <b>Offline</b>, the games saved with no connection: they wait on this phone and upload by themselves once you're back online.": "In <b>Offline</b>, le partite salvate senza connessione: aspettano su questo telefono e si caricano da sole quando torni online.",
     "Upload now": "Carica ora",
     "Sign in to upload": "Accedi per caricare",
     "No connection. Try again later.": "Nessuna connessione. Riprova più tardi.",
