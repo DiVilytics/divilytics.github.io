@@ -149,7 +149,7 @@ function _menuHTML() {
     </a>` : ''}
     <h2 class="home-faq-title">${t('Villains')}</h2>
     <div class="cs-roster-controls">
-      <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
+      <span class="cs-roster-controls-lbl">${t('Sort:')}</span>
       ${segHTML(menuOrderOpts(), menuOrder('faq'), id => `faqRosterOrder('${id}')`, { sm: true, cls: 'cs-roster-seg' })}
     </div>
     <div id="faqRoster">${_rosterHTML()}</div>

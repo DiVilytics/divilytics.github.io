@@ -139,7 +139,7 @@ function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_men
 // (villains.js).
 const menuOrderOpts = () => [['box', '📦', 'Box'], ['pace', '🚦', 'Pace'], ['az', '🔤', 'A-Z']].map(([id, label, name]) => ({ id, label, title: t(name) }));
 function menuOrderSegHTML(place, fn) {
-  return `<div class="menu-order"><span class="menu-order-label">${t('Groups:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
+  return `<div class="menu-order"><span class="menu-order-label">${t('Sort:')}</span>${segHTML(menuOrderOpts(), menuOrder(place), id => `${fn}('${id}')`, { sm: true })}</div>`;
 }
 
 // ── SWITCHES ──

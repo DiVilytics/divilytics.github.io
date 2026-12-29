@@ -75,7 +75,7 @@ async function renderRosterPage(scrollBox) {
   root.className = '';
   root.innerHTML =
     `<div class="cs-roster-controls">
-       <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
+       <span class="cs-roster-controls-lbl">${t('Sort:')}</span>
        ${_rosterViewSegHTML()}
      </div>
      <div id="csGroups">${_rosterGroupsHTML(csAllChars)}</div>`;
@@ -685,7 +685,7 @@ async function openGuide() {
 function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
     { el: '#csSearchWrap', text: t('Type a name to go straight to a villain.') },
-    { el: '.cs-roster-seg', text: t('<b>Groups</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
+    { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
   ], { id: 'villains' });
   const showFilters = open => () => csFilters?.show(open);

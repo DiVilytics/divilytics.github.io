@@ -65,7 +65,7 @@ function _stCreditHTML(v) {
 function _stListHTML() {
   return `
     <div class="cs-roster-controls">
-      <span class="cs-roster-controls-lbl">${t('Groups:')}</span>
+      <span class="cs-roster-controls-lbl">${t('Sort:')}</span>
       ${segHTML(menuOrderOpts(), menuOrder('strategies'), id => `stRosterOrder('${id}')`, { sm: true, cls: 'cs-roster-seg' })}
     </div>
     <div id="stRoster">${_stRosterHTML()}</div>`;
@@ -165,7 +165,7 @@ async function init() {
 function startStrategiesTour() {
   if (!stVil) return startTour([
     { el: '.page-header .cs-search', text: t('Search every villain\'s strategies: a card, a place, a move.') },
-    { el: '.cs-roster-seg', text: t('<b>Groups</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
+    { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '#stRoster .char-roster-item', text: t('A villain opens its strategies.') },
   ], { id: 'strategies' });
   startTour([
