@@ -233,7 +233,6 @@ body {
    vivid through it, a card's border, a light shadow) floating at the bottom of
    a phone's screen, on top of a wide one. An entry's pages: a list of the same
    glass over it. The page keeps room for it at its end (on top when wide). */
-main { padding-bottom: calc(88px + var(--menu-bottom)); }
 :root { --glass: rgba(24, 20, 48, 0.32); --glass-list: rgba(24, 20, 48, 0.68); --glass-edge: rgba(255, 255, 255, 0.16); }
 :root[data-theme="light"] { --glass: rgba(240, 238, 255, 0.38); --glass-list: rgba(240, 238, 255, 0.68); --glass-edge: var(--border); }
 /* Its place: near the edge of a square screen; on a round one (an iPhone's safe
@@ -625,7 +624,7 @@ button.live-mover:not(:disabled) { border-color: var(--accent); background: var(
 main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px 80px;
+  padding: 20px 16px calc(88px + var(--menu-bottom));   /* its end clear of the menu */
 }
 
 .page-header {
