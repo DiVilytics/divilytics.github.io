@@ -1,5 +1,5 @@
 // ── AVATAR BUILDER ─────────────────────────────────────────────────────────────
-// The "compose your own icon" UI (profile-edit.js): pick one transparent PNG part
+// The "compose your own icon" UI (profile-edit.js): pick one transparent WebP part
 // per body slot over a background color. The parts, draw order and per-part
 // option counts live in AVATAR_BUILDER (avatar.js), the same config the renderer
 // uses, so the builder and every display point can never drift. Saving stores a
