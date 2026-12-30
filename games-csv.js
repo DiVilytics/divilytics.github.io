@@ -32,12 +32,12 @@ const GAMES_CSV_HEADER = ['Game ID', 'Date', 'Time zone', 'Location', 'Duration 
 const GAMES_CSV_MAX_GAMES = 2000;   // per file: larger files go in parts
 const GAMES_CSV_LEVELS    = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };   // a solo game's level, as written
 
-// The Game Log's download (game-log.js): the games listed that count in the
-// statistics (loadOfficialGames), without who played, where or at what time.
+// The Game Log's download (game-log.js): the games listed, without who
+// played, where or at what time (AI: whether the AI played that villain).
 // One row per villain per game; the game's number is this file's own, not its
 // id (which would lead to its players). Upload games refuses this file: its
 // first row is another.
-const GAME_LOG_CSV_HEADER = ['Game', 'Date', 'Duration (min)', 'Rounds', 'Villain', 'Seat', 'Winner', 'Rules', 'Tournament', 'Source'];
+const GAME_LOG_CSV_HEADER = ['Game', 'Date', 'Duration (min)', 'Rounds', 'Villain', 'Seat', 'Winner', 'AI', 'Rules', 'Tournament', 'Source'];
 // Each game's source, for whoever has to be credited.
 const GAME_LOG_CSV_SOURCES = { divilytics: 'DiVilytics', upload: 'DiVilytics', 'villainous-italia': 'Villainous Italia',
   'competitive-1v1': "Let's Get Wicked", 'wicked-league': "Let's Get Wicked (Wicked League)", ...ONLINE_APPS,
@@ -61,7 +61,7 @@ function gameLogCsvRows(games) {
   list.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
   return [GAME_LOG_CSV_HEADER, ...list.flatMap(({ g, day, seats }, i) => seats.map(s => [
     i + 1, day, g.duration_minutes ?? '', g.num_turns ?? '', s.character, s.position == null ? '' : s.position + 1,
-    s.is_winner ? 'yes' : 'no', gameRulesToCsv(g.rules), g.tournament ? 'yes' : 'no', GAME_LOG_CSV_SOURCES[g.source] || g.source,
+    s.is_winner ? 'yes' : 'no', s.is_ai ? 'yes' : 'no', gameRulesToCsv(g.rules), g.tournament ? 'yes' : 'no', GAME_LOG_CSV_SOURCES[g.source] || g.source,
   ]))];
 }
 

@@ -28,7 +28,7 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble, shade, resize, moved, sl
 const TOUR_VERSIONS = {
   home: 4, 'home-account': 3,   // 2026-12-27: the menu
   'new-game': 3, 'table-game': 2,   // 2026-12-29: the screen kept on
-  'game-log': 2,                // 2026-12-30: the download
+  'game-log': IS_BETA ? 2 : 1,  // the beta, 2026-12-30: the download
   villains: 3,                  // 2026-12-27: the F.A.Q. in the menu
   faq: 3,                       // 2026-12-27: beside the Villains, no ←
   organizers: 2,                // 2026-12-16: the tournaments' list first

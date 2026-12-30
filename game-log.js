@@ -530,24 +530,32 @@ function _syncPlayerUrl() {
 }
 
 // ── DOWNLOAD ──────────────────────────────────────────────────────────────────
-// Signed in: the games of these filters in a CSV file (gameLogCsvRows,
+// The beta, signed in: the games of these filters in a CSV file (gameLogCsvRows,
 // games-csv.js), without names. Not with a player picked, whose games it would
 // tell (yours are in Account's file), nor on Solo (every solo game is somebody's).
 function _syncDownloadBtn() {
-  setVisible('glDownloadBtn', !!getCurrentUser() && !size.isSolo() && !glFilterPlayers.length && !glMyGames && _totalGames > 0);
+  setVisible('glDownloadBtn', IS_BETA && !!getCurrentUser() && !size.isSolo() && !glFilterPlayers.length && !glMyGames && _totalGames > 0);
 }
 
-// The list's filters on every official game (load() asks the database the same).
+// The online games against the AI, as loadOfficialGames gives the others.
+async function _aiGames() {
+  const { rows, error } = await _fetchAllRows(() => db.from('games')
+    .select('id, played_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, location, game_players(character, position, is_winner, is_ai)').eq('variant', 'ai').order('id'));
+  if (error) throw error;
+  return rows.map(({ game_players, ...g }) => ({ ...g, ai: true, seats: game_players, at: g.played_at ? Date.parse(g.played_at) : null, tournament: false }));
+}
+
+// The list's filters on every game (load() asks the database the same).
 async function _listedGames() {
   const included = new Set(glChars.filter(c => !pace.excluded.has(c.name)).map(c => c.name));
   const loc = glFilterLocation;
-  const [all, there] = await Promise.all([loadOfficialGames(),
+  const [people, ai, there] = await Promise.all([loadOfficialGames(), glNoAi ? [] : _aiGames(),
     loc && _fetchAllRows(() => db.from('games').select('id').eq('location', loc).is('variant', null).order('id'))]);   // the games kept have no place
   if (there?.error) throw there.error;
   const ids = there && new Set(there.rows.map(r => r.id.slice(0, 12)));
   const villainsOk = g => glCharMode === 'with' ? [...included].every(v => g.seats.some(s => s.character === v))
     : !pace.excluded.size || g.seats.every(s => !s.character || included.has(s.character));
-  return gamesIn(all, period.range(), size.value()).filter(g => srf.matches(g) && villainsOk(g) && (!ids || ids.has(g.id.slice(0, 12))));
+  return gamesIn([...people, ...ai], period.range(), size.value()).filter(g => srf.matches(g) && villainsOk(g) && (!loc || (g.ai ? g.location === loc : ids.has(g.id.slice(0, 12)))));
 }
 
 async function glDownload() {
@@ -557,12 +565,14 @@ async function glDownload() {
   btn.disabled = true;
   try {
     const games = await _listedGames();
-    if (!games.length) return showErr(t("Games against the AI aren't in the file."));
+    if (!games.length) return showErr(t('No games for this filter'));
+    const ai = games.filter(g => g.ai).length;
     openConfirmSheet({
       id: 'glDownloadSheet', title: t('Download these games'), confirmLabel: t('Download'),
-      bodyHTML: `<p class="modal-hint">${tn(games.length, '<strong>{n} game</strong> in a CSV file: day, villains in play order, winner, duration, rounds, rules and source.', '<strong>{n} games</strong> in a CSV file: day, villains in play order, winner, duration, rounds, rules and source.')}</p>
-        <p class="modal-hint">${t('Without players, places or times, and without the games against the AI.')}</p>
-        <p class="modal-hint">${t("If you use them, credit DiVilytics and each game's source.")}</p>`,
+      bodyHTML: `<p class="modal-hint">${tn(games.length, "You're downloading <strong>{n} game</strong> as a CSV file, which opens in Excel too. It has the day, the villains, who won, how long it took and where it comes from.",
+          "You're downloading <strong>{n} games</strong> as a CSV file, which opens in Excel too. Each has the day, the villains, who won, how long it took and where it comes from.")}</p>
+        <p class="modal-hint">${t("Players' names and places aren't included. If you share this data, please mention DiVilytics and the sources.")}</p>
+        ${ai ? `<p class="modal-hint">⚠️ ${tn(ai, '<strong>{n} game is against the AI</strong>. To leave it out, use the filters.', '<strong>{n} games are against the AI</strong>. To leave them out, use the filters.')}</p>` : ''}`,
       onConfirm: () => _downloadCsv(gameLogCsvRows(games), `DiVilytics-game-log-${new Date().toISOString().slice(0, 10)}.csv`),
     });
   } catch (e) {
@@ -667,7 +677,7 @@ function startGameLogTour() {
   const mine = () => {
     filters.show(false); villains(false);
     setVisible('glMyGamesBtn', true);
-    setVisible('glDownloadBtn', true);
+    setVisible('glDownloadBtn', IS_BETA);
     const card = document.querySelector('#root .game-card');
     if (card && !card.querySelector('.card-actions')) card.insertAdjacentHTML('beforeend', `<div class="card-actions tour-demo"><a class="btn btn-ghost">${t('Open')}</a></div>`);
   };
@@ -679,10 +689,10 @@ function startGameLogTour() {
     { el: ['#charFilterToggle', '#charFilterPanel .filter-top', '#glFilterHint', '#charFilterPanel .filter-actions'], prep: panelOpen(true, true), text: t('The <b>villains</b>: <b>Among these</b> keeps the games played only among the villains on, <b>With these</b> those with all the picked ones at the table. My boxes and the paces pick many at once.') },
     { el: () => [...document.querySelectorAll('#glSrf > .filter-char-toggle')], prep: panelOpen(true), text: t('The <b>sources</b> (recorded here, online games, the community\'s) and the <b>rules</b>. Under them, whether to list the online <b>games against the AI</b> too.') },
     { el: '#glMyGamesBtn', prep: mine, text: t('Signed in, <b>👤 My games</b>: only the games you played or recorded. Tap it again for <b>👑 My wins</b>, once more for every game.') },
-    { el: '#glDownloadBtn', prep: mine, text: t('Signed in, <b>download</b> the games of these filters: a CSV file without players or places.') },
+    IS_BETA && { el: '#glDownloadBtn', prep: mine, text: t('Signed in, <b>download</b> the games of these filters: a CSV file without players or places.') },
     { el: '#root .game-card', prep: mine, text: t('A game: when, how long, its rounds and its place; the villains in play order, each with its player, 👑 the winner. A villain or a player opens their page.') },
     { el: '#root .card-actions', prep: mine, text: t('<b>Open</b>, on the games you played or recorded, shows the game\'s page: its QR code, the villains to claim, its details to fix.') },
-  ], { id: 'game-log', onEnd: () => { villains(false); filters.show(false); _syncMyGamesBtn(); render(); } });
+  ].filter(Boolean), { id: 'game-log', onEnd: () => { villains(false); filters.show(false); _syncMyGamesBtn(); render(); } });
 }
 
 init();
