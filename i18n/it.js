@@ -674,7 +674,7 @@ window.I18N.it = {
     "Who runs it": "Chi c'è dietro",
     "DiVilytics is a free, fan-made project by [NAME]. For any question or request about your data, write to [EMAIL].": "DiVilytics è un progetto gratuito di [NOME], nato per passione. Per domande o richieste sui tuoi dati scrivi a [EMAIL].",
     "What we save": "Cosa salviamo",
-    "When you sign in, Google or Discord give us your email, your name and your picture. We use them only for your sign-in: other players don't see them. Then there's what you add: nickname, avatar, boxes, games and tournaments.": "Quando accedi, Google o Discord ci danno la tua email, il tuo nome e la tua immagine. Ci servono solo per l'accesso e gli altri giocatori non li vedono. Poi c'è quello che aggiungi tu: nickname, avatar, scatole, partite e tornei.",
+    "When you sign in with Google or Discord we save only your email, never your name or picture. It's just for your sign-in: other players don't see it. Then there's what you add: nickname, avatar, boxes, games and tournaments.": "Quando accedi con Google o Discord salviamo solo la tua email, mai il nome o l'immagine. Serve solo per l'accesso e gli altri giocatori non la vedono. Poi c'è quello che aggiungi tu: nickname, avatar, scatole, partite e tornei.",
     "What everyone sees": "Cosa vedono tutti",
     "Your nickname, avatar, boxes, games (with their place) and tournaments are public. If you'd rather not be recognized, choose a nickname that isn't your name, and don't write addresses as places.": "Nickname, avatar, scatole, partite (con il luogo) e tornei sono pubblici. Se non vuoi farti riconoscere, scegli un nickname diverso dal tuo nome e non scrivere indirizzi come luogo.",
     "Why": "Perché",
