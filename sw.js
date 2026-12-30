@@ -1,12 +1,17 @@
 // ── WITHOUT A CONNECTION ──────────────────────────────────────────────────────
-// The service worker (registered by offline.js): the network answers first,
-// always; the copy kept on this device answers when it doesn't. So a page is
-// never older than it could be, and an update needs nothing from anyone.
+// The service worker (registered by offline.js): the copy kept on this device
+// answers at once, whatever the connection; what isn't in it comes from the
+// network. A new version is copied in the background by the page opened
+// (offline.js), and the next page is already it: an update needs nothing from
+// anyone. The network first, and the copy only without an answer, with a copy
+// that has been behind for a day (BEHIND: something keeps the new one from
+// being made) and on a computer's own server, whose files change all the time.
 // It keeps nothing itself: offline.js fills the copy, a whole version at a time.
 // Kept this small on purpose: a mistake here would outlive its fix.
 const BASE    = new URL('./', location).pathname;   // '/beta/' or '/': its pages
 const COPIES  = `offline:${BASE}:`;                 // + the version and the language (offline.js)
 const READY   = `${BASE}offline-ready`;             // in a copy once it's whole, with when
+const BEHIND  = `${BASE}offline-behind`;            // in a copy once a newer version is out, with when
 const WAIT_MS = 5000;                               // no answer by then: the copy
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -43,14 +48,21 @@ self.addEventListener('notificationclick', e => {
   })());
 });
 
-// The newest whole copy's answer, if it has one.
-async function kept(r, url) {
-  let best = null, when = 0;
+// The newest whole copy (first: it answers before the network), and its answer, if it has one.
+async function newest() {
+  let best = null, when = 0, first = false;
   for (const name of await caches.keys()) {
     if (!name.startsWith(COPIES)) continue;
     const c = await caches.open(name), at = await c.match(READY).then(x => x?.text());
-    if (+at > when) { best = c; when = +at; }
+    if (!(+at > when)) continue;
+    const behind = await c.match(BEHIND).then(x => x?.text());
+    best = c; when = +at;
+    first = !name.startsWith(`${COPIES}dev:`) && !(Date.now() - behind > 86400e3);   // not behind: NaN
   }
+  return { best, first };
+}
+async function kept(r, url, best) {
+  best ||= (await newest()).best;
   if (!best) return;
   if (r.mode !== 'navigate') return best.match(url.href);
   // A page, whatever its address asks for; with or without .html, as on GitHub Pages.
@@ -71,8 +83,9 @@ async function part(r, url) {
 async function answer(r, url) {
   // A file of a given version (?v=, .github/stamp.py) never changes: the copy's
   // goes with the page that asks for it, never a newer one's.
-  if (url.searchParams.has('v')) {
-    const c = await kept(r, url);
+  const { best, first } = await newest();
+  if (best && (first || url.searchParams.has('v'))) {
+    const c = await kept(r, url, best);
     if (c) return c;
   }
   const net  = fetch(r);

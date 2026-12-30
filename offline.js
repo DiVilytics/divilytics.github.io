@@ -1,8 +1,11 @@
 // ── THE COPY FOR WHEN THERE'S NO CONNECTION ───────────────────────────────────
-// The beta: every page opens without a connection too, from a copy kept on this
-// device (the browser's Cache Storage) that sw.js answers with. It's made by
-// itself, in the background, once per version and language: a new version makes
-// a new copy, downloading only the files that changed, and the old one goes only once that's whole. The database's data
+// The beta: every page opens from a copy kept on this device (the browser's
+// Cache Storage), which sw.js answers with at once: with no connection, or a
+// slow one, nothing to wait for. It's made by itself, in the background, one per
+// version and language: every page looks whether a new version is out
+// (offline-files.json, made by .github/stamp.py) and makes its copy, downloading
+// only the files that changed; the next page opens from it, and the old one goes
+// only once it's whole. The database's data
 // isn't in it: pages keep what they showed last (keptData, db.js).
 // Loaded on every page, last of the shared scripts.
 const OFFLINE_ON = IS_BETA;   // off, a browser that has it drops it at its next visit
@@ -16,6 +19,7 @@ const OFFLINE_PAGES = ['index', 'new-game', 'tournaments', 'tournament-game', 'g
 const _OFFLINE_BASE   = new URL('./', location.href).pathname;   // as sw.js's
 const _OFFLINE_COPIES = `offline:${_OFFLINE_BASE}:`;
 const _OFFLINE_READY  = `${_OFFLINE_BASE}offline-ready`;
+const _OFFLINE_BEHIND = `${_OFFLINE_BASE}offline-behind`;
 
 // The data files, in this language (the loaders, db.js).
 function _offlineData() {
@@ -31,10 +35,9 @@ async function _offlineGet(url, fresh) {
   return r;
 }
 
-// The files an older copy has just as this version's (offline-files.json, made by
-// .github/stamp.py): taken from it, once their content is checked.
-async function _offlineKept(name) {
-  const sums = await _offlineGet('offline-files.json', true).then(r => r.json()).then(x => x.version === ASSET_VERSION ? x.files : {}).catch(() => ({}));
+// The files an older copy has just as the new version's (sums: their fingerprints):
+// taken from it, once their content is checked.
+async function _offlineKept(name, sums) {
   const old = await Promise.all((await caches.keys()).filter(n => n.startsWith(_OFFLINE_COPIES) && n !== name).map(n => caches.open(n)));
   return async f => {
     const path = f.split('?')[0], sum = sums[decodeURIComponent(path)];
@@ -50,26 +53,35 @@ async function _offlineKept(name) {
 }
 
 async function _makeOfflineCopy() {
-  const name = `${_OFFLINE_COPIES}${ASSET_VERSION}:${LANG}`, dev = ASSET_VERSION === 'dev';   // locally: again at every visit
-  const copy = await caches.open(name);
-  if (!dev && await copy.match(_OFFLINE_READY)) return;
-
-  return _downloadCopy(copy, name, dev);   // in silence: nobody's waiting for it
+  const dev = ASSET_VERSION === 'dev';   // locally: again at every visit
+  // The version out now: often newer than this page's, which came from the copy.
+  const out = dev ? { version: 'dev', files: {} } : await _offlineGet('offline-files.json', true).then(r => r.json());
+  const name = `${_OFFLINE_COPIES}${out.version}:${LANG}`, olds = (await caches.keys()).filter(n => n.startsWith(_OFFLINE_COPIES) && n !== name);
+  const copy = await caches.open(name), ready = await copy.match(_OFFLINE_READY);
+  // Whole. Made by the version before, which can't know of a new page or data
+  // file: this version's own pages add what's missing, once.
+  if (!dev && ready && (out.version !== ASSET_VERSION || ready.headers.get('x-by') === ASSET_VERSION)) return;
+  for (const n of ready || dev ? [] : olds) {
+    const c = await caches.open(n);
+    if (!await c.match(_OFFLINE_BEHIND)) await c.put(_OFFLINE_BEHIND, new Response(String(Date.now())));
+  }
+  if (navigator.connection?.saveData && !ready && !olds.length) return;   // saving data: no first copy (an update is light)
+  return _downloadCopy(copy, name, dev, out);   // in silence: nobody's waiting for it
 }
 
-async function _downloadCopy(copy, name, dev) {
-  // The pages, and the scripts and pictures they name. All of this version: with
-  // another one out meanwhile, its own pages make its copy.
-  const files = new Set(_offlineData()), pages = [];
+async function _downloadCopy(copy, name, dev, { version, files: sums }) {
+  // The pages, and the scripts and pictures they name. All of that version: with
+  // another one out meanwhile, the next page makes its copy.
+  const files = new Set(_offlineData().map(f => f.replace(/\?v=.*/, `?v=${version}`))), pages = [];
   for (const p of OFFLINE_PAGES) {
-    const r = await _offlineGet(p, true), html = await r.clone().text();
+    const r = !dev && await copy.match(p) || await _offlineGet(p, true), html = await r.clone().text();
     for (const [, f] of html.matchAll(/(?:src|href)="((?!https?:|\/|data:)[^"#$]+\.(?:js|css|svg|png|webp)(?:\?[^"]*)?)"/g)) {
-      if (!dev && /\.(js|css)\?/.test(f) && !f.endsWith(`?v=${ASSET_VERSION}`)) return;
+      if (!dev && /\.(js|css)\?/.test(f) && !f.endsWith(`?v=${version}`)) return;
       files.add(f);
     }
     pages.push([p, r]);
   }
-  const kept = dev ? () => null : await _offlineKept(name), get = async f => await kept(f) || await _offlineGet(f, dev);
+  const kept = dev ? () => null : await _offlineKept(name, sums), get = async f => await kept(f) || await _offlineGet(f, dev);
   const css = await (await get([...files].find(f => f.startsWith('style.css')))).text();
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
   // The villains' portraits and movers (tapped in a game), and your avatar.
@@ -86,7 +98,7 @@ async function _downloadCopy(copy, name, dev) {
     for (let f; (f = list.shift());) if (dev || !await copy.match(f)) await copy.put(f, await get(f));
   }));
   for (const [p, r] of pages) await copy.put(p, r);
-  await copy.put(_OFFLINE_READY, new Response(String(Date.now())));
+  await copy.put(_OFFLINE_READY, new Response(String(Date.now()), { headers: { 'x-by': ASSET_VERSION } }));
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 
@@ -127,7 +139,7 @@ if (OFFLINE_ON) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
     // Once the page is done, one tab at a time; what fails is tried again at the next page.
     window.addEventListener('load', () => setTimeout(() => {
-      if (navigator.onLine === false || navigator.connection?.saveData) return;
+      if (navigator.onLine === false) return;
       const make = () => _makeOfflineCopy().catch(e => console.warn("Couldn't keep the copy for offline:", e));
       if (navigator.locks) navigator.locks.request(_OFFLINE_COPIES, { ifAvailable: true }, lock => lock && make()); else make();
     }, 3000));

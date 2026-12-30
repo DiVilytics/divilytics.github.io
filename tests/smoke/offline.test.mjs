@@ -184,7 +184,7 @@ test('the release: nothing of offline (no copy, no tag, no tab, tournaments as e
   await p.close();
 });
 
-test('a new version: seen at once online, kept whole for offline, the old one gone', async () => {
+test('a new version: every page opens at once from the copy, the next one is new once its copy is whole', async () => {
   const p = await phone();
   const version = () => p.page.evaluate(() => ASSET_VERSION);
   await p.open('index.html');
@@ -192,9 +192,14 @@ test('a new version: seen at once online, kept whole for offline, the old one go
   p.server.version = 'v2';
   p.server.changed = { 'asset/data/box-info.json': '\n' };
   p.server.broken = /asset\/data\/box-info/;   // its copy can't be finished yet
+  p.server.delay = 3000;
+  const t = Date.now();
+  await p.page.goto(`${p.server.url}/beta/faq.html`, { waitUntil: 'domcontentloaded' });
+  assert.ok(Date.now() - t < 2000, `no wait for a slow network: ${Date.now() - t} ms`);
+  assert.equal(await version(), 'v1');
+  p.server.delay = 0;
   await p.open('faq.html');
-  assert.equal(await version(), 'v2', 'no older page online');
-  await p.page.waitForTimeout(6000);
+  await p.page.waitForTimeout(5000);
   assert.deepEqual(await p.copies(), ['v1'], 'the old copy stays until the new one is whole');
   await p.ctx.setOffline(true);
   await p.open('villains.html');
@@ -202,11 +207,33 @@ test('a new version: seen at once online, kept whole for offline, the old one go
   await p.ctx.setOffline(false);
   p.server.broken = null;
   await p.open('villains.html');
-  assert.equal(await version(), 'v2');
   await p.copied('v2');
+  await p.open('faq.html');
+  assert.equal(await version(), 'v2', 'new, by itself');
+  // Its own pages complete the copy the older ones made.
+  await p.page.waitForFunction(async () => (await (await caches.open((await caches.keys())[0])).match('/beta/offline-ready')).headers.get('x-by') === 'v2', null, { timeout: 15000 });
   await p.ctx.setOffline(true);
   await p.open('new-game.html');
   assert.equal(await version(), 'v2');
+  await p.close();
+});
+
+test('a new version whose copy can\'t be made: after a day, from the network', async () => {
+  const p = await phone();
+  await p.open('index.html');
+  await p.copied('v1');
+  p.server.version = 'v2';
+  p.server.changed = { 'faq.js': '\n' };
+  p.server.broken = /faq\.js/;
+  await p.open('index.html');
+  const behind = () => p.page.evaluate(async () => { for (const n of await caches.keys()) { const r = await (await caches.open(n)).match('/beta/offline-behind'); if (r) return +await r.text(); } return 0; });
+  for (let i = 0; i < 50 && !await behind(); i++) await p.page.waitForTimeout(200);
+  assert.ok(await behind(), 'known to be behind');
+  await p.open('villains.html');
+  assert.equal(await p.page.evaluate(() => ASSET_VERSION), 'v1');
+  await p.page.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); if (await c.match('/beta/offline-behind')) await c.put('/beta/offline-behind', new Response(String(Date.now() - 2 * 86400e3))); } });
+  await p.open('villains.html');
+  assert.equal(await p.page.evaluate(() => ASSET_VERSION), 'v2');
   await p.close();
 });
 

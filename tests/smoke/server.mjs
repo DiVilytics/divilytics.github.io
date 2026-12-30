@@ -13,15 +13,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 // `version`: stamped as the deploy does (.github/stamp.py), changed as it runs
 // for a new release; `broken`: addresses that fail (a RegExp); `changed`: { file:
-// text added to it }; `copied`: what the offline copy asked for.
+// text added to it }; `copied`: what the offline copy asked for;
+// `delay`: ms before each answer.
 export function serve() {
-  const it = { version: null, broken: null, changed: {}, copied: [] };
+  const it = { version: null, broken: null, changed: {}, copied: [], delay: 0 };
   const body = file => Buffer.concat([fs.readFileSync(file), Buffer.from(it.changed[path.relative(ROOT, file)] || '')]);
   const stamped = file => body(file).toString()
     .replace(/((?:src|href)="(?!https?:|\/)[^"?#]+\.(?:js|css))"/g, `$1?v=${it.version}"`)
     .replace("const ASSET_VERSION = 'dev'", `const ASSET_VERSION = '${it.version}'`);
   const sum = f => crypto.createHash('sha256').update(f === 'config.js' ? stamped(path.join(ROOT, f)) : body(path.join(ROOT, f))).digest('hex').slice(0, 16);
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
+    if (it.delay) await new Promise(ok => setTimeout(ok, it.delay));
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/beta(?=\/|$)/, '');
     if (req.headers['x-offline-copy']) it.copied.push(p.slice(1));
     if (it.version && p === '/offline-files.json') {
