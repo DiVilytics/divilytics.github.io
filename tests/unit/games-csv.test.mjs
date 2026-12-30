@@ -92,9 +92,9 @@ test('each mistake is reported on its line', async () => {
   }
 });
 
-test('all games: nobody named, no place, time or id; oldest first; Upload games refuses it', async () => {
+test('the Game Log\'s file: nobody named, no place, time or id; oldest first; Upload games refuses it', async () => {
   const seat = (character, position, is_winner, user_id = 'user-1') => ({ character, position, is_winner, user_id });
-  const rows = s.allGamesCsvRows([
+  const rows = s.gameLogCsvRows([
     { id: 'game-id-2', played_at: '2026-11-02T23:30:00.000Z', time_zone: 'Europe/Rome', location: 'Home', source: 'divilytics', duration_minutes: 60, num_turns: null, rules: { preset: 'wtia' }, tournament: true, seats: [seat('Jafar', 1, false), seat('Ursula', 0, true)] },
     { id: 'game-id-3', played_at: null, source: 'bgg-dentyne', rules: null, tournament: false, seats: [seat('Hades', null, true), seat('Scar', null, false)] },
     { id: 'game-id-1', played_at: '2026-11-01T00:00:00.000Z', time_unknown: true, source: 'villainous-italia', rules: null, tournament: false, seats: [seat('Scar', 0, false), seat('Hades', 1, true)] },

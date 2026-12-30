@@ -80,9 +80,7 @@ function _renderPage() {
         <button class="btn btn-ghost" onclick="openUploadGames()">${t('Upload games')}</button>
         <button class="btn btn-ghost" id="exportDataBtn" onclick="exportMyData()">${t('Download my data')}</button>
         <button class="btn btn-ghost" id="exportTournamentsBtn" onclick="exportMyTournaments()"${_acctOrganized ? '' : ` disabled title="${_esc(t("You haven't organized a tournament"))}"`}>${t('Download my tournaments')}</button>
-        <button class="btn btn-ghost" id="exportAllBtn" onclick="exportAllGames()">${t('Download all games')}</button>
       </div>
-      <p class="acct-note acct-note-after">${t("All games are everyone's, without names or places. If you use them, credit DiVilytics and each game's source.")}</p>
       <div id="myUploads"></div>
     </div>
 
@@ -168,18 +166,6 @@ function _csvDateTime(iso) {
   const d = new Date(iso);
   const pad = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function _downloadCsv(rows, filename) {
-  const csv  = rows.map(r => r.map(csvField).join(',')).join('\r\n');
-  const url  = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
 }
 
 async function exportMyData() {
@@ -288,21 +274,6 @@ async function exportMyTournaments() {
     setTimeout(() => { btn.disabled = false; btn.textContent = t('Download my tournaments'); }, 1500);
   } catch (e) {
     console.error('exportMyTournaments failed:', e);
-    btn.disabled    = false;
-    btn.textContent = t('Download failed. Retry');
-  }
-}
-
-// Everyone's games, without names (allGamesCsvRows, games-csv.js).
-async function exportAllGames() {
-  const btn = document.getElementById('exportAllBtn');
-  btn.disabled    = true;
-  try {
-    _downloadCsv(allGamesCsvRows(await loadOfficialGames()), `DiVilytics-all-games-${new Date().toISOString().slice(0, 10)}.csv`);
-    btn.textContent = t('Downloaded ✓');
-    setTimeout(() => { btn.disabled = false; btn.textContent = t('Download all games'); }, 1500);
-  } catch (e) {
-    console.error('exportAllGames failed:', e);
     btn.disabled    = false;
     btn.textContent = t('Download failed. Retry');
   }
@@ -456,7 +427,7 @@ function startAccountTour() {
   startTour([
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
     { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
-    { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games, your tournaments, or everyone\'s games without names.') },
+    { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games and your tournaments.') },
     { el: '#signInSection', text: t('How you sign in: link both Discord and Google to use either. <b>Sign out</b> is here too.') },
     { el: '#betaSection', text: t('The <b>beta</b>: new features before everyone else, with the same account and games.') },
     { el: '.acct-danger', text: t('<b>Delete profile</b> removes your account for good: your games stay, without your nickname.') },

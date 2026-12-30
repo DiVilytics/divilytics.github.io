@@ -32,19 +32,19 @@ const GAMES_CSV_HEADER = ['Game ID', 'Date', 'Time zone', 'Location', 'Duration 
 const GAMES_CSV_MAX_GAMES = 2000;   // per file: larger files go in parts
 const GAMES_CSV_LEVELS    = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };   // a solo game's level, as written
 
-// Download all games (account.js): everyone's games that count in the
+// The Game Log's download (game-log.js): the games listed that count in the
 // statistics (loadOfficialGames), without who played, where or at what time.
 // One row per villain per game; the game's number is this file's own, not its
 // id (which would lead to its players). Upload games refuses this file: its
 // first row is another.
-const ALL_GAMES_CSV_HEADER = ['Game', 'Date', 'Duration (min)', 'Rounds', 'Villain', 'Seat', 'Winner', 'Rules', 'Tournament', 'Source'];
+const GAME_LOG_CSV_HEADER = ['Game', 'Date', 'Duration (min)', 'Rounds', 'Villain', 'Seat', 'Winner', 'Rules', 'Tournament', 'Source'];
 // Each game's source, for whoever has to be credited.
-const ALL_GAMES_SOURCES = { divilytics: 'DiVilytics', upload: 'DiVilytics', 'villainous-italia': 'Villainous Italia',
+const GAME_LOG_CSV_SOURCES = { divilytics: 'DiVilytics', upload: 'DiVilytics', 'villainous-italia': 'Villainous Italia',
   'competitive-1v1': "Let's Get Wicked", 'wicked-league': "Let's Get Wicked (Wicked League)", ...ONLINE_APPS,
   'bgg-dentyne': 'BoardGameGeek', 'mute-cebu': 'Discord', 'discord-oct2026': 'Discord',
   'reddit-f152': 'Reddit', 'reddit-overduck11': 'Reddit', 'reddit-zbal19': 'Reddit' };
 
-function allGamesCsvRows(games) {
+function gameLogCsvRows(games) {
   const fmts = new Map();   // one per zone: making them is slow
   const day = g => {
     if (!g.played_at) return '';
@@ -59,9 +59,9 @@ function allGamesCsvRows(games) {
   const list = games.map(g => ({ g, day: day(g), seats: [...g.seats].sort((a, b) => (a.position ?? 99) - (b.position ?? 99) || (a.character < b.character ? -1 : 1)) }));
   for (const x of list) x.key = `${x.day || '9999'} ${x.seats.map(s => s.character).join('|')}`;
   list.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
-  return [ALL_GAMES_CSV_HEADER, ...list.flatMap(({ g, day, seats }, i) => seats.map(s => [
+  return [GAME_LOG_CSV_HEADER, ...list.flatMap(({ g, day, seats }, i) => seats.map(s => [
     i + 1, day, g.duration_minutes ?? '', g.num_turns ?? '', s.character, s.position == null ? '' : s.position + 1,
-    s.is_winner ? 'yes' : 'no', gameRulesToCsv(g.rules), g.tournament ? 'yes' : 'no', ALL_GAMES_SOURCES[g.source] || g.source,
+    s.is_winner ? 'yes' : 'no', gameRulesToCsv(g.rules), g.tournament ? 'yes' : 'no', GAME_LOG_CSV_SOURCES[g.source] || g.source,
   ]))];
 }
 
@@ -69,6 +69,18 @@ function allGamesCsvRows(games) {
 function csvField(v) {
   const s = String(v ?? '');
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function _downloadCsv(rows, filename) {
+  const csv  = rows.map(r => r.map(csvField).join(',')).join('\r\n');
+  const url  = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 // Rows of fields from CSV text: quoted fields (commas, quotes, line breaks
@@ -362,14 +374,7 @@ function openUploadGames() {
   openOverlay('uploadGamesOverlay');
 }
 
-function downloadGamesTemplate() {
-  const csv = GAMES_CSV_HEADER.map(csvField).join(',') + '\r\n';
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = 'DiVilytics-games.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
+function downloadGamesTemplate() { _downloadCsv([GAMES_CSV_HEADER, []], 'DiVilytics-games.csv'); }
 
 async function pickGamesCsv(input) {
   const file = input.files?.[0];

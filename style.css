@@ -851,7 +851,8 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 }
 .list-header .results-hint { margin-bottom: 0; }
 .list-header { flex-wrap: wrap; row-gap: var(--sp-group); column-gap: var(--sp-group); }
-#resultsHint { flex: 1 1 0; min-width: 0; }   /* the count gives way, never My games on a second row */
+#resultsHint { flex: 1 1 0; min-width: 0; line-height: 1.3; }   /* the count gives way, never My games on a second row */
+#glDownloadBtn { flex-shrink: 0; height: var(--h-ctl); }
 #glMyGamesBtn { margin-left: auto; flex-shrink: 0; height: var(--h-ctl); }   /* as tall as the filters' funnel beside it */
 /* The picked player and location: a row of their own, under the count and the buttons. */
 #locationPillArea:not(:empty) { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3565,7 +3566,6 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 }
 
 .acct-note { color: var(--muted); font-size: calc(13px * var(--ts)); line-height: 1.45; margin: 0 0 10px; }
-.acct-note-after { margin: 10px 0 0; }
 
 .acct-actions {
   display: flex;
