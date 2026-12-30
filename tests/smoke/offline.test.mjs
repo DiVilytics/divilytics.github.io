@@ -142,18 +142,27 @@ test('Account with no connection: your boxes, not changed; the tag closes with a
   await p.close();
 });
 
-test("the menu's light: while a copy is downloaded, not with no connection", async () => {
+test("the menu's light: for data slow to come, not for the offline copy nor with no connection", async () => {
   const p = await phone(), lit = () => p.page.evaluate(() => document.documentElement.classList.contains('downloading'));
-  let let_go; const held = new Promise(r => { let_go = r; });
-  await p.ctx.route(/empty-light\.mp3/, async r => { await held; await r.continue(); });
+  let let_go, asked = false; const held = new Promise(r => { let_go = r; });
+  await p.ctx.route(/empty-light\.mp3/, async r => { asked = true; await held; await r.continue(); });
   await p.open('faq.html');
-  await p.page.waitForFunction(() => document.documentElement.classList.contains('downloading'), null, { timeout: 15000 });
+  for (let i = 0; i < 75 && !asked; i++) await p.page.waitForTimeout(200);
+  assert.ok(asked, 'the copy is being made');
+  await p.page.waitForTimeout(1200);
+  assert.equal(await lit(), false, 'in silence');
   let_go();
   await p.copied('v1');
+  await p.page.evaluate(() => { whileDownloading(new Promise(r => setTimeout(r, 400))); });
+  await p.page.waitForTimeout(1000);
+  assert.equal(await lit(), false, 'quick: no light');
+  await p.page.evaluate(() => { whileDownloading(new Promise(r => { window.came = r; })); });
+  await p.page.waitForFunction(() => document.documentElement.classList.contains('downloading'));
+  await p.page.evaluate(() => came());
   await p.page.waitForFunction(() => !document.documentElement.classList.contains('downloading'));
   await p.ctx.setOffline(true);
   await p.page.evaluate(() => { whileDownloading(new Promise(() => {})); });
-  await p.page.waitForTimeout(700);
+  await p.page.waitForTimeout(1100);
   assert.equal(await lit(), false);
   await p.open('new-game.html');
   assert.equal(await p.page.textContent('.offline-why'), "You're offline: you can play and save, the game uploads later.");

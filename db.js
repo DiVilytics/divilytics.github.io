@@ -301,16 +301,16 @@ async function idbSet(key, value) {
 // no set order go in a set one first (or the same data would look new).
 // Dropped on sign-out (shared.js).
 const KEPT_DATA_PREFIX = 'data:';
-// While something newer is downloaded (a page's data, a new version's copy,
-// offline.js), a thin light runs around the menu (html.downloading, style.css):
-// only past 0.4 s, or it would flash at every page; at the end it fades still
+// While something newer is downloaded (a page's data; not the offline
+// copy, which nobody waits for), a thin light runs around the menu (html.downloading, style.css):
+// only past 0.8 s, or it would flash at every page; at the end it fades still
 // running (.fading), then stops.
 let _downloads = 0, _downloadTimer = null;
 function whileDownloading(promise) {
   if (navigator.onLine === false) return promise;
   const lit = document.documentElement.classList;
   const after = (ms, fn) => { clearTimeout(_downloadTimer); _downloadTimer = setTimeout(fn, ms); };
-  if (!_downloads++) after(400, () => { lit.add('downloading'); lit.remove('fading'); });
+  if (!_downloads++) after(800, () => { lit.add('downloading'); lit.remove('fading'); });
   const done = () => {
     if (--_downloads) return;
     lit.add('fading');

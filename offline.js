@@ -36,7 +36,7 @@ async function _makeOfflineCopy() {
   const copy = await caches.open(name);
   if (!dev && await copy.match(_OFFLINE_READY)) return;
 
-  return whileDownloading(_downloadCopy(copy, name, dev));
+  return _downloadCopy(copy, name, dev);   // in silence: nobody's waiting for it
 }
 
 async function _downloadCopy(copy, name, dev) {
