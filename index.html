@@ -182,8 +182,40 @@
       <div class="home-faq-item"><strong data-i18n>Avatars</strong><span data-i18n>The illustrations to build them are by <a href="https://www.instagram.com/rakujin_kun/" target="_blank" rel="noopener">Rakujin</a>.</span></div>
       <div class="home-faq-item"><strong data-i18n>The code</strong><span data-i18n>The web client is open source, on <a href="https://github.com/DiVilytics/divilytics.github.io" target="_blank" rel="noopener">GitHub</a>: report issues or suggest features there. The server is hosted by <a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a>.</span></div>
     </div>
+    <p class="home-privacy"><button class="char-guide-link" type="button" onclick="openOverlay('privacyOverlay')"><span data-i18n>Privacy and your data</span> ›</button></p>
   </div>
 </main>
+
+<!-- The privacy notice (index.html#privacy opens it: index.js) -->
+<div class="overlay" id="privacyOverlay" onclick="if(event.target===this) closeOverlay('privacyOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n>Privacy and your data</h3>
+      <button class="sheet-close" onclick="closeOverlay('privacyOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <dl class="csv-cols">
+        <dt data-i18n>Who runs it</dt>
+        <dd data-i18n>DiVilytics is a free, fan-made project by [NAME]. For any question or request about your data, write to [EMAIL].</dd>
+        <dt data-i18n>What we save</dt>
+        <dd data-i18n>When you sign in, Google or Discord give us your email, your name and your picture. We use them only for your sign-in: other players don't see them. Then there's what you add: nickname, avatar, boxes, games and tournaments.</dd>
+        <dt data-i18n>What everyone sees</dt>
+        <dd data-i18n>Your nickname, avatar, boxes, games (with their place) and tournaments are public. If you'd rather not be recognized, choose a nickname that isn't your name, and don't write addresses as places.</dd>
+        <dt data-i18n>Why</dt>
+        <dd data-i18n>To give you the service you signed up for: your games and your statistics. The games also count, without names, in everyone's statistics, and can be downloaded without names.</dd>
+        <dt data-i18n>If you're not signed up</dt>
+        <dd data-i18n>Some games come from Villainous Italia, Let's Get Wicked, BoardGameGeek, Reddit and Discord. For some we also have the players' names, which the site doesn't show. Whoever organizes a tournament can write its players' names, which are public. If one is yours, write to us and we'll remove it.</dd>
+        <dt data-i18n>Where the data is</dt>
+        <dd data-i18n>The database is on Supabase, in Germany. The site and the backups, kept for 30 days, are on GitHub, in the United States. We don't sell your data to anyone.</dd>
+        <dt data-i18n>Cookies and visits</dt>
+        <dd data-i18n>We count visits with Google Analytics, which uses cookies and sends data to Google. Your browser also keeps what the site needs to work: sign-in, theme, language, games in progress.</dd>
+        <dt data-i18n>Your rights</dt>
+        <dd data-i18n>In Account you can download your data or delete your profile: your email and nickname go at once, from the backups within 30 days, and the games stay without your name. You can also ask us to see, correct or delete your data, or object to its use. If you think we got something wrong, you can complain to your data protection authority.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
 
 <!-- Share-app QR sheet -->
 <div class="overlay" id="shareAppOverlay" onclick="if(event.target===this) closeOverlay('shareAppOverlay')">
