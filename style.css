@@ -484,7 +484,7 @@ a.pace-dot:hover { transform: scale(1.3); }
    and the name (not zoomable); the game in progress's row, at one common scale
    so they compare as on the table. */
 .mover { display: block; flex: none; }
-.cs-mover { height: 40px; width: auto; }
+.cs-mover { height: 64px; width: auto; }   /* about the portrait beside it (.identity-lg) */
 /* Every box as wide as the widest and as tall as the tallest: equal columns
    of a grid as wide as its content, shrinking together on a narrow phone. */
 .live-movers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: fit-content; max-width: 100%; margin: 14px auto 0; }
