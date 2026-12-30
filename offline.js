@@ -2,7 +2,7 @@
 // The beta: every page opens without a connection too, from a copy kept on this
 // device (the browser's Cache Storage) that sw.js answers with. It's made by
 // itself, in the background, once per version and language: a new version makes
-// a new copy, and the old one goes only once that's whole. The database's data
+// a new copy, downloading only the files that changed, and the old one goes only once that's whole. The database's data
 // isn't in it: pages keep what they showed last (keptData, db.js).
 // Loaded on every page, last of the shared scripts.
 const OFFLINE_ON = IS_BETA;   // off, a browser that has it drops it at its next visit
@@ -31,6 +31,24 @@ async function _offlineGet(url, fresh) {
   return r;
 }
 
+// The files an older copy has just as this version's (offline-files.json, made by
+// .github/stamp.py): taken from it, once their content is checked.
+async function _offlineKept(name) {
+  const sums = await _offlineGet('offline-files.json', true).then(r => r.json()).then(x => x.version === ASSET_VERSION ? x.files : {}).catch(() => ({}));
+  const old = await Promise.all((await caches.keys()).filter(n => n.startsWith(_OFFLINE_COPIES) && n !== name).map(n => caches.open(n)));
+  return async f => {
+    const path = f.split('?')[0], sum = sums[decodeURIComponent(path)];
+    if (!sum) return null;
+    for (const c of old) {
+      const r = await c.match(path, { ignoreSearch: true });
+      if (!r) continue;
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()));
+      if ([...hash.slice(0, 8)].map(b => b.toString(16).padStart(2, '0')).join('') === sum) return r;
+    }
+    return null;
+  };
+}
+
 async function _makeOfflineCopy() {
   const name = `${_OFFLINE_COPIES}${ASSET_VERSION}:${LANG}`, dev = ASSET_VERSION === 'dev';   // locally: again at every visit
   const copy = await caches.open(name);
@@ -51,7 +69,8 @@ async function _downloadCopy(copy, name, dev) {
     }
     pages.push([p, r]);
   }
-  const css = await (await _offlineGet([...files].find(f => f.startsWith('style.css')), dev)).text();
+  const kept = dev ? () => null : await _offlineKept(name), get = async f => await kept(f) || await _offlineGet(f, dev);
+  const css = await (await get([...files].find(f => f.startsWith('style.css')))).text();
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
   // The villains' portraits and movers (tapped in a game), and your avatar.
   files.add('asset/players/default.svg');
@@ -64,7 +83,7 @@ async function _downloadCopy(copy, name, dev) {
 
   const list = [...files];
   await Promise.all(Array.from({ length: 4 }, async () => {
-    for (let f; (f = list.shift());) if (dev || !await copy.match(f)) await copy.put(f, await _offlineGet(f, dev));
+    for (let f; (f = list.shift());) if (dev || !await copy.match(f)) await copy.put(f, await get(f));
   }));
   for (const [p, r] of pages) await copy.put(p, r);
   await copy.put(_OFFLINE_READY, new Response(String(Date.now())));

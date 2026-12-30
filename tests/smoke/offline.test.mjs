@@ -190,6 +190,7 @@ test('a new version: seen at once online, kept whole for offline, the old one go
   await p.open('index.html');
   await p.copied('v1');
   p.server.version = 'v2';
+  p.server.changed = { 'asset/data/box-info.json': '\n' };
   p.server.broken = /asset\/data\/box-info/;   // its copy can't be finished yet
   await p.open('faq.html');
   assert.equal(await version(), 'v2', 'no older page online');
@@ -206,6 +207,30 @@ test('a new version: seen at once online, kept whole for offline, the old one go
   await p.ctx.setOffline(true);
   await p.open('new-game.html');
   assert.equal(await version(), 'v2');
+  await p.close();
+});
+
+test('a new version downloads only what changed; a file kept wrong is downloaded again', async () => {
+  const p = await phone();
+  await p.open('changelog.html');
+  await p.copied('v1');
+  assert.ok(p.server.copied.length > 100, 'the first time, everything');
+  await p.page.evaluate(async () => {   // not what its version had
+    const c = await caches.open((await caches.keys())[0]), [q] = await c.keys('charts.js', { ignoreSearch: true });
+    await c.put(q, new Response('wrong'));
+  });
+  p.server.copied.length = 0;
+  p.server.changed = { 'faq.js': '\n// v2', 'asset/data/box-info.json': '\n' };
+  p.server.version = 'v2';
+  await p.open('changelog.html');
+  await p.copied('v2');
+  const got = p.server.copied.filter(f => !f.endsWith('.html')).sort();
+  assert.deepEqual(got, ['asset/data/box-info.json', 'charts.js', 'config.js', 'faq.js', 'offline-files.json']);
+  await p.ctx.setOffline(true);
+  await p.open('faq.html');
+  assert.equal(await p.page.evaluate(() => ASSET_VERSION), 'v2');
+  await p.page.waitForSelector('main');
+  assert.deepEqual(await p.page.evaluate(async () => [(await (await fetch('faq.js?v=v2')).text()).endsWith('// v2'), (await (await fetch('charts.js?v=v2')).text()) !== 'wrong']), [true, true]);
   await p.close();
 });
 

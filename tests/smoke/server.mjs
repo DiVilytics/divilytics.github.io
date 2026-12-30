@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -11,11 +12,23 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
   '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 
 // `version`: stamped as the deploy does (.github/stamp.py), changed as it runs
-// for a new release; `broken`: addresses that fail (a RegExp).
+// for a new release; `broken`: addresses that fail (a RegExp); `changed`: { file:
+// text added to it }; `copied`: what the offline copy asked for.
 export function serve() {
-  const it = { version: null, broken: null };
+  const it = { version: null, broken: null, changed: {}, copied: [] };
+  const body = file => Buffer.concat([fs.readFileSync(file), Buffer.from(it.changed[path.relative(ROOT, file)] || '')]);
+  const stamped = file => body(file).toString()
+    .replace(/((?:src|href)="(?!https?:|\/)[^"?#]+\.(?:js|css))"/g, `$1?v=${it.version}"`)
+    .replace("const ASSET_VERSION = 'dev'", `const ASSET_VERSION = '${it.version}'`);
+  const sum = f => crypto.createHash('sha256').update(f === 'config.js' ? stamped(path.join(ROOT, f)) : body(path.join(ROOT, f))).digest('hex').slice(0, 16);
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/beta(?=\/|$)/, '');
+    if (req.headers['x-offline-copy']) it.copied.push(p.slice(1));
+    if (it.version && p === '/offline-files.json') {
+      const files = fs.readdirSync(ROOT, { recursive: true }).filter(f => /^(asset\/(?!cards\/).+|(i18n\/|vendor\/)?[^/]+)\.\w+$/.test(f) && !f.endsWith('.html') && fs.statSync(path.join(ROOT, f)).isFile());
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ version: it.version, files: Object.fromEntries(files.map(f => [f, sum(f)])) }));
+    }
     if (p === '' || p.endsWith('/')) p += 'index.html';
     const file = path.join(ROOT, path.normalize(p));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -26,11 +39,10 @@ export function serve() {
     const type = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
     if (it.version && /\.html$|\/config\.js$/.test(file)) {
       res.writeHead(200, type);
-      return res.end(fs.readFileSync(file, 'utf8')
-        .replace(/((?:src|href)="(?!https?:|\/)[^"?#]+\.(?:js|css))"/g, `$1?v=${it.version}"`)
-        .replace("const ASSET_VERSION = 'dev'", `const ASSET_VERSION = '${it.version}'`));
+      return res.end(stamped(file));
     }
     res.writeHead(200, type);
+    if (it.changed[path.relative(ROOT, file)]) return res.end(body(file));
     fs.createReadStream(file).pipe(res);
   });
   return new Promise(ok => server.listen(0, '127.0.0.1', () => ok(Object.assign(it, { url: `http://127.0.0.1:${server.address().port}`, close: () => { server.close(); server.closeAllConnections(); } }))));
