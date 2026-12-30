@@ -6,6 +6,10 @@
 const SUPABASE_URL      = 'https://qmeqdrzgsyiacwxjpdjk.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtZXFkcnpnc3lpYWN3eGpwZGprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NzY3MDIsImV4cCI6MjA5MjQ1MjcwMn0.600_RzDrvlimAXLxNZrnzR1ieymPPwxavdkdM4h3wpU';
 
+// Notifications on a device (push.js): the public half of the key the Edge
+// Function "push" signs with.
+const PUSH_PUBLIC_KEY = 'BEewk8A0xZeiItLVoEZsoGc-vb-EmG_Oi24D1yN3YrvpbHQfeukzKjnaAkogjZtarN13BWXZNgdg75mYEFAxRcw';
+
 // ── VERSION ──────────────────────────────────────────────────────────────────
 // The deploy's version, stamped by the Pages workflow (.github/stamp.py) on the
 // published copy, as it stamps every page's scripts and stylesheet: the data

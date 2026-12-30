@@ -248,6 +248,25 @@ function goToSignIn() {
   window.location.href = `sign-in.html?returnTo=${returnTo}`;
 }
 
+// Opened from its icon; an iPhone or iPad.
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPadOS reports a Mac
+
+// Notifications on this device (push.js, the beta) off, from the release too:
+// whose they are is kept under PUSH_KEY.
+const PUSH_KEY = 'divilytics_push';
+async function dropPush() {
+  try {
+    if (!localStorage.getItem(PUSH_KEY)) return;
+    localStorage.removeItem(PUSH_KEY);
+    const sub = await (await navigator.serviceWorker?.getRegistration('/beta/'))?.pushManager?.getSubscription();
+    if (!sub) return;
+    // An address left in the database goes at the next notification (it answers "gone").
+    await Promise.allSettled([db.rpc('remove_push_device', { endpoint: sub.endpoint }), sub.unsubscribe()]);
+  } catch (e) { console.warn('push off:', e); }
+}
+
 // With games still to upload, it asks first (they stay on the device, waiting-games.js).
 async function signOut() {
   const n = IS_BETA ? waitingGames().length : 0;
@@ -259,6 +278,7 @@ async function signOut() {
   });
 }
 async function _signOut() {
+  await dropPush();
   await db.auth.signOut();
   idbDeletePrefix(KEPT_DATA_PREFIX);   // the pages' data kept for a quick open (keptData, db.js)
   _keepProfile(null);

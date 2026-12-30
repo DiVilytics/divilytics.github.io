@@ -34,7 +34,7 @@ const TOUR_VERSIONS = {
   organizers: 2,                // 2026-12-16: the tournaments' list first
   account: 4,                   // 2026-12-29: avatar and nickname on Profile
   villain: 3,                   // 2026-12-27: its strategies
-  notifications: IS_BETA ? 2 : 1,   // the beta, 2026-12-29: Games
+  notifications: IS_BETA ? 3 : 1,   // the beta, 2026-12-31: on this device
   player: 3,                    // 2026-12-27: the pencil
 };
 const _tourVersion = id => TOUR_VERSIONS[id] || 1;

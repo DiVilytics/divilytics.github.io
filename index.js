@@ -13,16 +13,13 @@ function shareApp() {
 // • Already installed (opened from the icon), or Firefox and the like: hidden.
 let _installPrompt = null;
 
-const _isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const _isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
-  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPadOS reports a Mac
 const _isMacSafari = () => /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent)
   && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(navigator.userAgent) && navigator.maxTouchPoints <= 1;
 
 function _installMode() {
-  if (_isStandalone()) return null;
+  if (isStandalone()) return null;
   if (_installPrompt)  return 'prompt';
-  if (_isIOS())        return 'ios';
+  if (isIOS())        return 'ios';
   if (_isMacSafari())  return 'mac';
   return null;
 }

@@ -24,6 +24,25 @@ self.addEventListener('fetch', e => {
   e.respondWith(answer(r, url));
 });
 
+// A notification (push.js turns them on; the Edge Function "push" writes it): a
+// new one takes the last one's place. Tapped, it opens the invitations.
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'DiVilytics', { body: m.body || '', tag: 'invites', renotify: true,
+    icon: 'asset/favicon/web-app-manifest-192x192.png' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const page = `${BASE}notifications.html?received`;
+    const open = (await self.clients.matchAll({ type: 'window' })).find(c => new URL(c.url).pathname.startsWith(`${BASE}notifications`));
+    // Already there: that window, with the new one. Never another page's, which may have a game on.
+    try { if (open) { await open.focus(); return await open.navigate(page); } } catch (_) {}   // it can't: a new one
+    return self.clients.openWindow(page);
+  })());
+});
+
 // The newest whole copy's answer, if it has one.
 async function kept(r, url) {
   let best = null, when = 0;
