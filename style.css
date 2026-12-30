@@ -3464,6 +3464,7 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .home-ack { margin-top: var(--sp-section); }
 .home-ack a { color: var(--accent); text-decoration: none; }
 .home-privacy { margin: var(--sp-block) 0 0; text-align: center; }
+#privacyOverlay a { color: var(--accent); }
 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */

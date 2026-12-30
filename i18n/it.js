@@ -672,7 +672,7 @@ window.I18N.it = {
     "The code": "Il codice",
     "Privacy and your data": "Privacy e dati",
     "Who runs it": "Chi c'è dietro",
-    "DiVilytics is a free, fan-made project by [NAME]. For any question or request about your data, write to [EMAIL].": "DiVilytics è un progetto gratuito di [NOME], nato per passione. Per domande o richieste sui tuoi dati scrivi a [EMAIL].",
+    "DiVilytics is a free, fan-made project by Emilio. For any question or request about your data, write to <a href=\"mailto:divilytics@gmail.com\">divilytics@gmail.com</a>.": "DiVilytics è un progetto gratuito di Emilio, nato per passione. Per domande o richieste sui tuoi dati scrivi a <a href=\"mailto:divilytics@gmail.com\">divilytics@gmail.com</a>.",
     "What we save": "Cosa salviamo",
     "When you sign in with Google or Discord we save only your email, never your name or picture. It's just for your sign-in: other players don't see it. Then there's what you add: nickname, avatar, boxes, games and tournaments.": "Quando accedi con Google o Discord salviamo solo la tua email, mai il nome o l'immagine. Serve solo per l'accesso e gli altri giocatori non la vedono. Poi c'è quello che aggiungi tu: nickname, avatar, scatole, partite e tornei.",
     "What everyone sees": "Cosa vedono tutti",
