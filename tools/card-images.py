@@ -10,9 +10,11 @@ without the text and the cost, so they serve both languages.
 What's behind the cost's medallion is drawn by LaMa, on this computer: the model
 (208 MB, Apache 2.0) is lama_fp32.onnx of huggingface.co/Carve/LaMa-ONNX.
 
-The folder has the villain's English name, its scans in villain/ and fate/, each
-named after the card, in Italian or English. Says which cards are missing."""
-import difflib, json, re, sys, unicodedata
+The folder has the villain's English name, its scans in villain/, fate/ and extra/
+(tiles, extra decks), each named after the card, in Italian or English, or as the
+wiki names it. An [I2E] villain's cards without a scan take the picture of the
+villain's first version, if it's there. Says which cards are missing."""
+import difflib, json, re, shutil, sys, unicodedata
 from pathlib import Path
 import cv2, numpy as np, onnxruntime
 
@@ -59,19 +61,29 @@ def main(folder):
     names = json.loads((ROOT / 'asset/data/card-names.it.json').read_text()).get(villain, {})
     out = ROOT / 'asset/cards' / slug(villain)
     out.mkdir(parents=True, exist_ok=True)
-    size = done = 0
-    for part in ('villain', 'fate'):
-        scans = {loose(re.sub(r'^[cf]-|-[0-9a-f]{6}$', '', f.stem)): f for f in sorted((folder / part).glob('*')) if f.suffix.lower() in ('.webp', '.png', '.jpg', '.jpeg')}
+    base = villain.replace(' [I2E]', '')
+    parts = {'villain': deck['villain'], 'fate': deck['fate'], 'extra': [c for e in deck.get('extra', []) for c in e['cards']]}
+    for part, cards in parts.items():
+        cards = cards + [c['back'] for c in cards if c.get('back')]
+        scans = {}
+        for f in sorted((folder / part).glob('*')):
+            if f.suffix.lower() in ('.webp', '.png', '.jpg', '.jpeg', '.avif'):
+                name = re.sub(r'^[cf]-|-[0-9a-f]{6}$', '', f.stem).replace('_', ' ').replace('I2E', '')
+                scans[loose(re.sub(r'\s*\(' + re.escape(base) + r'\)', '', name, flags=re.I))] = f
         left = []
-        for card in deck[part]:
+        for card in cards:
             keys = [loose(n) for n in (names.get(card['name']), card['name']) if n]
             hit = next((k for k in keys if k in scans), None)
             left.append((card, keys)) if hit is None else save(card, scans.pop(hit), out)
-        for card, keys in left:   # a name written a little differently
-            near = [m for k in keys for m in difflib.get_close_matches(k, scans, 1, 0.75)]
+        for card, keys in left:   # a name written a little differently, or one of a card's versions
+            near = [m for k in keys for m in difflib.get_close_matches(k, scans, 1, 0.75) or [x for x in scans if x.startswith(k + '-')][:1]]
+            same = ROOT / 'asset/cards' / slug(base) / f'{slug(card["name"])}.webp'
             if near:
                 print(f'  {card["name"]}: {scans[near[0]].name}, check it')
                 save(card, scans.pop(near[0]), out)
+            elif base != villain and same.exists():
+                print(f'  {card["name"]}: as the first version')
+                shutil.copy(same, out / same.name)
             else:
                 print(f'  {part}: no scan of {card["name"]} ({names.get(card["name"], "")})')
         for f in scans.values():

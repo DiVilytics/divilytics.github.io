@@ -127,9 +127,10 @@ function openCardSheet(i) {
   const c = _deckCards[i];
   if (!c) return;
   const stat = (lbl, v) => v != null ? `<div class="cs-card-stat"><span>${lbl}</span><strong>${_esc(v.replace(/ \| /g, ', '))}</strong></div>` : '';
+  const art  = side => `<img class="cs-card-art" src="${cardImgSrc(_cardVillain, side.name)}" onerror="this.remove()" alt="">`;
   document.getElementById('cardTitle').textContent = _cardName(c.name);
   document.getElementById('cardBody').innerHTML = `
-    <img class="cs-card-art" src="${cardImgSrc(_cardVillain, c.name)}" onerror="this.remove()" alt="">
+    ${art(c)}
     <div class="cs-card-stats">
       <div class="cs-card-stat"><span>${t('Type')}</span><strong class="${_deckTypeClass(c.type, c.banner)} cs-deck-type">${_esc(_typeLabel(c.type, 1))}</strong></div>
       <div class="cs-card-stat"><span>${t('Copies')}</span><strong>${c.count}</strong></div>
@@ -137,7 +138,7 @@ function openCardSheet(i) {
       ${stat(t('Strength'), _cardTextMap[`${c.name} (strength)`] ?? c.strength)}
     </div>
     <div class="cs-card-text">${_cardTextHTML(_cardTextMap[c.name] ?? c.text)}</div>
-    ${c.back ? `<div class="cs-card-back"><div class="cs-card-sub">${t('Other side: {name}', { name: _esc(_cardName(c.back.name)) })}</div><div class="cs-card-text">${_cardTextHTML(_cardTextMap[c.back.name] ?? c.back.text)}</div></div>` : ''}
+    ${c.back ? `<div class="cs-card-back"><div class="cs-card-sub">${t('Other side: {name}', { name: _esc(_cardName(c.back.name)) })}</div>${art(c.back)}<div class="cs-card-text">${_cardTextHTML(_cardTextMap[c.back.name] ?? c.back.text)}</div></div>` : ''}
     ${c.versions ? `<p class="cs-card-versions">${_esc(_cardTextMap[`${c.name} (versions)`] ?? c.versions)}</p>` : ''}`;
   openOverlay('cardOverlay');
 }
