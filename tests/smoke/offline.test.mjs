@@ -31,7 +31,6 @@ async function phone({ signedIn = false, version = 'v1' } = {}) {
     localStorage.setItem('lang', 'en');
     if (s) localStorage.setItem('sb-qmeqdrzgsyiacwxjpdjk-auth-token', JSON.stringify(s));
   }, signedIn && session(86400));
-  await ctx.route(/google-analytics|googletagmanager/, r => r.abort());
   await ctx.route(/supabase\.co/, r => {
     const q = r.request(), url = new URL(q.url()), table = url.pathname.split('/').pop(), method = q.method();
     const json = (status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: body === undefined ? '' : JSON.stringify(body) });

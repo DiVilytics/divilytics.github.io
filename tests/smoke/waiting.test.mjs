@@ -25,7 +25,6 @@ async function phone() {
     localStorage.setItem('lang', lang);
     localStorage.setItem('sb-qmeqdrzgsyiacwxjpdjk-auth-token', JSON.stringify({ access_token: `${b64({ alg: 'HS256' })}.${b64({ sub: id, exp })}.x`, refresh_token: 'x', token_type: 'bearer', expires_in: 86400, expires_at: exp, user: { id, aud: 'authenticated', app_metadata: {}, user_metadata: {}, identities: [] } }));
   }, [USER, LANG]);
-  await ctx.route(/google-analytics|googletagmanager/, r => r.abort());
   await ctx.route(/supabase\.co/, async r => {
     const q = r.request(), url = new URL(q.url()), table = url.pathname.split('/').pop(), method = q.method();
     const json = (status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: body === undefined ? '' : JSON.stringify(body) });

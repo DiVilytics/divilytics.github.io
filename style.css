@@ -3619,6 +3619,8 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   margin: 0;
 }
 .signin-hint strong { color: var(--text); margin-right: 4px; }
+.signin-privacy { margin: var(--sp-block) 0 0; font-size: calc(12px * var(--ts)); color: var(--muted); text-align: center; }
+.signin-privacy a { color: var(--accent); }
 .signin-providers {
   display: flex;
   flex-direction: column;

@@ -72,7 +72,6 @@ for (const { name, base, width, height, text } of SCREENS) {
       test(`the ${file} tour shows every step`, async () => {
         const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760 });
         await ctx.addInitScript(size => { try { localStorage.setItem('lang', 'en'); if (size) localStorage.setItem('textSize', size); } catch (_) {} }, text);
-        await ctx.route(/google-analytics|googletagmanager/, r => r.abort());
         const page = await ctx.newPage(), errors = [];
         page.on('pageerror', e => errors.push(e.message));
         page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });

@@ -27,7 +27,6 @@ after(async () => { await browser?.close(); server?.close(); });
 async function open(url, lang) {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(l => { try { localStorage.setItem('lang', l); } catch (_) {} }, lang);
-  await ctx.route(/google-analytics|googletagmanager/, r => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(`${e.message}`));
