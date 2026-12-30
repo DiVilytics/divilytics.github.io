@@ -136,6 +136,20 @@ function _nextArt(box, by = 1) {
   box.querySelectorAll('.cs-art-dots i').forEach((d, k) => d.classList.toggle('on', k === next));
 }
 
+// A picture that can't be loaded (offline): the sheet does without, and without
+// the box too once none is left.
+function _noArt(img) {
+  const box = img.closest('.cs-card-arts');
+  img.remove();
+  if (!box) return;
+  const left = box.querySelectorAll('.cs-card-art'), dots = box.querySelector('.cs-art-dots');
+  if (!left.length) { box.remove(); return; }
+  dots.lastElementChild?.remove();
+  if (left.length === 1) dots.remove();
+  if (!box.querySelector('.cs-card-art.on')) left[0].classList.add('on');
+  dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', left[k].classList.contains('on')));
+}
+
 function _playArts() {
   clearInterval(_artTimer);
   const box = document.querySelector('#cardBody .cs-card-arts');
@@ -181,7 +195,7 @@ function openCardSheet(i) {
   const c = _deckCards[i];
   if (!c) return;
   const stat = (lbl, v) => v != null ? `<div class="cs-card-stat"><span>${lbl}</span><strong>${_esc(v.replace(/ \| /g, ', '))}</strong></div>` : '';
-  const img  = (side, n = 1) => `<img class="cs-card-art${n > 1 ? '' : ' on'}" src="${cardImgSrc(_cardVillain, side.name, n)}" onerror="this.remove()" alt="">`;
+  const img  = (side, n = 1) => `<img class="cs-card-art${n > 1 ? '' : ' on'}" src="${cardImgSrc(_cardVillain, side.name, n)}" onerror="_noArt(this)" alt="">`;
   const art  = side => !side.arts ? img(side)
     : `<button class="cs-card-arts" type="button" aria-label="${t('Next picture')}">
         ${Array.from({ length: side.arts }, (_, k) => img(side, k + 1)).join('')}
