@@ -1836,7 +1836,10 @@ select:disabled {
 }
 /* On fire (players.js): on their max win streak, the avatar ringed in the gold
    of the Max streak box, in the accent. */
-.player-avatar-lg.on-fire { box-shadow: 0 0 0 2px var(--gold); }
+/* Its place always taken, on a layer of its own: turned off by a filter, an iPhone
+   left pieces of it on the page. */
+#pfAvatar { box-shadow: 0 0 0 2px transparent; will-change: transform; }
+#pfAvatar.on-fire { box-shadow: 0 0 0 2px var(--gold); }
 .zoomable { cursor: zoom-in; }
 
 /* ── AVATAR ZOOM LIGHTBOX ─────────────────────────────────────────── */
