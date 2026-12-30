@@ -1,22 +1,25 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["opencv-python-headless", "numpy"]
+# dependencies = ["opencv-python-headless", "numpy", "onnxruntime"]
 # ///
 """The cards' pictures (asset/cards) from scans of the cards: the art alone,
-without the text and the cost's number, so they serve both languages.
+without the text and the cost, so they serve both languages.
 
-    uv run tools/card-images.py "<folder>/Captain Hook"
+    uv run tools/card-images.py lama_fp32.onnx "<folder>/Captain Hook"
+
+What's behind the cost's medallion is drawn by LaMa, on this computer: the model
+(208 MB, Apache 2.0) is lama_fp32.onnx of huggingface.co/Carve/LaMa-ONNX.
 
 The folder has the villain's English name, its scans in villain/ and fate/, each
 named after the card, in Italian or English. Says which cards are missing."""
 import difflib, json, re, sys, unicodedata
 from pathlib import Path
-import cv2, numpy as np
+import cv2, numpy as np, onnxruntime
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 704, 1000             # a scan, brought to this size
 ART = (4, 4, 700, 468)       # its art: left, top, right, bottom
-COST, INNER = (94, 99), 33   # the cost's medallion: center, radius inside its frame
+COST, RADIUS = (94, 99), 58  # the cost's medallion, hanging from the top by a thread
 OUT, QUALITY = (560, 373), 78
 
 
@@ -30,17 +33,23 @@ def loose(s):  # to compare names: no accents, signs or first article
     return re.sub(r'^(il|lo|la|i|gli|le|l|the)-', '', slug(s))
 
 
-def without_number(art):
-    yy, xx = np.mgrid[:art.shape[0], :art.shape[1]]
-    inside = np.hypot(xx - COST[0], yy - COST[1]) < INNER
-    colors = art[inside].astype(int)
-    base = np.median(colors, axis=0)
-    base = np.median(colors[np.abs(colors - base).max(1) < 40], axis=0)   # the medallion's own color
-    number = ((np.abs(art.astype(int) - base).max(2) > 22) & inside & (np.hypot(xx - COST[0], yy - COST[1]) < INNER - 2)).astype('uint8')
-    number = cv2.dilate(number, np.ones((7, 7), 'uint8')) * inside.astype('uint8')
-    out = cv2.inpaint(art, number, 5, cv2.INPAINT_TELEA)
-    grain = np.random.default_rng(1).normal(0, art[inside & (number == 0)].std(0).mean() * 0.6, (*art.shape[:2], 1))
-    return np.where(number[..., None] > 0, np.clip(out + grain, 0, 255), art).astype('uint8')
+def clean(img, alpha, cost):   # the medallion and the card's round corners, redrawn
+    h = ART[3]
+    img = img[:h].copy()
+    corners = np.zeros((h, W), 'uint8') if alpha is None else cv2.dilate((alpha[:h] < 250).astype('uint8'), np.ones((5, 5), 'uint8'))
+    if not cost:
+        return cv2.inpaint(img, corners, 3, cv2.INPAINT_TELEA)
+    hole = corners.copy()
+    cv2.circle(hole, COST, RADIUS, 1, -1)
+    cv2.rectangle(hole, (COST[0] - 5, 0), (COST[0] + 5, COST[1]), 1, -1)
+    part, mask = (cv2.copyMakeBorder(x[:, :512], 0, 512 - h, 0, 0, edge) for x, edge in ((img, cv2.BORDER_REFLECT), (hole, cv2.BORDER_CONSTANT)))
+    names = [i.name for i in LAMA.get_inputs()]
+    rgb = part[..., ::-1].transpose(2, 0, 1)[None].astype('float32') / 255
+    drawn = LAMA.run(None, {names[0]: rgb, names[1]: mask[None, None].astype('float32')})[0][0].transpose(1, 2, 0)[:h, :, ::-1]
+    soft = np.maximum(cv2.GaussianBlur(hole[:, :512].astype('float32'), (0, 0), 1.2), hole[:, :512])[..., None]
+    img[:, :512] = np.clip(drawn * soft + img[:, :512] * (1 - soft), 0, 255).astype('uint8')
+    corners[:, :512] = 0
+    return cv2.inpaint(img, corners, 3, cv2.INPAINT_TELEA)
 
 
 def main(folder):
@@ -72,14 +81,14 @@ def main(folder):
 
 
 def save(card, scan, out):
-    img = cv2.imdecode(np.fromfile(scan, 'uint8'), cv2.IMREAD_COLOR)
+    img = cv2.imdecode(np.fromfile(scan, 'uint8'), cv2.IMREAD_UNCHANGED)
     if img.shape[:2] != (H, W):
         img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
-    if card.get('cost') is not None:
-        img = without_number(img)
+    art = clean(img[..., :3], img[..., 3] if img.shape[2] == 4 else None, card.get('cost') is not None)
     x0, y0, x1, y1 = ART
-    cv2.imwrite(str(out / f'{slug(card["name"])}.webp'), cv2.resize(img[y0:y1, x0:x1], OUT, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, QUALITY])
+    cv2.imwrite(str(out / f'{slug(card["name"])}.webp'), cv2.resize(art[y0:y1, x0:x1], OUT, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, QUALITY])
 
 
-for f in sys.argv[1:]:
+LAMA = onnxruntime.InferenceSession(sys.argv[1], providers=['CPUExecutionProvider'])
+for f in sys.argv[2:]:
     main(f)
