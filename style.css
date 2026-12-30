@@ -3565,6 +3565,7 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 }
 
 .acct-note { color: var(--muted); font-size: calc(13px * var(--ts)); line-height: 1.45; margin: 0 0 10px; }
+.acct-note-after { margin: 10px 0 0; }
 
 .acct-actions {
   display: flex;

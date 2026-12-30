@@ -6,6 +6,7 @@ import { load } from '../load.mjs';
 
 const VILLAINS = ['Ursula', 'Jafar', 'Hades', 'Scar', 'Captain Hook [I2E]'];
 const s = load(['ui.js', 'solo.js', 'game-card.js', 'games-csv.js'], {
+  ONLINE_APPS: { 'villainous-online': 'Villainous Online' },
   getCurrentProfile: () => ({ nickname: 'Norrell' }),
   loadCharacters: async () => VILLAINS.map(name => ({ name })),
   document: { addEventListener() {}, querySelectorAll: () => [], getElementById: () => null },
@@ -89,4 +90,21 @@ test('each mistake is reported on its line', async () => {
     const r = await s.checkGamesCsv(csv(rows));
     assert.ok(r.errors.some(([, m]) => re.test(m)), `${re}: got ${JSON.stringify(r.errors)}`);
   }
+});
+
+test('all games: nobody named, no place, time or id; oldest first; Upload games refuses it', async () => {
+  const seat = (character, position, is_winner, user_id = 'user-1') => ({ character, position, is_winner, user_id });
+  const rows = s.allGamesCsvRows([
+    { id: 'game-id-2', played_at: '2026-11-02T23:30:00.000Z', time_zone: 'Europe/Rome', location: 'Home', source: 'divilytics', duration_minutes: 60, num_turns: null, rules: { preset: 'wtia' }, tournament: true, seats: [seat('Jafar', 1, false), seat('Ursula', 0, true)] },
+    { id: 'game-id-3', played_at: null, source: 'bgg-dentyne', rules: null, tournament: false, seats: [seat('Hades', null, true), seat('Scar', null, false)] },
+    { id: 'game-id-1', played_at: '2026-11-01T00:00:00.000Z', time_unknown: true, source: 'villainous-italia', rules: null, tournament: false, seats: [seat('Scar', 0, false), seat('Hades', 1, true)] },
+  ]);
+  eq(rows.slice(1).map(r => r.join(',')), [
+    '1,2026-11-01,,,Scar,1,no,,no,Villainous Italia', '1,2026-11-01,,,Hades,2,yes,,no,Villainous Italia',
+    '2,2026-11-03,60,,Ursula,1,yes,wtia,yes,DiVilytics', '2,2026-11-03,60,,Jafar,2,no,wtia,yes,DiVilytics',
+    '3,,,,Hades,,yes,,no,BoardGameGeek', '3,,,,Scar,,no,,no,BoardGameGeek',
+  ]);
+  const text = rows.map(r => r.map(s.csvField).join(',')).join('\n');
+  assert.doesNotMatch(text, /user-1|game-id|Home|\d:\d/);
+  assert.equal((await s.checkGamesCsv(text)).errors.length, 1);
 });

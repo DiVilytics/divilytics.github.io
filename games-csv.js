@@ -32,6 +32,39 @@ const GAMES_CSV_HEADER = ['Game ID', 'Date', 'Time zone', 'Location', 'Duration 
 const GAMES_CSV_MAX_GAMES = 2000;   // per file: larger files go in parts
 const GAMES_CSV_LEVELS    = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };   // a solo game's level, as written
 
+// Download all games (account.js): everyone's games that count in the
+// statistics (loadOfficialGames), without who played, where or at what time.
+// One row per villain per game; the game's number is this file's own, not its
+// id (which would lead to its players). Upload games refuses this file: its
+// first row is another.
+const ALL_GAMES_CSV_HEADER = ['Game', 'Date', 'Duration (min)', 'Rounds', 'Villain', 'Seat', 'Winner', 'Rules', 'Tournament', 'Source'];
+// Each game's source, for whoever has to be credited.
+const ALL_GAMES_SOURCES = { divilytics: 'DiVilytics', upload: 'DiVilytics', 'villainous-italia': 'Villainous Italia',
+  'competitive-1v1': "Let's Get Wicked", 'wicked-league': "Let's Get Wicked (Wicked League)", ...ONLINE_APPS,
+  'bgg-dentyne': 'BoardGameGeek', 'mute-cebu': 'Discord', 'discord-oct2026': 'Discord',
+  'reddit-f152': 'Reddit', 'reddit-overduck11': 'Reddit', 'reddit-zbal19': 'Reddit' };
+
+function allGamesCsvRows(games) {
+  const fmts = new Map();   // one per zone: making them is slow
+  const day = g => {
+    if (!g.played_at) return '';
+    if (isDateOnly(g)) return g.played_at.slice(0, 10);
+    const zone = (g.time_zone && csvTimeZone(g.time_zone)) || undefined;
+    if (!fmts.has(zone)) fmts.set(zone, new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }));
+    const p = Object.fromEntries(fmts.get(zone).formatToParts(new Date(g.played_at)).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}`;
+  };
+  // Oldest first, the undated last. Within a day by villains, so the order
+  // doesn't tell the time.
+  const list = games.map(g => ({ g, day: day(g), seats: [...g.seats].sort((a, b) => (a.position ?? 99) - (b.position ?? 99) || (a.character < b.character ? -1 : 1)) }));
+  for (const x of list) x.key = `${x.day || '9999'} ${x.seats.map(s => s.character).join('|')}`;
+  list.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  return [ALL_GAMES_CSV_HEADER, ...list.flatMap(({ g, day, seats }, i) => seats.map(s => [
+    i + 1, day, g.duration_minutes ?? '', g.num_turns ?? '', s.character, s.position == null ? '' : s.position + 1,
+    s.is_winner ? 'yes' : 'no', gameRulesToCsv(g.rules), g.tournament ? 'yes' : 'no', ALL_GAMES_SOURCES[g.source] || g.source,
+  ]))];
+}
+
 // A CSV field, quoted when it has to be.
 function csvField(v) {
   const s = String(v ?? '');
