@@ -32,9 +32,12 @@ const _cardTotal = cards => cards.reduce((n, c) => n + c.count, 0);
 let _deckCards = [];
 let _cardVillain = '';   // whose they are
 
-// A card's art (asset/cards, made by tools/card-images.py), the same in both languages.
+// A card's art (asset/cards, made by tools/card-images.py), the same in both
+// languages and in Introduction to Evil (its "Neverland Map" was "Never Land Map").
 const _cardSlug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const cardImgSrc = (villain, card) => `asset/cards/${_cardSlug(villain)}/${_cardSlug(card)}.webp`;
+// A card whose versions differ in their art (its `arts` in the decks) has the others
+// in …-2.webp, …-3.webp.
+const cardImgSrc = (villain, card, n = 1) => `asset/cards/${_cardSlug(villain.replace(' [I2E]', ''))}/${_cardSlug(card).replace('neverland', 'never-land')}${n > 1 ? `-${n}` : ''}.webp`;
 
 // The shown villain's card names in the current language (loadCardNames). A
 // [TAG] rework is a separate villain with its own entries (shared cards are
@@ -123,11 +126,67 @@ const _cardTextHTML = text => text
   ? text.split('\n\n').map(p => `<p>${_colorKeywords(_esc(p)).replace(/\n/g, '<br>')}</p>`).join('')
   : `<p class="cs-card-empty">${t('No ability text.')}</p>`;
 
+// A card's pictures, one at a time: the next at a tap or by itself every 5 seconds,
+// the next or the one before at a swipe or with ← →.
+let _artTimer = 0;
+
+function _nextArt(box, by = 1) {
+  const all = [...box.querySelectorAll('.cs-card-art')], next = (all.findIndex(a => a.classList.contains('on')) + by + all.length) % all.length;
+  all.forEach((a, k) => a.classList.toggle('on', k === next));
+  box.querySelectorAll('.cs-art-dots i').forEach((d, k) => d.classList.toggle('on', k === next));
+}
+
+function _playArts() {
+  clearInterval(_artTimer);
+  const box = document.querySelector('#cardBody .cs-card-arts');
+  if (!box) return;
+  let from = null, swiped = false;
+  box.onpointerdown = e => { from = e.clientX; swiped = false; };
+  box.onpointercancel = () => { from = null; };
+  box.onpointerup = e => {
+    const dx = from === null ? 0 : e.clientX - from;
+    from = null;
+    if (Math.abs(dx) < 30) return;
+    swiped = true;   // the click some browsers send after it isn't a tap
+    _nextArt(box, dx < 0 ? 1 : -1);
+    _timeArts(box);
+  };
+  box.onclick = () => {
+    if (!swiped) { _nextArt(box); _timeArts(box); }
+    swiped = false;
+  };
+  _timeArts(box);
+}
+
+function _timeArts(box) {
+  clearInterval(_artTimer);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  _artTimer = setInterval(() => {
+    if (!box.isConnected || !box.closest('.overlay.open')) clearInterval(_artTimer);
+    else if (!document.hidden) _nextArt(box);
+  }, 5000);
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const box = document.querySelector('#cardOverlay.open .cs-card-arts');
+  if (!box) return;
+  e.preventDefault();
+  dropClickFocus();
+  _nextArt(box, e.key === 'ArrowRight' ? 1 : -1);
+  _timeArts(box);
+});
+
 function openCardSheet(i) {
   const c = _deckCards[i];
   if (!c) return;
   const stat = (lbl, v) => v != null ? `<div class="cs-card-stat"><span>${lbl}</span><strong>${_esc(v.replace(/ \| /g, ', '))}</strong></div>` : '';
-  const art  = side => `<img class="cs-card-art" src="${cardImgSrc(_cardVillain, side.name)}" onerror="this.remove()" alt="">`;
+  const img  = (side, n = 1) => `<img class="cs-card-art${n > 1 ? '' : ' on'}" src="${cardImgSrc(_cardVillain, side.name, n)}" onerror="this.remove()" alt="">`;
+  const art  = side => !side.arts ? img(side)
+    : `<button class="cs-card-arts" type="button" aria-label="${t('Next picture')}">
+        ${Array.from({ length: side.arts }, (_, k) => img(side, k + 1)).join('')}
+        <span class="cs-art-dots">${Array.from({ length: side.arts }, (_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</span>
+      </button>`;
   document.getElementById('cardTitle').textContent = _cardName(c.name);
   document.getElementById('cardBody').innerHTML = `
     ${art(c)}
@@ -141,6 +200,7 @@ function openCardSheet(i) {
     ${c.back ? `<div class="cs-card-back"><div class="cs-card-sub">${t('Other side: {name}', { name: _esc(_cardName(c.back.name)) })}</div>${art(c.back)}<div class="cs-card-text">${_cardTextHTML(_cardTextMap[c.back.name] ?? c.back.text)}</div></div>` : ''}
     ${c.versions ? `<p class="cs-card-versions">${_esc(_cardTextMap[`${c.name} (versions)`] ?? c.versions)}</p>` : ''}`;
   openOverlay('cardOverlay');
+  _playArts();
 }
 
 // Every card of a villain's decks, the extra ones included.

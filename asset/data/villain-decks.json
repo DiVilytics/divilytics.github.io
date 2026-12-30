@@ -127,7 +127,7 @@
   },
   "Queen of Hearts": {
     "villain": [
-      {"name": "Card Guard", "count": 8, "type": "Ally", "cost": "1 (Club and Diamond) | 2 (Spade and Heart)", "strength": "2 (Club and Diamond) | 3 (Spade and Heart)", "text": "Activate: Pay 1 Power. Convert this Card Guard to a Wicket or back to a Card Guard.", "versions": "4 suits, 2 copies each: Club and Diamond cost 1 with 2 Strength; Spade and Heart cost 2 with 3 Strength."},
+      {"name": "Card Guard", "count": 8, "arts": 4, "type": "Ally", "cost": "1 (Club and Diamond) | 2 (Spade and Heart)", "strength": "2 (Club and Diamond) | 3 (Spade and Heart)", "text": "Activate: Pay 1 Power. Convert this Card Guard to a Wicket or back to a Card Guard.", "versions": "4 suits, 2 copies each: Club and Diamond cost 1 with 2 Strength; Spade and Heart cost 2 with 3 Strength."},
       {"name": "Off With Your Head!", "count": 3, "type": "Effect", "cost": "3", "text": "Defeat a Hero with a Strength of 4 or less."},
       {"name": "Spear", "count": 3, "type": "Item", "cost": "1", "strength": "+1", "text": "When Spear is played, attach it to an Ally. That Ally gets +1 Strength."},
       {"name": "Take the Shot", "count": 3, "type": "Effect", "cost": "4", "text": "If there is a Wicket at each location, reveal the top 5 cards of your deck. If the total Cost is less than the total Strength of all your Wickets, you make the shot and win the game. If not, discard the five revealed cards."},
@@ -157,7 +157,7 @@
   },
   "Ursula": {
     "villain": [
-      {"name": "Binding Contract", "count": 6, "type": "Item", "cost": "2", "text": "When Binding Contract is played, attach it to a Hero who is not at [location]. That Hero is defeated when they are moved to [location].", "versions": "One version per location: Eric's Ship ×2, The Shore ×2, Ursula's Lair ×1, The Palace ×1. [location] in the text is that location."},
+      {"name": "Binding Contract", "count": 6, "arts": 4, "type": "Item", "cost": "2", "text": "When Binding Contract is played, attach it to a Hero who is not at [location]. That Hero is defeated when they are moved to [location].", "versions": "One version per location: Eric's Ship ×2, The Shore ×2, Ursula's Lair ×1, The Palace ×1. [location] in the text is that location."},
       {"name": "Change Form", "count": 3, "type": "Effect", "cost": "1", "text": "Move the Lock Token to either Ursula's Lair or The Palace."},
       {"name": "Grow Giant", "count": 3, "type": "Effect", "cost": "1", "text": "Perform one available action at a location adjacent to Ursula, even if the location is locked."},
       {"name": "Opportunist", "count": 3, "type": "Effect", "cost": "1", "text": "Choose an Item or Effect from your discard pile and put it into your hand."},
@@ -581,7 +581,7 @@
     "fate": [
       {"name": "Bibbidi-Bobbidi-Boo", "count": 3, "type": "Effect", "text": "Remove a Trapped token from any Hero, then move that Hero to a new location."},
       {"name": "Sweet Nightingale", "count": 3, "type": "Effect", "text": "Move an Ally to any location."},
-      {"name": "Glass Slipper", "count": 2, "type": "Item", "text": "This Glass Slipper does not attach to a Hero and must be played to Cinderella's Room/The Castle. Lady Tremaine cannot win the game while a Glass Slipper is in her Realm.", "versions": "2 versions: one for Cinderella's Room, one for The Castle."},
+      {"name": "Glass Slipper", "count": 2, "arts": 2, "type": "Item", "text": "This Glass Slipper does not attach to a Hero and must be played to Cinderella's Room/The Castle. Lady Tremaine cannot win the game while a Glass Slipper is in her Realm.", "versions": "2 versions: one for Cinderella's Room, one for The Castle."},
       {"name": "Ball Gown Cinderella", "count": 1, "type": "Hero", "strength": "2", "text": "Discard Cinderella to play Ball Gown Cinderella. While Ball Gown Cinderella is in play, no Allies may enter The Ballroom. This card cannot be Trapped. When Ball Gown Cinderella is defeated, find both Glass Slippers and play them."},
       {"name": "Bruno", "count": 1, "type": "Hero", "strength": "3", "text": "When Bruno is played or moved, move Lucifer to his location."},
       {"name": "Cinderella", "count": 1, "type": "Hero", "strength": "2", "text": "While Cinderella is in play, all Effect cards cost +2 Power. Cinderella may not be played if Ball Gown Cinderella is in play."},
@@ -1058,7 +1058,7 @@
   },
   "Ursula [I2E]": {
     "villain": [
-      {"name": "Binding Contract", "count": 6, "type": "Item", "cost": "2", "text": "Binding Contract can only be played to [location]. This location gains: Vanquish action.\nWhen this Vanquish action is performed, place Binding Contract in the discard pile.", "versions": "One version per location: Eric's Ship ×2, The Shore ×2, Ursula's Lair ×1, The Palace ×1. [location] in the text is that location."},
+      {"name": "Binding Contract", "count": 6, "arts": 4, "type": "Item", "cost": "2", "text": "Binding Contract can only be played to [location]. This location gains: Vanquish action.\nWhen this Vanquish action is performed, place Binding Contract in the discard pile.", "versions": "One version per location: Eric's Ship ×2, The Shore ×2, Ursula's Lair ×1, The Palace ×1. [location] in the text is that location."},
       {"name": "Change Form", "count": 3, "type": "Effect", "cost": "2", "text": "Look at the top three cards of your Fate deck. Discard one, put one on the bottom of your Fate deck, and put one back on top of your Fate deck."},
       {"name": "Grow Giant", "count": 3, "type": "Effect", "cost": "1", "text": "Perform one available action at a location adjacent to Ursula."},
       {"name": "Opportunist", "count": 3, "type": "Effect", "cost": "1", "text": "Choose an Item or Effect from your discard pile and put it into your hand."},

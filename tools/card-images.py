@@ -12,17 +12,26 @@ What's behind the cost's medallion is drawn by LaMa, on this computer: the model
 
 The folder has the villain's English name, its scans in villain/, fate/ and extra/
 (tiles, extra decks), each named after the card, in Italian or English, or as the
-wiki names it. An [I2E] villain's cards without a scan take the picture of the
-villain's first version, if it's there. Says which cards are missing."""
-import difflib, json, re, shutil, sys, unicodedata
+wiki names it. Says which cards are missing.
+The [I2E] villains need none: their art is the first version's (cards.js)."""
+import difflib, json, re, sys, unicodedata
 from pathlib import Path
 import cv2, numpy as np, onnxruntime
 
 ROOT = Path(__file__).resolve().parent.parent
-W, H = 704, 1000             # a scan, brought to this size
-ART = (4, 4, 700, 468)       # its art: left, top, right, bottom
-COST, RADIUS = (94, 99), 58  # the cost's medallion, hanging from the top by a thread
-OUT, QUALITY = (560, 373), 78
+H = 1000                     # a scan, brought to this height
+RADIUS = 60                  # the cost's medallion, hanging from the top by a thread
+OUT = (560, 373)
+HEAVY = 26 * 1024            # past it, a lower quality (a grainy scan)
+# Cards the scans name in their own way.
+ALSO = {
+    'Woodland Creatures': 'creature della foresta', 'Staff': 'bastone', 'Carpet': 'tappeto', 'Anita and Roger': 'rudy e anita',
+    'It\'s a Vacation': 'e una vacanza',
+    'The Black Cauldron': 'reliquia la pentola magica', 'The Power of the Black Cauldron': 'reliquia la pentola magica 2',
+    'Syndrome\'s Remote': 'telecomando',
+    'Omnidroid v.X8': 'omnidroide v 8', 'Omnidroid v.X9': 'omnidroide v 9', 'Omnidroid v.10 Destroyed': 'omnidroide v 10 2',
+    'Buzz Lightyear': 'buzz lightyear in modalita demo guardiano 2', 'Demo Mode Buzz Lightyear': 'buzz lightyear in modalita demo guardiano',
+}
 
 
 def slug(s):   # as cards.js (cardImgSrc)
@@ -35,22 +44,46 @@ def loose(s):  # to compare names: no accents, signs or first article
     return re.sub(r'^(il|lo|la|i|gli|le|l|the)-', '', slug(s))
 
 
-def clean(img, alpha, cost):   # the medallion and the card's round corners, redrawn
-    h = ART[3]
-    img = img[:h].copy()
-    corners = np.zeros((h, W), 'uint8') if alpha is None else cv2.dilate((alpha[:h] < 250).astype('uint8'), np.ones((5, 5), 'uint8'))
-    if not cost:
-        return cv2.inpaint(img, corners, 3, cv2.INPAINT_TELEA)
-    hole = corners.copy()
-    cv2.circle(hole, COST, RADIUS, 1, -1)
-    cv2.rectangle(hole, (COST[0] - 5, 0), (COST[0] + 5, COST[1]), 1, -1)
-    part, mask = (cv2.copyMakeBorder(x[:, :512], 0, 512 - h, 0, 0, edge) for x, edge in ((img, cv2.BORDER_REFLECT), (hole, cv2.BORDER_CONSTANT)))
-    names = [i.name for i in LAMA.get_inputs()]
-    rgb = part[..., ::-1].transpose(2, 0, 1)[None].astype('float32') / 255
-    drawn = LAMA.run(None, {names[0]: rgb, names[1]: mask[None, None].astype('float32')})[0][0].transpose(1, 2, 0)[:h, :, ::-1]
-    soft = np.maximum(cv2.GaussianBlur(hole[:, :512].astype('float32'), (0, 0), 1.2), hole[:, :512])[..., None]
-    img[:, :512] = np.clip(drawn * soft + img[:, :512] * (1 - soft), 0, 255).astype('uint8')
-    corners[:, :512] = 0
+def read(scan):
+    img = cv2.imdecode(np.fromfile(scan, 'uint8'), cv2.IMREAD_UNCHANGED)
+    return img if img.shape[0] == H else cv2.resize(img, (round(img.shape[1] * H / img.shape[0]), H), interpolation=cv2.INTER_AREA)
+
+
+def medallions(img):   # the circles where the medallion can be, the likeliest first
+    gray = cv2.medianBlur(cv2.cvtColor(img[25:185, 25:195, :3], cv2.COLOR_BGR2GRAY), 3)
+    found = cv2.HoughCircles(gray, cv2.HOUGH_GRADIENT, 1, 20, param1=120, param2=18, minRadius=46, maxRadius=57)
+    return [] if found is None else [(x + 25, y + 25) for x, y, _ in found[0]]
+
+
+def art_end(img):   # the row where the art gives way to the text's panel
+    rows = img[..., :3].astype(int)
+    steps = np.median(np.abs(rows[447:496] - rows[443:492]).max(2), axis=1)
+    return 445 + int(np.argmax(steps > steps.max() * 0.75))   # the first, over the panel's own frame
+
+
+def clean(img, at):   # the medallion (at its center) and the card's round corners, redrawn
+    h, w = 500, img.shape[1]
+    if img.shape[2] == 4 and img[0, 0, 3] < 250:
+        corners = cv2.dilate((img[:h, :, 3] < 250).astype('uint8'), np.ones((5, 5), 'uint8'))
+    else:
+        y, x = np.mgrid[:h, :w]
+        dx, dy = np.maximum(np.maximum(38 - x, x - (w - 39)), 0), np.maximum(38 - y, 0)
+        corners = (np.hypot(dx, dy) > 34).astype('uint8')
+    img = img[:h, :, :3].copy()
+    if at:
+        hole = corners.copy()
+        x, y = (round(float(v)) for v in at)
+        cv2.circle(hole, (x, y), RADIUS, 1, -1)
+        cv2.rectangle(hole, (x - 7, 0), (x + 7, y), 1, -1)
+        end = art_end(img) - 5   # the panel under the art stays out of what the model sees
+        part = cv2.copyMakeBorder(img[:end, :512], 0, 512 - end, 0, 0, cv2.BORDER_REFLECT)
+        mask = cv2.copyMakeBorder(hole[:end, :512], 0, 512 - end, 0, 0, cv2.BORDER_CONSTANT)
+        names = [i.name for i in LAMA.get_inputs()]
+        rgb = part[..., ::-1].transpose(2, 0, 1)[None].astype('float32') / 255
+        drawn = LAMA.run(None, {names[0]: rgb, names[1]: mask[None, None].astype('float32')})[0][0].transpose(1, 2, 0)[:end, :, ::-1]
+        soft = np.maximum(cv2.GaussianBlur(hole[:end, :512].astype('float32'), (0, 0), 1.2), hole[:end, :512])[..., None]
+        img[:end, :512] = np.clip(drawn * soft + img[:end, :512] * (1 - soft), 0, 255).astype('uint8')
+        corners[:, :512] = 0
     return cv2.inpaint(img, corners, 3, cv2.INPAINT_TELEA)
 
 
@@ -61,46 +94,65 @@ def main(folder):
     names = json.loads((ROOT / 'asset/data/card-names.it.json').read_text()).get(villain, {})
     out = ROOT / 'asset/cards' / slug(villain)
     out.mkdir(parents=True, exist_ok=True)
-    base = villain.replace(' [I2E]', '')
-    parts = {'villain': deck['villain'], 'fate': deck['fate'], 'extra': [c for e in deck.get('extra', []) for c in e['cards']]}
-    for part, cards in parts.items():
-        cards = cards + [c['back'] for c in cards if c.get('back')]
-        scans = {}
-        for f in sorted((folder / part).glob('*')):
-            if f.suffix.lower() in ('.webp', '.png', '.jpg', '.jpeg', '.avif'):
-                name = re.sub(r'^[cf]-|-[0-9a-f]{6}$', '', f.stem).replace('_', ' ').replace('I2E', '')
-                scans[loose(re.sub(r'\s*\(' + re.escape(base) + r'\)', '', name, flags=re.I))] = f
-        left = []
-        for card in cards:
-            keys = [loose(n) for n in (names.get(card['name']), card['name']) if n]
-            hit = next((k for k in keys if k in scans), None)
-            left.append((card, keys)) if hit is None else save(card, scans.pop(hit), out)
-        for card, keys in left:   # a name written a little differently, or one of a card's versions
-            near = [m for k in keys for m in difflib.get_close_matches(k, scans, 1, 0.75) or [x for x in scans if x.startswith(k + '-')][:1]]
-            same = ROOT / 'asset/cards' / slug(base) / f'{slug(card["name"])}.webp'
-            if near:
-                print(f'  {card["name"]}: {scans[near[0]].name}, check it')
-                save(card, scans.pop(near[0]), out)
-            elif base != villain and same.exists():
-                print(f'  {card["name"]}: as the first version')
-                shutil.copy(same, out / same.name)
-            else:
-                print(f'  {part}: no scan of {card["name"]} ({names.get(card["name"], "")})')
-        for f in scans.values():
-            print(f'  {part}: no card for {f.name}')
+    cards = deck['villain'] + deck['fate'] + [c for e in deck.get('extra', []) for c in e['cards']]
+    cards += [c['back'] for c in cards if c.get('back')]
+    scans = {}
+    for f in sorted(folder.rglob('*')):
+        if f.suffix.lower() in ('.webp', '.png', '.jpg', '.jpeg', '.avif'):
+            name = re.sub(r'^[cfx]-|-[0-9a-f]{6}$', '', f.stem).replace('_', ' ')
+            name = loose(re.sub(r'\s*\(' + re.escape(villain) + r'\)', '', name, flags=re.I))
+            scans[f'{f.parent.name}/{name}' if name in scans else name] = f
+    jobs, left = [], []
+    for card in cards:
+        keys = [loose(n) for n in (ALSO.get(card['name']), names.get(card['name']), card['name']) if n]
+        hit = next((k for k in keys if k in scans), None)
+        left.append((card, keys)) if hit is None else jobs.append((card, scans.pop(hit)))
+    for card, keys in left:   # a name written a little differently
+        near = [m for k in keys for m in difflib.get_close_matches(k, scans, 1, 0.75) or [x for x in scans if x.startswith(k + '-')][:1]]
+        if near:
+            print(f'  {card["name"]}: {scans[near[0]].name}, check it')
+            jobs.append((card, scans.pop(near[0])))
+        else:
+            print(f'  no scan of {card["name"]} ({names.get(card["name"], "")})')
+    # The other pictures of a card whose versions differ in their art (cards.js).
+    for card, _ in list(jobs):
+        keys = [loose(n) for n in (names.get(card['name']), card['name']) if n]
+        others = [x for x in sorted(scans) if any(x.startswith(k + '-') for k in keys)] if card.get('arts') else []
+        for i, x in enumerate(others, 2):
+            jobs.append(({**card, 'name': f'{card["name"]} {i}'}, scans.pop(x)))
+    for f in scans.values():
+        print(f'  not used: {f.parent.name}/{f.name}')
+    # A circle in the art can pass for the medallion: the one nearest to its usual place.
+    images = [(card, read(scan)) for card, scan in jobs]
+    circles = [medallions(img) if card.get('cost') is not None else [] for card, img in images]
+    usual = np.median([c[0] for c in circles if c] or [(96, 101)], axis=0)
+    for (card, img), found in zip(images, circles):
+        at = min(found, key=lambda c: np.hypot(*(np.array(c) - usual)), default=None)
+        if card.get('cost') is not None and (at is None or np.hypot(*(np.array(at) - usual)) > 14):
+            print(f'  {card["name"]}: no medallion found, check it')
+            at = None
+        save(card, clean(img, at), art_end(img), out)
     files = list(out.glob('*.webp'))
     print(f'{villain}: {len(files)} pictures, {sum(f.stat().st_size for f in files) // 1024} KB')
 
 
-def save(card, scan, out):
-    img = cv2.imdecode(np.fromfile(scan, 'uint8'), cv2.IMREAD_UNCHANGED)
-    if img.shape[:2] != (H, W):
-        img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
-    art = clean(img[..., :3], img[..., 3] if img.shape[2] == 4 else None, card.get('cost') is not None)
-    x0, y0, x1, y1 = ART
-    cv2.imwrite(str(out / f'{slug(card["name"])}.webp'), cv2.resize(art[y0:y1, x0:x1], OUT, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, QUALITY])
+def save(card, art, end, out):
+    bottom, w = end - 5, art.shape[1]
+    ratio = OUT[0] / OUT[1]
+    h = min(bottom - 6, (w - 16) / ratio)   # clear of the card's edges, never stretched
+    x, y = (w - h * ratio) / 2, bottom - h
+    crop = art[round(y):bottom, round(x):round(w - x)]
+    small = cv2.resize(crop, OUT, interpolation=cv2.INTER_AREA)
+    for quality in (78, 70, 62, 54):
+        data = cv2.imencode('.webp', small, [cv2.IMWRITE_WEBP_QUALITY, quality])[1]
+        if len(data) <= HEAVY:
+            break
+    (out / f'{slug(card["name"])}.webp').write_bytes(data.tobytes())
 
 
-LAMA = onnxruntime.InferenceSession(sys.argv[1], providers=['CPUExecutionProvider'])
+options = onnxruntime.SessionOptions()
+options.intra_op_num_threads = 3   # room for a few of these at once
+LAMA = onnxruntime.InferenceSession(sys.argv[1], options, providers=['CPUExecutionProvider'])
 for f in sys.argv[2:]:
     main(f)
+    sys.stdout.flush()

@@ -437,15 +437,29 @@ function _toggleKbdHelp(open = !_kbdHelpOpen()) {
   el.classList.add('open');
 }
 
+// The button a click left focused gets the browser's outline at the first key, as
+// if chosen: dropped, but kept for who moves with Tab, to go on from there.
+let _byTab = false;
+document.addEventListener('pointerdown', () => { _byTab = false; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Tab') _byTab = true; }, true);
+
+function dropClickFocus() {
+  if (!_byTab && !_isTextField(document.activeElement)) document.activeElement?.blur();
+}
+
 // Escape closes one thing, the topmost: this list, the avatar zoom, a sheet
 // (as dragging it down does, ui.js), the menu's list. With nothing open it
 // leaves the text field, so the shortcuts work again.
 function _escape() {
   if (_kbdHelpOpen()) { _toggleKbdHelp(false); return true; }
-  if (document.querySelector('.avatar-lightbox.open')) { closeAvatarLightbox(); return true; }
+  if (document.querySelector('.avatar-lightbox.open')) { closeAvatarLightbox(); dropClickFocus(); return true; }
   const sheets = document.querySelectorAll('.overlay.open');
   const sheet = sheets[sheets.length - 1];
-  if (sheet) return !sheet.classList.contains('no-drag') && _closeSheetByDrag(sheet);
+  if (sheet) {
+    const closed = !sheet.classList.contains('no-drag') && _closeSheetByDrag(sheet);
+    if (closed) dropClickFocus();
+    return closed;
+  }
   if (closeMenu()) return true;
   const el = document.activeElement;
   if (_isTextField(el)) { el.blur(); return true; }
