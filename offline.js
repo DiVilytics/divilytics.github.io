@@ -82,13 +82,14 @@ async function _downloadCopy(copy, name, dev, { version, files: sums }, first) {
   // The pages, and the scripts and pictures they name. All of that version: with
   // another one out meanwhile, the next page makes its copy.
   const files = new Set(_offlineData().map(f => f.replace(/\?v=.*/, `?v=${version}`))), pages = [];
-  for (const p of OFFLINE_PAGES) {
-    const r = !dev && await copy.match(p) || await _offlineGet(p, true), html = await r.clone().text();
+  const got = await Promise.all(OFFLINE_PAGES.map(async p => !dev && await copy.match(p) || _offlineGet(p, true)));   // small, all at once
+  for (const [i, r] of got.entries()) {
+    const html = await r.clone().text();
     for (const [, f] of html.matchAll(/(?:src|href)="((?!https?:|\/|data:)[^"#$]+\.(?:js|css|svg|png|webp)(?:\?[^"]*)?)"/g)) {
       if (!dev && /\.(js|css)\?/.test(f) && !f.endsWith(`?v=${version}`)) return;
       files.add(f);
     }
-    pages.push([p, r]);
+    pages.push([OFFLINE_PAGES[i], r]);
   }
   const kept = dev ? () => null : await _offlineKept(name, sums), get = async f => await kept(f) || await _offlineGet(f, dev);
   const sheet = [...files].find(f => f.startsWith('style.css'));
