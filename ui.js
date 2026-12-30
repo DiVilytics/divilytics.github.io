@@ -11,15 +11,16 @@ function charImgHTML(name) {
   return `<img class="char-portrait" src="${charImgSrc(name)}" onerror="this.src='asset/players/default.svg'" alt="">`;
 }
 
-// A villain's Villain Mover (asset/movers), cut out of one photo of them all, so
-// their sizes compare: the game in progress shows them at a common scale, as
-// they stand on the table. A villain without one shows nothing.
+// A villain's Villain Mover (asset/movers), its size as on one photo of them all,
+// so they compare: the game in progress shows them at a common scale, as they
+// stand on the table. The files are three times that size, for sharp screens
+// (srcset's 3x). A villain without one shows nothing.
 function moverImgSrc(name) {
-  return `asset/movers/${name.replace(/ /g, '_')}.png`;
+  return `asset/movers/${name.replace(/ /g, '_')}.webp`;
 }
 
 function moverImgHTML(name, cls = '') {
-  return `<img class="mover${cls ? ` ${cls}` : ''}" src="${moverImgSrc(name)}" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
+  return `<img class="mover${cls ? ` ${cls}` : ''}" src="${moverImgSrc(name)}" srcset="${moverImgSrc(name)} 3x" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
 }
 
 // A villain's identity, the same on its page and its F.A.Q. topic: the
