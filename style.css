@@ -302,7 +302,7 @@ html.downloading.fading #menuBar::after { opacity: 0; }
 #menuBar i { --mark: 31px; }
 #menuBar [data-tab="you"] i { --mark: 37px; }   /* clear of the logo */
 #menuBar .menu-sub { position: absolute; left: var(--mark); bottom: -1px; transform: translateX(-50%); display: flex; font-size: 0.56em; font-weight: 400; line-height: 1; }
-#menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 18px; height: 18px; }   /* a full circle: larger than the emoji, to look as big */
+#menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 16px; height: 16px; }
 /* The beta's logo is purple, the accent: what tells it from the release. */
 html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg); }   /* its fill is --accent */
 #menuBar [data-tab="play"] i[data-dot]::after, #menuList i.live[data-dot]::after { background: var(--red); }
@@ -329,7 +329,6 @@ html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg)
   #menu i .menu-logo { width: 32px; height: 32px; }
   /* Beside the name: room for the page's icon between the two. */
   #menuBar .menu-sub { font-size: 0.65em; }
-  #menu .menu-sub img:not(.avatar-stack img), #menu .menu-sub .menu-avatar { width: 17px; height: 17px; }   /* clear of the dot */
   #menuBar i:has(.menu-sub) { margin-right: 6px; }
   #menuBar [data-tab="you"] i { --mark: 35px; margin-right: 10px; }
 }
