@@ -20,6 +20,7 @@ window.I18N.it = {
     "Account": "Account",
     "Download my data": "Scarica i miei dati",
     "Download these games": "Scarica queste partite",
+    "You've reached today's download limit. Try again tomorrow.": "Hai raggiunto il limite di download per oggi. Riprova domani.",
     "Download": "Scarica",
     "You're downloading <strong>{n} game</strong> as a CSV file, with date, villains, winner, duration and source.": "Stai per scaricare <strong>{n} partita</strong> in un file CSV, con data, cattivi, vincitore, durata e fonte.",
     "You're downloading <strong>{n} games</strong> as a CSV file, with date, villains, winner, duration and source.": "Stai per scaricare <strong>{n} partite</strong> in un file CSV, con data, cattivi, vincitore, durata e fonte.",

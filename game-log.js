@@ -558,9 +558,23 @@ async function _listedGames() {
   return gamesIn([...people, ...ai], period.range(), size.value()).filter(g => srf.matches(g) && villainsOk(g) && (!loc || (g.ai ? g.location === loc : ids.has(g.id.slice(0, 12)))));
 }
 
+// At most this many files a day, per account on this device; said only once reached.
+const GL_DOWNLOADS_A_DAY = 50;
+const _downloadsKey = () => `divilytics_gl_downloads_${getCurrentUser()?.id}`;
+function _downloadsToday() {
+  try {
+    const d = JSON.parse(localStorage.getItem(_downloadsKey()));
+    return d?.day === new Date().toDateString() ? d.n : 0;
+  } catch (_) { return 0; }
+}
+function _countDownload() {
+  try { localStorage.setItem(_downloadsKey(), JSON.stringify({ day: new Date().toDateString(), n: _downloadsToday() + 1 })); } catch (_) {}
+}
+
 async function glDownload() {
   document.querySelectorAll('.filter-char-panel.open .filter-apply-btn').forEach(b => b.click());   // picks not applied yet
   clearError('err');
+  if (_downloadsToday() >= GL_DOWNLOADS_A_DAY) return showErr(t("You've reached today's download limit. Try again tomorrow."));
   const btn = document.getElementById('glDownloadBtn');
   btn.disabled = true;
   try {
@@ -573,7 +587,10 @@ async function glDownload() {
           "You're downloading <strong>{n} games</strong> as a CSV file, with date, villains, winner, duration and source.")}</p>
         <p class="modal-hint">${t("If you share this data, please credit DiVilytics and the sources.")}</p>
         ${ai ? `<p class="modal-hint">⚠️ ${tn(ai, '<strong>{n} game is against the AI</strong>. To leave it out, use the filters.', '<strong>{n} games are against the AI</strong>. To leave them out, use the filters.')}</p>` : ''}`,
-      onConfirm: () => _downloadCsv(gameLogCsvRows(games), `DiVilytics-game-log-${new Date().toISOString().slice(0, 10)}.csv`),
+      onConfirm: () => {
+        _downloadCsv(gameLogCsvRows(games), `DiVilytics-game-log-${new Date().toISOString().slice(0, 10)}.csv`);
+        _countDownload();
+      },
     });
   } catch (e) {
     console.error('glDownload failed:', e);
