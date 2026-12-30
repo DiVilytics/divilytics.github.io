@@ -348,7 +348,6 @@ let ntTouring = false;
 function startNotificationsTour() {
   if (ntTouring) return;
   ntTouring = true;
-  paintPush();
   ntLoadNo++;   // a load on its way is dropped
   const realMode = ntMode;
   const root = document.getElementById('ntRoot');
@@ -388,11 +387,9 @@ function startNotificationsTour() {
     { el: '#nt-tour-g .nt-game-actions', prep: show('received'), text: t('With more than one game, each has its own <b>Accept</b> and <b>Decline</b>: say no to a game that wasn\'t yours.') },
     { el: '#nt-tour-g > .nt-actions', prep: show('received'), text: t('<b>Accept all</b> puts them on your page and in your stats. <b>Decline all</b>: nobody can invite you to them again, but you can still claim one with its QR code.') },
     { el: ['#ntSwitch', '#ntt-tour-t .nt-actions'], prep: show('sent'), text: t('In <b>Sent</b>, those you made from a game\'s page, an upload or a tournament, until they\'re answered: <b>Cancel</b> withdraws one.') },
-    ...(IS_BETA ? [{ el: '#ntPush', prep: show('received'), text: t('<b>Notify me on this device</b>: on, a new invitation shows up here even with DiVilytics closed. Each phone or computer has its own.') },
-      { el: ['#ntSwitch', '#ntWaiting'], prep: games, text: t('In <b>Offline</b>, the games saved with no connection: they wait on this phone and upload by themselves once you\'re back online.') }] : []),
+    ...(IS_BETA ? [{ el: ['#ntSwitch', '#ntWaiting'], prep: games, text: t('In <b>Offline</b>, the games saved with no connection: they wait on this phone and upload by themselves once you\'re back online.') }] : []),
   ], { id: 'notifications', onEnd: () => {
     ntTouring = false;
-    paintPush();
     ntMode = realMode;
     root.inert = false;
     ntTours = []; ntInvites = [];
@@ -405,8 +402,9 @@ function startNotificationsTour() {
   const asked = new URLSearchParams(location.search);
   if (IS_BETA && asked.has('games')) ntMode = 'games';
   if (asked.has('received')) ntMode = 'received';   // from a notification
-  await initAuth(() => { loadPush(); ntLoad(); });
-  loadPush();
+  const ask = () => { if (!asked.has('tour') && !ntTouring) askPush(); };   // push.js
+  await initAuth(() => { ntLoad(); ask(); });
   ntLoad();
+  ask();
   if (new URLSearchParams(location.search).has('tour')) startNotificationsTour();
 })();

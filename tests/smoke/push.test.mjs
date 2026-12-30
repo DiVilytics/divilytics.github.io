@@ -44,33 +44,58 @@ async function phone({ answer = 'granted', able = true, signedIn = true, iphone 
   });
   it.page = await ctx.newPage();
   it.page.on('pageerror', e => it.errors.push(e.message));
-  it.open = async (f = '/beta/notifications.html') => { await it.page.goto(server.url + f); await it.page.waitForFunction(s => typeof getCurrentProfile === 'function' && (!s || getCurrentProfile()), signedIn); await it.page.waitForTimeout(300); };
-  it.pick = async i => { await it.page.locator('#ntPush .seg-btn').nth(i).click(); await it.page.waitForFunction(() => !_pushBusy); };
+  it.open = async (f = '/beta/account.html') => { await it.page.goto(server.url + f); await it.page.waitForFunction(s => typeof getCurrentProfile === 'function' && (!s || getCurrentProfile()), signedIn); await it.page.waitForTimeout(500); };
+  it.pick = async i => { await it.page.locator('#acctPush .seg-btn').nth(i).click(); await it.page.waitForFunction(() => !_pushBusy); };
   it.on = () => it.page.evaluate(() => _pushOn);
-  it.text = () => it.page.locator('#ntPush').innerText();
+  it.text = () => it.page.locator('#acctPush').innerText();
   it.shot = async n => { if (process.env.SHOTS) await it.page.screenshot({ path: `${process.env.SHOTS}${n}.png` }); };
   it.close = () => { assert.deepEqual(it.errors, []); return ctx.close(); };
   return it;
 }
 
-test('on, it stays on; off, or signing out (from the release too), the address goes', async () => {
+test('offered once in Notifications; on, it stays on; turned off, it stays off', async () => {
   const p = await phone();
-  await p.open(); await p.shot('off');
-  assert.equal(await p.on(), false);
-  await p.pick(1); await p.shot('on');
+  await p.open('/beta/notifications.html'); await p.shot('ask');
+  await p.page.click('#pushSheet .confirm-sheet-ok');
+  await p.page.waitForFunction(() => _pushOn);
   assert.deepEqual(p.calls, [['save_push_device', { endpoint: 'https://web.push.apple.com/me', p256dh: 'K', auth: 'A', lang: LANG }]]);
-  await p.open();
-  assert.equal(await p.on(), true, 'still on at the next visit');
-  assert.equal(p.calls.length, 2, 'the address saved again');
-  await p.pick(0);
+  await p.open(); await p.shot('on');
+  assert.equal(await p.on(), true, 'on in Account');
+  assert.equal(p.calls.length, 1, 'saved once a day');
+  await p.page.evaluate(() => localStorage.setItem('divilytics_push_day', 'yesterday'));
+  await p.open('/beta/faq.html');
+  assert.equal(p.calls.length, 2, 'the next day again, from any page');
+  await p.open(); await p.pick(0); await p.shot('off');
   assert.equal(p.calls.at(-1)[0], 'remove_push_device');
-  assert.equal(await p.on(), false);
+  await p.open(); await p.page.evaluate(() => dropPush()); await p.open('/beta/notifications.html');
+  assert.equal(await p.on(), false, 'off, signed out and in again: still off');
+  assert.equal(p.calls.length, 3);
+  await p.close();
+});
+
+test('the offer declined: never again, the switch still works', async () => {
+  const p = await phone();
+  await p.open('/beta/notifications.html');
+  await p.page.click('#pushSheet .confirm-sheet-cancel');
+  await p.open('/beta/notifications.html');
+  assert.equal(await p.page.locator('#pushSheet').count(), 0);
+  assert.equal(p.calls.length, 0);
+  await p.open(); await p.pick(1);
+  assert.equal(await p.on(), true);
+  await p.close();
+});
+
+test('signing out, from the release too, drops the address; signed in again, it\'s on by itself', async () => {
+  const p = await phone();
+  await p.open(); await p.pick(1);
   for (const site of ['/beta/', '/']) {
-    await p.open(); await p.pick(1);
     await p.open(`${site}account.html`);
     await p.page.evaluate(() => dropPush());   // what signing out does first
     assert.equal(p.calls.at(-1)[0], 'remove_push_device', site);
     assert.equal(await p.page.evaluate(() => localStorage.getItem('t-sub')), null, site);
+    await p.open('/beta/villains.html');
+    assert.equal(await p.on(), true, site);
+    assert.equal(p.calls.at(-1)[0], 'save_push_device', site);
   }
   await p.close();
 });
@@ -80,7 +105,7 @@ test('refused, failed, or a browser that can\'t: off, and it says why', async ()
   await no.open(); await no.pick(1); await no.shot('blocked');
   assert.equal(await no.on(), false);
   assert.equal(no.calls.length, 0);
-  assert.equal(await no.page.locator('#ntPush .seg').count(), 0);
+  assert.equal(await no.page.locator('#acctPush .seg').count(), 0);
   await no.close();
   const bad = await phone(); bad.fail = true;
   await bad.open(); await bad.pick(1);
@@ -88,18 +113,20 @@ test('refused, failed, or a browser that can\'t: off, and it says why', async ()
   await bad.close();
   const ios = await phone({ able: false, iphone: true });
   await ios.open(); await ios.shot('iphone');
-  assert.equal(await ios.page.locator('#ntPush a[href="index.html"]').count(), 1);
+  assert.equal(await ios.page.locator('#acctPush a[href="index.html"]').count(), 1);
   await ios.close();
 });
 
 test('signed out, or on the release: nothing', async () => {
   const out = await phone({ signedIn: false });
-  await out.open();
-  assert.equal(await out.page.locator('#ntPush').isVisible(), false);
+  await out.open('/beta/notifications.html');
+  assert.equal(await out.page.locator('#pushSheet').count(), 0);
   await out.close();
   const p = await phone();
   await p.open('/notifications.html');
-  assert.equal(await p.page.locator('#ntPush').isVisible(), false);
+  assert.equal(await p.page.locator('#pushSheet').count(), 0);
+  await p.open('/account.html');
+  assert.equal(await p.page.locator('#acctPush').count(), 0);
   await p.close();
 });
 

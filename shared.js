@@ -133,6 +133,7 @@ async function initAuth(onChange) {
       await _loadProfile();
     }
     refreshNotificationCount();   // no wait: the page goes on
+    loadPush();                   // push.js
   } else {
     _setCachedNavAvatar(null);   // not logged in, drop any stale cached avatar
   }
@@ -146,6 +147,7 @@ async function initAuth(onChange) {
     if (_currentUser && _currentUser.id !== prevId) {
       await _loadProfile();
       refreshNotificationCount();
+      loadPush();
     }
     if (!_currentUser) { _currentProfile = null; _setCachedNavAvatar(null); _keepProfile(null); }
 
@@ -254,12 +256,15 @@ const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPadOS reports a Mac
 
 // Notifications on this device (push.js, the beta) off, from the release too:
-// whose they are is kept under PUSH_KEY.
+// whose they are is kept under PUSH_KEY, or 'off' (chosen: turned off in Account,
+// where they stay off for the next sign-in too).
 const PUSH_KEY = 'divilytics_push';
-async function dropPush() {
+async function dropPush(chosen = false) {
   try {
-    if (!localStorage.getItem(PUSH_KEY)) return;
-    localStorage.removeItem(PUSH_KEY);
+    const key = localStorage.getItem(PUSH_KEY);
+    if (chosen) localStorage.setItem(PUSH_KEY, 'off');
+    if (!key || key === 'off') return;
+    if (!chosen) localStorage.removeItem(PUSH_KEY);
     const sub = await (await navigator.serviceWorker?.getRegistration('/beta/'))?.pushManager?.getSubscription();
     if (!sub) return;
     // An address left in the database goes at the next notification (it answers "gone").

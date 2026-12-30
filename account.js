@@ -69,6 +69,11 @@ function _renderPage() {
       <div class="box-picker" id="boxPicker"></div>
     </div>
 
+    ${IS_BETA ? `<div class="acct-section" id="pushSection">
+      <div class="section-label">${t('Notifications')}</div>
+      <div class="acct-push" id="acctPush"></div>
+    </div>` : ''}
+
     <div class="acct-section" id="onlineSection">
       <div class="section-label">${t('Online games')}</div>
       ${onlineAppsHTML()}
@@ -103,6 +108,7 @@ function _renderPage() {
 
   renderMyUploads();   // games-csv.js
   _buildBoxPicker();
+  paintPush();         // push.js
 }
 
 function _buildBoxPicker() {
@@ -426,6 +432,7 @@ function startAccountTour() {
   const withLabel = sel => () => { const el = document.querySelector(sel); return el ? [el.closest('.acct-section')?.querySelector('.section-label'), el] : []; };
   startTour([
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
+    ...(IS_BETA ? [{ el: '#pushSection', text: t('<b>Notify me on this device</b>: a new invitation shows up here even with DiVilytics closed. Each phone or computer has its own.') }] : []),
     { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
     { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games and your tournaments.') },
     { el: '#signInSection', text: t('How you sign in: link both Discord and Google to use either. <b>Sign out</b> is here too.') },
