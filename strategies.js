@@ -141,6 +141,7 @@ async function init() {
     const [decks, names, texts] = await Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts()]);
     const deck = decks[stVil] || {};
     _cardNameMap = names[stVil] || {};
+    _cardVillain = stVil;
     _cardTextMap = texts[stVil] || {};
     _setCardKeywords(deck);
     _deckCards = _allCards(deck);

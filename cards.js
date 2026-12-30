@@ -30,6 +30,11 @@ const _cardTotal = cards => cards.reduce((n, c) => n + c.count, 0);
 
 // Cards of the rendered decks, indexed by the rows' openCardSheet(i).
 let _deckCards = [];
+let _cardVillain = '';   // whose they are
+
+// A card's art (asset/cards, made by tools/card-images.py), the same in both languages.
+const _cardSlug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cardImgSrc = (villain, card) => `asset/cards/${_cardSlug(villain)}/${_cardSlug(card)}.webp`;
 
 // The shown villain's card names in the current language (loadCardNames). A
 // [TAG] rework is a separate villain with its own entries (shared cards are
@@ -124,6 +129,7 @@ function openCardSheet(i) {
   const stat = (lbl, v) => v != null ? `<div class="cs-card-stat"><span>${lbl}</span><strong>${_esc(v.replace(/ \| /g, ', '))}</strong></div>` : '';
   document.getElementById('cardTitle').textContent = _cardName(c.name);
   document.getElementById('cardBody').innerHTML = `
+    <img class="cs-card-art" src="${cardImgSrc(_cardVillain, c.name)}" onerror="this.remove()" alt="">
     <div class="cs-card-stats">
       <div class="cs-card-stat"><span>${t('Type')}</span><strong class="${_deckTypeClass(c.type, c.banner)} cs-deck-type">${_esc(_typeLabel(c.type, 1))}</strong></div>
       <div class="cs-card-stat"><span>${t('Copies')}</span><strong>${c.count}</strong></div>

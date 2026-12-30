@@ -607,6 +607,7 @@ async function renderDeck(charName) {
   const deck = decks[charName];
   if (!deck) { el.innerHTML = ''; return; }
   _cardNameMap = names[charName] || {};
+  _cardVillain = charName;
   _cardTextMap = texts[charName] || {};
   _setCardKeywords(deck);
   _deckCards = [];
