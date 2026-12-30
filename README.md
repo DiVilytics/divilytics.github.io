@@ -34,6 +34,8 @@ Found a bug or have a feature idea? Please [open an issue](https://github.com/Di
 
 The [MIT License](LICENSE) covers the client source code in this repository. The Supabase backend (schema, policies, functions) lives elsewhere and is not covered.
 
+DiVilytics' own statistics, charts, game data, texts and mover photos are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse them crediting "DiVilytics" with a link to https://divilytics.github.io/.
+
 The game texts in `asset/data` are not covered by the MIT License either. In particular, the strategies:
 
 - `strategies.it.json`: © Villainous Italia, all rights reserved, published here with their permission. Ask them before reusing it.

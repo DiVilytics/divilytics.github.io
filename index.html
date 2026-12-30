@@ -175,7 +175,7 @@
       <div class="home-faq-item"><strong data-i18n>Avatars</strong><span data-i18n>The illustrations to build them are by <a href="https://www.instagram.com/rakujin_kun/" target="_blank" rel="noopener">Rakujin</a>.</span></div>
       <div class="home-faq-item"><strong data-i18n>The code</strong><span data-i18n>The web client is open source, on <a href="https://github.com/DiVilytics/divilytics.github.io" target="_blank" rel="noopener">GitHub</a>: report issues or suggest features there. The server is hosted by <a href="https://supabase.com/" target="_blank" rel="noopener">Supabase</a>.</span></div>
     </div>
-    <p class="home-privacy"><button class="char-guide-link" type="button" onclick="openOverlay('privacyOverlay')"><span data-i18n>Privacy and your data</span> ›</button></p>
+    <p class="home-privacy"><button class="char-guide-link" type="button" onclick="openOverlay('privacyOverlay')"><span data-i18n>Privacy and your data</span> ›</button><button class="char-guide-link" type="button" onclick="openOverlay('reuseOverlay')"><span data-i18n>Reuse and license</span> ›</button></p>
   </div>
 </main>
 
@@ -205,6 +205,31 @@
         <dd data-i18n>We count visits with GoatCounter, in Ireland, without cookies: we only see totals, like how many people open a page and from which country. Your browser keeps just what the site needs to work: sign-in, theme, language, games in progress.</dd>
         <dt data-i18n>Your rights</dt>
         <dd data-i18n>In Account you can download your data or delete your profile: your email and nickname go at once, from the backups within 30 days, and the games stay without your name. You can also ask us to see, correct or delete your data, or object to its use. You can also turn to your data protection authority.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<!-- What of the site can be reused, and how (index.html#reuse opens it: index.js) -->
+<div class="overlay" id="reuseOverlay" onclick="if(event.target===this) closeOverlay('reuseOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 data-i18n>Reuse and license</h3>
+      <button class="sheet-close" onclick="closeOverlay('reuseOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <dl class="csv-cols">
+        <dt data-i18n>What you can reuse</dt>
+        <dd data-i18n>DiVilytics' statistics, charts, game data, texts and mover photos: in a video, a post, an article or an app. You can change them too.</dd>
+        <dt data-i18n>How to credit us</dt>
+        <dd data-i18n>Write "Data: DiVilytics" (or "Source: DiVilytics") with a link to <a href="https://divilytics.github.io/">divilytics.github.io</a>, and say if you changed something.</dd>
+        <dt data-i18n>The license</dt>
+        <dd data-i18n>It's Creative Commons Attribution 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). The site's code has its own, the <a href="https://github.com/DiVilytics/divilytics.github.io/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.</dd>
+        <dt data-i18n>What isn't ours</dt>
+        <dd data-i18n>Characters, artwork and card texts belong to Disney and Ravensburger. The strategies, the F.A.Q., the realms and the avatars belong to the authors named in the Acknowledgments: ask them.</dd>
+        <dt data-i18n>Questions</dt>
+        <dd data-i18n>Write to <a href="mailto:divilytics@gmail.com">divilytics@gmail.com</a>.</dd>
       </dl>
     </div>
   </div>

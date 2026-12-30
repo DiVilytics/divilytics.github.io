@@ -129,5 +129,5 @@ function _homeTourBtn() {
 
 initAuth(() => _homeTourBtn()).then(() => _homeTourBtn());
 
-// A link to the privacy notice (index.html#privacy) opens it.
-if (location.hash === '#privacy') openOverlay('privacyOverlay');
+// A link to the privacy notice or the license (index.html#privacy, #reuse) opens it.
+if (['#privacy', '#reuse'].includes(location.hash)) openOverlay(`${location.hash.slice(1)}Overlay`);
