@@ -5,7 +5,8 @@
 // version and language: every page looks whether a new version is out
 // (offline-files.json, made by .github/stamp.py) and makes its copy, downloading
 // only the files that changed; the next page opens from it, and the old one goes
-// only once it's whole. The database's data
+// only once it's whole. The first one of all is of use before that: once the code
+// is there, pages open from it, and the pictures follow. The database's data
 // isn't in it: pages keep what they showed last (keptData, db.js).
 // Loaded on every page, last of the shared scripts.
 const OFFLINE_ON = IS_BETA;   // off, a browser that has it drops it at its next visit
@@ -28,6 +29,14 @@ function _offlineData() {
     ...[DATA_OBJECTIVES_URL, DATA_FAQ_URL, DATA_TOURNAMENT_HELP_URL, DATA_CHANGELOG_URL, DATA_GUIDES_URL].flatMap(u => en ? [u] : [u, it(u)]),
     ...en ? [DATA_ERRATA_URL] : [DATA_CARD_NAMES_URL, DATA_CARD_TEXTS_URL].map(u => u.replace('{lang}', LANG))].map(_versioned);
 }
+
+// What comes first: all it takes to open a page (up to _OFFLINE_OPENS), then the
+// logo, the default avatar and yours, the game's sound, the villains' portraits,
+// their movers, the strategies (the largest text). Not in it, too heavy: the
+// cards' pictures and the realms.
+const _OFFLINE_OPENS = 1;
+const _offlineTurn = f => /\.(js|css)(\?|$)/.test(f) ? 0 : /strategies/.test(f) ? 6 : /\.(json|woff2)(\?|$)/.test(f) ? 1
+  : f.startsWith('asset/audio/') ? 3 : f.startsWith('asset/villains/') ? 4 : f.startsWith('asset/movers/') ? 5 : 2;
 
 async function _offlineGet(url, fresh) {
   const r = await fetch(url, { headers: { 'x-offline-copy': '1' }, cache: fresh ? 'no-cache' : 'default' });
@@ -58,18 +67,18 @@ async function _makeOfflineCopy() {
   const out = dev ? { version: 'dev', files: {} } : await _offlineGet('offline-files.json', true).then(r => r.json());
   const name = `${_OFFLINE_COPIES}${out.version}:${LANG}`, olds = (await caches.keys()).filter(n => n.startsWith(_OFFLINE_COPIES) && n !== name);
   const copy = await caches.open(name), ready = await copy.match(_OFFLINE_READY);
-  // Whole. Made by the version before, which can't know of a new page or data
+  // Whole (x-whole). Made by the version before, which can't know of a new page or data
   // file: this version's own pages add what's missing, once.
-  if (!dev && ready && (out.version !== ASSET_VERSION || ready.headers.get('x-by') === ASSET_VERSION)) return;
+  if (!dev && ready?.headers.get('x-whole') && (out.version !== ASSET_VERSION || ready.headers.get('x-by') === ASSET_VERSION)) return;
   for (const n of ready || dev ? [] : olds) {
     const c = await caches.open(n);
     if (!await c.match(_OFFLINE_BEHIND)) await c.put(_OFFLINE_BEHIND, new Response(String(Date.now())));
   }
-  if (navigator.connection?.saveData && !ready && !olds.length) return;   // saving data: no first copy (an update is light)
-  return _downloadCopy(copy, name, dev, out);   // in silence: nobody's waiting for it
+  if (navigator.connection?.saveData && !olds.length) return;   // saving data: no first copy (an update is light)
+  return _downloadCopy(copy, name, dev, out, !olds.length);   // in silence: nobody's waiting for it
 }
 
-async function _downloadCopy(copy, name, dev, { version, files: sums }) {
+async function _downloadCopy(copy, name, dev, { version, files: sums }, first) {
   // The pages, and the scripts and pictures they name. All of that version: with
   // another one out meanwhile, the next page makes its copy.
   const files = new Set(_offlineData().map(f => f.replace(/\?v=.*/, `?v=${version}`))), pages = [];
@@ -82,7 +91,8 @@ async function _downloadCopy(copy, name, dev, { version, files: sums }) {
     pages.push([p, r]);
   }
   const kept = dev ? () => null : await _offlineKept(name, sums), get = async f => await kept(f) || await _offlineGet(f, dev);
-  const css = await (await get([...files].find(f => f.startsWith('style.css')))).text();
+  const sheet = [...files].find(f => f.startsWith('style.css'));
+  const css = await (!dev && await copy.match(sheet) || await get(sheet)).text();
   for (const [, f] of css.matchAll(/url\((asset\/[^)]+)\)/g)) if (!/cyrillic|vietnamese|math/.test(f)) files.add(f);
   // The villains' portraits and movers (tapped in a game), and your avatar.
   files.add('asset/players/default.svg');
@@ -93,12 +103,16 @@ async function _downloadCopy(copy, name, dev, { version, files: sums }) {
   const me = _cachedNavAvatar(), built = me && parseAvatarRecipe(me);
   for (const f of built ? avatarLayerSrcs(built) : me ? [me] : []) if (f.startsWith('asset/')) files.add(f);
 
-  const list = [...files];
-  await Promise.all(Array.from({ length: 4 }, async () => {
+  const fill = list => Promise.all(Array.from({ length: 4 }, async () => {
     for (let f; (f = list.shift());) if (dev || !await copy.match(f)) await copy.put(f, await get(f));
   }));
+  const ready = whole => copy.put(_OFFLINE_READY, new Response(String(Date.now()), { headers: { 'x-by': ASSET_VERSION, ...whole && { 'x-whole': '1' } } }));
+  const list = [...files].sort((a, b) => _offlineTurn(a) - _offlineTurn(b)), opens = list.filter(f => _offlineTurn(f) <= _OFFLINE_OPENS);
+  await fill(opens);
   for (const [p, r] of pages) await copy.put(p, r);
-  await copy.put(_OFFLINE_READY, new Response(String(Date.now()), { headers: { 'x-by': ASSET_VERSION } }));
+  if (first && !dev) await ready(false);   // the first copy: the pictures not there yet come from the network
+  await fill(list.slice(list.findIndex(f => _offlineTurn(f) > _OFFLINE_OPENS)));
+  await ready(true);
   for (const old of await caches.keys()) if (old.startsWith(_OFFLINE_COPIES) && old !== name) await caches.delete(old);
 }
 

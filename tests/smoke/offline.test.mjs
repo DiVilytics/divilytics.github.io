@@ -54,7 +54,7 @@ async function phone({ signedIn = false, version = 'v1' } = {}) {
   // The whole copies kept, by version.
   it.copies = () => it.page.evaluate(async () => {
     const whole = [];
-    for (const n of await caches.keys()) if (await (await caches.open(n)).match('/beta/offline-ready')) whole.push(n.split(':')[2]);
+    for (const n of await caches.keys()) if ((await (await caches.open(n)).match('/beta/offline-ready'))?.headers.get('x-whole')) whole.push(n.split(':')[2]);
     return whole;
   });
   it.copied = async v => {
@@ -234,6 +234,28 @@ test('a new version whose copy can\'t be made: after a day, from the network', a
   await p.page.evaluate(async () => { for (const n of await caches.keys()) { const c = await caches.open(n); if (await c.match('/beta/offline-behind')) await c.put('/beta/offline-behind', new Response(String(Date.now() - 2 * 86400e3))); } });
   await p.open('villains.html');
   assert.equal(await p.page.evaluate(() => ASSET_VERSION), 'v2');
+  await p.close();
+});
+
+test('the first copy: pages open from it once the code is there, the pictures after, taken up again if stopped', async () => {
+  const p = await phone();
+  p.server.broken = /asset\/movers\//;   // stops there
+  await p.open('faq.html');
+  const ready = () => p.page.evaluate(async () => { for (const n of await caches.keys()) { const r = await (await caches.open(n)).match('/beta/offline-ready'); if (r) return r.headers.get('x-whole') || 'code'; } return ''; });
+  for (let i = 0; i < 75 && !await ready(); i++) await p.page.waitForTimeout(200);
+  assert.equal(await ready(), 'code');
+  for (let i = 0; i < 75 && !p.server.copied.some(f => f.startsWith('asset/movers/')); i++) await p.page.waitForTimeout(200);
+  const at = re => p.server.copied.findIndex(f => re.test(f)), last = re => p.server.copied.findLastIndex(f => re.test(f));
+  assert.ok(last(/\.(js|css)$/) < at(/^asset\/logos/), 'the code, then the logo');
+  assert.ok(at(/^asset\/logos/) < at(/^asset\/audio/) && at(/^asset\/audio/) < at(/^asset\/villains/) && last(/^asset\/villains/) < last(/^asset\/movers/), 'the sound, the portraits, the movers');
+  p.server.delay = 3000;
+  const t = Date.now();
+  await p.page.goto(`${p.server.url}/beta/villains.html`, { waitUntil: 'domcontentloaded' });
+  assert.ok(Date.now() - t < 2000, `at once: ${Date.now() - t} ms`);
+  p.server.delay = 0; p.server.broken = null; p.server.copied.length = 0;
+  await p.open('faq.html');
+  await p.copied('v1');
+  assert.ok(!p.server.copied.some(f => /\.(js|css)$/.test(f)), 'the code not again');
   await p.close();
 });
 
