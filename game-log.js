@@ -569,9 +569,9 @@ async function glDownload() {
     const ai = games.filter(g => g.ai).length;
     openConfirmSheet({
       id: 'glDownloadSheet', title: t('Download these games'), confirmLabel: t('Download'),
-      bodyHTML: `<p class="modal-hint">${tn(games.length, "You're downloading <strong>{n} game</strong> as a CSV file, which opens in Excel too. It has the day, the villains, who won, how long it took and where it comes from.",
-          "You're downloading <strong>{n} games</strong> as a CSV file, which opens in Excel too. Each has the day, the villains, who won, how long it took and where it comes from.")}</p>
-        <p class="modal-hint">${t("Players' names and places aren't included. If you share this data, please mention DiVilytics and the sources.")}</p>
+      bodyHTML: `<p class="modal-hint">${tn(games.length, "You're downloading <strong>{n} game</strong> as a CSV file, with date, villains, winner, duration and source.",
+          "You're downloading <strong>{n} games</strong> as a CSV file, with date, villains, winner, duration and source.")}</p>
+        <p class="modal-hint">${t("If you share this data, please credit DiVilytics and the sources.")}</p>
         ${ai ? `<p class="modal-hint">⚠️ ${tn(ai, '<strong>{n} game is against the AI</strong>. To leave it out, use the filters.', '<strong>{n} games are against the AI</strong>. To leave them out, use the filters.')}</p>` : ''}`,
       onConfirm: () => _downloadCsv(gameLogCsvRows(games), `DiVilytics-game-log-${new Date().toISOString().slice(0, 10)}.csv`),
     });
