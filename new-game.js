@@ -989,7 +989,7 @@ function _renderOdds(animating = false) {
     && orderSlots.length >= 2 && orderSlots.every(s => s.char);
   const ps = show ? oddsAt(_odds, orderSlots.map(s => s.char)) : [];
   const box = document.getElementById('orderSlots');
-  // A thermometer (the bar out of the badge, on its middle line) when every
+  // A thermometer (the bar out of the portrait's ring, the bulb) when every
   // name fits on one line; when one takes two (a long name, a small screen,
   // Large text), every bar goes under its name instead, the names 3px higher
   // to clear it (has-odds), so a table keeps one look.
@@ -1019,10 +1019,10 @@ function _renderOdds(animating = false) {
       bar.style.bottom = '';
     } else {
       const br = el.getBoundingClientRect();
-      const left = br.right - x0 - 2;   // tucked under the badge's round end
+      const left = br.left + br.width / 2 + 9 - x0;   // where it comes out of the bulb's round bottom
       bar.style.left = `${left}px`;
       bar.style.width = `${ir.right - x0 - left}px`;
-      bar.style.bottom = `${y1 - br.bottom}px`;   // its bottom on the badge's: the badge the bulb, the bar its stem
+      bar.style.bottom = `${y1 - br.bottom}px`;   // its bottom on the bulb's
     }
   });
 }
