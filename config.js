@@ -63,6 +63,7 @@ const DATA_TOURNAMENT_HELP_URL = 'asset/data/tournament-help.json';   // Tournam
 const DATA_CHANGELOG_URL     = 'asset/data/changelog.json';
 const DATA_GUIDES_URL        = 'asset/data/villain-guides.json';
 const DATA_DECKS_URL         = 'asset/data/villain-decks.json';
+const DATA_COMMUNITY_TOURS_URL = 'asset/data/community-tournaments.json';
 // Card names per language; English has no file (the deck data is English).
 const DATA_CARD_NAMES_URL    = 'asset/data/card-names.{lang}.json';
 const DATA_CARD_TEXTS_URL    = 'asset/data/card-texts.{lang}.json';

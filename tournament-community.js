@@ -1,0 +1,174 @@
+// ── TOURNAMENTS: THE COMMUNITY'S (beta only) ─────────────────────────────────
+// The competitive community's double eliminations (Battle Royale 2 and 4), to
+// read: community-tournaments.json says which games of the log make each match,
+// so nothing is saved twice. Everyone keeps one villain the whole tournament,
+// each a different one: villains are shown, never the players' names.
+// A match: [villain, villain, winner (0/1), last day, games], its games
+// [game id, who went first (0/1), who won (0/1)]; [villain] alone: a free slot
+// in front of them. Loaded before tournaments.js.
+
+// The matches by their bracket's numbers (32 slots), a column per stage. Losers:
+// at even stages, and in their final, whoever has just lost in the Winners comes in.
+const _ctRange = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const _ctStages = ranges => ranges.map(([a, b], i) => [t('Stage {n}', { n: i + 1 }), _ctRange(a, b)]);
+const CT_VIEWS = {
+  winners: { label: () => t('Winners'), rows: 16, hint: () => t('A win goes on, a loss goes down to the Losers. Tap a match for its games.'),
+    cols: () => [..._ctStages([[1, 16], [25, 32], [41, 44], [53, 54]]), [t('Winners final'), [59]]] },
+  losers:  { label: () => t('Losers'), rows: 8, hint: () => t('A second loss is out. ↓ has just come down from the Winners.'),
+    cols: () => [..._ctStages([[17, 24], [33, 40], [45, 48], [49, 52], [55, 56], [57, 58], [60, 60]]), [t('Losers final'), [61]]] },
+  final:   { label: () => t('Final'), rows: 2, hint: () => t('Who comes from the Winners has no loss yet: beating them takes two matches.'),
+    cols: () => [[t('Final'), [62, 63]]] },
+};
+
+let ctTour = null;        // the open one, its matches as { n, vs, won, day, games }
+let ctView = 'winners';
+let ctPath = null;        // the villain whose matches stand out
+
+async function _ctLoadAll() {
+  const all = await loadCommunityTournaments();
+  return Object.entries(all).map(([id, x]) => {
+    const last = {};   // villain → their match before
+    const matches = Object.entries(x.matches).map(([n, [a, b, won, day, games]]) => {
+      const m = { n: +n, vs: b ? [a, b] : [a], won: won ?? 0, day, games: games || [], from: {}, next: {} };   // from, next: by villain
+      for (const v of m.vs) { m.from[v] = last[v] || null; if (last[v]) last[v].next[v] = m; last[v] = m; }
+      return m;
+    });
+    return { ...x, id, matches, played: matches.filter(m => m.vs.length > 1), winner: matches.at(-1).vs[matches.at(-1).won] };
+  });
+}
+
+// ── THE LIST'S CARDS ──────────────────────────────────────────────────────────
+// Under everyone's tournaments (tnRenderList), the latest first.
+async function ctRenderList() {
+  const el = document.getElementById('ctList');
+  if (!el || !IS_BETA || tnTouring) return;
+  try {
+    const list = (await _ctLoadAll()).sort((a, b) => b.last_day.localeCompare(a.last_day));
+    el.innerHTML = `
+      <div class="section-label">${t("The community's tournaments")}</div>
+      <div class="tn-list">${list.map(x => `
+        <div class="game-card tn-card finished">
+          <div class="card-body">
+            <div class="card-top">
+              <a class="card-date tn-card-link" href="tournaments.html?b=${x.id}">${_esc(x.name)}</a>
+              <div class="card-meta"><span class="tn-status finished">🏁 ${t('Finished')}</span></div>
+            </div>
+            <div class="tn-card-meta">${tn(_ctVillains(x).length, '{n} player', '{n} players')} | ${fmtDayRange(x.first_day, x.last_day)}</div>
+            <div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${villainNameInline(x.winner)}</div>
+          </div>
+        </div>`).join('')}</div>`;
+  } catch (_) {}   // no list without its file: the page works the same
+}
+const _ctVillains = x => [...new Set(x.matches.flatMap(m => m.vs))];
+
+// ── ONE TOURNAMENT ────────────────────────────────────────────────────────────
+
+async function ctLoad(id) {
+  const root = document.getElementById('tnRoot');
+  try { ctTour = (await _ctLoadAll()).find(x => x.id === id); }
+  catch (e) { root.className = ''; root.innerHTML = loadErrorHTML(t("Couldn't load the tournament"), e); return; }
+  if (!ctTour) { location.replace('tournaments.html'); return; }
+  document.title = `DiVilytics | ${ctTour.name}`;
+  ctRender();
+}
+
+function ctRender() {
+  const root = document.getElementById('tnRoot'), x = ctTour;
+  root.className = '';
+  root.innerHTML = `
+    <div class="claim-game-info tn-state finished">
+      <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(x.name)}</div></div>
+      <div class="claim-meta">${fmtDayRange(x.first_day, x.last_day)}</div>
+      <div class="claim-meta">${t('{n} players | {m} matches | {g} games', { n: _ctVillains(x).length, m: x.played.length, g: x.played.reduce((s, m) => s + m.games.length, 0) })}</div>
+      <div class="claim-meta">${t('Best of 3, one villain each for the whole tournament.')}</div>
+      <div class="ct-winner">${TOURNAMENT_MEDALS[0]} ${charImgHTML(x.winner)}${villainNameInline(x.winner)}</div>
+    </div>
+    <div class="controls mb-1">${segHTML(Object.entries(CT_VIEWS).map(([id, v]) => ({ id, label: v.label() })), ctView, id => `ctSetView('${id}')`, { cls: 'tn-view-seg' })}</div>
+    <div id="ctBody"></div>`;
+  _ctRenderBody();
+}
+
+function ctSetView(id) {
+  ctView = id;
+  document.querySelectorAll('#tnRoot .tn-view-seg .seg-btn').forEach((b, i) => b.classList.toggle('on', Object.keys(CT_VIEWS)[i] === id));
+  _ctRenderBody();
+}
+
+function _ctRenderBody() {
+  const view = CT_VIEWS[ctView], cols = view.cols(), byN = new Map(ctTour.matches.map(m => [m.n, m]));
+  const name = (m, v, i) => {
+    const won = m.vs.length < 2 || m.won === i;
+    const down = ctView === 'losers' && m.n > 24 && m.from[v]?.won !== m.from[v]?.vs.indexOf(v);
+    return `<div class="tn-bk-name ${won ? 'won' : 'waiting'}${v === ctPath ? ' self' : ''}">${charImgHTML(v)}<span class="tn-bk-text">${villainNameInline(v)}</span>${m === ctTour.matches.at(-1) && won ? ' 👑' : ''}${down ? `<span class="ct-down" title="${_esc(t('Just down from the Winners'))}">↓</span>` : ''}${
+      m.vs.length > 1 ? `<span class="ct-score">${m.games.filter(g => g[2] === i).length}</span>` : ''}</div>`;
+  };
+  const boxes = cols.map(([, ns], c) => ns.map((n, j) => {
+    const m = byN.get(n), span = view.rows / ns.length;
+    if (!m) return '';
+    const cls = !ctPath ? '' : m.vs.includes(ctPath) ? ' self' : ' ct-off';
+    return `<button class="tn-bk-box${cls}" type="button" data-ct="${n}" style="grid-column:${c + 1}; grid-row:${j * span + 2} / span ${span}"${m.vs.length > 1 ? ` onclick="ctOpenMatch(${n})"` : ' disabled'}>
+      ${n === 63 ? `<div class="tn-bk-title">${t('Decider')}</div>` : ''}${m.vs.map((v, i) => name(m, v, i)).join('')}</button>`;
+  }).join('')).join('');
+  document.getElementById('ctBody').innerHTML = `
+    ${ctPath ? `<div class="ct-path">${filterPillHTML(villainName(ctPath), "ctShowPath('')")}</div>` : ''}
+    <p class="results-hint">${view.hint()}</p>
+    <div class="tn-bracket-wrap"><div class="tn-bracket ct-bracket" id="ctBracket" style="grid-template-columns: repeat(${cols.length}, minmax(var(--tn-bk-w), 1fr))">
+      <svg class="tn-bk-lines" aria-hidden="true"></svg>${cols.map(([label], c) => `<div class="tn-bk-head" style="grid-column:${c + 1}">${label}</div>`).join('')}${boxes}</div></div>`;
+  _ctDrawLines();
+  requestAnimationFrame(_ctDrawLines);
+}
+
+// From each match to the one its winner plays next, in the same view.
+function _ctDrawLines() {
+  const el = document.getElementById('ctBracket');
+  if (!el || ctView === 'final') return;
+  const at = el.getBoundingClientRect(), svg = el.querySelector('.tn-bk-lines');
+  const box = n => el.querySelector(`[data-ct="${n}"]`)?.getBoundingClientRect();
+  const paths = ctTour.matches.map(m => {
+    const a = box(m.n), b = box(m.next[m.vs[m.won]]?.n);
+    if (!a || !b) return '';
+    const x1 = a.right - at.left, x2 = b.left - at.left;
+    return `M${x1},${a.top + a.height / 2 - at.top}H${(x1 + x2) / 2}V${b.top + b.height / 2 - at.top}H${x2}`;
+  });
+  svg.setAttribute('width', el.scrollWidth);
+  svg.setAttribute('height', el.scrollHeight);
+  svg.innerHTML = `<path d="${paths.join('')}"/>`;
+}
+window.addEventListener('resize', _ctDrawLines);
+
+// "Losers | Stage 2", or the final's own name.
+function _ctWhere(m) {
+  if (m.n === 63) return t('Decider');
+  for (const v of Object.values(CT_VIEWS)) {
+    const col = v.cols().find(([, ns]) => ns.includes(m.n));
+    if (col) return m.n >= 59 && m.n !== 60 ? col[0] : `${v.label()} | ${col[0]}`;
+  }
+}
+
+// A match tapped: its games (each opens its page), and where the two go next.
+function ctOpenMatch(n) {
+  const m = ctTour.matches.find(x => x.n === n);
+  const game = ([id, first, won], i) => `
+    <a class="ct-game" href="claim.html?game=${id}"><span class="ct-game-n">${i + 1}</span>${[first, 1 - first].map(k =>
+      `<span class="tn-bk-name ${k === won ? 'won' : 'waiting'}">${charImgHTML(m.vs[k])}<span class="tn-bk-text">${villainNameInline(m.vs[k])}</span>${k === won ? ' 👑' : ''}</span>`).join('')}</a>`;
+  const next = v => {
+    const to = m.next[v];
+    const what = to ? _ctWhere(to) : m === ctTour.matches.at(-1) && m.vs[m.won] === v ? t('Wins the tournament') : t('Out');
+    return `<div class="ct-next"><span class="tn-bk-name">${charImgHTML(v)}<span class="tn-bk-text">${villainNameInline(v)}</span></span><span class="ct-next-to">${what}</span>
+      <button class="btn btn-ghost btn-sm" type="button" data-villain="${_esc(v)}" onclick="ctShowPath(this.dataset.villain)">${t('Path')}</button></div>`;
+  };
+  document.getElementById('tnTableSheetTitle').textContent = _ctWhere(m);
+  document.getElementById('tnTableSheetBody').innerHTML = `
+    <p class="results-hint">${fmtDayLong(m.day)} | ${t('On the left who went first')}</p>
+    ${m.games.map(game).join('')}
+    <div class="section-label ct-next-label">${t('Then')}</div>
+    ${[m.vs[m.won], m.vs[1 - m.won]].map(next).join('')}`;
+  openOverlay('tnTableSheet');
+}
+
+// A villain's matches stand out in every view, until cleared.
+function ctShowPath(villain) {
+  ctPath = villain || null;
+  closeOverlay('tnTableSheet');
+  _ctRenderBody();
+}

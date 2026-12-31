@@ -613,6 +613,13 @@ async function loadVillainGuides() {
   return _guides;
 }
 
+// The competitive community's tournaments (tournament-community.js): their brackets, over the log's games.
+let _communityTours = null;
+async function loadCommunityTournaments() {
+  if (!_communityTours) _communityTours = await _fetchJson(DATA_COMMUNITY_TOURS_URL);
+  return _communityTours;
+}
+
 // Villain decks from the Disney Villainous Wiki: name -> [{ name, count, type }].
 let _decks = null;
 async function loadVillainDecks() {

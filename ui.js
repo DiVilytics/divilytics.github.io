@@ -357,6 +357,13 @@ function fmtDayLong(day) {
   return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// Two calendar days as a range: "Jul 30 - Oct 11, 2026" / "30 lug - 11 ott 2026"; one: its day in words.
+function fmtDayRange(from, to) {
+  if (from === to) return fmtDayLong(from);
+  const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(day(from), day(to)).replace(/\s*\u2013\s*/, ' - ');
+}
+
 function fmtDateShort(iso) {
   if (!iso) return '';
   const d = new Date(iso);

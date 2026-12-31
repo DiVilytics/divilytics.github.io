@@ -43,6 +43,7 @@ async function init() {
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
   if (params.has('tour')) { history.replaceState(null, '', location.pathname); return startTournamentTour(); }   // a ?tour link's Show me around
   if (params.has('new')) return tnOpenForm(null);
+  if (IS_BETA && params.get('b')) { _tnSetBack(); return ctLoad(params.get('b')); }   // the community's (tournament-community.js)
   const id = params.get('t');
   if (id) {
     // A link with the claim code (the QR code), or the organizers' code (their
@@ -60,7 +61,7 @@ async function init() {
 // The ← link (ui.js): a tournament (or New tournament) up to the list. Edit
 // tournament has none: Cancel.
 function _tnSetBack() {
-  setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments'), is: (u, f) => f === 'tournaments.html' && !u.searchParams.has('t') && !u.searchParams.has('new') } });
+  setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments'), is: (u, f) => f === 'tournaments.html' && !u.searchParams.has('t') && !u.searchParams.has('new') && !u.searchParams.has('b') } });
 }
 
 // Back to a tournament, from a table's game or another page (the browser's
@@ -336,7 +337,8 @@ function tnRenderList() {
   const root = document.getElementById('tnRoot');
   const newBtn = `<button class="btn btn-primary" type="button" onclick="tnNew()">${t('+ New tournament')}</button>`;
   if (!tnList.length) {
-    root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'), newBtn);
+    root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'), newBtn) + '<div id="ctList"></div>';
+    ctRenderList();
     return;
   }
   const me    = getCurrentUser()?.id;
@@ -353,7 +355,9 @@ function tnRenderList() {
       <div class="section-label">${tn(yours.length, 'Your tournament in progress', 'Your tournaments in progress')}</div>
       ${cards(yours)}
       ${others.length ? `<div class="section-label">${t('Other tournaments')}</div>` : ''}` : ''}
-    ${cards(others)}`;
+    ${cards(others)}
+    <div id="ctList"></div>`;
+  ctRenderList();
 }
 
 
