@@ -2534,12 +2534,13 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .order-slot-pic { position: relative; display: inline-flex; align-items: center; align-self: stretch; flex-shrink: 0; }
 /* The thermometer's bulb: an even ring around the portrait, its bottom filled
    (--cap) with the chance to win; the bar, its stem, leaves it from there. */
-.ng-odds { --cap: calc(10px * var(--ts)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: calc(100% + 3px); aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; border-radius: 50%; background: linear-gradient(transparent calc(100% - var(--cap)), var(--accent) 0); box-shadow: inset 0 0 0 2px var(--accent); color: #fff; font-size: calc(8px * var(--ts)); font-weight: 700; line-height: calc(var(--cap) - 1px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ng-odds { --cap: calc(10px * var(--ts)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: calc(100% + 3px); aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; border-radius: 50%; background: linear-gradient(transparent calc(100% - var(--cap)), var(--accent) 0); box-shadow: inset 0 0 0 1.75px var(--accent); color: #fff; font-size: calc(8px * var(--ts)); font-weight: 700; line-height: calc(var(--cap) - 1px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .ng-odds:empty { display: none; }
 .ng-odds:empty { display: none; }
 #orderSlots .order-slot-pic { margin: 0 1px; }
 /* Odd: with its ring an even number, on whole pixels, the bar's bottom is the bulb's. */
 #orderSlots .order-slot-portrait { width: 33px; height: 33px; }
+#orderSlots:is(.thermo, .has-odds) .order-slot-portrait { box-shadow: 0 0 0 1px var(--accent); }   /* under the ring: no hair of the row between the two */
 #orderSlots.thermo .drag-handle { position: relative; z-index: 1; }   /* the bulb over its stem */
 #orderSlots.thermo .ng-odds-bar, #orderSlots.thermo .ng-odds-bar .bar-fill { overflow: visible; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 #orderSlots.thermo .ng-odds-bar::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 9px; background: var(--accent); }   /* from the bulb's lowest point, its middle */
