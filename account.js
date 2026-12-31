@@ -115,7 +115,7 @@ function _renderPage() {
 
     <div class="acct-section acct-danger">
       <div class="section-label">${t('Danger zone')}</div>
-      <button class="btn btn-danger" onclick="openDeleteAccount()">${t('Delete profile')}</button>
+      <div class="acct-actions acct-wide"><button class="btn btn-danger" onclick="openDeleteAccount()">${t('Delete profile')}</button></div>
     </div>
   `;
 
