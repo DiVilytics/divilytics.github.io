@@ -225,29 +225,20 @@ function isLikelySignedIn() {
 const _preSignInHooks = [];
 function onBeforeSignIn(fn) { _preSignInHooks.push(fn); }
 
-async function signInWithDiscord() {
-  for (const fn of _preSignInHooks) { try { fn(); } catch (_) {} }
-  await db.auth.signInWithOAuth({
-    provider: 'discord',
-    options: { redirectTo: window.location.href },
-  });
-}
-
-async function signInWithGoogle() {
-  for (const fn of _preSignInHooks) { try { fn(); } catch (_) {} }
-  await db.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: window.location.href },
-  });
-}
-
 // Navigate to the dedicated sign-in page, remembering where to return after
-// the OAuth round-trip. Used everywhere we used to call signInWithDiscord()
-// directly from a UI affordance.
+// the OAuth round-trip (sign-in.js).
 function goToSignIn() {
   for (const fn of _preSignInHooks) { try { fn(); } catch (_) {} }
   const returnTo = encodeURIComponent(window.location.href);
   window.location.href = `sign-in.html?returnTo=${returnTo}`;
+}
+
+// A live game's time: 05:09, or 1:05:09 from the first hour.
+function fmtElapsed(ms) {
+  const s   = Math.max(0, Math.floor(ms / 1000));
+  const h   = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
 }
 
 // Opened from its icon; an iPhone or iPad.

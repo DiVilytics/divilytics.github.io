@@ -78,13 +78,6 @@ function _tnPlaces() {
   return { n, left, top, bottom, results, done: left.length <= 1 };
 }
 
-function fmtElapsed(ms) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  const pad = x => String(x).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
-}
-
 function tickLive() {
   document.getElementById('liveTime').textContent = fmtElapsed(liveGame.isRunning ? liveGame.elapsedMs : (liveGame.exactDurMs || 0));
 }

@@ -959,12 +959,6 @@ function attachRowDrag(container, { rowSelector, canStart = () => true, onDrop }
 
 // ── FILTER HELPERS ────────────────────────────────────────────────────────────
 
-function updateFilterPills(selector, value) {
-  document.querySelectorAll(selector).forEach((btn, i) => {
-    btn.classList.toggle('on', (i === 0 ? 'all' : i + 1) === value);
-  });
-}
-
 // The active location-filter pill ("<loc> | Clear"), shared by the game log and
 // the player profile. `onClear` is the global handler name the button calls.
 function locationFilterPillHTML(loc, onClear) {

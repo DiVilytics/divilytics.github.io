@@ -25,3 +25,16 @@ function _textHTML(text, re) {
   return text.split('\n').map(p => p === '---' ? '<hr class="faq-rule">'
     : `<span class="faq-para${p.startsWith('- ') ? ' faq-bullet' : ''}">${html(p.replace(/^- /, ''))}</span>`).join('');
 }
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+// The search box of the F.A.Q. and of the strategies: `query` (?q=) to start
+// with, unless a language switch brings back the search (lang.js). A first
+// Escape clears it, a second one leaves the box (shared.js).
+function attachEntrySearch(input, query, render) {
+  input.value = takeViewState()?.search || query;
+  keepViewState(() => ({ search: input.value }));
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; render(); }
+  });
+}

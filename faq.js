@@ -316,15 +316,8 @@ async function init() {
   const input = document.getElementById('faqSearchInput');
   input.disabled = false;
   if (faqTopic) input.placeholder = t('Search in {topic}…', { topic: _topicName(faqTopic) });
-  // A language switch brings back the search (lang.js); ?q= from a topic's
-  // "Search the whole F.A.Q.".
-  input.value = takeViewState()?.search || (faqTopic ? '' : new URLSearchParams(location.search).get('q') || '');
-  keepViewState(() => ({ search: input.value }));
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', e => {
-    // A first Escape clears the search, a second one leaves the box (shared.js).
-    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; render(); }
-  });
+  // ?q= from a topic's "Search the whole F.A.Q.".
+  attachEntrySearch(input, faqTopic ? '' : new URLSearchParams(location.search).get('q') || '', render);
   render();
 }
 

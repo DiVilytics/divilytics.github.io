@@ -495,14 +495,6 @@ function pfToggleWinsOnly() {
   _renderGamesList();
 }
 
-function pfJump(ev) {
-  ev.preventDefault();
-  const v = document.getElementById('pfJumpInput').value.trim();
-  if (!v) return false;
-  location.href = `players.html?nick=${encodeURIComponent(v)}`;
-  return false;
-}
-
 function _attachPlayerSearch() {
   const goTo = nick => { location.href = `players.html?nick=${encodeURIComponent(nick)}`; };
   attachSearchBox({

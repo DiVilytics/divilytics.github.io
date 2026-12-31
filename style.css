@@ -2391,7 +2391,7 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* The tournament's players: New tournament's rows, with who claimed them. */
 .tn-player-rows { margin-bottom: var(--sp-block); }
 .tn-player-row { min-height: var(--h-row); padding: 3px 10px; box-sizing: border-box; }
-.tn-player-row .order-slot-portrait { width: 26px; height: 26px; }
+.tn-player-row .order-slot-portrait, #tnFormRows .order-slot-portrait { --pic: 26px; }
 .tn-player-row.mine { border-color: var(--accent); }
 .tn-player-row .order-slot-info { flex-direction: column; align-items: stretch; gap: 0; }
 .tn-player-row .order-slot-name { flex: none; line-height: 1.1; }
@@ -2412,7 +2412,6 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* + Add player under a running tournament's players (a late player). */
 .tn-late-btn { margin-top: var(--sp-group); }
 #tnFormRows .order-slot { height: var(--h-row); padding: 0 10px; box-sizing: border-box; }
-#tnFormRows .order-slot-portrait { width: 26px; height: 26px; }
 #tnFormRows input.order-slot-input[type="text"] { height: 30px; min-height: 0; }
 .order-slot-input::placeholder { color: var(--dim); font-weight: 400; font-style: italic; }
 /* The villain's portrait close to its position number (one digit, 1 to 6:
@@ -2446,8 +2445,9 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
   50%      { transform: scale(1.08); }
 }
 .order-slot-portrait {
-  width: 32px;
-  height: 32px;
+  --pic: 32px;   /* its size: the other rules only change this */
+  width: var(--pic);
+  height: var(--pic);
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -2536,10 +2536,9 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
    (--cap) with the chance to win; the bar, its stem, leaves it from there. */
 .ng-odds { --cap: calc(10px * var(--ts)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: calc(100% + 3px); aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; border-radius: 50%; background: linear-gradient(transparent calc(100% - var(--cap)), var(--accent) 0); box-shadow: inset 0 0 0 1.75px var(--accent); color: #fff; font-size: calc(8px * var(--ts)); font-weight: 700; line-height: calc(var(--cap) - 1px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .ng-odds:empty { display: none; }
-.ng-odds:empty { display: none; }
 #orderSlots .order-slot-pic { margin: 0 1px; }
 /* Odd: with its ring an even number, on whole pixels, the bar's bottom is the bulb's. */
-#orderSlots .order-slot-portrait { width: 33px; height: 33px; }
+#orderSlots .order-slot-portrait { --pic: 33px; }
 #orderSlots:is(.thermo, .has-odds) .order-slot-portrait { box-shadow: 0 0 0 1px var(--accent); }   /* under the ring: no hair of the row between the two */
 #orderSlots.thermo .drag-handle { position: relative; z-index: 1; }   /* the bulb over its stem */
 #orderSlots.thermo .ng-odds-bar, #orderSlots.thermo .ng-odds-bar .bar-fill { overflow: visible; border-top-left-radius: 0; border-bottom-left-radius: 0; }
@@ -3818,8 +3817,8 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   .filter-actions .btn { height: auto; min-height: var(--h-chip); padding: 1px 6px; font-size: calc(11px * var(--ts)); line-height: 1.18; white-space: normal; text-align: center; justify-content: center; flex: 0 1 auto; min-width: min-content; }   /* 25px, or 30px on two lines */
   .filter-actions { gap: 4px; }   /* five actions (Include all and Exclude all both) on one line */
   /* New Game rows: a smaller portrait leaves the villain name more room. */
-  .order-slot-portrait { width: 26px; height: 26px; }
-  #orderSlots .order-slot-portrait { width: 31px; height: 31px; }   /* New Game: room for its ring's percentage */
+  .order-slot-portrait { --pic: 26px; }
+  #orderSlots .order-slot-portrait { --pic: 31px; }   /* New Game: room for its ring's percentage */
   .btn.btn-lineup { font-size: calc(11px * var(--ts)); }
   .home-faq-list { grid-template-columns: 1fr; }
   .lb-head, .lb-row                     { grid-template-columns: 24px minmax(0, 1fr) clamp(var(--lb-val-min, 92px), calc(48% - 60px), 240px); }

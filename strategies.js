@@ -150,13 +150,7 @@ async function init() {
   const input = document.getElementById('stSearchInput');
   input.disabled = stVil === undefined;
   if (stVil) input.placeholder = t('Search in {topic}…', { topic: villainName(stVil) });
-  // As the F.A.Q.'s: a language switch brings back the search (lang.js).
-  input.value = takeViewState()?.search || (stVil ? '' : params.get('q') || '');
-  keepViewState(() => ({ search: input.value }));
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; render(); }
-  });
+  attachEntrySearch(input, stVil ? '' : params.get('q') || '', render);
   render();
 }
 

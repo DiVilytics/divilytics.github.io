@@ -35,15 +35,6 @@ function _syncLiveSignIn() {
   setVisible('liveSignIn', !isLikelySignedIn());
 }
 
-function fmtElapsed(ms) {
-  const s   = Math.max(0, Math.floor(ms / 1000));
-  const h   = Math.floor(s / 3600);
-  const m   = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const pad = n => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
-}
-
 function tickLive() {
   if (!liveGame.isRunning) return;
   document.getElementById('liveTime').textContent = fmtElapsed(liveGame.elapsedMs);
