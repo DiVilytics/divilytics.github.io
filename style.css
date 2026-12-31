@@ -3583,6 +3583,10 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   flex-wrap: wrap;
   gap: var(--sp-group);
 }
+/* Your data: all as wide, one under the other on a phone. */
+.acct-data { display: grid; grid-template-columns: repeat(3, 1fr); }
+.acct-data .btn { justify-content: center; text-align: center; }
+@media (max-width: 600px) { .acct-data { grid-template-columns: 1fr; } }
 
 /* Upload games (games-csv.js): the columns, an example that scrolls sideways
    inside the sheet, the file buttons, and what's wrong with a file. */

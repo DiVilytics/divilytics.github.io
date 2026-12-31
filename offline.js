@@ -120,14 +120,21 @@ async function _downloadCopy(copy, name, dev, { version, files: sums }, first) {
 // While there's no connection: a tag over the menu, at its right end, on every
 // page (gone with it in a game). Tapped, it says when the page's data is from
 // (dataShown, db.js: the oldest of what it shows) and what can be done.
+// Home has no data of its own, nor do Notifications' waiting games: the last
+// time anything was fetched on this device.
+let _lastFetched = null;
 function _offlineWhy() {
-  const page = location.pathname.split('/').pop().replace('.html', '');
+  const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
   if (page === 'new-game') return t("You're offline: you can play and save, the game uploads later.");
   // The games' copy only where it's all there is: beside it, it serves the filters.
   const at = [...dataShown].filter(([kind]) => kind !== 'games' || dataShown.size === 1).map(([, x]) => x);
+  if (!at.length && _lastFetched && ['index', 'notifications'].includes(page)) at.push(_lastFetched);
   const from = !at.length ? '' : at.every(Boolean) ? t('Data updated on {date}', { date: fmtDateTime(new Date(Math.min(...at)).toISOString()) })
     : t("You're offline: this is what was here on your last visit.");
-  const can = { tournaments: t('Offline, tournaments can only be looked at.'),
+  const can = page === 'notifications' ? getCurrentUser() && (ntMode === 'games' ? t("Your games upload by themselves once you're back online.")
+    : t("You can answer invitations once you're back online.")) : {
+    index: at.length && t('Each page shows the data it last downloaded.'),
+    tournaments: t('Offline, tournaments can only be looked at.'),
     'tournament-game': t("Play on, and save the game once you're back online.") }[page];
   return [from, can].filter(Boolean).join('<br>') || t("You're offline.");
 }
@@ -136,6 +143,7 @@ function _offlineTag() {
   if (!isOffline()) return;
   document.getElementById('menu')?.insertAdjacentHTML('beforeend', `<button class="offline-tag" id="offlineTag" type="button" aria-expanded="false"><span role="status"><i aria-hidden="true">📡</i> Offline</span><span class="offline-why">${_offlineWhy()}</span></button>`);
   const tag = document.getElementById('offlineTag');
+  idbGet(`${KEPT_DATA_PREFIX}at:last`).then(at => { _lastFetched = at; document.dispatchEvent(new Event('datashown')); });
   if (tag) tag.onclick = () => tag.setAttribute('aria-expanded', tag.getAttribute('aria-expanded') !== 'true');
 }
 // A tap anywhere else closes it, or Esc.

@@ -85,12 +85,11 @@ function countBoxAchievements(boxRows) {
 // (won all) marker beneath.
 function renderBoxStripHTML(boxRows, onClickFn = '_showBoxDetail') {
   const tiles = boxRows.map(r => {
-    const src      = r.slug ? `asset/boxes/${r.slug}.webp` : 'asset/players/default.svg';
     const playDone = r.size > 0 && r.played >= r.size;
     const winDone  = r.size > 0 && r.won    >= r.size;
     return `
       <button class="box-ach${playDone ? ' played' : ''}${winDone ? ' won' : ''}" type="button" data-box="${_esc(r.box)}" onclick="${onClickFn}(this.dataset.box)" title="${_esc(r.box)}">
-        <img class="box-ach-img" src="${src}" onerror="this.src='asset/players/default.svg'" alt="${_esc(r.box)}">
+        ${boxImgHTML(r.slug, 'box-ach-img')}
         <div class="box-ach-medals">
           <span class="box-ach-medal${playDone ? ' on' : ''}">${playDone ? '⭐' : '·'}</span>
           <span class="box-ach-medal${winDone ? ' on' : ''}">${winDone ? '🏆' : '·'}</span>
@@ -103,7 +102,6 @@ function renderBoxStripHTML(boxRows, onClickFn = '_showBoxDetail') {
 // Detail sheet for one box: completion status of the two tracks, then a list of
 // the box's characters with their played/won marks (so you can see what's left).
 function renderBoxDetailHTML(boxRow, boxChars, charAch) {
-  const src      = boxRow.slug ? `asset/boxes/${boxRow.slug}.webp` : 'asset/players/default.svg';
   const playDone = boxRow.size > 0 && boxRow.played >= boxRow.size;
   const winDone  = boxRow.size > 0 && boxRow.won    >= boxRow.size;
 
@@ -133,7 +131,7 @@ function renderBoxDetailHTML(boxRow, boxChars, charAch) {
 
   return `
     <div class="ach-detail-head${winDone ? ' crowned' : ''}">
-      <img class="box-detail-cover" src="${src}" onerror="this.src='asset/players/default.svg'" alt="">
+      ${boxImgHTML(boxRow.slug, 'box-detail-cover')}
       <div class="ach-detail-name">${_esc(boxRow.box)}</div>
     </div>
     <div class="ach-track">

@@ -81,10 +81,18 @@ async function ntLoad() {
     return;
   }
   document.getElementById('ntSwitch').innerHTML = _ntSwitchHTML();
+  document.dispatchEvent(new Event('datashown'));   // the offline tag's words (offline.js)
   if (ntMode === 'games') { ntOpened = true; return ntPaintGames(); }
   ntInvites = [];
-  const [ok, tours] = await Promise.all([ntLoadPage(no), ntLoadTours()]);
+  // No connection: the list as last seen, only to look at (ntRender).
+  const key = `nt:${me.id}:${ntMode}`, off = workingOffline(), kept = off && (await keptData(key))?.value;
+  const [ok, tours] = off ? [!!kept, kept?.tours] : await Promise.all([ntLoadPage(no), ntLoadTours()]);
   if (no !== ntLoadNo) return;   // a newer load draws the list
+  if (kept) { ntInvites = kept.invites; ntMore = false; }
+  else if (OFFLINE_ON && ok && tours) {
+    idbSet(KEPT_DATA_PREFIX + key, JSON.stringify({ invites: ntInvites, tours }));
+    dataFetched(key);
+  }
   // Nothing received (or it can't load), and a game to upload: that one, on opening.
   if (ntMode === 'received' && !ntOpened && waitingNotifCount() && !(ok && tours && ntInvites.length + tours.length)) return setNtMode('games');
   if (!ok || !tours) { root.innerHTML = loadErrorHTML(t('Could not load your notifications.')); return; }
@@ -263,7 +271,14 @@ function ntRender() {
   root.innerHTML = ntTours.map(ntTourCardHTML).join('') + ntInvites.map(ntCardHTML).join('');
   for (const i of ntInvites) ntFillGames(i);
   if (ntMore) appendLoadMore(root, async () => { if (await ntLoadPage()) ntRender(); });
+  _ntSyncOffline();
 }
+// With no connection nothing can be answered, nor more of it loaded.
+function _ntSyncOffline() {
+  if (workingOffline() && !ntTouring) document.querySelectorAll('#ntRoot :is(.nt-actions, .nt-game-actions) button, #ntRoot .btn-load-more').forEach(b => { b.disabled = true; });
+}
+window.addEventListener('offline', _ntSyncOffline);
+window.addEventListener('online', () => { if (OFFLINE_ON && ntMode !== 'games') ntLoad(); });
 
 // One game of an invitation: Decline asks first (no invitation to it again).
 function ntDeclineGame(id, gameId, seatId) {

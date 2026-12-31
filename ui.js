@@ -129,7 +129,11 @@ function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
   return html;
 }
 
-// The villain menus' order of one place (New Game, Edit draw, the F.A.Q.):
+// A box's cover, its name always written beside it; one that can't be loaded
+// (offline) leaves its room empty.
+const boxImgHTML = (slug, cls = '') => `<img class="${cls}" src="${slug ? `asset/boxes/${slug}.webp` : ''}" alt="" onerror="this.style.visibility='hidden'">`;
+
+// The villain menus' order of one place (New Game, Edit draw, Villains, the F.A.Q.…):
 // 'box', 'pace' or 'az', remembered on this browser; menuOrderSegHTML draws
 // its Box | Pace | A-Z switch, fn(order) the page's handler.
 const MENU_ORDERS = ['box', 'pace', 'az'];

@@ -2,7 +2,7 @@ let _acctChars      = [];
 let _acctBoxInfo    = {};
 let _acctOwnedBoxes = new Set();
 let _acctOrganized  = 0;    // tournaments this user organized (their own export)
-let _acctIdentities = [];   // list of { provider, identity_id, email, last_sign_in_at, ... }
+let _acctIdentities = null;   // list of { provider, identity_id, email, last_sign_in_at, ... }; null: not known
 
 // Providers we support, in display order. Keep in sync with sign-in.html.
 const ACCT_PROVIDERS = [
@@ -42,15 +42,28 @@ async function init() {
 const _keepBoxes = () => idbSet(`${KEPT_DATA_PREFIX}boxes:${getCurrentUser().id}`, JSON.stringify([..._acctOwnedBoxes]));
 
 async function _loadIdentities() {
+  const user = getCurrentUser(), key = `identities:${user.id}`;
   try {
-    const { data, error } = await db.auth.getUserIdentities();
-    if (error) { console.warn('getUserIdentities error:', error); _acctIdentities = []; return; }
+    const { data, error } = isOffline() ? { error: 'offline' } : await db.auth.getUserIdentities();
+    if (error) throw error;
     _acctIdentities = data?.identities || [];
+    idbSet(KEPT_DATA_PREFIX + key, JSON.stringify(_acctIdentities.map(i => ({ provider: i.provider, email: i.identity_data?.email || i.email || '' }))));
   } catch (e) {
-    console.warn('getUserIdentities threw:', e);
-    _acctIdentities = [];
+    // As last seen here, or as the sign-in itself says.
+    if (!isOffline()) console.warn('getUserIdentities failed:', e);
+    _acctIdentities = (await keptData(key))?.value || (user.identities?.length ? user.identities : null);
   }
 }
+function _paintIdentities() {
+  const host = document.getElementById('identitiesList');
+  if (host) host.innerHTML = _renderIdentitiesHTML();
+}
+window.addEventListener('offline', _paintIdentities);
+window.addEventListener('online', async () => {
+  if (!document.getElementById('identitiesList')) return;
+  await _loadIdentities();
+  _paintIdentities();
+});
 
 function _onAuthChange() {
   if (!getCurrentUser()) location.href = 'index.html';
@@ -81,10 +94,10 @@ function _renderPage() {
 
     <div class="acct-section" id="dataSection">
       <div class="section-label">${t('Your data')}</div>
-      <div class="acct-actions">
-        <button class="btn btn-ghost" onclick="openUploadGames()">${t('Upload games')}</button>
+      <div class="acct-actions acct-data">
         <button class="btn btn-ghost" id="exportDataBtn" onclick="exportMyData()">${t('Download my data')}</button>
         <button class="btn btn-ghost" id="exportTournamentsBtn" onclick="exportMyTournaments()"${_acctOrganized ? '' : ` disabled title="${_esc(t("You haven't organized a tournament"))}"`}>${t('Download my tournaments')}</button>
+        <button class="btn btn-ghost" onclick="openUploadGames()">${t('Upload games')}</button>
       </div>
       <div id="myUploads"></div>
     </div>
@@ -126,11 +139,10 @@ function _buildBoxPicker() {
   picker.innerHTML = boxNames.map(box => {
     const info  = _acctBoxInfo[box] || {};
     const owned = _acctOwnedBoxes.has(box);
-    const src   = info.slug ? `asset/boxes/${info.slug}.webp` : 'asset/players/default.svg';
     const year  = info.year ? `<span class="box-option-year">${info.year}</span>` : '';
     return `
       <button class="box-option${owned ? ' selected' : ''}" data-box="${_esc(box)}" type="button" onclick="_toggleBox(this.dataset.box)" title="${_esc(box)}">
-        <img src="${src}" alt="${_esc(box)}" onerror="this.src='asset/players/default.svg'">
+        ${boxImgHTML(info.slug)}
         <span class="box-option-name">${_esc(box)}</span>
         ${year}
       </button>`;
@@ -356,11 +368,11 @@ function setBeta(join) {
 // ── LINKED IDENTITIES ─────────────────────────────────────────────────────────
 
 function _renderIdentitiesHTML() {
-  const linkedSet = new Set(_acctIdentities.map(i => i.provider));
+  const off = isOffline(), linkedSet = new Set((_acctIdentities || []).map(i => i.provider));
   const canUnlink = linkedSet.size > 1;  // refuse to remove the last identity
 
-  return ACCT_PROVIDERS.map(p => {
-    const identity = _acctIdentities.find(i => i.provider === p.key);
+  return (off ? `<p class="modal-hint">${t("You're offline: link or unlink accounts once you're back online.")}</p>` : '') + ACCT_PROVIDERS.map(p => {
+    const identity = _acctIdentities?.find(i => i.provider === p.key);
     const isLinked = !!identity;
     const meta     = identity?.identity_data?.email || identity?.email || '';
 
@@ -368,11 +380,13 @@ function _renderIdentitiesHTML() {
     if (isLinked) {
       actionHTML = `
         <span class="identity-linked-badge">${t('Linked')}</span>
-        <button class="btn btn-ghost btn-sm" ${canUnlink ? '' : 'disabled'} title="${t(canUnlink ? 'Unlink this provider' : 'You need at least one sign-in method')}"
+        <button class="btn btn-ghost btn-sm" ${canUnlink && !off ? '' : 'disabled'} title="${t(canUnlink ? 'Unlink this provider' : 'You need at least one sign-in method')}"
                 onclick="unlinkIdentity('${_esc(p.key)}')">${t('Unlink')}</button>
       `;
+    } else if (!_acctIdentities) {
+      actionHTML = '';
     } else {
-      actionHTML = `<button class="btn btn-primary btn-sm" onclick="linkIdentity('${_esc(p.key)}')">${t('Link')}</button>`;
+      actionHTML = `<button class="btn btn-primary btn-sm" ${off ? 'disabled ' : ''}onclick="linkIdentity('${_esc(p.key)}')">${t('Link')}</button>`;
     }
 
     return `
@@ -418,8 +432,7 @@ async function unlinkIdentity(provider) {
   }
 
   await _loadIdentities();
-  const host = document.getElementById('identitiesList');
-  if (host) host.innerHTML = _renderIdentitiesHTML();
+  _paintIdentities();
 }
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────
@@ -434,7 +447,7 @@ function startAccountTour() {
     { el: withLabel('#boxPicker > :first-child'), text: t('Tick the <b>boxes</b> you own: <b>My boxes</b>, in the draw pool and in the filters, then picks only their villains.') },
     ...(IS_BETA ? [{ el: '#pushSection', text: t('<b>Notify me on this device</b>: a new invitation shows up here even with DiVilytics closed. Each phone or computer has its own.') }] : []),
     { el: '#onlineSection', text: t('<b>Online games</b>: each app has a page with a code to paste there, which brings your games to your page.') },
-    { el: '#dataSection', text: t('<b>Your data</b>: upload games from a CSV file, or download your games and your tournaments.') },
+    { el: '#dataSection', text: t('<b>Your data</b>: download your games and your tournaments, or upload games from a CSV file.') },
     { el: '#signInSection', text: t('How you sign in: link both Discord and Google to use either. <b>Sign out</b> is here too.') },
     { el: '#betaSection', text: t('The <b>beta</b>: new features before everyone else, with the same account and games.') },
     { el: '.acct-danger', text: t('<b>Delete profile</b> removes your account for good: your games stay, without your nickname.') },

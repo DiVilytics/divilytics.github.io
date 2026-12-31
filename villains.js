@@ -39,10 +39,10 @@ async function init() {
   if (charName) _setVillainBack();
   await initAuth();
 
-  // A language switch brings back the grouping and the switches (lang.js).
+  // A language switch brings back the switches (lang.js).
   const saved = takeViewState();
   if (saved) { csMode = saved.mode; if (['score', 'w', 'n'].includes(saved.muSort)) csMuSort = saved.muSort; csRow = SOLO_LEVEL_IDS.includes(saved.row) ? 'solo' : saved.row ?? 'all'; }
-  keepViewState(() => ({ rosterView: csRosterView, mode: csMode, muSort: csMuSort, row: csRow, period: csPeriod?.get(), srf: csSrf?.get() }));
+  keepViewState(() => ({ mode: csMode, muSort: csMuSort, row: csRow, period: csPeriod?.get(), srf: csSrf?.get() }));
 
   if (charName) { _csCreateFilters(saved); await renderDetailPage(charName); return; }
 
@@ -50,19 +50,18 @@ async function init() {
   // (mirrors how ?box= scrolls to a box group).
   const pace = (params.get('pace') || '').trim().toLowerCase();
   if (['green', 'yellow', 'orange', 'red', 'gray'].includes(pace)) {
-    csRosterView = 'pace';
+    setMenuOrder('villains', 'pace');
     await renderRosterPage(`pace-${pace}`);
   } else {
     const box = (params.get('box') || '').trim();
-    if (box) csRosterView = 'box';   // to that box's group
-    else if (saved) csRosterView = saved.rosterView;
+    if (box) setMenuOrder('villains', 'box');   // to that box's group
     await renderRosterPage(box);
   }
 }
 
 // Roster grouping mode: 'box' (the curated default), 'pace' (by the four
-// objective paces) or 'az' (by name). The seg in the controls row flips them.
-let csRosterView = 'box';
+// objective paces) or 'az' (by name). The seg in the controls row flips them;
+// remembered (menuOrder, ui.js), until another is tapped or a link opens a group.
 
 async function renderRosterPage(scrollBox) {
   document.title = `DiVilytics | ${t('Villains')}`;
@@ -87,13 +86,13 @@ async function renderRosterPage(scrollBox) {
 
 // 📦 by box, 🚦 by pace, 🔤 by name, as the villain menus' Groups (ui.js menuOrderSegHTML); the words in the tooltip.
 function _rosterViewSegHTML() {
-  return segHTML(menuOrderOpts(), csRosterView, v => `csSetRosterView('${v}')`, { sm: true, cls: 'cs-roster-seg' });
+  return segHTML(menuOrderOpts(), menuOrder('villains'), v => `csSetRosterView('${v}')`, { sm: true, cls: 'cs-roster-seg' });
 }
 
 // Flip the grouping without reloading: re-render only the groups + seg state.
 function csSetRosterView(v) {
-  if (v === csRosterView) return;
-  csRosterView = v;
+  if (v === menuOrder('villains')) return;
+  setMenuOrder('villains', v);
   const groups = document.getElementById('csGroups');
   if (groups) groups.innerHTML = _rosterGroupsHTML(csAllChars);
   document.querySelectorAll('.cs-roster-seg .seg-btn')
@@ -103,7 +102,7 @@ function csSetRosterView(v) {
 // The roster in its groups (villainGroups, ui.js; primary box only: reprint
 // boxes such as Darkness Brewing don't get a group of their own here).
 function _rosterGroupsHTML(chars) {
-  return villainRosterHTML(villainGroups(chars, csBoxInfo, csRosterView),
+  return villainRosterHTML(villainGroups(chars, csBoxInfo, menuOrder('villains')),
     c => `villains.html?vil=${encodeURIComponent(c.name)}`);
 }
 
@@ -113,12 +112,14 @@ function _showCsEmpty(html) {
   el.innerHTML = html;
 }
 
-// A villain page's ← link (ui.js): up to the roster, at the villain's box once
-// known.
+// A villain page's ← link (ui.js): up to the roster in its order, at the
+// villain's group once known.
 function _setVillainBack() {
   document.getElementById('csBack').style.visibility = '';   // its room was kept (villains.html)
+  const order = menuOrder('villains'), group = !csChar ? '' : order === 'pace' ? `?pace=${csChar.pace || 'gray'}`
+    : order === 'box' && csChar.box ? `?box=${boxAnchorId(csChar.box)}` : '';
   setBackLink('csBack', {
-    parent: { href: csChar?.box ? `villains.html?box=${boxAnchorId(csChar.box)}` : 'villains.html', label: t('Villains'),
+    parent: { href: `villains.html${group}`, label: t('Villains'),
               is: (u, f) => f === 'villains.html' && !u.searchParams.has('vil') },
   });
 }

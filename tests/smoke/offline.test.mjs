@@ -24,7 +24,7 @@ async function phone({ signedIn = false, version = 'v1' } = {}) {
   const server = await serve();
   server.version = version;
   const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true });
-  const it = { server, ctx, errors: [], games: new Map(), seats: new Map(), renewed: 0 };
+  const it = { server, ctx, errors: [], games: new Map(), seats: new Map(), renewed: 0, rows: {} };   // rows: what a table answers, made up
   await ctx.addInitScript(s => {
     if (localStorage.getItem('test')) return;
     localStorage.setItem('test', '1');
@@ -40,6 +40,7 @@ async function phone({ signedIn = false, version = 'v1' } = {}) {
       const p = { id: USER, nickname: 'Norrell', avatar_url: null, default_avatar: null };
       return json(200, q.headers().accept?.includes('pgrst.object') ? p : [p]);
     }
+    if (method === 'GET' && it.rows[table]) return json(200, it.rows[table]);
     if (method === 'GET' && table === 'profile_boxes') return json(200, [{ box: 'Wicked to the Core' }]);
     if (method === 'POST' && ['games', 'game_players'].includes(table)) {
       for (const x of [q.postDataJSON()].flat()) (table === 'games' ? it.games : it.seats).set(x.id, x);
@@ -124,12 +125,20 @@ test('a game with no connection, the sign-in run out: recorded as yours, uploade
 
 test('Account with no connection: your boxes, not changed; the tag closes with a tap outside', async () => {
   const p = await phone({ signedIn: true });
+  p.rows.user = { ...session(9).user, identities: [{ id: '1', identity_id: '1', provider: 'discord', identity_data: { email: 'a@example.com' } }] };
   await p.open('account.html');
   await p.page.waitForSelector('.box-option.selected');
+  const linked = () => p.page.$$eval('#identitiesList .identity-row', a => a.map(r => [r.querySelector('.identity-linked-badge') ? 'linked' : 'link', r.querySelector('.identity-meta')?.textContent || '', r.querySelector('button').disabled]));
+  assert.deepEqual(await linked(), [['linked', 'a@example.com', true], ['link', '', false]]);
   await p.copied('v1');
   await p.ctx.setOffline(true);
+  await p.page.waitForFunction(() => document.querySelectorAll('#identitiesList button:disabled').length === 2);
   await p.open('account.html');
   await p.page.waitForSelector('.box-option.selected');
+  // The sign-ins as last seen, nothing to tap; a cover not there leaves its room empty.
+  assert.deepEqual(await linked(), [['linked', 'a@example.com', true], ['link', '', true]]);
+  assert.match(await p.page.innerText('#identitiesList'), /back online/);
+  assert.equal(await p.page.locator('#boxPicker img[src*="default.svg"]').count(), 0);
   const boxes = () => p.page.$$eval('.box-option.selected', a => a.map(b => b.dataset.box));
   assert.deepEqual(await boxes(), ['Wicked to the Core']);
   await p.page.click('.box-option:not(.selected)');
@@ -139,6 +148,52 @@ test('Account with no connection: your boxes, not changed; the tag closes with a
   assert.match(await p.page.innerText('#offlineTag[aria-expanded="true"] .offline-why'), /^Data updated on/);
   await p.page.click('h1, h2, .page-title');
   await p.page.waitForSelector('#offlineTag[aria-expanded="false"]');
+  await p.close();
+});
+
+test('Home and Notifications with no connection: when the data is from, the invitations as last seen', async () => {
+  const p = await phone({ signedIn: true }), T = '00000000-0000-4000-8000-0000000000', at = '2026-12-01T10:00:00Z';
+  p.rows.pending_invites = [{ id: T + '10', created_at: at, invited_by: T + '02', invited_user: USER, pending_player_id: T + '11', pending_players: { name: 'Nor' } }];
+  p.rows.tournament_invites = [{ id: T + '12', created_at: at, invited_by: T + '02', invited_user: USER, tournament_players: { name: 'Nor', tournaments: { id: T + '13', name: 'Cup' } } }];
+  p.rows.games = [{ id: T + '14', created_at: at, played_at: at, created_by: T + '02' }];
+  p.rows.game_players = [{ id: T + '15', game_id: T + '14', character: 'Ursula', position: 1, is_winner: true, pending_player_id: T + '11' }];
+  await p.open('notifications.html?received');
+  await p.page.waitForSelector('.nt-game');
+  assert.equal(await p.page.locator('.nt-card button:disabled').count(), 0);
+  await p.copied('v1');
+  await p.ctx.setOffline(true);
+  await p.open('notifications.html?received');
+  await p.page.waitForSelector('.nt-game');
+  assert.equal(await p.page.locator('.nt-card').count(), 2);
+  assert.equal(await p.page.locator('.nt-actions button:not(:disabled)').count(), 0);
+  const why = re => p.page.waitForFunction(re => new RegExp(re).test(document.querySelector('.offline-why')?.textContent), re);
+  await why('^Data updated on .*answer invitations');
+  if (process.env.SHOTS) { await p.page.click('#offlineTag'); await p.page.screenshot({ path: `${process.env.SHOTS}/nt-offline.png` }); }
+  await p.page.evaluate(() => setNtMode('games'));
+  await why('^Data updated on .*upload by themselves');
+  await p.page.evaluate(() => setNtMode('sent'));   // never opened here
+  await p.page.waitForFunction(() => /wasn't opened before/.test(ntRoot.textContent));
+  await p.open('index.html');
+  await why('^Data updated on .*Each page');
+  if (process.env.SHOTS) { await p.page.click('#offlineTag'); await p.page.screenshot({ path: `${process.env.SHOTS}/home-offline.png` }); }
+  await p.close();
+});
+
+test('the villains\' order: remembered, changed by a tap or a link to a group; a villain\'s way back follows it', async () => {
+  const p = await phone(), on = () => p.page.getAttribute('.cs-roster-seg .on', 'data-id'), open = async f => { await p.open(f); await p.page.waitForSelector('.cs-roster-seg'); };
+  await open('villains.html');
+  assert.equal(await on(), 'box');
+  await p.page.click('.cs-roster-seg [data-id="az"]');
+  await open('villains.html');
+  assert.equal(await on(), 'az');
+  await open('villains.html?pace=green');
+  await open('villains.html');
+  assert.equal(await on(), 'pace');
+  await p.open('villains.html?vil=Ursula');
+  await p.page.waitForFunction(() => /\?pace=\w+/.test(document.querySelector('#csBack a, a#csBack')?.href));
+  await open('villains.html?box=' + await p.page.evaluate(() => boxAnchorId('The Worst Takes It All')));
+  await open('villains.html');
+  assert.equal(await on(), 'box');
   await p.close();
 });
 

@@ -325,7 +325,7 @@ function whileDownloading(promise) {
 const dataShown = new Map();
 function _dataShown(key, at) {
   const kind = key.split(':')[0];
-  if (['profiles', 'gl_with_mode', 'oldest_game', 'boxes'].includes(kind)) return;
+  if (['profiles', 'gl_with_mode', 'oldest_game', 'boxes', 'identities'].includes(kind)) return;
   dataShown.set(kind, at);
   document.dispatchEvent(new Event('datashown'));
 }
@@ -335,6 +335,7 @@ async function dataKept(key) { _dataShown(key, await idbGet(`${KEPT_DATA_PREFIX}
 function dataFetched(key) {
   const at = Date.now();
   idbSet(`${KEPT_DATA_PREFIX}at:${key}`, at);
+  idbSet(`${KEPT_DATA_PREFIX}at:last`, at);   // anything at all (Home's offline tag)
   _dataShown(key, at);
 }
 // The pages' HTML copies of before (view:…, 2026-12): dropped once.
