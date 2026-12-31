@@ -243,11 +243,11 @@ function statModeSelectHTML(mode, fn, { xp = false, chance = false, matchups = f
     ['pct', '% Wins'], ['count', '# Wins'], ['games', '# Games']].filter(Boolean);
   return pillSelectHTML(opts, mode, fn, t('Rank by'), 'lb-head-menu');
 }
-// A menu as the period's pill (.period-pill, the ▼ after it): `opts` [id, i18n
+// A menu as the period's pill, squared: not a filter (.period-pill, the ▼ after it): `opts` [id, i18n
 // key], `fn` the global function called with the id picked; `cls` on its wrap.
 function pillSelectHTML(opts, value, fn, label, cls = '') {
   return `<span class="period-pill-wrap${cls ? ' ' + cls : ''}">
-    <select class="period-pill on" aria-label="${_esc(label)}" onchange="${fn}(this.value)">
+    <select class="period-pill squared on" aria-label="${_esc(label)}" onchange="${fn}(this.value)">
       ${opts.map(([id, key]) => `<option value="${id}"${id === value ? ' selected' : ''}>${_esc(t(key))}</option>`).join('')}
     </select><span class="chevron" aria-hidden="true">▼</span></span>`;
 }

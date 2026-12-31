@@ -23,7 +23,9 @@ const _MENU_TABS = [
     pages: () => [['index.html', t('Home')], ...(_menuSignedIn() ? [['profile.html', t('Profile')], ['notifications.html', t('Notifications')], ['account.html', t('Account'), ['connect.html']]]
       : [['sign-in.html', t('Sign in'), ['profile.html', 'notifications.html', 'account.html', 'connect.html']]])] },
 ];
-const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournament-game.html': '⚔️', 'tournaments.html': '🏟️',
+const _MENU_LOGO = '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">';
+// Home's is the logo, Menu's own: nothing small beside it there.
+const _MENU_ICO = { 'index.html': _MENU_LOGO, 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournament-game.html': '⚔️', 'tournaments.html': '🏟️',
   'villains.html': '🎭', 'faq.html': '📜', 'strategies.html': '💡', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
 
 // Kept in the browser. The first two are shared.js's and config.js's
@@ -136,7 +138,7 @@ function paintMenu() {
   const here = page === 'tournaments.html' && _menuTours().some(x => x.id === id) ? `${page}?t=${id}` : page;
   const isIn = ([p, , more = []]) => p === here || more.includes(page);
   const tab  = _MENU_TABS.find(x => x.pages().some(isIn));
-  const logo = '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">', avatar = _menuAvatarHTML();
+  const avatar = _menuAvatarHTML();
 
   _menuDraw(bar, _MENU_TABS.map(x => {
     const pages = x.pages(), open = x.id === _menuOpen;
@@ -146,8 +148,8 @@ function paintMenu() {
     // The page you're on, small beside its entry's icon, unless it's the same.
     const file = x === tab && pages.length > 1 && pages.find(isIn)[0].split('?')[0];
     const ico  = file && (_MENU_ICO[file] || avatar);   // your profile: the avatar
-    const sub  = ico && ico !== x.ico ? `<b class="menu-sub">${ico}</b>` : '';
-    const body = `<i aria-hidden="true"${dot}>${x.ico || logo}${sub}</i><span>${x.name}</span>`;
+    const sub  = ico && ico !== (x.ico || _MENU_LOGO) ? `<b class="menu-sub">${ico}</b>` : '';
+    const body = `<i aria-hidden="true"${dot}>${x.ico || _MENU_LOGO}${sub}</i><span>${x.name}</span>`;
     return pages.length > 1
       ? `<button type="button" data-tab="${x.id}" class="${cls}" aria-expanded="${open}"${lit}>${body}</button>`
       : `<a href="${pages[0][0]}" data-tab="${x.id}" class="${cls}"${lit}>${body}</a>`;

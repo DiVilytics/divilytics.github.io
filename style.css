@@ -297,6 +297,7 @@ html.downloading.fading #menuBar::after { opacity: 0; }
 #menu i .menu-avatar.menu-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; outline: 1px solid var(--accent); outline-offset: 1px; }
 html[data-on-fire] #menu i .menu-avatar { outline-color: var(--gold); }
 #menu i .menu-logo { flex: none; width: 38px; height: 38px; border-radius: 0; object-fit: contain; }   /* its drawing fills only part of it */
+#menuList i .menu-logo { width: 32px; height: 32px; }
 #menu i[data-dot]::after {
   content: attr(data-dot); position: absolute; top: -3px; left: var(--mark, 28px); transform: translateX(-50%); min-width: 12px; height: 12px; border-radius: 6px;
   background: var(--accent); font-size: 9px; line-height: 12px; color: #fff; text-align: center;
@@ -309,7 +310,7 @@ html[data-on-fire] #menu i .menu-avatar { outline-color: var(--gold); }
 #menu .menu-sub img:not(.avatar-stack img) { width: 16px; height: 16px; }
 #menu i .menu-sub .menu-avatar.menu-avatar { width: 13px; height: 13px; margin: 2px; }   /* 17px with its ring */
 /* The beta's logo is purple, the accent: what tells it from the release. */
-html[data-beta] #menuBar .menu-logo { content: url(asset/logos/logo-clear-p.svg); }   /* its fill is --accent */
+html[data-beta] #menu .menu-logo { content: url(asset/logos/logo-clear-p.svg); }   /* its fill is --accent */
 #menuBar [data-tab="play"] i[data-dot]::after, #menuList i.live[data-dot]::after { background: var(--red); }
 #menuBar .paused i[data-dot]::after, #menuList i.live.paused[data-dot]::after { background: var(--gold); }
 /* The page, a little darker while a list is open: a tap on it closes the list. */
@@ -3060,6 +3061,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* The same ▼ as New Game's player count (.count-select-wrap). */
 .period-pill-wrap .chevron { position: absolute; right: 10px; pointer-events: none; }
 .period-pill-wrap select:open + .chevron { transform: rotate(180deg); }
+.period-pill.squared { border-radius: var(--rs); }
 .period-pill:disabled + .chevron { opacity: 0.45; }
 .period-pill.on + .chevron { color: var(--accent); font-size: calc(12px * var(--ts)); }   /* a pick made is still a menu */
 /* A filter that's on, in the filter panel: the accent, as its funnel (All and
