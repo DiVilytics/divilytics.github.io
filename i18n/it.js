@@ -519,6 +519,8 @@ window.I18N.it = {
     "The play order is unknown": "L'ordine di gioco non è noto",
     "Recorded, not played": "Registrate, non giocate",
     "Organized, not played": "Organizzati, non giocati",
+    "Leave it empty for a game just played.": "Lasciala vuota per una partita appena finita.",
+    "Give both the date and the time, or leave them empty.": "Indica sia la data sia l'ora, oppure lasciale vuote.",
     "Date cannot be in the future.": "La data non può essere nel futuro.",
     "Sign in to save the game.": "Accedi per salvare la partita.",
     "Save game": "Salva partita",

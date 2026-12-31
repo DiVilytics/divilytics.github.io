@@ -299,12 +299,15 @@ function tnEditTable(tableId) {
   _tnRenderEditRows();
 }
 
-// The sheet: duration and rounds (optional: a game recorded on a phone has the
+// The sheet: a new result's date and time (optional: empty is now; a past
+// tournament's games get theirs), duration and rounds (optional: a game recorded on a phone has the
 // timer's, a result typed in afterwards those the organizer knows, or none),
 // the ranking rows and, for a saved table, its play order.
 function _tnEditBodyHTML(tb, entering, first) {
   return `${entering && tb.recorder && tb.recorder !== getCurrentUser()?.id
     ? `<p class="modal-hint">${t("{name}'s phone has this game open: once you save the result here, it can no longer save it.", { name: _esc(tnProfiles.get(tb.recorder)?.nickname || '-') })}</p>` : ''}
+  ${entering ? `<div class="field"><label for="tnEditDate">${t('Date &amp; time')} <span class="optional">(${t('optional')})</span></label>
+    <input type="datetime-local" id="tnEditDate"><p class="modal-hint">${t('Leave it empty for a game just played.')}</p></div>` : ''}
   <div class="form-row">
     <div class="field"><label>${t('Duration <span class="optional">(min)</span>')}</label><input type="number" id="tnEditDur" min="1" max="999" placeholder="${t('optional')}" value="${first?.minutes || ''}"></div>
     <div class="field"><label>${t('Rounds <span class="optional"></span>')}</label><input type="number" id="tnEditTurns" min="1" max="999" placeholder="${t('optional')}" value="${first?.round || ''}"></div>
@@ -322,6 +325,16 @@ function _tnEditBodyHTML(tb, entering, first) {
 }
 
 async function _tnSaveTableResult(tableId, entering) {
+  let playedAt = new Date().toISOString();
+  if (entering) {
+    const el = document.getElementById('tnEditDate');
+    if (el.validity.badInput) { showError('tnEditErr', t('Give both the date and the time, or leave them empty.')); throw new Error('date'); }
+    if (el.value) {
+      const date = dateFieldValue(el);
+      if (date.error) { showError('tnEditErr', date.error); throw new Error('date'); }
+      playedAt = date.played_at;
+    }
+  }
   const results = tnEdit.rows.map((r, i) => ({ position: r.position, place: i + 1, dropped: r.dropped }));
   // A new play order: each seat's new position (sent only when it changed).
   if (!entering && tnEdit.order.some((pos, i) => pos !== i)) for (const r of results) r.order = tnEdit.order.indexOf(r.position);
@@ -333,7 +346,7 @@ async function _tnSaveTableResult(tableId, entering) {
   // with the game open can't save it after); this phone's game of it, if
   // any, is over.
   const error = entering
-    ? (await db.rpc('save_tournament_table', { target_table: tableId, played_at: new Date().toISOString(), results, time_zone: browserTimeZone() })).error
+    ? (await db.rpc('save_tournament_table', { target_table: tableId, played_at: playedAt, results, time_zone: browserTimeZone() })).error
     : (await db.rpc('edit_tournament_table', { target_table: tableId, results })).error;
   // The recording phone saved it first: its result stands.
   if (error?.message === 'saved_from_phone') { await _tnAfter(error); return; }
