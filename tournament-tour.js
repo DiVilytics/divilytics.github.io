@@ -35,8 +35,7 @@ async function startTournamentTour() {
     setVisible('tnBack', false);
     const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     const card = { tournament_organizers: [{ user_id: orgId, added_at: '' }], tournament_players: [{ count: TN_TOUR_NAMES.length }] };
-    tnList = [{ ...tnTour, ...card }, { ...tnTour, ...card, id: 'tn-tour-old', name: t('Villains\' Night'), event_date: day(30), finished_at: day(30) }];
-    tnMineIds = new Set();
+    tnList = [{ ...tnTour, ...card }, { ...tnTour, ...card, id: 'tn-tour-old', name: t('Villains\' Night'), created_at: day(30), finished_at: day(30), tournament_tables: [{ games: { played_at: day(30) } }] }];
     tnWinners = new Map([['tn-tour-old', [{ name: TN_TOUR_NAMES[0], nick: null }]]]);
     tnRenderList();
     root.inert = true;
@@ -46,8 +45,8 @@ async function startTournamentTour() {
   const page = (stage, view = 'tables') => () => { root.inert = false; setVisible('tnBack', backShown); _tnTourPage(stage); tnView = view; tnRenderTournament(); };
   const field = id => () => document.querySelector(`#tnForm [data-help="${id}"]`);
   startTour([
-    { el: () => [...document.querySelectorAll('#tnRoot .list-header, #tnRoot .tn-list')], prep: list, text: t('The <b>tournaments</b>: yours in progress on top, then the others, with their winners once ended. A tournament opens its page; <b>+ New tournament</b> creates one.') },
-    { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New tournament</b>: its name and day. The day can be one to come: create it ahead and share it.') },
+    { el: () => [...document.querySelectorAll('#tnRoot .list-header, #tnRoot .tn-list')], prep: list, text: t('The <b>tournaments</b>, the last played first, with their winners once ended: each opens its page. Yours not over yet are in the menu too, under <b>Play</b>, with <b>New tournament</b>.') },
+    { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New tournament</b>: its name. Its dates come by themselves, from the first game to the last.') },
     { el: field('format'), prep: form(), text: t('<b>Points</b>: every stage everyone plays and scores by their place. <b>Knockout</b>: a bracket, the top of each table go on to the final. Each shows its own options.') },
     { el: () => document.getElementById('tnSize').closest('.form-row'), prep: form(), text: t('<b>Table size</b> is the largest table; <b>Stages</b> how many rounds of tables, or <b>Open-ended</b>: you end them when you like.') },
     { el: field('final'), prep: form(), text: t('<b>Final table</b>: after the last stage, the top of the standings play one last table, which decides the top places.') },
@@ -89,7 +88,7 @@ function _tnTourPage(stage) {
   setVisible('tnRoot', true);
   setVisible('tnIntroHelp', false);   // New tournament's own link
   const pool = tnChars.map(c => c.name);
-  tnTour = { id: 'tn-tour', name: t('Forbidden Mountain Cup'), event_date: _tnToday(), created_at: new Date().toISOString(),
+  tnTour = { id: 'tn-tour', name: t('Forbidden Mountain Cup'), created_at: new Date().toISOString(),
     format: 'points', table_size: 4, stages: 3, pairing: 'swiss', scoring: 'borda', table_split: 'even', play_order: 'rotation',
     bye: 'half', final_table: false, villain_pool: pool, current_stage: 0, finished_at: null, ended_stage: null };
   tnPlayers = TN_TOUR_NAMES.map((name, i) => ({ id: `tn-tour-p${i}`, name, user_id: null, withdrawn_after: null, joined_stage: null }));
@@ -102,7 +101,7 @@ function _tnTourPage(stage) {
   const { drawn } = _tnTourDrawn;
   const vOf = new Map(_tnTourDrawn.villains.map(v => [v.player_id, v.character]));
   tnTables = drawn.map((ids, j) => ({ id: `tn-tour-t${j + 1}`, stage: 1, table_no: j + 1, recorder: null, started_at: null,
-    saved_at: j ? new Date().toISOString() : null, game_id: j ? 'tn-tour-game' : null,
+    saved_at: j ? new Date().toISOString() : null, game_id: j ? 'tn-tour-game' : null, games: j ? { played_at: new Date().toISOString() } : null,
     seats: ids.map((player_id, position) => ({ player_id, position, character: vOf.get(player_id), place: j ? position + 1 : null, minutes: null, round: null, dropped: false })) }));
   tnTour.current_stage = 1;
 }

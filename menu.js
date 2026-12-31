@@ -1,8 +1,8 @@
 // ── THE MENU ──────────────────────────────────────────────────────────────────
 // A bar floating at the bottom of a phone's screen, on top of a wide one and in
 // an iPhone's Safari (not installed): five
-// entries, each opening the list of its pages over it (Games, with one page,
-// goes straight there). On the beta its logo is purple (style.css, THE MENU).
+// entries, each opening the list of its pages over it. Play is what you do now
+// (your tournaments under way or to start too), Log what was played. On the beta its logo is purple (style.css, THE MENU).
 //
 // Loaded first in <body>, before the page itself, and drawn at once from what
 // the browser keeps (your avatar, the notifications' count, a game in progress,
@@ -10,12 +10,13 @@
 // (paintMenu) when any of them changes.
 
 // An entry: its name, its icon (none: the logo) and its pages
-// [address, name, the other pages that belong to it].
+// [address, name, the other pages that belong to it, a tournament of yours].
 const _MENU_TABS = [
-  { id: 'games',    name: t('Games'),    ico: '🕒', pages: () => [['game-log.html', t('Game Log'), ['claim.html']]] },
+  { id: 'games',    name: t('Log'),      ico: '🕒', pages: () => [['game-log.html', t('Games'), ['claim.html']], ['tournaments.html', t('Tournaments')]] },
   { id: 'stats',    name: t('Stats'),    ico: '📈', pages: () => [['leaderboard.html', t('Leaderboard')], ['charts.html', t('Charts')], ['players.html', t('Players')]] },
   { id: 'play',     name: t('Play'),     ico: '⚔️',
-    pages: () => [_menuGame() || ['new-game.html', t('New Game')], ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name]), ['tournaments.html', t('Tournaments'), _menuGame()?.[2] ? [] : ['tournament-game.html']]] },
+    pages: () => [_menuGame() || ['new-game.html', t('New Game'), ['tournament-game.html']], ['tournaments.html?new', t('New tournament')],
+      ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name, [], x])] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.'], ['strategies.html', t('Strategies')]] },
   // The home page, then your pages, then Account with the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
@@ -34,7 +35,7 @@ const _MENU_AVATAR_LS  = 'divilytics:navAvatar';
 const _MENU_LIVE_LS    = 'divilytics_live_game' + (IS_BETA ? '_beta' : '');
 const _MENU_DRAWN_LS   = 'divilytics_menu_avatar';   // { src, html }: your avatar as drawn (one built from parts needs avatar.js)
 const _MENU_FIRE_LS    = 'divilytics_menu_fire';     // on your best win streak: your avatar's ring is gold
-const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name }] }
+const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name, org, live }] }
 const _MENU_NOTIF_SS   = 'divilytics_menu_notif';    // sessionStorage: the last count read
 const _MENU_REOPEN_SS  = 'divilytics_menu_reopen';   // sessionStorage: the list to open again after a language switch
 const _menuKept = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
@@ -83,11 +84,12 @@ function _menuGame() {
   const game = _menuKept(_MENU_LIVE_LS), table = game?.tournament;
   if (!game) return null;
   const name = game.liveStart ? t('Game in progress') : t('Game paused');
-  return table ? [`tournament-game.html?table=${table.tableId}`, name, ['tournament-game.html', 'new-game.html']] : ['new-game.html', name];
+  return table ? [`tournament-game.html?table=${table.tableId}`, name, ['tournament-game.html', 'new-game.html']] : ['new-game.html', name, ['tournament-game.html']];
 }
 
-// Your tournaments in progress (you play in them or organize them, as on top
-// of the tournaments' list), the newest two: straight from Play.
+// Your tournaments (you play in them or organize them) not over yet, straight
+// from Play: the newest three, those in progress first (a red dot), then those
+// to start. `org`: you organize it, said under its name.
 function _menuTours() {
   const kept = _menuSignedIn() && _menuKept(_MENU_TOURS_LS);
   const id = typeof getCurrentUser === 'function' ? getCurrentUser()?.id : null;
@@ -97,12 +99,14 @@ async function refreshMenuTours() {
   const id = _menuEl && getCurrentUser()?.id;
   if (!id) return;
   const [tours, mine] = await Promise.all([
-    db.from('tournaments').select('id, name, tournament_organizers(user_id)').not('current_stage', 'is', null).is('finished_at', null).order('created_at', { ascending: false }),
+    db.from('tournaments').select('id, name, current_stage, tournament_organizers(user_id)').is('finished_at', null).order('created_at', { ascending: false }),
     db.from('tournament_players').select('tournament_id').eq('user_id', id).is('withdrawn_after', null),
   ]);
   if (tours.error || mine.error) return;
   const playing = new Set(mine.data.map(x => x.tournament_id));
-  _menuKeep(_MENU_TOURS_LS, { user: id, list: tours.data.filter(x => playing.has(x.id) || x.tournament_organizers.some(o => o.user_id === id)).slice(0, 2).map(x => ({ id: x.id, name: x.name })) });
+  const list = tours.data.map(x => ({ id: x.id, name: x.name, org: x.tournament_organizers.some(o => o.user_id === id), live: x.current_stage > 0 }))
+    .filter(x => x.org || playing.has(x.id)).sort((a, b) => b.live - a.live).slice(0, 3);
+  _menuKeep(_MENU_TOURS_LS, { user: id, list });
   paintMenu();
 }
 
@@ -133,9 +137,9 @@ function paintMenu() {
   document.documentElement.toggleAttribute('data-signed-in', signedIn);   // .in-only, .out-only (style.css)
   document.documentElement.toggleAttribute('data-on-fire', signedIn && !!_menuKept(_MENU_FIRE_LS));
 
-  // One of your tournaments, by its own entry; any other page by its name.
-  const id   = new URLSearchParams(_menuGoing ? _menuGoing.split('?')[1] : location.search).get('t');
-  const here = page === 'tournaments.html' && _menuTours().some(x => x.id === id) ? `${page}?t=${id}` : page;
+  // One of your tournaments and a new one, by their own entries; any other page by its name.
+  const query = new URLSearchParams(_menuGoing ? _menuGoing.split('?')[1] : location.search), id = query.get('t');
+  const here = page !== 'tournaments.html' ? page : query.has('new') ? `${page}?new` : _menuTours().some(x => x.id === id) ? `${page}?t=${id}` : page;
   const isIn = ([p, , more = []]) => p === here || more.includes(page);
   const tab  = _MENU_TABS.find(x => x.pages().some(isIn));
   const avatar = _menuAvatarHTML();
@@ -157,10 +161,11 @@ function paintMenu() {
 
   const pages = _MENU_TABS.find(x => x.id === _menuOpen)?.pages() || [];
   _menuDraw(list, pages.map((p, i) => {
-    const [href, name] = p, file = href.split('?')[0];
-    const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : game && i === 0 && _menuOpen === 'play' ? ` class="live${game.liveStart ? '' : ' paused'}" data-dot=""` : href !== file ? ' class="live" data-dot=""' : '';
+    const [href, name, , tour] = p, file = href.split('?')[0];
+    const role = tour && [tour.org && t('you organize'), tour.live === false && t('to start')].filter(Boolean).join(' | ');
+    const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : game && i === 0 && _menuOpen === 'play' ? ` class="live${game.liveStart ? '' : ' paused'}" data-dot=""` : tour?.live ? ' class="live" data-dot=""' : '';
     const ico = _MENU_ICO[file] || avatar;   // your profile
-    return `<a href="${_menuEsc(href)}"${_menuOpen === 'you' && (i === 1 || file === 'account.html') ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}</span></a>`;
+    return `<a href="${_menuEsc(href)}"${(_menuOpen === 'you' && (i === 1 || file === 'account.html')) || (tour && !pages[i - 1][3]) ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}${role ? `<small>${role}</small>` : ''}</span></a>`;
   }).join('') + (_menuOpen === 'you' ? _menuSettingsHTML(!signedIn) : ''));
   _paintMenuSettings();
   list.hidden = !pages.length;

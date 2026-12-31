@@ -1,0 +1,47 @@
+// The menu's Play and Log (menu.js): your tournaments not over yet under Play, all of them under Log. Yours are made up.
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { serve } from './server.mjs';
+
+let browser, site;
+before(async () => { [browser, site] = await Promise.all([chromium.launch(), serve()]); });
+after(async () => { await browser.close(); await site.close?.(); });
+
+test('your tournaments in Play, the history in Log, the page you are on lit', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 780 }, locale: process.env.SHOT_LANG || 'en' });
+  const p = await ctx.newPage();
+  const rows = () => p.$$eval('#menuList a', as => as.map(a => [a.getAttribute('href'), a.querySelector('small')?.textContent || '', a.querySelector('i').hasAttribute('data-dot'), a.hasAttribute('aria-current')]));
+  const lit = () => p.$eval('#menuBar [aria-current]', b => b.dataset.tab);
+  const open = async (path, tab) => {
+    await p.goto(`${site.url}/beta/${path}`);
+    await p.waitForTimeout(800);
+    await p.evaluate(tab => {
+      _menuTours = () => [{ id: 'a', name: 'A tournament with quite a long name of its own', org: true, live: true }, { id: 'b', name: 'March', org: false, live: true }, { id: 'c', name: 'April', org: true, live: false }];
+      openMenu(tab);
+    }, tab);
+    if (process.env.SHOTS) { await p.waitForTimeout(300); await p.screenshot({ path: `${process.env.SHOTS}menu-${tab}.png` }); }
+  };
+  await open('tournaments.html?new', 'play');
+  assert.deepEqual(await rows(), [
+    ['new-game.html', '', false, false], ['tournaments.html?new', '', false, true],
+    ['tournaments.html?t=a', 'you organize', true, false], ['tournaments.html?t=b', '', true, false], ['tournaments.html?t=c', 'you organize | to start', false, false]]);
+  assert.equal(await lit(), 'play');
+  assert.equal(await p.locator('#tnBack').isVisible(), false);
+  assert.equal(await p.locator('#tnDate').count(), 0);
+  assert.equal(await p.locator('#tnTitle').innerText(), 'New tournament');
+  await open('tournaments.html', 'games');
+  assert.deepEqual(await rows(), [['game-log.html', '', false, false], ['tournaments.html', '', false, true]]);
+  assert.equal(await lit(), 'games');
+  await ctx.close();
+});
+
+test("a tournament's dates: created, one day, from the first game to the last", async () => {
+  const p = await browser.newPage();
+  await p.goto(`${site.url}/beta/tournaments.html`);
+  const at = days => p.evaluate(days => fmtTournamentDate({ created_at: '2026-01-05T12:00:00Z' }, days.map(d => ({ games: d && { played_at: d } }))), days);
+  assert.match(await at([null]), /^Created /);
+  assert.equal(await at(['2026-11-29T12:00:00Z', '2026-11-29T15:00:00Z']), await p.evaluate(() => fmtDayLong('2026-11-29')));
+  assert.equal(await at(['2026-10-11T12:00:00Z', null, '2026-07-30T12:00:00Z']), 'Jul 30 - Oct 11, 2026');
+  await p.close();
+});

@@ -1,5 +1,5 @@
 // ── TOURNAMENTS (beta) ────────────────────────────────────────────────────────
-// tournaments.html. Without a parameter: the tournaments and + New tournament.
+// tournaments.html. Without a parameter: every tournament.
 // ?new: the New tournament form. ?t=<id>: one tournament, with its settings,
 // its players by name and, once started, the current stage's tables.
 //
@@ -24,7 +24,6 @@ let tnChars    = [];
 const _tnPaceOf = () => Object.fromEntries(tnChars.map(c => [c.name, c.pace || null]));
 let tnBoxInfo  = {};
 let tnList     = null;        // the list view's tournaments
-let tnMineIds  = new Set();   // the ones you play in (a name claimed, not withdrawn)
 let tnTour     = null;        // the open tournament (a tournaments row)
 let tnPlayers  = [];          // its players (tournament_players rows)
 let tnTables   = [];          // its tables, each with .seats in play order
@@ -38,6 +37,10 @@ let   tnSnapshot  = '';       // the data last drawn: a reload redraws only on a
 
 async function init() {
   const params = new URLSearchParams(location.search);
+  const list = !['new', 't', 'tour'].some(p => params.has(p));   // its intro, or organizing one's
+  setVisible('tnIntroList', list);
+  setVisible('tnIntro', !list);
+  if (params.has('new')) document.getElementById('tnTitle').textContent = t('New tournament');
   await initAuth(() => _tnAuthChanged());
   [tnChars, tnBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
@@ -58,8 +61,8 @@ async function init() {
   tnLoadList();
 }
 
-// The ← link (ui.js): a tournament (or New tournament) up to the list. Edit
-// tournament has none: Cancel.
+// The ← link (ui.js): a tournament up to the list. New tournament, an entry of
+// the menu, has none, nor Edit tournament: Cancel.
 function _tnSetBack() {
   setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments'), is: (u, f) => f === 'tournaments.html' && !u.searchParams.has('t') && !u.searchParams.has('new') && !u.searchParams.has('b') } });
 }
@@ -75,7 +78,6 @@ window.addEventListener('pageshow', e => {
 function _tnAuthChanged() {
   if (tnTouring) return;   // the tour's demo stays as it is
   if (!_tnFormOpen() && tnTour) tnRenderTournament();
-  else if (!_tnFormOpen() && tnList) tnLoadList();   // yours on top change with who's signed in
   if (_tnFormOpen() && tnPool) tnPool.loadOwnedBoxes().then(() => tnPool.updatePaceUI());
   if (_tnFormOpen()) { _tnRenderFormPlayers(); _tnSyncSignInNote(); }   // 👤 on, the sign-in line gone
 }
@@ -261,16 +263,12 @@ async function tnCancelInvite(inviteId) {
 // again only if it changed.
 async function tnLoadList() {
   const root = document.getElementById('tnRoot');
-  const user = getCurrentUser();
-  const key  = `tn_list:${user?.id || ''}`;
+  const key  = 'tn_list:';
   const kept = await keptData(key);
   if (kept) _tnShowList(kept.value);
   let error = null;
   const fresh = await freshData(key, async () => {
-    const [res, mine] = await Promise.all([
-      db.from('tournaments').select('*, tournament_players!tournament_players_tournament_id_fkey(count), tournament_organizers(user_id, added_at)').order('created_at', { ascending: false }),
-      user ? db.from('tournament_players').select('tournament_id').eq('user_id', user.id).is('withdrawn_after', null) : { data: [] },
-    ]);
+    const res = await db.from('tournaments').select('*, tournament_tables(games(played_at)), tournament_players!tournament_players_tournament_id_fkey(count), tournament_organizers(user_id, added_at)').order('created_at', { ascending: false });
     if (res.error) { error = res.error; return null; }
     const list = res.data || [];
     for (const tour of list) tour.tournament_organizers?.sort((a, b) => a.added_at.localeCompare(b.added_at) || String(a.user_id).localeCompare(String(b.user_id)));
@@ -278,7 +276,7 @@ async function tnLoadList() {
     await _tnLoadProfiles([...list.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
     const ids = new Set([...list.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
     return {
-      list, mine: (mine.data || []).map(r => r.tournament_id).sort(),
+      list,
       winners: [...winners].map(([id, ps]) => [id, ps.map(p => ({ name: p.name, user_id: p.user_id }))]),
       profiles: [...tnProfiles.values()].filter(p => ids.has(p.id)),
     };
@@ -294,7 +292,6 @@ async function tnLoadList() {
 function _tnShowList(d) {
   if (tnTouring) return;   // the tour's demo list stays
   tnList    = d.list;
-  tnMineIds = new Set(d.mine);
   for (const p of d.profiles) tnProfiles.set(p.id, p);
   tnWinners = new Map(d.winners.map(([id, ps]) => [id, ps.map(p => ({ name: tnPlayerName(p), nick: p.user_id ? tnProfiles.get(p.user_id)?.nickname || null : null }))]));
   document.getElementById('tnRoot').className = '';
@@ -331,31 +328,22 @@ const _tnCardOrganizers = tour => (tour.tournament_organizers || [])
 const _tnOrganizerNames = ids => new Intl.ListFormat(LOCALE, { type: 'conjunction' })
   .format(ids.map(id => tnProfiles.get(id)?.nickname).filter(Boolean));
 
-// Your tournaments in progress (you play in them or organize them) on top,
-// then the others, newest first.
+// Every tournament, the last played first (by its last game's day; before any,
+// the day it was created). Yours not over yet are in Play too (menu.js), where
+// New tournament is.
 function tnRenderList() {
   const root = document.getElementById('tnRoot');
-  const newBtn = `<button class="btn btn-primary" type="button" onclick="tnNew()">${t('+ New tournament')}</button>`;
   if (!tnList.length) {
-    root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'), newBtn) + '<div id="ctList"></div>';
+    root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'),
+      `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New tournament')}</a>`) + '<div id="ctList"></div>';
     ctRenderList();
     return;
   }
-  const me    = getCurrentUser()?.id;
-  const isYou = tour => tournamentState(tour) === 'running' && (tnMineIds.has(tour.id) || (!!me && _tnCardOrganizers(tour).includes(me)));
-  const yours  = tnList.filter(isYou);
-  const others = tnList.filter(tour => !isYou(tour));
-  const cards  = list => list.length ? `<div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>` : '';
+  const last = tour => tournamentDays(tour.tournament_tables)?.[1] || _localDateTimeValue(new Date(tour.created_at)).slice(0, 10);
+  const list = tnList.slice().sort((a, b) => last(b).localeCompare(last(a)));
   root.innerHTML = `
-    <div class="list-header">
-      <div class="results-hint">${tn(tnList.length, '{n} tournament', '{n} tournaments')}</div>
-      ${newBtn}
-    </div>
-    ${yours.length ? `
-      <div class="section-label">${tn(yours.length, 'Your tournament in progress', 'Your tournaments in progress')}</div>
-      ${cards(yours)}
-      ${others.length ? `<div class="section-label">${t('Other tournaments')}</div>` : ''}` : ''}
-    ${cards(others)}
+    <div class="list-header"><div class="results-hint">${tn(list.length, '{n} tournament', '{n} tournaments')}</div></div>
+    <div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>
     <div id="ctList"></div>`;
   ctRenderList();
 }
@@ -363,11 +351,6 @@ function tnRenderList() {
 
 // ← / → a started tournament's Players / Tables / Standings (shared.js).
 const pageArrow = dir => segArrow(document.querySelector('#tnRoot .tn-view-seg'), dir);
-
-// Signed out too: the sign-in comes with Create tournament (tnSaveForm).
-function tnNew() {
-  location.href = 'tournaments.html?new';
-}
 
 // ── ONE TOURNAMENT ────────────────────────────────────────────────────────────
 
@@ -384,7 +367,7 @@ async function tnLoad(id, { quiet = false } = {}) {
   const loading = Promise.all([
     db.from('tournaments').select('*').eq('id', id).maybeSingle(),
     db.from('tournament_players').select('*').eq('tournament_id', id).order('joined_at'),
-    db.from('tournament_tables').select('*, tournament_seats(*)').eq('tournament_id', id).order('stage').order('table_no'),
+    db.from('tournament_tables').select('*, tournament_seats(*), games(played_at)').eq('tournament_id', id).order('stage').order('table_no'),
     db.from('tournament_organizers').select('user_id').eq('tournament_id', id).order('added_at'),
   ]);
   const [tourRes, playersRes, tablesRes, orgsRes] = await (quiet ? loading : whileDownloading(loading));
@@ -418,6 +401,7 @@ async function tnLoad(id, { quiet = false } = {}) {
   _tnSchedulePoll();
   const snap = JSON.stringify([tnTour, tnPlayers, tnTables, tnOrganizers]);
   if ((quiet || kept) && snap === tnSnapshot) return;
+  if (tnSnapshot) refreshMenuTours();   // it changed: started, over, renamed
   tnSnapshot = snap;
   if (!_tnFormOpen()) tnRenderTournament();
 }
@@ -489,7 +473,7 @@ function tnRenderTournament() {
   root.innerHTML = `
     <div class="claim-game-info tn-state ${state.cls}">
       <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(tnTour.name)}</div>${qr}</div>
-      <div class="claim-meta">${fmtTournamentDate(tnTour)}</div>
+      <div class="claim-meta">${fmtTournamentDate(tnTour, tnTables)}</div>
       <div class="claim-meta">${organizer}</div>
       <div class="claim-meta">${nPlayers}</div>
       ${state.html}

@@ -24,10 +24,10 @@
 
 <main>
   <div class="page-header">
-    <h2><span class="page-ico" aria-hidden="true">🏟️</span><span data-i18n>Tournaments</span></h2>
+    <h2><span class="page-ico" aria-hidden="true">🏟️</span><span id="tnTitle" data-i18n>Tournaments</span></h2>
   </div>
   <!-- ⓘ: Show me around, the organizers' tour over a demo (startTournamentTour, tour.js). -->
-  <p class="page-intro"><span data-i18n>Organize a tournament: the players, the tables and the villains of every stage, and the points.</span>
+  <p class="page-intro"><span class="hidden" id="tnIntroList" data-i18n>Every tournament, with its dates and its winner.</span><span class="hidden" id="tnIntro" data-i18n>Organize a tournament: the players, the tables and the villains of every stage, and the points.</span>
     <button class="tn-info" id="tnTourBtn" data-tour="organizers" type="button" onclick="startTournamentTour()" title="Show me around" data-i18n-attr="title">ⓘ</button>
     <br><button class="char-guide-link hidden" id="tnIntroHelp" type="button" onclick="tnHelp()" data-i18n>How the tournament options work ›</button></p>
 
@@ -39,16 +39,12 @@
     <div class="err" id="tnFormErr"></div>
     <!-- Every setting, players added included, changes until the first game
          starts (once started, saving draws stage 1 again when the draw
-         changes); then only the name and the date (.tn-fixed: the rest). -->
+         changes); then only the name (.tn-fixed: the rest). -->
     <p class="modal-hint tn-rule-hint hidden" id="tnRedrawNote" data-i18n>No game has started yet, so every setting can change. Changing the tables, the stages, the pool or the players draws stage 1 again.</p>
-    <div class="form-row">
+    <div class="form-row one-field">
       <div class="field">
         <label for="tnName" data-i18n>Name</label>
         <input type="text" id="tnName" maxlength="60" autocomplete="off">
-      </div>
-      <div class="field" data-help="date">
-        <label for="tnDate" data-i18n>Date</label>
-        <input type="date" id="tnDate">
       </div>
     </div>
     <!-- Points (stages scored by places) or Knockout (a fixed bracket): each

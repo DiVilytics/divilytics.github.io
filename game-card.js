@@ -266,9 +266,16 @@ function fmtPlace(n) {
 }
 const TOURNAMENT_MEDALS = ['🥇', '🥈', '🥉'];
 
-// The tournament's day, set by its organizer (the creation day before it had one).
-function fmtTournamentDate(tour) {
-  return tour.event_date ? fmtDayLong(tour.event_date) : fmtDateShort(tour.created_at);
+// A tournament's days, [first, last] as 'YYYY-MM-DD': its games' (none played: null).
+// tables: its tournament_tables, each with games(played_at).
+function tournamentDays(tables) {
+  const days = (tables || []).map(tb => tb.games?.played_at).filter(Boolean).map(at => _localDateTimeValue(new Date(at)).slice(0, 10)).sort();
+  return days.length ? [days[0], days.at(-1)] : null;
+}
+// As shown: from its first game's day to its last's; before any, when it was created.
+function fmtTournamentDate(tour, tables = tour.tournament_tables) {
+  const days = tournamentDays(tables);
+  return days ? fmtDayRange(...days) : t('Created {date}', { date: fmtDateShort(tour.created_at) });
 }
 
 function tournamentStatus(tour) {

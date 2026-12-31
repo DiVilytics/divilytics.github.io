@@ -1,6 +1,6 @@
 // ── THE TOURNAMENT FORM (beta) ────────────────────────────────────────────────
-// tournaments.html's New tournament (?new) and Edit tournament: the name and
-// date, the format and its options (one button per rule in
+// tournaments.html's New tournament (?new) and Edit tournament: the
+// name, the format and its options (one button per rule in
 // tournament-rules.js), the draw pool and its copies, the players, the draft
 // kept while New tournament is open, and the save (a new tournament's insert,
 // or save_tournament_setup). Loaded before tournaments.js, which uses its
@@ -35,9 +35,8 @@ async function tnOpenForm(tour) {
   clearTimeout(tnPollTimer);
   setVisible('tnRoot', false);
   setVisible('tnForm', true);
-  // Edit tournament: no ←, Cancel goes back to it.
-  if (tour) setVisible('tnBack', false);
-  else _tnSetBack();
+  // No ←: New tournament is an entry of the menu, Edit tournament has Cancel.
+  setVisible('tnBack', false);
   // New tournament only: an open tournament has its ⓘ next to Options.
   setVisible('tnIntroHelp', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');
@@ -45,7 +44,7 @@ async function tnOpenForm(tour) {
   _tnSyncOffline();
   clearError('tnFormErr');
   _tnFillSettings(tour);
-  // Once a game has started: only the name and the date (fixing a typo).
+  // Once a game has started: only the name (fixing a typo).
   const open = _tnAllOpen(tour);
   document.querySelectorAll('#tnForm .tn-fixed').forEach(el => setVisible(el, open));
   setVisible('tnRedrawNote', !!tour && open && tour.current_stage > 0);
@@ -74,7 +73,6 @@ async function tnOpenForm(tour) {
 // The settings, the tournament's (Edit tournament) or a new one's defaults.
 function _tnFillSettings(tour) {
   document.getElementById('tnName').value   = tour?.name || '';
-  document.getElementById('tnDate').value   = tour?.event_date || _tnToday();
   document.getElementById('tnSize').value   = String(tour?.table_size || 4);
   document.getElementById('tnStages').value = tour ? String(tour.stages ?? 'open') : 'open';
   _tnAdvanceOptions(tour?.advance || 1);
@@ -152,7 +150,6 @@ function _tnDraftState() {
   const val = id => document.getElementById(id).value;
   return {
     name:    val('tnName'),
-    date:    val('tnDate') !== _tnToday() ? val('tnDate') : '',
     size:    val('tnSize'),
     stages:  val('tnStages'),
     advance: val('tnAdvance'),
@@ -167,7 +164,7 @@ function _tnDraftState() {
 // Anything changed from a fresh New tournament form?
 function _tnFormChanged() {
   const d = _tnDraftState();
-  return !!d.name.trim() || !!d.date || d.size !== '4' || d.stages !== 'open'
+  return !!d.name.trim() || d.size !== '4' || d.stages !== 'open'
     || Object.entries(TN_NEW).some(([k, v]) => JSON.stringify(d.rule[k] ?? v) !== JSON.stringify(v))
     || d.players.length !== 2 || d.players.some(p => p.name.trim() || p.isMe)
     || !tnPool.isDefault() || Object.keys(d.copies).length > 0;
@@ -195,7 +192,6 @@ function _tnLoadDraft() {
 
 function _tnApplyDraft(d) {
   document.getElementById('tnName').value = d.name || '';
-  if (d.date) document.getElementById('tnDate').value = d.date;
   if (d.size)   document.getElementById('tnSize').value = d.size;
   if (d.stages) document.getElementById('tnStages').value = d.stages;
   for (const k of Object.keys(tnRule)) if (d.rule?.[k] || (k === 'game_rules' && d.rule && k in d.rule)) tnRule[k] = d.rule[k];   // game rules: null too
@@ -359,7 +355,6 @@ function tnRemoveTiebreak(i) {
   _tnRenderTiebreaks();
 }
 
-const _tnToday     = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const _tnBordaRow  = size => Array.from({ length: size }, (_, i) => size - 1 - i);
 const _tnFormSize  = () => Number(document.getElementById('tnSize').value);
 
@@ -712,8 +707,8 @@ async function tnSaveForm() {
     _tnSaveDraft();
     return goToSignIn();
   }
-  // A game has started: the name and the date only.
-  if (tnFormFor && !_tnAllOpen(tnFormFor)) return _tnSaveNameDate();
+  // A game has started: the name only.
+  if (tnFormFor && !_tnAllOpen(tnFormFor)) return _tnSaveName();
   const form = _tnReadForm();
   if (form.error) return showError('tnFormErr', form.error);
   return tnFormFor ? _tnSaveEdit(form) : _tnSaveNew(form, user);
@@ -743,15 +738,13 @@ function _tnBackToTournament(id) {
   return tnLoad(id);
 }
 
-async function _tnSaveNameDate() {
+async function _tnSaveName() {
   const name = document.getElementById('tnName').value.trim();
-  const date = document.getElementById('tnDate').value || _tnToday();
   if (!name) return showError('tnFormErr', t('Give the tournament a name.'));
   const btn = document.getElementById('tnFormSave');
   btn.disabled = true;
   let error = null;
   if (name !== tnFormFor.name) error = (await db.rpc('set_tournament_name', { target: tnFormFor.id, new_name: name })).error;
-  if (!error && date !== tnFormFor.event_date) error = (await db.rpc('set_tournament_date', { target: tnFormFor.id, new_date: date })).error;
   btn.disabled = false;
   if (error) return showError('tnFormErr', _tnErrorMsg(error));
   return _tnBackToTournament(tnFormFor.id);
@@ -760,7 +753,6 @@ async function _tnSaveNameDate() {
 // The form as a tournaments row, checked: { row, names, pool, plan }, or
 // { error } (the first thing to fix).
 function _tnReadForm() {
-  const date  = document.getElementById('tnDate').value || _tnToday();
   const names = _tnFormNames();
   const pool  = _tnFormPool();   // a villain once per copy
   const name  = document.getElementById('tnName').value.trim();
@@ -790,7 +782,7 @@ function _tnReadForm() {
   // differ from it (or from what the tournament had).
   for (const [key, value, dflt] of [
     ['table_split', tnRule.table_split, 'even'], ['play_order', tnRule.play_order, 'random'],
-    ['bye', tnRule.bye, 'half'], ['event_date', date, _tnToday()], ['final_table', !ko && tnRule.final === 'on', false],
+    ['bye', tnRule.bye, 'half'], ['final_table', !ko && tnRule.final === 'on', false],
     ['villain_match', tnRule.villain_match, 'any'], ['villain_repeats', tnRule.villain_repeats, 'avoid'],
   ]) {
     if (value !== dflt || (tnFormFor && (tnFormFor[key] ?? dflt) !== value)) row[key] = value;

@@ -356,7 +356,7 @@ function _playedAsHTML(seat, solo) {
 const _claimBack = () => ({
   parent: claimGame?.tournament
     ? { href: `tournaments.html?t=${claimGame.tournament.id}`, label: claimGame.tournament.name }
-    : { href: 'game-log.html', label: t('Game Log'), is: (u, f) => f === 'game-log.html' },
+    : { href: 'game-log.html', label: t('Games'), is: (u, f) => f === 'game-log.html' },
 });
 
 function shareGame() {

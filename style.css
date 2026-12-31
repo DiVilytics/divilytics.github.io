@@ -278,6 +278,7 @@ html.downloading.fading #menuBar::after { opacity: 0; }
 #menuBar button, #menuBar a { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 0 4px; border-radius: calc(var(--menu-r) - 4px); font-size: calc(10.5px * var(--ts)); letter-spacing: -0.02em; }
 #menuList a { gap: var(--sp-group); height: 44px; padding: 0 16px 0 8px; border-radius: 11px; font-size: calc(14px * var(--ts)); }
 #menuList span:not(.avatar-stack) { overflow: hidden; text-overflow: ellipsis; }   /* a tournament's long name */
+#menuList small { display: block; font-size: calc(11px * var(--ts)); font-weight: 500; opacity: 0.6; }   /* you organize it, to start */
 #menuList .after { position: relative; margin-top: 11px; }   /* a part of the list, after a line */
 #menuList .after::before { content: ''; position: absolute; left: 8px; right: 8px; top: -7px; border-top: 1px solid color-mix(in srgb, var(--text) 22%, transparent); }
 #menu :is(a, #menuBar button):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

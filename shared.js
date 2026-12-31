@@ -355,9 +355,9 @@ _updateAuthUI();
 // first as on the home page.
 const _KBD_PAGES = [
   ['h', 'index.html',       'Home'],
-  ['n', 'new-game.html',    'New Game'],
+  ['n', 'new-game.html',    'New Game', { gapAfter: true }],
+  ['g', 'game-log.html',    'Games'],
   ['t', 'tournaments.html', 'Tournaments', { gapAfter: true }],
-  ['g', 'game-log.html',    'Game Log', { gapAfter: true }],
   ['l', 'leaderboard.html', 'Leaderboard'],
   ['c', 'charts.html',      'Charts'],
   ['p', 'players.html',     'Players', { gapAfter: true }],
