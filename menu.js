@@ -31,6 +31,7 @@ const _MENU_ICO = { 'index.html': '🏠', 'game-log.html': '🕒', 'leaderboard.
 const _MENU_AVATAR_LS  = 'divilytics:navAvatar';
 const _MENU_LIVE_LS    = 'divilytics_live_game' + (IS_BETA ? '_beta' : '');
 const _MENU_DRAWN_LS   = 'divilytics_menu_avatar';   // { src, html }: your avatar as drawn (one built from parts needs avatar.js)
+const _MENU_FIRE_LS    = 'divilytics_menu_fire';     // on your best win streak: your avatar's ring is gold
 const _MENU_TOURS_LS   = 'divilytics_menu_tours';    // { user, list: [{ id, name }] }
 const _MENU_NOTIF_SS   = 'divilytics_menu_notif';    // sessionStorage: the last count read
 const _MENU_REOPEN_SS  = 'divilytics_menu_reopen';   // sessionStorage: the list to open again after a language switch
@@ -55,6 +56,12 @@ function _menuAvatarHTML() {
   }
   const kept = _menuKept(_MENU_DRAWN_LS);
   return kept?.src === src ? kept.html : '<img src="asset/players/default.svg" alt="">';
+}
+
+// Your page says it (players.js), all time: the ring follows at its next visit.
+function keepMenuFire(on) {
+  _menuKeep(_MENU_FIRE_LS, on);
+  paintMenu();
 }
 
 // Your open notifications (refreshNotificationCount, shared.js).
@@ -103,6 +110,7 @@ function forgetMenu() {
   keepMenuNotif(0);
   _menuKeep(_MENU_TOURS_LS, null);
   _menuKeep(_MENU_DRAWN_LS, null);
+  _menuKeep(_MENU_FIRE_LS, null);
 }
 
 // ── DRAWING ───────────────────────────────────────────────────────────────────
@@ -121,6 +129,7 @@ function paintMenu() {
   const [bar, list] = [document.getElementById('menuBar'), document.getElementById('menuList')];
   const page = _menuPage().split('?')[0], game = _menuKept(_MENU_LIVE_LS), notif = _menuNotif(), signedIn = _menuSignedIn();
   document.documentElement.toggleAttribute('data-signed-in', signedIn);   // .in-only, .out-only (style.css)
+  document.documentElement.toggleAttribute('data-on-fire', signedIn && !!_menuKept(_MENU_FIRE_LS));
 
   // One of your tournaments, by its own entry; any other page by its name.
   const id   = new URLSearchParams(_menuGoing ? _menuGoing.split('?')[1] : location.search).get('t');

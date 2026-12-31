@@ -279,6 +279,7 @@ function _showPlayer({ profile, all, dvLinked, friends, tournaments }, own) {
   pfCoAvatars   = new Map(friends && !Array.isArray(friends) ? Object.entries(friends) : []);   // an array: kept before 2026-12-16
   pfTournaments = tournaments;
   pfLoaded  = true;
+  if (own) keepMenuFire(_winStreaks(games, players.filter(p => p.nickname === pfNick)).now);
   _renderIdentity(pfProfile);
   // Oldest first: the games come newest first, undated ones last.
   period.setFirst(all.games.map(g => g.played_at).filter(Boolean).sort()[0] || null);
@@ -578,6 +579,18 @@ function _noGamesHTML() {
     apps.map(id => `<button class="btn btn-ghost btn-sm" type="button" onclick="pfSetDv('${id}')">${t('{app} games', { app: ONLINE_APPS[id] })}</button>`).join(' '));
 }
 
+// The longest run of consecutive wins of these seats, by date, and whether the
+// latest games are on it (as long as the best).
+function _winStreaks(games, seats) {
+  const at = Object.fromEntries(games.map(g => [g.id, new Date(g.played_at)]));
+  let best = 0, run = 0;
+  for (const p of [...seats].sort((a, b) => at[a.game_id] - at[b.game_id])) {
+    run = p.is_winner ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  return { best, now: best > 0 && run === best };
+}
+
 function render() {
   if (!pfLoaded) return;
   pfDisplayLimit  = PF_GAMES_FIRST;
@@ -594,20 +607,12 @@ function render() {
   const nGames = mine.length;
   const winPct = nGames ? Math.round((wins / nGames) * 100) : 0;
 
-  // Longest run of consecutive wins, chronological, within the current filter.
-  const atById = {};
-  for (const g of data.games) atById[g.id] = g.played_at;
-  let bestStreak = 0, streakRun = 0;
-  for (const p of [...mine].sort((a, b) => new Date(atById[a.game_id]) - new Date(atById[b.game_id]))) {
-    if (p.is_winner) { streakRun++; if (streakRun > bestStreak) bestStreak = streakRun; }
-    else streakRun = 0;
-  }
-  // The loop ends on the latest game, so streakRun is the current streak. When it
-  // equals the best one the player is on their record run right now: only said
-  // for a period that reaches today (All time, this year, this month).
+  // Within the current filter. On their record run right now: only said for a
+  // period that reaches today (All time, this year, this month).
+  const { best: bestStreak, now: streakNow } = _winStreaks(data.games, mine);
   const { to_ts } = period.range();
   const reachesToday = !to_ts || new Date(to_ts) > new Date();
-  const onBestStreak = reachesToday && bestStreak > 0 && streakRun === bestStreak;
+  const onBestStreak = reachesToday && streakNow;
   // On fire: the avatar's ring turns gold with the Wins (streak) box.
   pfOnFire = onBestStreak;
   document.getElementById('pfAvatar')?.classList.toggle('on-fire', pfOnFire);

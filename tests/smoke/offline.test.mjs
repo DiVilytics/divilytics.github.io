@@ -197,6 +197,21 @@ test('the villains\' order: remembered, changed by a tap or a link to a group; a
   await p.close();
 });
 
+test("your avatar's ring in the menu: 17px with it, gold on your best win streak, gone at sign-out", async () => {
+  const p = await phone({ signedIn: true });
+  await p.open('profile.html');
+  await p.page.waitForFunction(() => pfLoaded && document.querySelector('.menu-sub .menu-avatar'), null, { timeout: 25000 });
+  assert.deepEqual(await p.page.evaluate(() => ['', 'W', 'WLW', 'WWL', 'WWLW', 'LWW'].map(s => {
+    const { best, now } = _winStreaks([...s].map((_, i) => ({ id: i, played_at: `2026-01-0${i + 1}` })).reverse(), [...s].map((w, i) => ({ game_id: i, is_winner: w === 'W' })).reverse());
+    return best + (now ? '!' : '');
+  })), ['0', '1!', '1!', '2', '2', '2!']);
+  const ring = on => p.page.evaluate(on => { keepMenuFire(on); const a = document.querySelector('.menu-sub .menu-avatar'), c = getComputedStyle(a); return [a.getBoundingClientRect().width + 2 * (parseFloat(c.outlineWidth) + parseFloat(c.outlineOffset)), c.outlineColor]; }, on);
+  assert.deepEqual([await ring(false), await ring(true)], [[17, 'rgb(124, 106, 247)'], [17, 'rgb(230, 162, 0)']]);   // the light theme's gold
+  await p.page.evaluate(() => forgetMenu());
+  assert.equal(await p.page.evaluate(() => localStorage.getItem('divilytics_menu_fire')), null);
+  await p.close();
+});
+
 test("the menu's light: for data slow to come, not for the offline copy nor with no connection", async () => {
   const p = await phone(), lit = () => p.page.evaluate(() => document.documentElement.classList.contains('downloading'));
   let let_go, asked = false; const held = new Promise(r => { let_go = r; });
