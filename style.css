@@ -2534,13 +2534,15 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .order-slot-pic { position: relative; display: inline-flex; align-items: center; align-self: stretch; flex-shrink: 0; }
 /* The thermometer's bulb: an even ring around the portrait, its bottom filled
    (--cap) with the chance to win; the bar, its stem, leaves it from there. */
-.ng-odds { --cap: calc(10px * var(--ts)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: calc(100% + 3px); aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; border-radius: 50%; background: linear-gradient(transparent calc(100% - var(--cap)), var(--accent) 0); box-shadow: inset 0 0 0 1.75px var(--accent); color: #fff; font-size: calc(8px * var(--ts)); font-weight: 700; line-height: calc(var(--cap) - 1px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.ng-odds { --cap: calc(10px * var(--ts)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: calc(100% + 3px); aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1px; border-radius: 50%; background: linear-gradient(transparent calc(100% - var(--cap)), var(--accent) 0); box-shadow: inset 0 0 0 2px var(--accent); color: #fff; font-size: calc(8px * var(--ts)); font-weight: 700; line-height: calc(var(--cap) - 1px); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .ng-odds:empty { display: none; }
 .ng-odds:empty { display: none; }
 #orderSlots .order-slot-pic { margin: 0 1px; }
+/* Odd: with its ring an even number, on whole pixels, the bar's bottom is the bulb's. */
+#orderSlots .order-slot-portrait { width: 33px; height: 33px; }
 #orderSlots.thermo .drag-handle { position: relative; z-index: 1; }   /* the bulb over its stem */
 #orderSlots.thermo .ng-odds-bar, #orderSlots.thermo .ng-odds-bar .bar-fill { overflow: visible; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-#orderSlots.thermo .ng-odds-bar::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0.5px; width: 7px; background: var(--accent); }   /* under the bulb */
+#orderSlots.thermo .ng-odds-bar::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 9px; background: var(--accent); }   /* from the bulb's lowest point, its middle */
 .ng-odds-bar { display: none; position: absolute; bottom: 3px; height: 3px; }   /* left and width: the name's (new-game.js) */
 .ng-odds-bar.on { display: block; }
 /* − 4p + : the live round counter's buttons, squared and at the menu's height. */
@@ -3816,7 +3818,7 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   .filter-actions { gap: 4px; }   /* five actions (Include all and Exclude all both) on one line */
   /* New Game rows: a smaller portrait leaves the villain name more room. */
   .order-slot-portrait { width: 26px; height: 26px; }
-  #orderSlots .order-slot-portrait { width: 30px; height: 30px; }   /* New Game: room for its ring's percentage */
+  #orderSlots .order-slot-portrait { width: 31px; height: 31px; }   /* New Game: room for its ring's percentage */
   .btn.btn-lineup { font-size: calc(11px * var(--ts)); }
   .home-faq-list { grid-template-columns: 1fr; }
   .lb-head, .lb-row                     { grid-template-columns: 24px minmax(0, 1fr) clamp(var(--lb-val-min, 92px), calc(48% - 60px), 240px); }
