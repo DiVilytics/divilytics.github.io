@@ -94,7 +94,7 @@ function _renderPage() {
 
     <div class="acct-section" id="dataSection">
       <div class="section-label">${t('Your data')}</div>
-      <div class="acct-actions acct-data">
+      <div class="acct-actions acct-wide">
         <button class="btn btn-ghost" id="exportDataBtn" onclick="exportMyData()">${t('Download my data')}</button>
         <button class="btn btn-ghost" id="exportTournamentsBtn" onclick="exportMyTournaments()"${_acctOrganized ? '' : ` disabled title="${_esc(t("You haven't organized a tournament"))}"`}>${t('Download my tournaments')}</button>
         <button class="btn btn-ghost" onclick="openUploadGames()">${t('Upload games')}</button>
@@ -106,7 +106,7 @@ function _renderPage() {
       <div class="section-label">${t('Sign-in')}</div>
       <div class="err" id="identitiesErr"></div>
       <div id="identitiesList" class="acct-identities">${_renderIdentitiesHTML()}</div>
-      <div class="acct-actions">
+      <div class="acct-actions acct-wide">
         <button class="btn btn-ghost" onclick="signOut()">${t('Sign out')}</button>
       </div>
     </div>
@@ -356,7 +356,7 @@ function _betaSectionHTML() {
     <p class="acct-note">${joined && IS_BETA
       ? t("You're on the beta: on this browser, DiVilytics always opens here.")
       : t('Try new features before everyone else. Your account and your games are the same on both.')}</p>
-    <button class="btn btn-ghost" onclick="setBeta(${!joined})">${joined ? t('Leave the beta') : t('Join the beta')}</button>`;
+    <div class="acct-actions acct-wide"><button class="btn btn-ghost" onclick="setBeta(${!joined})">${joined ? t('Leave the beta') : t('Join the beta')}</button></div>`;
 }
 
 function setBeta(join) {

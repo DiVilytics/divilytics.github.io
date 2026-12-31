@@ -135,10 +135,10 @@ test('Account with no connection: your boxes, not changed; the tag closes with a
   await p.page.waitForFunction(() => document.querySelectorAll('#identitiesList button:disabled').length === 2);
   await p.open('account.html');
   await p.page.waitForSelector('.box-option.selected');
-  // The sign-ins as last seen, nothing to tap; a cover not there leaves its room empty.
+  // The sign-ins as last seen, nothing to tap; a cover not there is a plain gray one.
   assert.deepEqual(await linked(), [['linked', 'a@example.com', true], ['link', '', true]]);
   assert.match(await p.page.innerText('#identitiesList'), /back online/);
-  assert.equal(await p.page.locator('#boxPicker img[src*="default.svg"]').count(), 0);
+  await p.page.waitForFunction(() => [...document.querySelectorAll('#boxPicker img')].every(i => i.src.startsWith('data:image/svg') && i.naturalWidth));
   const boxes = () => p.page.$$eval('.box-option.selected', a => a.map(b => b.dataset.box));
   assert.deepEqual(await boxes(), ['Wicked to the Core']);
   await p.page.click('.box-option:not(.selected)');

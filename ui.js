@@ -130,8 +130,9 @@ function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
 }
 
 // A box's cover, its name always written beside it; one that can't be loaded
-// (offline) leaves its room empty.
-const boxImgHTML = (slug, cls = '') => `<img class="${cls}" src="${slug ? `asset/boxes/${slug}.webp` : ''}" alt="" onerror="this.style.visibility='hidden'">`;
+// (offline) is a plain gray one, as tall and wide as most.
+const _NO_COVER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 100"><rect width="62" height="100" rx="5" fill="#808080" fill-opacity=".5"/></svg>')}`;
+const boxImgHTML = (slug, cls = '') => `<img class="${cls}" src="${slug ? `asset/boxes/${slug}.webp` : _NO_COVER}" alt="" onerror="this.onerror=null;this.src=_NO_COVER">`;
 
 // The villain menus' order of one place (New Game, Edit draw, Villains, the F.A.Q.…):
 // 'box', 'pace' or 'az', remembered on this browser; menuOrderSegHTML draws
