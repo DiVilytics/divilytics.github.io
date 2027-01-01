@@ -979,7 +979,7 @@ window.I18N.it = {
     "Tournaments": "Tornei",
     "New tournament": "Nuovo torneo",
     "Log": "Registro",
-    "you organize": "organizzi",
+    "organizer": "organizzatore",
     "to start": "da iniziare",
     "Created {date}": "Creato il {date}",
     "Each with its dates, tables and winner.": "Ognuno con le date, i tavoli e chi ha vinto.",

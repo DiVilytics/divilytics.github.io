@@ -162,7 +162,7 @@ function paintMenu() {
   const pages = _MENU_TABS.find(x => x.id === _menuOpen)?.pages() || [];
   _menuDraw(list, pages.map((p, i) => {
     const [href, name, , tour] = p, file = href.split('?')[0];
-    const role = tour && [tour.org && t('you organize'), tour.live === false && t('to start')].filter(Boolean).join(' | ');
+    const role = tour && [tour.org && t('organizer'), tour.live === false && t('to start')].filter(Boolean).join(' | ');
     const dot = file === 'notifications.html' && notif ? ` data-dot="${notif}"` : game && i === 0 && _menuOpen === 'play' ? ` class="live${game.liveStart ? '' : ' paused'}" data-dot=""` : tour?.live ? ' class="live" data-dot=""' : '';
     const ico = _MENU_ICO[file] || avatar;   // your profile
     return `<a href="${_menuEsc(href)}"${(_menuOpen === 'you' && (i === 1 || file === 'account.html')) || (tour && !pages[i - 1][3]) ? ' class="after"' : ''}${isIn(p) ? ' aria-current="page"' : ''}><i aria-hidden="true"${dot}>${ico}</i><span>${_menuEsc(name)}${role ? `<small>${role}</small>` : ''}</span></a>`;

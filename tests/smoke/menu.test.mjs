@@ -25,7 +25,7 @@ test('your tournaments in Play, the history in Log, the page you are on lit', as
   await open('tournaments.html?new', 'play');
   assert.deepEqual(await rows(), [
     ['new-game.html', '', false, false], ['tournaments.html?new', '', false, true],
-    ['tournaments.html?t=a', 'you organize', true, false], ['tournaments.html?t=b', '', true, false], ['tournaments.html?t=c', 'you organize | to start', false, false]]);
+    ['tournaments.html?t=a', 'organizer', true, false], ['tournaments.html?t=b', '', true, false], ['tournaments.html?t=c', 'organizer | to start', false, false]]);
   assert.equal(await lit(), 'play');
   assert.equal(await p.locator('#tnBack').isVisible(), false);
   assert.equal(await p.locator('#tnDate').count(), 0);
