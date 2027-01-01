@@ -337,7 +337,7 @@ html[data-beta] #menu .menu-logo { content: url(asset/logos/logo-clear-p.svg); }
   #menu i .menu-logo { width: 32px; height: 32px; }
   /* Beside the name: room for the page's icon between the two. */
   #menuBar .menu-sub { font-size: 0.65em; }
-  #menuBar i:has(.menu-sub) { margin-right: 6px; }
+  #menuBar i { margin-right: 6px; }   /* room for .menu-sub, there or not: nothing moves between pages */
   #menuBar [data-tab="you"] i { --mark: 35px; margin-right: 10px; }
 }
 /* Safari on an iPhone, not installed: on top too, clear of its own bar at the

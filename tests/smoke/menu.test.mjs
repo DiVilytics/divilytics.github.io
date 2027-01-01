@@ -45,3 +45,18 @@ test("a tournament's dates: created, one day, from the first game to the last", 
   assert.equal(await at(['2026-10-11T12:00:00Z', null, '2026-07-30T12:00:00Z']), 'Jul 30 - Oct 11, 2026');
   await p.close();
 });
+
+test('the entries never move from page to page', async () => {
+  for (const width of [375, 1280]) {
+    const at = [];
+    for (const path of ['game-log.html', 'tournaments.html', 'players.html', 'strategies.html', 'tournaments.html?new']) {
+      const p = await browser.newPage({ viewport: { width, height: 700 } });
+      await p.goto(`${site.url}/beta/${path}`, { waitUntil: 'domcontentloaded' });
+      await p.waitForSelector('#menuBar [data-tab]');
+      await p.evaluate(() => document.fonts.ready);
+      at.push(await p.evaluate(() => [...document.querySelectorAll('#menuBar :is(i, span)')].map(e => Math.round(e.getBoundingClientRect().left * 2))));
+      await p.close();
+    }
+    for (const x of at) assert.deepEqual(x, at[0]);
+  }
+});
