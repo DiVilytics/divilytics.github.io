@@ -266,23 +266,24 @@ async function exportMyTournaments() {
       for (const p of data || []) nickById.set(p.id, p.nickname);
     }
 
-    const header = ['Tournament', 'Stage', 'Table', 'Game ID', 'Date', 'Duration (min)', 'Rounds', 'Player', 'Nickname', 'Villain', 'Seat', 'Place', 'Dropped', 'Bye', 'Placed at (min)', 'Placed in round', 'Points'];
+    const header = ['Tournament', 'Stage', 'Table', 'Game', 'Game ID', 'Date', 'Duration (min)', 'Rounds', 'Player', 'Nickname', 'Villain', 'Seat', 'Place', 'Dropped', 'Bye', 'Placed at (min)', 'Placed in round', 'Points'];
     const rows = [header];
     for (const tour of tours) {
-      const mine = tables.filter(tb => tb.tournament_id === tour.id).sort((a, b) => a.stage - b.stage || a.table_no - b.table_no);
+      const mine = tables.filter(tb => tb.tournament_id === tour.id).sort((a, b) => a.stage - b.stage || a.table_no - b.table_no || a.game_no - b.game_no);
+      const deciding = new Set(tournamentMatches(mine).map(tb => tb.id));   // a match scores once, at its last game
       for (const tb of mine) {
         const g = gameById.get(tb.game_id);
         const seats = (tb.tournament_seats || []).slice().sort((a, b) => a.position - b.position);
         for (const st of seats) {
           const p = playerById.get(st.player_id);
           rows.push([
-            tour.name, tb.stage, tb.table_no, g?.id || '', g ? _csvDateTime(g.played_at) : '',
+            tour.name, tb.stage, tb.table_no, tb.game_no ?? 1, g?.id || '', g ? _csvDateTime(g.played_at) : '',
             g?.duration_minutes ?? '', g?.num_turns ?? '',
             p?.name || '', p?.user_id ? nickById.get(p.user_id) || '' : '',
             st.character, seats.length > 1 ? st.position + 1 : '',
             st.place ?? '', st.dropped ? 'yes' : 'no', seats.length === 1 ? 'yes' : 'no',
             st.minutes ?? '', st.round ?? '',
-            st.place != null && !tournamentIsKnockout(tour) ? tournamentSeatPoints(tour, seats.length, st) : '',   // a knockout has no points
+            st.place != null && deciding.has(tb.id) && !tournamentIsKnockout(tour) ? tournamentSeatPoints(tour, seats.length, st) : '',   // a knockout has no points
           ]);
         }
       }

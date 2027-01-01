@@ -14,6 +14,7 @@ let tnFormFor  = null;        // the form edits this tournament's settings (null
 // first). An existing one keeps its own: these are the form's starting point.
 const TN_NEW = { format: 'points', table_split: 'even', pairing: 'swiss', play_order: 'rotation', scoring: 'borda', bye: 'half', final: 'off',
   villain_match: 'any', villain_repeats: 'avoid', tiebreaks: ['opponents', 'firsts'],
+  best_of: '1',   // games per match, with tables of 2
   game_rules: GAME_RULES_DEFAULT };   // the beta's game rules (game-card.js): New Game's first choice
 const tnRule   = { ...TN_NEW, tiebreaks: [...TN_NEW.tiebreaks] };
 let   tnCustom = {};   // the custom scoring's points, { n: row } for every table size, 1st first
@@ -26,7 +27,7 @@ let   tnCustom = {};   // the custom scoring's points, { n: row } for every tabl
 const _tnFormOpen = () => !document.getElementById('tnForm').classList.contains('hidden');
 // The settings change until one of the tournament's games starts (or is
 // entered): once started, saving draws stage 1 again when the draw changes.
-const _tnAllOpen = tour => !tour || (tour.current_stage <= 1 && !tnTables.some(tb => tb.started_at || tb.game_id));
+const _tnAllOpen = tour => !tour || (tour.current_stage <= 1 && !tnTables.some(tb => tb.started_at || tb.game_id || tb.match));
 
 async function tnOpenForm(tour) {
   tnFormFor = tour;
@@ -77,6 +78,7 @@ function _tnFillSettings(tour) {
   document.getElementById('tnStages').value = tour ? String(tour.stages ?? 'open') : 'open';
   _tnAdvanceOptions(tour?.advance || 1);
   tnRule.format      = tour?.format || 'points';
+  tnRule.best_of     = String(tour?.best_of || 1);
   tnRule.table_split = tour?.table_split || TN_NEW.table_split;
   tnRule.pairing     = tour?.pairing || TN_NEW.pairing;
   tnRule.play_order  = tour ? tour.play_order || 'random' : TN_NEW.play_order;
@@ -240,6 +242,7 @@ function tnCloseForm() {
 function _tnRenderRules() {
   for (const [kind, rules, segId, hintId] of [
     ['format', TOURNAMENT_FORMATS, 'tnFormat', 'tnFormatHint'],
+    ['best_of', TOURNAMENT_BEST_OF, 'tnBestOf', 'tnBestOfHint'],
     ['table_split', TOURNAMENT_SPLITS, 'tnSplit', 'tnSplitHint'],
     ['pairing', TOURNAMENT_PAIRINGS, 'tnPairing', 'tnPairingHint'],
     ['play_order', TOURNAMENT_PLAY_ORDERS, 'tnPlayOrder', 'tnPlayOrderHint'],
@@ -446,6 +449,7 @@ function _tnSyncFormat() {
   const ko = _tnFormKo(), open = _tnAllOpen(tnFormFor);
   document.querySelectorAll('#tnForm .tn-points-only').forEach(el => setVisible(el, open && !ko));
   document.querySelectorAll('#tnForm .tn-ko-only').forEach(el => setVisible(el, open && ko));
+  setVisible(document.querySelector('#tnForm [data-help="bestof"]'), open && _tnFormSize() === 2);
   // A knockout has 2 stages or more, never open-ended.
   const stages = document.getElementById('tnStages');
   for (const o of stages.options) o.hidden = o.disabled = ko && (o.value === 'open' || o.value === '1');
@@ -793,6 +797,7 @@ function _tnReadForm() {
   // The options the database adds a default for are written only when they
   // differ from it (or from what the tournament had).
   for (const [key, value, dflt] of [
+    ['best_of', size === 2 ? Number(tnRule.best_of) : 1, 1],
     ['table_split', tnRule.table_split, 'even'], ['play_order', tnRule.play_order, 'random'],
     ['bye', tnRule.bye, 'half'], ['final_table', !ko && tnRule.final === 'on', false],
     ['villain_match', _tnFormFixed() ? 'any' : tnRule.villain_match, 'any'], ['villain_repeats', tnRule.villain_repeats, 'avoid'],

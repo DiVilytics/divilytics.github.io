@@ -2935,6 +2935,10 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .tn-bk-name.won { font-weight: 600; }
 .tn-bk-name.waiting { color: var(--muted); }
 .tn-bk-name.self .tn-bk-text { color: var(--accent); }
+.tn-bk-score { margin-left: auto; white-space: nowrap; }
+.tn-match-games { display: grid; gap: var(--sp-group); margin-top: 10px; }
+.tn-match-game { display: flex; align-items: center; gap: var(--sp-group); }
+.tn-match-game .tn-bk-name { flex: 1; }
 .tn-bk-place { flex-shrink: 0; font-size: calc(11px * var(--ts)); color: var(--muted); }
 .tn-bk-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tn-bk-empty { font-size: calc(12px * var(--ts)); color: var(--muted); }

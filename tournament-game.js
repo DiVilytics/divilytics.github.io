@@ -15,7 +15,7 @@
 // (an undo starts it again) and Save sends it all at once (save_tournament_table:
 // the standard game is 1st place's). Then back to the tournament.
 
-let tnGame      = null;   // { tourId, tableId, stage, tableNo, tourName, startedAt, seats, actions, roundsCounted, autoStopped }
+let tnGame      = null;   // { tourId, tableId, stage, tableNo, gameNo (best of 3 or 5), tourName, startedAt, seats, actions, roundsCounted, autoStopped }
 let liveTimerId = null;
 let tnSaveTimer = null;
 
@@ -86,6 +86,7 @@ function _tnRenderLive() {
   const { left, results, done } = _tnPlaces();
   document.getElementById('liveInfo').innerHTML = [
     _esc(tnGame.tourName), tnGame.isFinal ? t('Final') : t('Stage {n}', { n: tnGame.stage }), tnGame.isFinal ? null : t('Table {n}', { n: tnGame.tableNo }),
+    tnGame.gameNo ? t('Game {n}', { n: tnGame.gameNo }) : null,
   ].filter(Boolean).join(' | ');
   const status = document.getElementById('tnLiveStatus');
   status.textContent = done ? t('Game over') : liveGame.isRunning ? t('Game in progress') : t('Game paused');

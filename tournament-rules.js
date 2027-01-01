@@ -450,6 +450,7 @@ const TN_ERRORS = {
   stage_has_games:        'A game of this stage is already saved: its draw can no longer be undone.',
   wrong_code:             'This link can\'t claim names: scan the tournament\'s QR code from an organizer.',
   no_table:               'This table no longer exists: its stage was drawn again, or the tournament was deleted. Discard the game on this phone.',
+  match_went_on:          'The match went on after this game, so its winner can no longer change.',
   saved_from_phone:       'This table was just saved from the phone recording it.',
   tournament_locked:      'A game has started: only the name can change.',
   needs_redraw:           'The players change only with stage 1 drawn again.',
@@ -744,6 +745,32 @@ function _tnCompareValues(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (b[i] || 0) - (a[i] || 0); if (d) return d; }
   return 0;
 }
+
+// Games per match, with tables of 2 (tournaments.best_of).
+const TOURNAMENT_BEST_OF = {
+  1: { name: 'One game',  hint: 'One game decides who wins.' },
+  3: { name: 'Best of 3', hint: 'The first to win 2 games wins the match, which counts once in the points. After the first, whoever lost the last one plays first.' },
+  5: { name: 'Best of 5', hint: 'The first to win 3 games wins the match, which counts once in the points. After the first, whoever lost the last one plays first.' },
+};
+// The database keeps a row per game of a match (the same stage and table_no,
+// game_no 1, 2, 3…). Everything else here and on the page reads one table per
+// match: its last game (the one to play, or the one that decided it: its
+// places are the match's), with all of them in `match` from the second on.
+function tournamentMatches(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const key = `${r.tournament_id}|${r.stage}|${r.table_no}`;
+    (by.get(key) || by.set(key, []).get(key)).push(r);
+  }
+  return [...by.values()].map(games => {
+    if (games.length === 1) return games[0];
+    games.sort((a, b) => a.game_no - b.game_no);
+    return { ...games.at(-1), match: games };
+  });
+}
+// A table's games (one, or a match's), and how many of them a player won.
+const tournamentTableGames = tb => tb.match || [tb];
+const tournamentMatchWins = (tb, id) => tournamentTableGames(tb).filter(g => g.saved_at && g.seats.some(s => s.player_id === id && s.place === 1)).length;
 
 // A table whose players all withdrew before its game: saved without a game,
 // everyone in last place (the database settles it, _tournament_settle_table).

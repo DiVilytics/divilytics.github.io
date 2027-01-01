@@ -16,7 +16,7 @@
 // Always the same: a villain changes only in its player's first stage. Picking
 // one another seat here has swaps the two.
 const _tnDrawOwn = () => tournamentFixed(tnTour) ? tournamentFixedVillains(tnTables.filter(tb => tb.stage < tnTour.current_stage)) : new Map();
-const _tnDrawOpen = tb => !tb.started_at && !tb.game_id;
+const _tnDrawOpen = tb => !tb.started_at && !tb.game_id && !tb.match;   // a match going on keeps its players
 let tnDraw = null;        // { stage, items: [{ head: table_no } | { player_id, character, dropped }], locked: [tables] }
 let _tnDrawSaved = '';    // the items as last saved: a refused change goes back to them
 let tnDrawSaving = false;
@@ -40,7 +40,7 @@ function _tnDrawInit() {
 // is on the stage's title row), then the open tables, + Add table.
 function _tnDrawEditorHTML(tables) {
   _tnDrawInit();
-  const canUndo = !tables.some(tb => tb.game_id);
+  const canUndo = !tables.some(tb => tb.game_id || tb.match);
   const off = canUndo ? '' : ` disabled title="${_esc(t('A game of this stage is saved: its draw stays.'))}"`;
   const open = tnDraw.items.some(x => !('head' in x)), own = _tnDrawOwn();
   const draws = tnDraw.items.some(x => !('head' in x) && !own.has(x.player_id));
@@ -460,6 +460,26 @@ async function tnReopen() {
   await _tnAfter(error);
 }
 
+// Best of 3 or 5: the game a table is at ("Game 2"), and a match's score from a
+// player's side ("1 - 0"; '' before its second game).
+const _tnMatchGame = tb => (tnTour.best_of > 1 && tb.seats.length > 1 ? t('Game {n}', { n: tb.game_no }) : '');
+function _tnMatchScore(tb, id) {
+  const other = tb.seats.find(s => s.player_id !== id);
+  return tb.match && other ? `${tournamentMatchWins(tb, id)} - ${tournamentMatchWins(tb, other.player_id)}` : '';
+}
+// A match's saved games, a row each: who won, Open and, for an organizer, Edit result.
+function _tnMatchGamesHTML(tb) {
+  if (!tb.match) return '';
+  const isOrg = _tnIsOrg(getCurrentUser());
+  return `<div class="tn-match-games">${tb.match.filter(g => g.game_id).map(g => {
+    const won = g.seats.find(s => s.place === 1);
+    return `<div class="tn-match-game"><span class="tn-bk-place">${t('Game {n}', { n: g.game_no })}</span>
+      <div class="tn-bk-name">${charImgHTML(won.character)}<span class="tn-bk-text">${villainNameHTML(won.character)}</span> 👑</div>
+      <a class="btn btn-ghost btn-sm" href="claim.html?game=${g.game_id}">${t('Open')}</a>
+      ${isOrg ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnEditTable('${g.id}')">${t('Edit')}</button>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
 // A table, drawn like a game card: its players in play order with their
 // villains (a saved table: in place order, with their places).
 function _tnTableHTML(tb, myId) {
@@ -471,6 +491,7 @@ function _tnTableHTML(tb, myId) {
     : tb.saved_at ? t('Saved')
     : recorder    ? t("In progress on {name}'s phone", { name: _esc(recorder) })
     : t('Waiting');
+  const game = tb.saved_at ? '' : _tnMatchGame(tb);
   const byName = new Map(tnPlayers.map(p => [p.id, p]));
   const seats  = tb.saved_at && !bye ? tb.seats.slice().sort((a, b) => a.place - b.place) : tb.seats;
   const chips = seats.map(s => {
@@ -483,7 +504,7 @@ function _tnTableHTML(tb, myId) {
         <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(s.character)}">${charImgHTML(s.character)}</a>
         <div class="chip-body">
           <div class="chip-char"><a class="char-link" href="villains.html?vil=${encodeURIComponent(s.character)}">${villainNameHTML(s.character)}</a></div>
-          <div class="chip-nick">${[name, s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
+          <div class="chip-nick">${[name, s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.match ? tn(tournamentMatchWins(tb, s.player_id), '{n} win', '{n} wins') : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
         </div>
         ${won ? '<span class="win-star">👑</span>' : ''}
       </div>`;
@@ -493,9 +514,10 @@ function _tnTableHTML(tb, myId) {
       <div class="card-body">
         <div class="card-top card-top-wrap">
           <div class="card-date">${t('Table {n}', { n: tb.table_no })}</div>
-          <div class="card-meta">${status}</div>
+          <div class="card-meta">${[game, status].filter(Boolean).join(' | ')}</div>
         </div>
         <div class="card-players rows tn-seats">${chips}</div>
+        ${_tnMatchGamesHTML(tb)}
       </div>
       ${(action => action ? `<div class="card-actions">${action}</div>` : '')(_tnTableActionHTML(tb))}
     </div>`;

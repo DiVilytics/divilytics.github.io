@@ -15,6 +15,15 @@
       "Non si cambia più una volta iniziata la prima partita."
     ]
   },
+  "bestof": {
+    "title": "Partite per incontro",
+    "paras": [
+      "Solo con tavoli da 2: Una partita, Al meglio di 3 (vince chi arriva prima a 2) o Al meglio di 5 (chi arriva prima a 3). Ogni partita si registra e va nel Registro per conto suo; l'incontro finisce appena qualcuno ne ha vinte abbastanza.",
+      "Un incontro conta una volta sola: una vittoria nei punti e negli spareggi, e nell'eliminazione diretta passa chi lo vince.",
+      "I cattivi restano gli stessi per tutto l'incontro. L'ordine della prima partita è quello sorteggiato; dalla seconda inizia chi ha perso l'ultima. Se avete giocato in un altro ordine, cambialo modificando il risultato.",
+      "Una partita salvata si può correggere, a meno che non cambi com'è proseguito l'incontro: dopo un 2-1, la seconda partita non può passare all'altro giocatore."
+    ]
+  },
   "stages": {
     "title": "Fasi",
     "paras": [

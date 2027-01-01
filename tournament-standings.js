@@ -117,6 +117,7 @@ function _tnBracketHTML(mine) {
   const leaves = tournamentKoTables(tnTour, 1);
   const byId = new Map(tnPlayers.map(p => [p.id, p]));
   const name = id => _esc(tnPlayerName(byId.get(id)));
+  const score = (tb, id) => (tb.match ? `<span class="tn-bk-place tn-bk-score">${tb.saved_at ? _tnMatchScore(tb, id) : tournamentMatchWins(tb, id)}</span>` : '');   // best of 3 or 5
   const heads = [], boxes = [];
   for (let st = 1; st <= F; st++) {
     const span = k ** (st - 1), last = st === F;
@@ -130,9 +131,9 @@ function _tnBracketHTML(mine) {
       } else if (tb.saved_at) {
         const top = tb.seats.filter(s => s.place != null && (last || s.place <= tnTour.advance)).sort((a, b) => a.place - b.place);
         body = top.map(s => `<div class="tn-bk-name${s.place === 1 ? ' won' : ''}${mine && s.player_id === mine.id ? ' self' : ''}">
-          ${tnTour.advance > 1 || last ? `<span class="tn-bk-place">${fmtPlace(s.place)}</span>` : ''}${charImgHTML(s.character)}<span class="tn-bk-text">${name(s.player_id)}</span>${last && s.place === 1 ? ' 👑' : ''}</div>`).join('');
+          ${tnTour.advance > 1 || last ? `<span class="tn-bk-place">${fmtPlace(s.place)}</span>` : ''}${charImgHTML(s.character)}<span class="tn-bk-text">${name(s.player_id)}</span>${last && s.place === 1 ? ' 👑' : ''}${s.place === 1 ? score(tb, s.player_id) : ''}</div>`).join('');
       } else {
-        body = tb.seats.map(s => `<div class="tn-bk-name waiting${mine && s.player_id === mine.id ? ' self' : ''}">${charImgHTML(s.character)}<span class="tn-bk-text">${name(s.player_id)}</span></div>`).join('');
+        body = tb.seats.map(s => `<div class="tn-bk-name waiting${mine && s.player_id === mine.id ? ' self' : ''}">${charImgHTML(s.character)}<span class="tn-bk-text">${name(s.player_id)}</span>${score(tb, s.player_id)}</div>`).join('');
       }
       boxes.push(`<button class="tn-bk-box${self ? ' self' : ''}${tb && !tb.saved_at ? ' live' : ''}" type="button" data-bk="${st}-${j}"
         style="grid-column:${st}; grid-row:${(j - 1) * span + 2} / span ${span}"${tb ? ` onclick="tnBracketTable('${tb.id}')"` : ' disabled'}>
@@ -265,10 +266,11 @@ async function tnWithdraw(playerId, withdrawn) {
 // order (the villains stay the drawn ones). Drops always sit at the bottom:
 // marking one moves it just above the earlier drops (the latest drop), taking
 // one back moves it just below the others; dragging keeps that order.
+const _tnGameRow = id => tnTables.flatMap(tournamentTableGames).find(x => x.id === id);   // a table's game, or one of a match's
 let tnEdit = null;   // { tableId, rows: [{ position, dropped }] } in place order
 
 function tnEditTable(tableId) {
-  const tb = tnTables.find(x => x.id === tableId);
+  const tb = _tnGameRow(tableId);
   if (!tb) return;
   const entering = !tb.saved_at;   // Enter result: a table nobody recorded, in play order to start
   tnEdit = {
@@ -279,7 +281,7 @@ function tnEditTable(tableId) {
   const first = entering ? null : tb.seats.find(s => s.place === 1);   // the standard game's duration and rounds are 1st place's
   openConfirmSheet({
     id:           'tnEditSheet',
-    title:        t('Table {n}', { n: tb.table_no }),
+    title:        [t('Table {n}', { n: tb.table_no }), _tnMatchGame(tb)].filter(Boolean).join(' | '),
     bodyHTML:     _tnEditBodyHTML(tb, entering, first),
     confirmLabel: entering ? t('Save result') : t('Save Changes'),
     onConfirm:    () => _tnSaveTableResult(tableId, entering),
@@ -372,7 +374,7 @@ function _tnEditRowHTML(s, num, cls = '', actions = '') {
 function _tnRenderEditRows() {
   // Drops at the bottom, each group keeping its order.
   tnEdit.rows = [...tnEdit.rows.filter(r => !r.dropped), ...tnEdit.rows.filter(r => r.dropped)];
-  const tb = tnTables.find(x => x.id === tnEdit.tableId);
+  const tb = _tnGameRow(tnEdit.tableId);
   const playing = tnEdit.rows.filter(r => !r.dropped).length;
   document.getElementById('tnEditRows').innerHTML = tnEdit.rows.map((r, i) => {
     const s = tb.seats.find(x => x.position === r.position);

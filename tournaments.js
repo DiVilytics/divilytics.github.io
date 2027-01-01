@@ -308,11 +308,11 @@ async function _tnListWinners(finished) {
     const ids = finished.map(x => x.id);
     const [tables, players] = await Promise.all([
       _fetchInChunks(ids, chunk => db.from('tournament_tables')
-        .select('tournament_id, stage, table_no, saved_at, tournament_seats(player_id, position, place, dropped, character)').in('tournament_id', chunk)),
+        .select('*, tournament_seats(player_id, position, place, dropped, character)').in('tournament_id', chunk)),
       _fetchInChunks(ids, chunk => db.from('tournament_players').select('id, tournament_id, name, user_id, withdrawn_after, joined_stage').in('tournament_id', chunk)),
     ]);
     for (const tour of finished) {
-      const tbs = tables.filter(r => r.tournament_id === tour.id).map(r => ({ ...r, seats: r.tournament_seats || [] }));
+      const tbs = tournamentMatches(tables.filter(r => r.tournament_id === tour.id).map(r => ({ ...r, seats: r.tournament_seats || [] })));
       const ps = players.filter(p => p.tournament_id === tour.id);
       const byId = new Map(ps.map(p => [p.id, p]));
       out.set(tour.id, tournamentStandings(tour, tbs, { players: ps }).filter(r => r.rank === 1).map(r => byId.get(r.player_id)).filter(Boolean));
@@ -386,7 +386,7 @@ async function tnLoad(id, { quiet = false } = {}) {
   }
   tnTour    = tourRes.data;
   tnPlayers = playersRes.data || [];
-  tnTables  = (tablesRes.data || []).map(tb => ({ ...tb, seats: (tb.tournament_seats || []).sort((a, b) => a.position - b.position) }));
+  tnTables  = tournamentMatches((tablesRes.data || []).map(tb => ({ ...tb, seats: (tb.tournament_seats || []).sort((a, b) => a.position - b.position) })));
   tnOrganizers = (orgsRes.data || []).map(o => o.user_id);
   await _tnLoadInvites();
   await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder), ...[...tnInvites.values()].map(i => i.invited_user)]);
@@ -473,7 +473,7 @@ function tnRenderTournament() {
   root.innerHTML = `
     <div class="claim-game-info tn-state ${state.cls}">
       <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(tnTour.name)}</div>${qr}</div>
-      <div class="claim-meta">${fmtTournamentDate(tnTour, tnTables)}</div>
+      <div class="claim-meta">${fmtTournamentDate(tnTour, tnTables.flatMap(tournamentTableGames))}</div>
       <div class="claim-meta">${organizer}</div>
       <div class="claim-meta">${nPlayers}</div>
       ${state.html}
@@ -513,6 +513,7 @@ function tnRenderTournament() {
 function _tnOptionsHTML() {
   const opt = (label, value) => `<div class="claim-meta">${t(label)}: ${value}</div>`;
   const name = (rules, id, dflt) => t((rules[id] || rules[dflt]).name);
+  const bestOf = tnTour.table_size === 2 ? opt('Games per match', name(TOURNAMENT_BEST_OF, tnTour.best_of, 1)) : '';
   const playOrder = opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnTour.play_order, 'random'));
   const villainMatch = (tournamentFixed(tnTour) ? '' : opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnTour.villain_match, 'any')))
     + opt('Villain repeats', name(TOURNAMENT_VILLAIN_REPEATS, tnTour.villain_repeats, 'avoid'));
@@ -535,6 +536,7 @@ function _tnOptionsHTML() {
   if (tournamentIsKnockout(tnTour)) return [
     opt('Format', t(TOURNAMENT_FORMATS.knockout.name)),
     opt('Table size', tnTour.table_size),
+    bestOf,
     opt('Advance from each table', tnTour.advance),
     opt('Stages', tnTour.stages),
     playOrder,
@@ -545,6 +547,7 @@ function _tnOptionsHTML() {
   return [
     opt('Format', t(TOURNAMENT_FORMATS.points.name)),
     opt('Table size', tnTour.table_size),
+    bestOf,
     opt('Tables', name(TOURNAMENT_SPLITS, tnTour.table_split, 'even')),
     opt('Stages', [tnTour.stages ?? t('Open-ended'), tnTour.ended_stage ? t('ended after stage {n}', { n: tnTour.ended_stage }) : null].filter(Boolean).join(' | ')),
     opt('Pairing', TOURNAMENT_PAIRINGS[tnTour.pairing] ? name(TOURNAMENT_PAIRINGS, tnTour.pairing) : _esc(tnTour.pairing)),
@@ -711,12 +714,13 @@ function _tnYourGameHTML(mine) {
   const action = _tnTableActionHTML(tb);
   const line = tb.saved_at
     ? t('Saved: you finished {place}.', { place: fmtPlace(seat.place) })
-    : t('{place} to play.', { place: fmtPlace(seat.position + 1) });
+    : [_tnMatchGame(tb), t('{place} to play.', { place: fmtPlace(seat.position + 1) })].filter(Boolean).join(' | ');
+  const score = _tnMatchScore(tb, mine.id);
   return `
     <div class="claim-game-info tn-you">
       <div class="claim-date">${head} | ${t('Table {n}', { n: tb.table_no })}</div>
       <div class="tn-you-villain">${charImgHTML(seat.character)}
-        <div class="claim-who"><div class="claim-name">${villainNameHTML(seat.character)}</div><div class="claim-nick">${line}</div></div>
+        <div class="claim-who"><div class="claim-name">${villainNameHTML(seat.character)}</div><div class="claim-nick">${line}${score ? ` <strong class="text-emph">${score}</strong>` : ''}</div></div>
         ${moverImgHTML(seat.character, 'cs-mover')}
       </div>
       ${action ? `<div class="tn-you-actions">${action}</div>` : ''}
@@ -917,7 +921,7 @@ async function _tnDrawStart() {
 }
 
 function tnDelete() {
-  const games = tnTables.filter(tb => tb.game_id).length;
+  const games = tnTables.flatMap(tournamentTableGames).filter(tb => tb.game_id).length;
   openConfirmSheet({
     id:           'tnDeleteSheet',
     title:        t('Delete tournament?'),
@@ -957,7 +961,7 @@ function _tnCanRecord(tb) {
 // phone gone flat): that phone can't save it any more.
 function _tnTableActionHTML(tb) {
   if (tb.saved_at) {
-    if (!tb.game_id) return '';
+    if (!tb.game_id || tb.match) return '';   // a match: each of its games has them (_tnMatchGamesHTML)
     const isOrg = _tnIsOrg(getCurrentUser());
     return `<a class="btn btn-ghost" href="claim.html?game=${tb.game_id}">${t('Open')}</a>`
       + (isOrg ? `<button class="btn btn-ghost" type="button" onclick="tnEditTable('${tb.id}')">${t('Edit result')}</button>` : '');
@@ -969,7 +973,7 @@ function _tnTableActionHTML(tb) {
   const isOrg = _tnIsOrg(user);
   // The organizer can also type a table's result without playing it on a phone.
   const enter = isOrg ? `<button class="btn btn-ghost" type="button" onclick="tnEditTable('${tb.id}')">${t('Enter result')}</button>` : '';
-  if (!tb.recorder || tb.recorder === user.id) return `${enter}<button class="btn btn-primary" type="button" onclick="tnStartTable('${tb.id}')">${t('Start game')}</button>`;
+  if (!tb.recorder || tb.recorder === user.id) return `${enter}<button class="btn btn-primary" type="button" onclick="tnStartTable('${tb.id}')">${tnTour.best_of > 1 ? t('Start game {n}', { n: tb.game_no }) : t('Start game')}</button>`;
   return enter;
 }
 
@@ -985,6 +989,7 @@ async function tnStartTable(tableId) {
   const byId = new Map(tnPlayers.map(p => [p.id, p]));
   const game = {
     tourId: tnTour.id, tableId, stage: tb.stage, tableNo: tb.table_no, tourName: tnTour.name, isFinal: tournamentIsLastTable(tnTour, tb.stage),
+    gameNo: tnTour.best_of > 1 ? tb.game_no : null,
     startedAt: Date.now(),
     seats: tb.seats.map(s => ({ position: s.position, player_id: s.player_id, character: s.character, name: tnPlayerName(byId.get(s.player_id)) })),
     // Who withdrew before the game: dropped from the start (the last places).
