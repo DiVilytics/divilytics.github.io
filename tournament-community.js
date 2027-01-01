@@ -5,7 +5,8 @@
 // each a different one: villains are shown, never the players' names.
 // A match: [villain, villain, winner (0/1), last day, games], its games
 // [game id, who went first (0/1), who won (0/1)]; [villain] alone: a free slot
-// in front of them. Loaded before tournaments.js.
+// in front of them. Loaded before tournaments.js, and where a game's card or
+// page says its match (ctWhere).
 
 // The matches by their bracket's numbers (32 slots), a column per stage. Losers:
 // at even stages, and in their final, whoever has just lost in the Winners comes in.
@@ -61,7 +62,13 @@ async function ctLoad(id) {
   catch (e) { root.className = ''; root.innerHTML = loadErrorHTML(t("Couldn't load the tournament"), e); return; }
   if (!ctTour) { location.replace('tournaments.html'); return; }
   document.title = `DiVilytics | ${ctTour.name}`;
+  // From a game's page or card (?m=<match>): that match, in view and open.
+  const at = ctTour.played.find(m => m.n === +new URLSearchParams(location.search).get('m'));
+  if (at) ctView = _ctPlace(at.n)[2];
   ctRender();
+  if (!at) return;
+  document.querySelector(`[data-ct="${at.n}"]`).scrollIntoView({ block: 'center', inline: 'center' });
+  ctOpenMatch(at.n);
 }
 
 function ctRender() {
@@ -128,12 +135,16 @@ function _ctDrawLines() {
 }
 window.addEventListener('resize', _ctDrawLines);
 
-// "Losers | Stage 2", or the final's own name.
-function _ctWhere(m) {
-  if (m.n === 63) return t('Decider');
-  for (const v of Object.values(CT_VIEWS)) {
-    const col = v.cols().find(([, ns]) => ns.includes(m.n));
-    if (col) return m.n >= 59 && m.n !== 60 ? col[0] : `${v.label()} | ${col[0]}`;
+// Where a match is: "Losers | Stage 2", or the final's own name.
+function ctWhere(n) {
+  if (n === 63) return t('Decider');
+  const [view, col] = _ctPlace(n);
+  return n >= 59 && n !== 60 ? col[0] : `${view.label()} | ${col[0]}`;
+}
+function _ctPlace(n) {
+  for (const [id, view] of Object.entries(CT_VIEWS)) {
+    const col = view.cols().find(([, ns]) => ns.includes(n));
+    if (col) return [view, col, id];
   }
 }
 
@@ -145,11 +156,11 @@ function ctOpenMatch(n) {
       `<span class="tn-bk-name ${k === won ? 'won' : 'waiting'}">${charImgHTML(m.vs[k])}<span class="tn-bk-text">${villainNameInline(m.vs[k])}</span>${k === won ? ' 👑' : ''}</span>`).join('')}</a>`;
   const next = v => {
     const to = m.next[v];
-    const what = to ? _ctWhere(to) : m === ctTour.matches.at(-1) && m.vs[m.won] === v ? t('Wins the tournament') : t('Out');
+    const what = to ? ctWhere(to.n) : m === ctTour.matches.at(-1) && m.vs[m.won] === v ? t('Wins the tournament') : t('Out');
     return `<div class="ct-next"><span class="tn-bk-name">${charImgHTML(v)}<span class="tn-bk-text">${villainNameInline(v)}</span></span><span class="ct-next-to">${what}</span>
       <button class="btn btn-ghost btn-sm" type="button" data-villain="${_esc(v)}" onclick="ctShowPath(this.dataset.villain)">${t('Path')}</button></div>`;
   };
-  document.getElementById('tnTableSheetTitle').textContent = _ctWhere(m);
+  document.getElementById('tnTableSheetTitle').textContent = ctWhere(m.n);
   document.getElementById('tnTableSheetBody').innerHTML = `
     <p class="results-hint">${fmtDayLong(m.day)} | ${t('On the left who went first')}</p>
     ${m.games.map(game).join('')}

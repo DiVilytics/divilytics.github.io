@@ -155,7 +155,7 @@ function render() {
     else if (p.nickname) nickHTML = `<div class="claim-nick">${_esc(p.nickname)}</div>`;
     else if (inv && inv.invited_user === user.id) nickHTML = `<div class="claim-nick chip-pending">⏳ ${t('You\'re invited')} | <a href="notifications.html">${t('Answer')} ›</a></div>`;
     else if (pend) nickHTML = `<div class="claim-nick chip-pending">⏳ ${_esc(pend.name)}${inv ? ` | ${t('invitation sent')}` : ''}</div>`;
-    else if (myClaim || claimGame.tournament) nickHTML = `<div class="claim-nick unclaimed">${t('Unclaimed')}</div>`;
+    else if (myClaim || (claimGame.tournament && !claimGame.tournament.match)) nickHTML = `<div class="claim-nick unclaimed">${t('Unclaimed')}</div>`;
     const canName = _claimCanName(p, role);
     if (solo) {
       // One seat, always its creator's: nothing to claim or release.
@@ -185,7 +185,7 @@ function render() {
       <div class="claim-head"><div class="claim-date">${fmtGameDate(claimGame)}</div>${solo ? '' : qrBtnHTML('shareGame()', t('Share QR'))}</div>
       ${meta ? `<div class="claim-meta">${meta}</div>` : ''}
       ${claimGame.rules ? `<div class="claim-meta">${gameRulesSummaryHTML(claimGame.rules)}</div>` : ''}
-      ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
+      ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="${_esc(tournamentGameHref(claimGame.tournament))}">🏟️ ${_esc(tournamentGameWhere(claimGame.tournament))}</a></div>` : ''}
     </div>
     <div class="claim-share-row">
       ${role.isParticipant && !claimGame.tournament && !ONLINE_APPS[claimGame.source] ? `<button class="btn btn-ghost btn-sm" onclick="editGameDetails()">${t('Edit details')}</button>` : ''}
@@ -194,7 +194,7 @@ function render() {
     <div class="section-label">${solo ? t('Player') : t('Players')}</div>
     <div class="claim-rows${solo ? ' solo' : ''}">${rowsHTML}</div>
     ${myClaim ? `<p class="claim-success">${_playedAsHTML(myClaim, solo)}</p>` : ''}
-    ${claimGame.tournament && !myClaim ? `<p class="results-hint">${t('This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.')}</p>` : ''}
+    ${claimGame.tournament && !claimGame.tournament.match && !myClaim ? `<p class="results-hint">${t('This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.')}</p>` : ''}
     ${solo ? soloHintHTML() : ''}
     ${role.isCreator ? `<div class="claim-delete-row"><button class="btn btn-danger" onclick="deleteGame()">${t('Delete game')}</button></div>` : ''}`;
 }
@@ -354,7 +354,10 @@ function _playedAsHTML(seat, solo) {
 
 // The ← link (ui.js): up to its tournament, or the Game Log.
 const _claimBack = () => ({
-  parent: claimGame?.tournament
+  parent: claimGame?.tournament?.match
+    ? { href: `tournaments.html?b=${claimGame.tournament.id}`, label: claimGame.tournament.name,
+        is: (u, f) => f === 'tournaments.html' && u.searchParams.get('b') === claimGame.tournament.id }
+    : claimGame?.tournament
     ? { href: `tournaments.html?t=${claimGame.tournament.id}`, label: claimGame.tournament.name }
     : { href: 'game-log.html', label: t('Games'), is: (u, f) => f === 'game-log.html' },
 });

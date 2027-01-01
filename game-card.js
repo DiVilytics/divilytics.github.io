@@ -246,10 +246,15 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
     ${actions}`;
 }
 
+// A game's tournament (g.tournament): its page (the community's opens at the
+// game's match), and where in it: "Battle Royale 4 | Losers | Stage 2".
+const tournamentGameHref = tour => tour.match ? `tournaments.html?b=${tour.id}&m=${tour.match}` : `tournaments.html?t=${tour.id}`;
+const tournamentGameWhere = tour => [tour.name, ...(tour.match ? [ctWhere(tour.match)]
+  : [t('Stage {n}', { n: tour.stage }), t('Table {n}', { n: tour.tableNo })])].join(' | ');
 // 🏟️ before a tournament game's date, to its tournament.
 function _tournamentMarkHTML(tour) {
-  const title = [tour.name, t('Stage {n}', { n: tour.stage }), t('Table {n}', { n: tour.tableNo })].join(' | ');
-  return `<a class="tn-mark" href="tournaments.html?t=${tour.id}" title="${_esc(title)}">🏟️</a>`;
+  const title = tournamentGameWhere(tour);
+  return `<a class="tn-mark" href="${_esc(tournamentGameHref(tour))}" title="${_esc(title)}">🏟️</a>`;
 }
 
 // ── TOURNAMENT CARD ───────────────────────────────────────────────────────────

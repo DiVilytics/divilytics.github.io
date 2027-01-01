@@ -107,19 +107,34 @@ async function fetchPlayersForGames(ids) {
 }
 
 // Marks the games that belong to a tournament (tournaments.js): g.tournament =
-// { id, name, stage, tableNo }. The game cards show 🏟️ for them, the game
+// { id, name, stage, tableNo }, or { id, name, match } for the community's
+// (community-tournaments.json). The game cards show 🏟️ for them, the game
 // page links back, and only the tournament changes them. Games stay as they
 // are when the lookup fails.
 async function attachTournaments(games) {
   const ids = games.map(g => g.id);
   if (!ids.length) return games;
+  const community = _attachCommunityTournaments(games);
   try {
     const rows = await _fetchInChunks(ids, chunk => db.from('tournament_tables')
       .select('game_id, stage, table_no, tournament_id, tournaments(name)').in('game_id', chunk));
     const byGame = new Map(rows.map(r => [r.game_id, { id: r.tournament_id, name: r.tournaments?.name || '', stage: r.stage, tableNo: r.table_no }]));
     for (const g of games) if (byGame.has(g.id)) g.tournament = byGame.get(g.id);
   } catch (_) {}
+  await community;
   return games;
+}
+// The file is read only when a game can be in it.
+async function _attachCommunityTournaments(games) {
+  const theirs = games.filter(g => g.source === 'competitive-1v1');
+  if (!theirs.length) return;
+  try {
+    const byGame = new Map();
+    for (const [id, x] of Object.entries(await loadCommunityTournaments()))
+      for (const [n, [, , , , played]] of Object.entries(x.matches))
+        for (const [game] of played || []) byGame.set(game, { id, name: x.name, match: +n });
+    for (const g of theirs) if (byGame.has(g.id)) g.tournament = byGame.get(g.id);
+  } catch (_) {}
 }
 
 // Fetch full game rows by id. `orderByPlayedAtDesc` returns newest first.
