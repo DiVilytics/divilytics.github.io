@@ -1,4 +1,4 @@
-// The community's tournaments (tournament-community.js): their brackets hold together, and show on the beta only.
+// The community's tournaments (tournament-community.js): their brackets hold together, and show on the release as on the beta.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,10 +29,10 @@ test('each bracket: two losses and you are out, no game twice', () => {
   }
 });
 
-test('the beta shows a bracket, its matches and a path', async () => {
+for (const at of ['/', '/beta/']) test(`${at} shows a bracket, its matches and a path`, async () => {
   const p = await browser.newPage({ viewport: { width: 375, height: 780 } }), errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  await p.goto(`${site.url}/beta/tournaments.html?b=battle-royale-2`);
+  await p.goto(`${site.url}${at}tournaments.html?b=battle-royale-2`);
   await p.waitForSelector('.ct-bracket .tn-bk-box');
   assert.equal(await p.locator('[data-ct="1"] .tn-bk-name.won').count(), 1);   // a free slot: the villain alone, in bold
   assert.equal(await p.locator('[data-ct="1"] .tn-bk-name').count(), 1);
@@ -48,11 +48,10 @@ test('the beta shows a bracket, its matches and a path', async () => {
   await p.close();
 });
 
-test('the release has none', async () => {
+test('the release lists them', async () => {
   const p = await browser.newPage();
   await p.goto(`${site.url}/tournaments.html`);
-  await p.waitForSelector('#ctList', { state: 'attached' });
-  await p.waitForTimeout(500);
-  assert.equal(await p.locator('#ctList .tn-card').count(), 0);
+  await p.waitForSelector('#ctList .tn-card');
+  assert.equal(await p.locator('#ctList .tn-card').count(), Object.keys(tours).length);
   await p.close();
 });

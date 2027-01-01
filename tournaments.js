@@ -46,7 +46,7 @@ async function init() {
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
   if (params.has('tour')) { history.replaceState(null, '', location.pathname); return startTournamentTour(); }   // a ?tour link's Show me around
   if (params.has('new')) return tnOpenForm(null);
-  if (IS_BETA && params.get('b')) { _tnSetBack(); return ctLoad(params.get('b')); }   // the community's (tournament-community.js)
+  if (params.get('b')) { _tnSetBack(); return ctLoad(params.get('b')); }   // the community's (tournament-community.js)
   const id = params.get('t');
   if (id) {
     // A link with the claim code (the QR code), or the organizers' code (their

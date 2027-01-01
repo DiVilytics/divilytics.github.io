@@ -1,4 +1,4 @@
-// ── TOURNAMENTS: THE COMMUNITY'S (beta only) ─────────────────────────────────
+// ── TOURNAMENTS: THE COMMUNITY'S ─────────────────────────────────────────────
 // The competitive community's double eliminations (Battle Royale 2 and 4), to
 // read: community-tournaments.json says which games of the log make each match,
 // so nothing is saved twice. Everyone keeps one villain the whole tournament,
@@ -41,7 +41,7 @@ async function _ctLoadAll() {
 // Under everyone's tournaments (tnRenderList), the latest first.
 async function ctRenderList() {
   const el = document.getElementById('ctList');
-  if (!el || !IS_BETA || tnTouring) return;
+  if (!el || tnTouring) return;
   try {
     const list = (await _ctLoadAll()).sort((a, b) => b.last_day.localeCompare(a.last_day));
     el.innerHTML = `
