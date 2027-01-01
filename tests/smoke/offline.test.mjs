@@ -370,7 +370,7 @@ test('the lock-screen sound plays with no connection, in parts as a browser asks
   await p.close();
 });
 
-test('a tournament with no connection is only looked at; New tournament opens, not saved', async () => {
+test('a tournament with no connection is only looked at; New Tournament opens, not saved', async () => {
   const p = await phone({ signedIn: true });
   const id = '00000000-0000-4000-8000-0000000000aa';
   await p.open('tournaments.html?new');

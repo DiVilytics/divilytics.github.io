@@ -1,10 +1,10 @@
 // ── TOURNAMENTS (beta) ────────────────────────────────────────────────────────
 // tournaments.html. Without a parameter: every tournament.
-// ?new: the New tournament form. ?t=<id>: one tournament, with its settings,
+// ?new: the New Tournament form. ?t=<id>: one tournament, with its settings,
 // its players by name and, once started, the current stage's tables.
 //
 // The organizers (whoever created it, and whoever joined with the organizers'
-// QR code, all alike) type the players' names (New tournament, Edit tournament
+// QR code, all alike) type the players' names (New Tournament, Edit tournament
 // until the first game starts). A signed-in player claims their name with
 // That's me (and with it every seat of theirs in the tournament's games), at
 // any time. Start draws stage 1's tables and villains, each next stage's are
@@ -40,7 +40,7 @@ async function init() {
   const list = !['new', 't', 'tour'].some(p => params.has(p));   // its intro, or organizing one's
   setVisible('tnIntroList', list);
   setVisible('tnIntro', !list);
-  if (params.has('new')) document.getElementById('tnTitle').textContent = t('New tournament');
+  if (params.has('new')) document.getElementById('tnTitle').textContent = t('New Tournament');
   await initAuth(() => _tnAuthChanged());
   [tnChars, tnBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
@@ -61,7 +61,7 @@ async function init() {
   tnLoadList();
 }
 
-// The ← link (ui.js): a tournament up to the list. New tournament, an entry of
+// The ← link (ui.js): a tournament up to the list. New Tournament, an entry of
 // the menu, has none, nor Edit tournament: Cancel.
 function _tnSetBack() {
   setBackLink('tnBack', { parent: { href: 'tournaments.html', label: t('Tournaments'), is: (u, f) => f === 'tournaments.html' && !u.searchParams.has('t') && !u.searchParams.has('new') && !u.searchParams.has('b') } });
@@ -330,12 +330,12 @@ const _tnOrganizerNames = ids => new Intl.ListFormat(LOCALE, { type: 'conjunctio
 
 // Every tournament, the last played first (by its last game's day; before any,
 // the day it was created). Yours not over yet are in Play too (menu.js), where
-// New tournament is.
+// New Tournament is.
 function tnRenderList() {
   const root = document.getElementById('tnRoot');
   if (!tnList.length) {
     root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'),
-      `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New tournament')}</a>`) + '<div id="ctList"></div>';
+      `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New Tournament')}</a>`) + '<div id="ctList"></div>';
     ctRenderList();
     return;
   }
@@ -562,7 +562,7 @@ function _tnOptionsHTML() {
   ].join('');
 }
 
-// A player, in New tournament's row: their number, the avatar of whoever
+// A player, in New Tournament's row: their number, the avatar of whoever
 // claimed the name (or the default), the name (the nickname once claimed),
 // whether it's claimed or withdrawn, and That's me / Release (and, once
 // started, an organizer's Withdraw / Bring back). Players are added, renamed

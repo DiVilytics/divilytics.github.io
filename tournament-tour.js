@@ -45,8 +45,8 @@ async function startTournamentTour() {
   const page = (stage, view = 'tables') => () => { root.inert = false; setVisible('tnBack', backShown); _tnTourPage(stage); tnView = view; tnRenderTournament(); };
   const field = id => () => document.querySelector(`#tnForm [data-help="${id}"]`);
   startTour([
-    { el: () => [...document.querySelectorAll('#tnRoot .list-header, #tnRoot .tn-list')], prep: list, text: t('The <b>tournaments</b>, the last played first, with their winners once ended: each opens its page. Yours not over yet are in the menu too, under <b>Play</b>, with <b>New tournament</b>.') },
-    { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New tournament</b>: its name. Its dates come by themselves, from the first game to the last.') },
+    { el: () => [...document.querySelectorAll('#tnRoot .list-header, #tnRoot .tn-list')], prep: list, text: t('The <b>tournaments</b>, the last played first, with their winners once ended: each opens its page. Yours not over yet are in the menu too, under <b>Play</b>, with <b>New Tournament</b>.') },
+    { el: () => document.getElementById('tnName').closest('.form-row'), prep: form(), text: t('<b>New Tournament</b>: its name. Its dates come by themselves, from the first game to the last.') },
     { el: field('format'), prep: form(), text: t('<b>Points</b>: every stage everyone plays and scores by their place. <b>Knockout</b>: a bracket, the top of each table go on to the final. Each shows its own options.') },
     { el: () => document.getElementById('tnSize').closest('.form-row'), prep: form(), text: t('<b>Table size</b> is the largest table; <b>Stages</b> how many rounds of tables, or <b>Open-ended</b>: you end them when you like. With tables of 2, a match can be best of 3 or 5.') },
     { el: field('final'), prep: form(), text: t('<b>Final table</b>: after the last stage, the top of the standings play one last table, which decides the top places.') },
@@ -86,7 +86,7 @@ function _tnTourForm() {
 function _tnTourPage(stage) {
   setVisible('tnForm', false);
   setVisible('tnRoot', true);
-  setVisible('tnIntroHelp', false);   // New tournament's own link
+  setVisible('tnIntroHelp', false);   // New Tournament's own link
   const pool = tnChars.map(c => c.name);
   tnTour = { id: 'tn-tour', name: t('Forbidden Mountain Cup'), created_at: new Date().toISOString(),
     format: 'points', table_size: 4, stages: 3, pairing: 'swiss', scoring: 'borda', table_split: 'even', play_order: 'rotation',

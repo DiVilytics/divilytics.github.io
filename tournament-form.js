@@ -1,8 +1,8 @@
 // ── THE TOURNAMENT FORM (beta) ────────────────────────────────────────────────
-// tournaments.html's New tournament (?new) and Edit tournament: the
+// tournaments.html's New Tournament (?new) and Edit tournament: the
 // name, the format and its options (one button per rule in
 // tournament-rules.js), the draw pool and its copies, the players, the draft
-// kept while New tournament is open, and the save (a new tournament's insert,
+// kept while New Tournament is open, and the save (a new tournament's insert,
 // or save_tournament_setup). Loaded before tournaments.js, which uses its
 // state (tnPool, tnFormFor) and opens it (tnOpenForm); it uses the page's
 // (tnTour, tnPlayers, tnTables, tnChars) and helpers once it's open.
@@ -20,7 +20,7 @@ const tnRule   = { ...TN_NEW, tiebreaks: [...TN_NEW.tiebreaks] };
 let   tnCustom = {};   // the custom scoring's points, { n: row } for every table size, 1st first
 
 // ── THE FORM ──────────────────────────────────────────────────────────────────
-// New tournament, or the lobby's settings: the name, the players per table
+// New Tournament, or the lobby's settings: the name, the players per table
 // (the largest table), the stages, the pairing and scoring rules (one button
 // per rule in tournament-rules.js) and the draw pool (New Game's draw pool).
 
@@ -31,14 +31,14 @@ const _tnAllOpen = tour => !tour || (tour.current_stage <= 1 && !tnTables.some(t
 
 async function tnOpenForm(tour) {
   tnFormFor = tour;
-  // Signed out, New tournament opens too: Create tournament asks for the
+  // Signed out, New Tournament opens too: Create tournament asks for the
   // sign-in, the form kept as its draft (tnSaveForm).
   clearTimeout(tnPollTimer);
   setVisible('tnRoot', false);
   setVisible('tnForm', true);
-  // No ←: New tournament is an entry of the menu, Edit tournament has Cancel.
+  // No ←: New Tournament is an entry of the menu, Edit tournament has Cancel.
   setVisible('tnBack', false);
-  // New tournament only: an open tournament has its ⓘ next to Options.
+  // New Tournament only: an open tournament has its ⓘ next to Options.
   setVisible('tnIntroHelp', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');
   _tnSyncSignInNote();
@@ -120,7 +120,7 @@ async function _tnInitPool() {
   }
 }
 
-// The pool and its copies: the tournament's, or New tournament's draft (else
+// The pool and its copies: the tournament's, or New Tournament's draft (else
 // your boxes, when you've marked some). Returns the draft, if any.
 function _tnFillPool(tour) {
   if (tour) {
@@ -138,7 +138,7 @@ function _tnFillPool(tour) {
   return draft;
 }
 
-// ── New tournament's draft ──
+// ── New Tournament's draft ──
 // As in New Game: the form (name, date, options, custom points, players and
 // the draw pool) is kept in localStorage as you edit, so leaving the page or
 // Cancel doesn't lose it. It expires an hour after the last change; Discard
@@ -146,7 +146,7 @@ function _tnFillPool(tour) {
 // as today). Edit tournament has no draft: Cancel leaves the tournament as it was.
 const TN_DRAFT_KEY    = 'divilytics_tournament_draft' + STORAGE_SCOPE;   // the beta's apart (config.js)
 const TN_DRAFT_MAX_MS = 60 * 60 * 1000;
-let _tnDraftReady = false;   // only while New tournament's form is open
+let _tnDraftReady = false;   // only while New Tournament's form is open
 
 function _tnDraftState() {
   const val = id => document.getElementById(id).value;
@@ -163,7 +163,7 @@ function _tnDraftState() {
   };
 }
 
-// Anything changed from a fresh New tournament form?
+// Anything changed from a fresh New Tournament form?
 function _tnFormChanged() {
   const d = _tnDraftState();
   return !!d.name.trim() || d.size !== '4' || d.stages !== 'open'
@@ -729,7 +729,7 @@ async function tnSaveForm() {
   return tnFormFor ? _tnSaveEdit(form) : _tnSaveNew(form, user);
 }
 
-// With no connection the form is filled in (New tournament's is kept as its
+// With no connection the form is filled in (New Tournament's is kept as its
 // draft) but not saved.
 function _tnSyncOffline() {
   const off = workingOffline() && !tnTouring;
@@ -740,7 +740,7 @@ function _tnSyncOffline() {
   setVisible('tnFormOffline', off);
 }
 
-// Signed out, under New tournament's buttons: what Create tournament does.
+// Signed out, under New Tournament's buttons: what Create tournament does.
 function _tnSyncSignInNote() {
   setVisible('tnFormSignIn', !tnFormFor && !tnTouring && !isLikelySignedIn());
 }
@@ -846,7 +846,7 @@ function _tnSaveEdit({ row, names, pool, plan }) {
   });
 }
 
-// New tournament: the row, then its players; on to its page.
+// New Tournament: the row, then its players; on to its page.
 async function _tnSaveNew({ row, plan }, user) {
   const btn = document.getElementById('tnFormSave');
   btn.disabled = true;

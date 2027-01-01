@@ -15,7 +15,7 @@ const _MENU_TABS = [
   { id: 'games',    name: t('Log'),      ico: '🕒', pages: () => [['game-log.html', t('Games'), ['claim.html']], ['tournaments.html', t('Tournaments')]] },
   { id: 'stats',    name: t('Stats'),    ico: '📈', pages: () => [['leaderboard.html', t('Leaderboard')], ['charts.html', t('Charts')], ['players.html', t('Players')]] },
   { id: 'play',     name: t('Play'),     ico: '⚔️',
-    pages: () => [_menuGame() || ['new-game.html', t('New Game'), ['tournament-game.html']], ['tournaments.html?new', t('New tournament')],
+    pages: () => [_menuGame() || ['new-game.html', t('New Game'), ['tournament-game.html']], ['tournaments.html?new', t('New Tournament')],
       ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name, [], x])] },
   { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.'], ['strategies.html', t('Strategies')]] },
   // The home page, then your pages, then Account with the settings' switches
