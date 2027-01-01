@@ -130,6 +130,7 @@
     "paras": [
       "Evita: nessuno riceve un cattivo che ha già giocato nel torneo, finché la riserva lo permette (con Stessa velocità, la velocità viene prima).",
       "Permetti: i cattivi si sorteggiano senza guardare chi li ha già giocati, né quante volte: chiunque può ritrovare lo stesso cattivo.",
+      "Sempre lo stesso: ognuno tiene per tutto il torneo il cattivo sorteggiato all'inizio. Ognuno va a un solo giocatore, quindi le copie non valgono e i giocatori non possono essere più dei cattivi nella riserva. Finché la partita non inizia, un organizzatore può cambiarli nei tavoli: scegliendo quello di un altro, i due se li scambiano. Chi si aggiunge dopo ne riceve uno ancora libero.",
       "In entrambi i casi mai lo stesso cattivo due volte a un tavolo, e mai oltre le sue copie. Non si cambia più una volta iniziata la prima partita."
     ]
   },

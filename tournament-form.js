@@ -254,10 +254,15 @@ function _tnRenderRules() {
     seg.innerHTML = segButtonsHTML(Object.entries(rules).map(([id, r]) => ({ id, label: t(r.name), disabled: off })), tnRule[kind], id => `tnPickRule('${kind}', '${id}')`);
     document.getElementById(hintId).textContent = t(rules[tnRule[kind]]?.hint || '');
   }
+  // Always the same: the villains at a table are who meets, and copies don't count.
+  setVisible(document.querySelector('#tnForm [data-help="match"]'), !_tnFormFixed() && _tnAllOpen(tnFormFor));
+  document.getElementById('tnVillainsHint').textContent = _tnFormFixed() ? t('Each player gets a villain from the pool, the same in every stage.') : t('Every stage, each player gets a villain from the pool, never two of the same at a table.');
+  document.querySelector('.tn-copies-bar button').disabled = _tnFormFixed();
   _tnRenderCustom();
   _tnRenderTiebreaks();
   _tnRenderAdvanced();
 }
+const _tnFormFixed = () => tournamentFixed(tnRule);
 
 // The game rules (beta): Competitive only with tables of 2; another table size
 // sets them back to not recorded.
@@ -309,7 +314,7 @@ function _tnRenderAdvanced() {
     ko ? null : opt('Scoring', name(TOURNAMENT_SCORINGS, tnRule.scoring)),
     ko ? null : opt('Bye', name(TOURNAMENT_BYES, tnRule.bye)),
     ko ? null : opt('Tiebreaks', tnRule.tiebreaks.map(id => t(TOURNAMENT_TIEBREAKS[id].name)).join(t(', then ')) || t('None')),
-    opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnRule.villain_match)),
+    _tnFormFixed() ? null : opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnRule.villain_match)),
     opt('Villain repeats', name(TOURNAMENT_VILLAIN_REPEATS, tnRule.villain_repeats)),
   ].filter(Boolean);
   const summary = document.getElementById('tnAdvSummary');
@@ -417,6 +422,7 @@ function tnPickRule(kind, id) {
   tnRule[kind] = id;
   _tnRenderRules();
   if (kind === 'format') _tnSyncFormat();
+  if (kind === 'villain_repeats') { _tnPlayersHint(); _tnPoolChanged(); }   // its copies count, or not
 }
 
 // ── Format ──
@@ -462,8 +468,12 @@ function _tnSyncFormat() {
 
 function _tnPlayersHint() {
   const tour = _tnFormKo() ? _tnFormKoTour() : null;
-  document.getElementById('tnFormPlayersHint').textContent = tour
-    ? t('From {min} to {max} players, and no more than the copies of villains in the draw pool. An empty name keeps the one shown. Players change here until the first game starts.', { min: tournamentKoMin(tour), max: tournamentKoMax(tour) })
+  const ends = tour && { min: tournamentKoMin(tour), max: tournamentKoMax(tour) };
+  document.getElementById('tnFormPlayersHint').textContent = _tnFormFixed()
+    ? tour ? t('From {min} to {max} players, and no more than the villains in the draw pool. An empty name keeps the one shown. Players change here until the first game starts.', ends)
+      : t('From 2 players up to the villains in the draw pool. An empty name keeps the one shown. Players change here until the first game starts.')
+    : tour
+    ? t('From {min} to {max} players, and no more than the copies of villains in the draw pool. An empty name keeps the one shown. Players change here until the first game starts.', ends)
     : t('From 2 players up to the copies of villains in the draw pool. An empty name keeps the one shown. Players change here until the first game starts.');
 }
 
@@ -481,7 +491,7 @@ function _tnPoolChanged() {
   badge.classList.toggle('full', !tnPool.excluded.size);
   // Beside Copies: "33 villains | 36 copies".
   const sum = document.getElementById('tnCopiesSum');
-  if (sum) sum.textContent = `${tn(tnChars.length - tnPool.excluded.size, '{n} villain', '{n} villains')} | ${tn(_tnPoolSize(), '{n} copy', '{n} copies')}`;
+  if (sum) sum.textContent = _tnFormFixed() ? t('Each villain goes to one player only') : `${tn(tnChars.length - tnPool.excluded.size, '{n} villain', '{n} villains')} | ${tn(_tnPoolSize(), '{n} copy', '{n} copies')}`;
   document.getElementById('tnPoolReset').disabled = tnPool.isDefault();
   document.getElementById('tnIncludeAll').disabled = !tnPool.excluded.size;   // every villain in already
   if (!document.getElementById('tnFormPlayers').classList.contains('hidden')) _tnRenderFormPlayers();
@@ -550,9 +560,10 @@ function _tnRenderCopies() {
   }).join('');
 }
 
-// The villains in the form's pool, once per copy (the tournament's villain_pool).
+// The villains in the form's pool, once per copy (the tournament's villain_pool;
+// Always the same: once each, the copies set kept for the other choices).
 function _tnFormPool() {
-  return tnChars.map(c => c.name).filter(n => !tnPool.excluded.has(n)).flatMap(n => Array(tnCopies[n] || 1).fill(n));
+  return tnChars.map(c => c.name).filter(n => !tnPool.excluded.has(n)).flatMap(n => Array(_tnFormFixed() ? 1 : tnCopies[n] || 1).fill(n));
 }
 // The copies of the villains still in the pool (one taken out keeps none).
 function _tnCopiesInPool() {
@@ -766,10 +777,11 @@ function _tnReadForm() {
   if (!name) return fail(t('Give the tournament a name.'));
   if (stages !== null && (!Number.isInteger(stages) || stages < 1 || stages > 20)) return fail(t('Stages: from 1 to 20.'));
   if (new Set(pool).size < 2) return fail(t('The draw pool needs at least 2 villains.'));
+  if (_tnFormFixed() && total > pool.length) return fail(_tnFixedShort(total, pool));
   if (total > pool.length) return fail(t('The draw pool has {v} copies of villains for {n} players: every player needs one.', { v: pool.length, n: total }));
   if (ko && !tournamentKoValid(ko.table_size, ko.advance, ko.stages)) return fail(t('Knockout: the players who advance divide the table size, and there are 2 stages or more.'));
   if (ko && (total < tournamentKoMin(ko) || total > tournamentKoMax(ko))) return fail(t('This knockout takes from {min} to {max} players.', { min: tournamentKoMin(ko), max: tournamentKoMax(ko) }));
-  if (!tournamentVillainsFit(pool, ko ? tournamentKoStartSizes(ko, total) : tournamentSplit(total, size, tnRule.table_split))) {
+  if (!tournamentVillainsFit(pool, ko ? tournamentKoStartSizes(ko, total) : tournamentSplit(total, size, tnRule.table_split), _tnFormFixed())) {
     return fail(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies.", { n: total }));
   }
   const row = { name, stages, table_size: size, pairing: tnRule.pairing, scoring: tnRule.scoring, villain_pool: pool };
@@ -783,7 +795,7 @@ function _tnReadForm() {
   for (const [key, value, dflt] of [
     ['table_split', tnRule.table_split, 'even'], ['play_order', tnRule.play_order, 'random'],
     ['bye', tnRule.bye, 'half'], ['final_table', !ko && tnRule.final === 'on', false],
-    ['villain_match', tnRule.villain_match, 'any'], ['villain_repeats', tnRule.villain_repeats, 'avoid'],
+    ['villain_match', _tnFormFixed() ? 'any' : tnRule.villain_match, 'any'], ['villain_repeats', tnRule.villain_repeats, 'avoid'],
   ]) {
     if (value !== dflt || (tnFormFor && (tnFormFor[key] ?? dflt) !== value)) row[key] = value;
   }
@@ -809,6 +821,7 @@ function _tnSaveEdit({ row, names, pool, plan }) {
     || (row.format ?? 'points') !== (was.format || 'points') || (row.advance ?? null) !== (was.advance ?? null)
     || row.table_split !== undefined && row.table_split !== (was.table_split || 'even')
     || row.play_order  !== undefined && row.play_order  !== (was.play_order || 'random')
+    || _tnFormFixed() !== tournamentFixed(was)
     || row.villain_match !== undefined && row.villain_match !== (was.villain_match || 'any')
     || [...pool].sort().join('|') !== [...was.villain_pool].sort().join('|');   // the villains or their copies
   if (!redraw) return _tnSaveSetup({ settings: row, plan });

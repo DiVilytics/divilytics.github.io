@@ -13,6 +13,9 @@
 // and undone, the reason shown: up to the table size, never a villain twice
 // at a table, none over its copies in the stage, a knockout's bracket after
 // stage 1. The started and saved tables stay, as cards.
+// Always the same: a villain changes only in its player's first stage. Picking
+// one another seat here has swaps the two.
+const _tnDrawOwn = () => tournamentFixed(tnTour) ? tournamentFixedVillains(tnTables.filter(tb => tb.stage < tnTour.current_stage)) : new Map();
 const _tnDrawOpen = tb => !tb.started_at && !tb.game_id;
 let tnDraw = null;        // { stage, items: [{ head: table_no } | { player_id, character, dropped }], locked: [tables] }
 let _tnDrawSaved = '';    // the items as last saved: a refused change goes back to them
@@ -39,12 +42,13 @@ function _tnDrawEditorHTML(tables) {
   _tnDrawInit();
   const canUndo = !tables.some(tb => tb.game_id);
   const off = canUndo ? '' : ` disabled title="${_esc(t('A game of this stage is saved: its draw stays.'))}"`;
-  const open = tnDraw.items.some(x => !('head' in x));
+  const open = tnDraw.items.some(x => !('head' in x)), own = _tnDrawOwn();
+  const draws = tnDraw.items.some(x => !('head' in x) && !own.has(x.player_id));
   return `
     <div class="tn-draw-tools">
       <div class="tn-draw-tools-btns">
-        ${open ? `<button class="btn btn-ghost" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
-          <button class="btn btn-ghost" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
+        ${draws ? `<button class="btn btn-ghost" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>` : ''}
+        ${open ? `<button class="btn btn-ghost" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
         <button class="btn btn-ghost" type="button" onclick="tnUndoStage()"${canUndo ? ` title="${_esc(t('Undo draw'))}"` : off}>↩️ ${t('Undo')}</button>
         <button class="btn btn-ghost" type="button" onclick="tnRedrawStage()"${canUndo ? ` title="${_esc(t('Draw the stage again from scratch'))}"` : off}>🔄 ${t('Redraw')}</button>
       </div>
@@ -161,7 +165,10 @@ function _tnRenderDraw() {
   const used = {};
   for (const s of [...tnDraw.locked.flatMap(tb => tb.seats), ...tables.flatMap(tb => tb.seats)]) used[s.character] = (used[s.character] || 0) + 1;
   const tableOf = new Map(tables.flatMap(tb => tb.seats.map(s => [s.player_id, tb])));
+  const own = _tnDrawOwn(), fixed = tournamentFixed(tnTour);
+  const taken = new Set([...own.values(), ...tnDraw.locked.flatMap(tb => tb.seats.map(s => s.character))]);
   const choices = x => {
+    if (fixed) return pool.filter(c => c.name === x.character || (!own.has(x.player_id) && !taken.has(c.name)));
     const here = new Set(tableOf.get(x.player_id).seats.map(s => s.character));
     return pool.filter(c => c.name === x.character || (!here.has(c.name) && (used[c.name] || 0) < (copies[c.name] || 0)));
   };
@@ -175,22 +182,22 @@ function _tnRenderDraw() {
         <span class="tn-draw-head-actions">
           ${!n && !ko ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRemoveTable(${x.head})">${t('Remove')}</button>` : ''}
           ${n > 1 ? `<button class="pf-btn rand" type="button" onclick="tnDrawShuffleTable(${x.head})" title="${_esc(t('Shuffle this table\'s play order'))}">🔀</button>` : ''}
-          ${n ? `<button class="pf-btn rand" type="button" onclick="tnDrawRedrawTable(${x.head})" title="${_esc(t('Draw this table\'s villains again'))}">🎲</button>` : ''}
+          ${tables.find(tb => tb.table_no === x.head).seats.some(s => !own.has(s.player_id)) ? `<button class="pf-btn rand" type="button" onclick="tnDrawRedrawTable(${x.head})" title="${_esc(t('Draw this table\'s villains again'))}">🎲</button>` : ''}
         </span>
         ${!n ? `<span class="tn-draw-empty">${t('Empty: drag players here; an empty table goes when you save.')}</span>` : ''}
       </div>`;
     }
     seat++;
-    const name = tnPlayerName(tnPlayers.find(p => p.id === x.player_id));
+    const name = tnPlayerName(tnPlayers.find(p => p.id === x.player_id)), kept = own.has(x.player_id);
     return `<div class="order-slot tn-draw-item${x.dropped ? ' dropped' : ''}" data-i="${i}">
       <div class="drag-handle"><span class="drag-dots">⠿</span><span class="row-num">${seat}.</span>
         <img class="order-slot-portrait" src="${charImgSrc(x.character)}" onerror="this.src='asset/players/default.svg'" alt=""></div>
       <div class="order-slot-info">
-        <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo, menuOrder('draw'))}</select>
+        ${kept ? '' : `<select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo, menuOrder('draw'))}</select>`}
         <div class="order-slot-name"><span class="tn-draw-vname">${villainNameHTML(x.character)}</span><span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
-        <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
+        ${kept ? '' : '<span class="chevron order-slot-chevron" aria-hidden="true">▼</span>'}
       </div>
-      <div class="order-slot-actions"><button class="pf-btn rand" type="button" onclick="tnDrawRedrawSeat(${i})" title="${_esc(t('Draw this villain again'))}">🎲</button></div>
+      ${kept ? '' : `<div class="order-slot-actions"><button class="pf-btn rand" type="button" onclick="tnDrawRedrawSeat(${i})" title="${_esc(t('Draw this villain again'))}">🎲</button></div>`}
     </div>`;
   }).join('') + _tnDrawFootHTML(tnDraw.items.length);
   clearError('tnDrawErr');
@@ -221,7 +228,8 @@ function _tnDrawRedraw(ids) {
   if (!ids.length || tnDrawAnimating) return;
   const before = tnTables.filter(tb => tb.stage < tnTour.current_stage);
   const got = tournamentRedrawVillains(tnTour, [...tnDraw.locked, ..._tnDrawTables()], before, ids, _tnPaceOf());
-  if (!got) { showError('tnDrawErr', t('The draw pool has no villains left for these seats.')); return; }
+  const same = got && tnDraw.items.every(x => !got[x.player_id] || got[x.player_id] === x.character);
+  if (!got || (same && tournamentFixed(tnTour))) { showError('tnDrawErr', t('The draw pool has no villains left for these seats.')); return; }
   _tnAnimateVillains(got, () => {
     for (const x of tnDraw.items) if (got[x.player_id]) x.character = got[x.player_id];
     _tnDrawCommit();
@@ -311,6 +319,8 @@ function tnDrawRedrawAll() { _tnDrawRedraw(_tnDrawTables().flatMap(tb => tb.seat
 
 function tnDrawVillain(i, name) {
   if (!name) return _tnRenderDraw();
+  const other = tournamentFixed(tnTour) && tnDraw.items.find((x, j) => j !== i && x.character === name);
+  if (other) other.character = tnDraw.items[i].character;   // they swap
   tnDraw.items[i].character = name;
   _tnDrawCommit();
 }

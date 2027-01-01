@@ -235,7 +235,7 @@ async function _tnDrawNext() {
 // pool's copies still give the next stage's tables different villains.
 function tnAddLatePlayer() {
   const next = tnTour.current_stage + 1;
-  if (!_tnVillainsFit(tournamentPlaying(tnPlayers, next).length + 1)) return;
+  if (!_tnVillainsFit((tournamentFixed(tnTour) ? tnPlayers : tournamentPlaying(tnPlayers, next)).length + 1)) return;   // Always the same: who left keeps their villain
   openConfirmSheet({
     id:           'tnLateSheet',
     title:        t('Add a player'),

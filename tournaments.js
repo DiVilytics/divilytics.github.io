@@ -514,7 +514,7 @@ function _tnOptionsHTML() {
   const opt = (label, value) => `<div class="claim-meta">${t(label)}: ${value}</div>`;
   const name = (rules, id, dflt) => t((rules[id] || rules[dflt]).name);
   const playOrder = opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnTour.play_order, 'random'));
-  const villainMatch = opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnTour.villain_match, 'any'))
+  const villainMatch = (tournamentFixed(tnTour) ? '' : opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnTour.villain_match, 'any')))
     + opt('Villain repeats', name(TOURNAMENT_VILLAIN_REPEATS, tnTour.villain_repeats, 'avoid'));
   // What the organizer set: the draw pool (its villains and copies) and, on the
   // beta, the game rules; with the points format, the points each place scores
@@ -879,13 +879,16 @@ function tnRelease(playerId) {
 // different villains at each table; if not, the error says so (Start, Draw).
 function _tnVillainsFit(n, tour = tnTour, sizes = null) {
   sizes ??= tournamentIsKnockout(tour) && tour.current_stage === 0 ? tournamentKoStartSizes(tour, n) : tournamentSplit(n, tour.table_size, tour.table_split);
-  if (!n || tournamentVillainsFit(tour.villain_pool, sizes.filter(x => x > 0))) {
+  if (!n || tournamentVillainsFit(tour.villain_pool, sizes.filter(x => x > 0), tournamentFixed(tour))) {
     document.querySelector('#tnRoot > .err')?.remove();   // an earlier no, now fixed
     return true;
   }
-  _tnShowError(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit options.", { n }));
+  _tnShowError(tournamentFixed(tour) ? _tnFixedShort(n, tour.villain_pool) : t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit options.", { n }));
   return false;
 }
+
+// Always the same, with fewer villains than players.
+const _tnFixedShort = (n, pool) => t('Each player needs a villain of their own: {n} players, {v} villains in the draw pool.', { n, v: new Set(pool).size });
 
 // Start: stage 1's tables and villains are drawn here (tournament-rules.js)
 // and checked by the database; each next stage's with it.
