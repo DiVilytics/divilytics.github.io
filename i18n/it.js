@@ -389,6 +389,8 @@ window.I18N.it = {
     "New random tables every stage, avoiding rematches where possible.": "Nuovi tavoli a caso a ogni fase, evitando le rivincite quando possibile.",
     "Tiebreaks": "Spareggi",
     "Villain repeats": "Ripetizioni dei cattivi",
+    "Withdraw during a match?": "Ritirare a incontro iniziato?",
+    "{name} leaves, and {other} wins the match.": "{name} lascia, e l'incontro va a {other}.",
     "Games per match": "Partite per incontro",
     "One game": "Una partita",
     "Best of 3": "Al meglio di 3",

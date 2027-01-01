@@ -257,8 +257,22 @@ function tnAddLatePlayer() {
 }
 
 async function tnWithdraw(playerId, withdrawn) {
-  const { error } = await db.rpc('withdraw_tournament_player', { target_player: playerId, withdrawn });
-  await _tnAfter(error);
+  const go = async () => {
+    const { error } = await db.rpc('withdraw_tournament_player', { target_player: playerId, withdrawn });
+    await _tnAfter(error);
+  };
+  // During a match (best of 3 or 5) the other wins it at once: asked first.
+  const tb = withdrawn && tnTables.find(x => x.stage === tnTour.current_stage && x.match && !x.saved_at && !x.started_at && x.seats.some(s => s.player_id === playerId));
+  if (!tb) return go();
+  const name = id => `<strong class="text-emph">${_esc(tnPlayerName(tnPlayers.find(p => p.id === id)))}</strong>`;
+  openConfirmSheet({
+    id:           'tnWithdrawSheet',
+    title:        t('Withdraw during a match?'),
+    bodyHTML:     `<p class="confirm-text">${t('{name} leaves, and {other} wins the match.', { name: name(playerId), other: name(tb.seats.find(s => s.player_id !== playerId).player_id) })}</p>`,
+    confirmLabel: t('Withdraw'),
+    danger:       true,
+    onConfirm:    go,
+  });
 }
 
 // The organizer fixes a saved table: New Game's rows, dragged by ⠿ into place

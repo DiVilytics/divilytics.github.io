@@ -21,7 +21,8 @@
       "With tables of 2 only: One game, Best of 3 (the first to win 2) or Best of 5 (the first to win 3). Every game is recorded and goes to the Game Log on its own; the match ends as soon as someone has won enough.",
       "A match counts once: one win in the points and the tiebreaks, and in a knockout its winner goes on.",
       "Both keep their villains for the whole match. The first game's play order is the drawn one; from the second, whoever lost the last game plays first. If you played in another order, change it by editing the result.",
-      "A saved game can be corrected, unless that would change how the match went on: after a 2-1, the second game can't become the other player's."
+      "A saved game can be corrected, unless that would change how the match went on: after a 2-1, the second game can't become the other player's.",
+      "Whoever withdraws during a match loses it, with no more games to play; Bring back, in the same stage, opens it again."
     ]
   },
   "stages": {

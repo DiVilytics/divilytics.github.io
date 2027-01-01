@@ -102,3 +102,38 @@ test('a match over: its winner, counted once; the bracket with the scores', asyn
   assert.deepEqual(p.errors, []);
   await p.close();
 });
+
+test('a withdrawal during a match: asked first, then the match is the other one\'s, without a game', async () => {
+  const p = await open('tournaments.html');
+  await p.waitForFunction(() => tnChars.length && tnList);
+  await show(p, [['a'], []]);
+  await p.evaluate(() => { window.sent = []; tnWithdraw('a', true); });
+  await p.locator('#tnWithdrawSheet').waitFor();
+  assert.match(await p.locator('#tnWithdrawSheet').innerText(), /Norrell[\s\S]*B/);
+  await p.waitForTimeout(300);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}best-of-withdraw.png` });
+  assert.equal(await p.evaluate(() => sent.length), 0);
+  await p.locator('#tnWithdrawSheet .btn-danger, #tnWithdrawSheet .danger').first().click();
+  await p.waitForFunction(() => sent.length);
+  assert.equal(await p.evaluate(() => sent[0][0]), 'withdraw_tournament_player');
+  await p.close();
+  // As the database leaves it: game 2 saved without a game.
+  const q = await open('tournaments.html');
+  await q.waitForFunction(() => tnChars.length && tnList);
+  await show(q, [['a'], []], { format: 'points' });
+  const st = await q.evaluate(() => {
+    const g = tnTables[0].match[1]; g.saved_at = '2027-01-01T13:00:00Z';
+    for (const s of g.seats) { s.dropped = s.player_id === 'a'; s.place = s.dropped ? 2 : 1; }
+    tnPlayers[0].withdrawn_after = 1;
+    tnTables = tournamentMatches([...tnTables[0].match, tnTables[1]]);
+    tnDraw = null; tnRenderTournament();
+    return tournamentStandings(tnTour, tnTables, { players: tnPlayers }).map(r => [r.player_id, r.points]);
+  });
+  assert.deepEqual(st[0], ['b', 1]);
+  assert.equal(await q.locator('.tn-match-game').count(), 1);
+  // The rotation counts the seats drawn for a match's first game.
+  assert.deepEqual(await q.evaluate(() => [..._tnHistory([tnTables[0]]).seats]), [['a', [0]], ['b', [1]]]);
+  await shot(q, 'withdrawn');
+  assert.deepEqual(q.errors, []);
+  await q.close();
+});

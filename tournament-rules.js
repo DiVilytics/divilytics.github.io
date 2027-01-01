@@ -199,12 +199,13 @@ function _tnSeat(order, { size, split, byes }) {
 
 // Over the given tables: who met whom (how many times), who had a bye, and
 // where each player sat (0 = first, 1 = last, at any table size; byes aside).
+// (a match: the seats drawn for its first game)
 function _tnHistory(tables) {
   const met = new Map(), byes = new Map(), seats = new Map();
   for (const tb of tables) {
     const ids = tb.seats.map(s => s.player_id);
     if (ids.length === 1) byes.set(ids[0], (byes.get(ids[0]) || 0) + 1);
-    else for (const s of tb.seats) (seats.get(s.player_id) || seats.set(s.player_id, []).get(s.player_id)).push(s.position / (ids.length - 1));
+    else for (const s of tournamentTableGames(tb)[0].seats) (seats.get(s.player_id) || seats.set(s.player_id, []).get(s.player_id)).push(s.position / (ids.length - 1));
     for (const a of ids) {
       if (!met.has(a)) met.set(a, new Map());
       for (const b of ids) if (a !== b) met.get(a).set(b, (met.get(a).get(b) || 0) + 1);
