@@ -304,7 +304,7 @@ function tournamentStatusHTML(tour) {
 }
 
 // rank: a player page's final place in it (a medal for the top three).
-// winners: a finished one's ([{ name, nick }]), under its details with 🥇, a
+// winners: a finished one's ([{ name, nick }], or the community's [{ villain }]), under its details with 🥇, a
 // claimed one linked to their profile. The card opens the tournament through
 // its name's link stretched over it (.tn-card-link), so the winner's own link
 // can sit on top.
@@ -316,13 +316,13 @@ function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank 
     fmtTournamentDate(tour),
     rank ? (rank <= 3 ? TOURNAMENT_MEDALS[rank - 1] : fmtPlace(rank)) : null,
   ].filter(Boolean).join(' | ');
-  const winner = w => w.nick
+  const winner = w => w.villain ? villainNameInline(w.villain) : w.nick
     ? `<a class="tn-card-winner-link" href="players.html?nick=${encodeURIComponent(w.nick)}">${_esc(w.name)}</a>` : _esc(w.name);
   return `
     <div class="game-card tn-card ${tournamentState(tour)}">
       <div class="card-body">
         <div class="card-top">
-          <a class="card-date tn-card-link" href="tournaments.html?t=${tour.id}">${_esc(tour.name)}</a>
+          <a class="card-date tn-card-link" href="${tour.href || `tournaments.html?t=${tour.id}`}">${_esc(tour.name)}</a>
           <div class="card-meta">${tournamentStatusHTML(tour)}</div>
         </div>
         <div class="tn-card-meta">${meta}</div>

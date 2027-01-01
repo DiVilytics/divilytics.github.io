@@ -264,7 +264,7 @@ async function tnCancelInvite(inviteId) {
 async function tnLoadList() {
   const root = document.getElementById('tnRoot');
   const key  = 'tn_list:';
-  const kept = await keptData(key);
+  const [kept] = await Promise.all([keptData(key), ctLoadList()]);
   if (kept) _tnShowList(kept.value);
   let error = null;
   const fresh = await freshData(key, async () => {
@@ -329,23 +329,22 @@ const _tnOrganizerNames = ids => new Intl.ListFormat(LOCALE, { type: 'conjunctio
   .format(ids.map(id => tnProfiles.get(id)?.nickname).filter(Boolean));
 
 // Every tournament, the last played first (by its last game's day; before any,
-// the day it was created). Yours not over yet are in Play too (menu.js), where
+// the day it was created), the community's among them (ctList,
+// tournament-community.js). Yours not over yet are in Play too (menu.js), where
 // New Tournament is.
 function tnRenderList() {
   const root = document.getElementById('tnRoot');
-  if (!tnList.length) {
+  const all  = tnTouring ? tnList : [...tnList, ...ctList];   // the tour's demo list alone
+  if (!all.length) {
     root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'),
-      `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New Tournament')}</a>`) + '<div id="ctList"></div>';
-    ctRenderList();
+      `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New Tournament')}</a>`);
     return;
   }
   const last = tour => tournamentDays(tour.tournament_tables)?.[1] || _localDateTimeValue(new Date(tour.created_at)).slice(0, 10);
-  const list = tnList.slice().sort((a, b) => last(b).localeCompare(last(a)));
+  const list = all.sort((a, b) => last(b).localeCompare(last(a)));
   root.innerHTML = `
     <div class="list-header"><div class="results-hint">${tn(list.length, '{n} tournament', '{n} tournaments')}</div></div>
-    <div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>
-    <div id="ctList"></div>`;
-  ctRenderList();
+    <div class="tn-list">${list.map(tour => tournamentCardHTML(tour, tour.card || { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>`;
 }
 
 

@@ -37,27 +37,19 @@ async function _ctLoadAll() {
   });
 }
 
-// ── THE LIST'S CARDS ──────────────────────────────────────────────────────────
-// Under everyone's tournaments (tnRenderList), the latest first.
-async function ctRenderList() {
-  const el = document.getElementById('ctList');
-  if (!el || tnTouring) return;
+// ── IN THE LIST ───────────────────────────────────────────────────────────────
+// The same cards as everyone's (tournamentCardHTML), among them by date: each
+// as a tournaments row, the community in the organizer's place.
+let ctList = [];
+async function ctLoadList() {
   try {
-    const list = (await _ctLoadAll()).sort((a, b) => b.last_day.localeCompare(a.last_day));
-    el.innerHTML = `
-      <div class="section-label">${t("The community's tournaments")}</div>
-      <div class="tn-list">${list.map(x => `
-        <div class="game-card tn-card finished">
-          <div class="card-body">
-            <div class="card-top">
-              <a class="card-date tn-card-link" href="tournaments.html?b=${x.id}">${_esc(x.name)}</a>
-              <div class="card-meta"><span class="tn-status finished">🏁 ${t('Finished')}</span></div>
-            </div>
-            <div class="tn-card-meta">${tn(_ctVillains(x).length, '{n} player', '{n} players')} | ${fmtDayRange(x.first_day, x.last_day)}</div>
-            <div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${villainNameInline(x.winner)}</div>
-          </div>
-        </div>`).join('')}</div>`;
-  } catch (_) {}   // no list without its file: the page works the same
+    ctList = (await _ctLoadAll()).map(x => ({
+      name: x.name, href: `tournaments.html?b=${x.id}`, finished_at: x.last_day,
+      tournament_players: [{ count: _ctVillains(x).length }],
+      tournament_tables: [x.first_day, x.last_day].map(day => ({ games: { played_at: `${day}T12:00` } })),   // noon here: the same day in every time zone
+      card: { organizer: t('Competitive community'), winners: [{ villain: x.winner }] },
+    }));
+  } catch (_) {}   // the list without them: the page works the same
 }
 const _ctVillains = x => [...new Set(x.matches.flatMap(m => m.vs))];
 

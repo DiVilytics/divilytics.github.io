@@ -48,10 +48,15 @@ for (const at of ['/', '/beta/']) test(`${at} shows a bracket, its matches and a
   await p.close();
 });
 
-test('the release lists them', async () => {
+test('the list has them as any other, by their last day', async () => {
   const p = await browser.newPage();
+  const row = (id, day) => ({ id, name: id, created_at: day, finished_at: null, current_stage: 1, tournament_tables: [{ games: { played_at: `${day}T12:00:00Z` } }], tournament_players: [{ count: 4 }], tournament_organizers: [] });
+  await p.route('**/rest/v1/tournaments?*', r => r.fulfill({ json: [row('older', '2020-01-01'), row('newer', '2026-12-30')], headers: { 'access-control-allow-origin': '*' } }));
   await p.goto(`${site.url}/tournaments.html`);
-  await p.waitForSelector('#ctList .tn-card');
-  assert.equal(await p.locator('#ctList .tn-card').count(), Object.keys(tours).length);
+  await p.waitForSelector('#tnRoot .tn-card');
+  const names = Object.values(tours).sort((a, b) => b.last_day.localeCompare(a.last_day)).map(x => x.name);
+  assert.deepEqual(await p.locator('.tn-list .tn-card-link').allInnerTexts(), ['newer', ...names, 'older']);
+  assert.match(await p.innerText('#tnRoot .results-hint'), new RegExp(`^${names.length + 2} `));
+  assert.equal(await p.locator('.tn-card-winner').count(), names.length);
   await p.close();
 });

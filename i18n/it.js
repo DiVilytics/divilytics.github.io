@@ -1592,7 +1592,6 @@ window.I18N.it = {
     "Stage {n} of {m}: {what}, by the bracket.": "Fase {n} di {m}: {what}, secondo il tabellone.",
     "It can be undone until a game is saved.": "Si può annullare finché non si salva una partita.",
     "Bracket": "Tabellone",
-    "The community's tournaments": "Tornei della community",
     "Winners": "Vincenti",
     "Losers": "Perdenti",
     "Winners final": "Finale dei Vincenti",
