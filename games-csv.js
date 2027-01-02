@@ -484,7 +484,7 @@ async function renderUploadPeople(uploadId, box = _upBoxes[uploadId]) {
           <span class="up-games">${tn(mine.length, '{n} game', '{n} games')}${taken.length && taken.length < mine.length ? ` | ${t('{n} accepted', { n: taken.length })}` : ''}</span>
         </div>
         <div class="up-person-actions">${status}</div>
-        <div class="cs-search up-search hidden"><input type="text" id="${key}-inv-${p.id}" placeholder="${_esc(t('Search player…'))}" maxlength="30" autocomplete="off"><div class="cs-dropdown" id="${key}-drop-${p.id}"></div></div>
+        <div class="cs-search up-search hidden"><input type="text" id="${key}-inv-${p.id}" placeholder="${t('Search…')}" aria-label="${_esc(t('Search player'))}" maxlength="30" autocomplete="off"><div class="cs-dropdown" id="${key}-drop-${p.id}"></div></div>
         <p class="modal-hint nt-error hidden"></p>
       </div>`;
     }).join('')}`;
