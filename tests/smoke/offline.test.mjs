@@ -78,6 +78,19 @@ test('every page opens with no connection, the server gone', async () => {
   await p.page.waitForFunction(() => /^Data updated on \w+ \d+, \d{4}, \d/.test(document.querySelector('.offline-why')?.textContent));
   await p.open('faq.html');
   assert.equal(await p.page.textContent('.offline-why'), "You're offline.");
+  // A villain's F.A.Q. and strategies, and the search, are in the copy too.
+  await p.open('villains.html?vil=Ursula');
+  await p.page.waitForFunction(() => document.querySelectorAll('#csIdentity .char-guide-link').length === 5);
+  assert.deepEqual(await p.page.evaluate(async () => {
+    const got = [];
+    await openFaq(); got.push(!!document.querySelector('#guideBody .faq-item'));
+    await openStrategies(); got.push(!!document.querySelector('#guideBody .faq-item'));
+    closeOverlay('guideOverlay');
+    return got;
+  }), [true, true]);
+  await p.page.fill('#csSearchInput', 'trident');
+  await p.page.waitForSelector('#finderOut .find-row');
+  assert.ok(await p.page.locator('#finderOut .find-tabs .seg-btn:not(:disabled)').count() >= 3);
   for (const f of [...PAGES, '', 'villains.html?vil=Ursula', 'faq']) {
     await p.open(f);
     await p.page.waitForSelector('#offlineTag', { state: 'attached' });

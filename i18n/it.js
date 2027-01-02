@@ -864,6 +864,7 @@ window.I18N.it = {
     "Search…": "Cerca…",
     "The official rules, the general F.A.Q. and the solo variant.": "Il regolamento ufficiale, le F.A.Q. generali e la variante in solitario.",
     "Couldn't load the search": "Impossibile caricare la ricerca",
+    "Couldn't load the strategies": "Impossibile caricare le strategie",
     "Couldn't load the rules": "Impossibile caricare le regole",
     "Only in {topic}.": "Solo in {topic}.",
     "Search everywhere ({n})": "Cerca ovunque ({n})",

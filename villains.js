@@ -641,7 +641,7 @@ async function openFaq() {
 }
 async function openStrategies() {
   const [strategies, decks] = await Promise.all([loadStrategies(), loadVillainDecks()]), strategy = strategies[csChar.name];
-  if (strategy) _openText(t('Strategies'), strategiesHTML(strategy, _allCards(decks[csChar.name] || {})));
+  _openText(t('Strategies'), strategy ? strategiesHTML(strategy, _allCards(decks[csChar.name] || {})) : loadErrorHTML(t("Couldn't load the strategies")));
 }
 
 function _openText(title, html) {

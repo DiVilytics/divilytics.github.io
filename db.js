@@ -501,8 +501,10 @@ async function loadObjectives() {
 // yours isn't there. Shown on the villain's page.
 let _strategies = null;
 async function loadStrategies() {
-  if (!_strategies) _strategies = await _fetchJson(LANG === 'en' ? DATA_STRATEGIES_URL : DATA_STRATEGIES_URL.replace(/\.json$/, `.${LANG}.json`));
-  return _strategies;
+  if (_strategies) return _strategies;
+  const data = await _fetchJson(LANG === 'en' ? DATA_STRATEGIES_URL : DATA_STRATEGIES_URL.replace(/\.json$/, `.${LANG}.json`));
+  if (Object.keys(data).length) _strategies = data;   // not arrived: asked again the next time
+  return data;
 }
 
 // Rules F.A.Q.: { rulebooks: { id: { title, desc, intro, groups } },

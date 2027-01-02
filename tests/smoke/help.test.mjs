@@ -10,8 +10,8 @@ let browser, site;
 before(async () => { [browser, site] = await Promise.all([chromium.launch(), serve()]); });
 after(async () => { await browser.close(); await site.close?.(); });
 const shot = async (p, name) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.SHOTS}help-${name}.png` }); } };
-const open = async (path, lang, height = 667) => {
-  const p = await browser.newPage({ viewport: { width: 375, height }, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
+const open = async (path, lang, height = 667, more = {}) => {
+  const p = await browser.newPage({ ...more, viewport: { width: 375, height }, deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
   p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
   await p.addInitScript(l => localStorage.setItem('lang', l), lang);
   await p.goto(`${site.url}/beta/${path}`);
@@ -218,5 +218,18 @@ test('a text to read is as big in the guide, the F.A.Q., the strategies and a ca
       return got;
     }, size), Array(4).fill(px), size);
   }
+  await done(p);
+});
+
+test("a villain's strategies that didn't arrive: said so, and asked again at the next tap", async () => {
+  const p = await open('villains.html?vil=Maleficent', 'it', 667, { serviceWorkers: 'block' });   // not from the copy
+  await p.waitForFunction(() => document.querySelectorAll('#csIdentity .char-guide-link').length === 5);
+  await p.route(/strategies\.it\.json/, r => r.abort());
+  await p.click('#csIdentity .char-guide-link >> nth=4');
+  await p.waitForSelector('#guideOverlay.open .empty');
+  await p.click('#guideOverlay .sheet-close');
+  await p.unroute(/strategies\.it\.json/);
+  await p.click('#csIdentity .char-guide-link >> nth=4');
+  await p.waitForSelector('#guideOverlay.open .fold');
   await done(p);
 });

@@ -31,12 +31,12 @@ function _offlineData() {
 }
 
 // What comes first: all it takes to open a page (up to _OFFLINE_OPENS), then the
-// logo, the default avatar and yours, the game's sound, the villains' portraits,
-// their movers, the strategies (the largest text). Not in it, too heavy: the
-// cards' pictures and the realms.
+// strategies (the largest text: a villain's page, the search, the help during a game),
+// the logo, the default avatar and yours, the game's sound, the villains' portraits,
+// their movers. Not in it, too heavy: the cards' pictures and the realms.
 const _OFFLINE_OPENS = 1;
-const _offlineTurn = f => /\.(js|css)(\?|$)/.test(f) ? 0 : /strategies/.test(f) ? 6 : /\.(json|woff2)(\?|$)/.test(f) ? 1
-  : f.startsWith('asset/audio/') ? 3 : f.startsWith('asset/villains/') ? 4 : f.startsWith('asset/movers/') ? 5 : 2;
+const _offlineTurn = f => /\.(js|css)(\?|$)/.test(f) ? 0 : /strategies/.test(f) ? 2 : /\.(json|woff2)(\?|$)/.test(f) ? 1
+  : f.startsWith('asset/audio/') ? 4 : f.startsWith('asset/villains/') ? 5 : f.startsWith('asset/movers/') ? 6 : 3;
 
 async function _offlineGet(url, fresh) {
   const r = await fetch(url, { headers: { 'x-offline-copy': '1' }, cache: fresh ? 'no-cache' : 'default' });
