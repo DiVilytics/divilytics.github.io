@@ -372,7 +372,7 @@ function _soloStats(level) {
 // Everything from the list; on a villain's page only what's its own (finder.js).
 
 const _attachSearch = () => attachSearch({ input: document.getElementById('csSearchInput'), page: 'villains.html', query: csQuery,
-  scope: csChar && { name: villainName(csChar.name), has: d => d.villain === csChar.name, hint: t('Search card…') },
+  scope: csChar && { name: villainName(csChar.name), has: d => d.villain === csChar.name, hint: t('Card or rule…') },
   onClear: () => { if (csChar) renderDeck(csChar.name); } });   // its own cards again in the sheet
 
 // ── RENDER ────────────────────────────────────────────────────────────────────

@@ -184,7 +184,7 @@ document.addEventListener('click', e => {
 // ── A PAGE'S SEARCH ───────────────────────────────────────────────────────────
 // The box of the Villains and of the Rules: the results in `#finderOut`, in
 // place of what follows it (body.finding). Everything, or with `scope`
-// ({ name, has(doc) }: a villain, a topic of the Rules) only what's there, with
+// ({ name, has(doc), hint }: a villain, a topic of the Rules) only what's there, with
 // a link to search everywhere (when that finds something). The data loads when it's first used. Starts with
 // `query`; `onClear` once it's emptied.
 function attachSearch({ input, page, order, query = '', scope = null, onClear }) {
@@ -208,7 +208,7 @@ function attachSearch({ input, page, order, query = '', scope = null, onClear })
   };
   input.disabled = false;
   input.value = query;
-  if (scope?.hint) input.placeholder = scope.hint;
+  if (scope) input.placeholder = scope.hint;
   if (scope) input.setAttribute('aria-label', t('Search in {topic}', { topic: scope.name }));   // seen over the results
   attachFinderBox(input, draw);
   input.addEventListener('focus', load, { once: true });

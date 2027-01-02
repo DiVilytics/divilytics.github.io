@@ -143,7 +143,7 @@ async function init() {
   keepViewState(() => ({ search: input.value }));
   render();
   attachSearch({ input, page: 'faq.html', order: ['rule', 'faq', 'card', 'strategy'], query: saved?.search ?? params.get('q') ?? '',
-    scope: faqTopic ? { name: _topicName(faqTopic), has: d => d.topic === faqTopic } : null });
+    scope: faqTopic ? { name: _topicName(faqTopic), has: d => d.topic === faqTopic, hint: t('Rule…') } : null });
 }
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
