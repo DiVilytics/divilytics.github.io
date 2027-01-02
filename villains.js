@@ -659,12 +659,12 @@ function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
     { el: '#csSearchWrap', text: t('Searches everything: villains, cards, rules, F.A.Q., strategies. The tabs over the results say how many of each, and show only those.') },
     { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
-    { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
+    { el: '.char-roster-item', text: t('A villain opens its page: its numbers and matchups, its guide, decks, realm, F.A.Q. and strategies.') },
   ], { id: 'villains' });
   const showFilters = open => () => csFilters?.show(open);
   startTour([
     { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
-    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>, its <b>strategies</b>.') },
+    { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b> (doubts about its cards, cleared up), its <b>strategies</b> (longer advice).') },
     { el: '#csSearchWrap', prep: showFilters(false), text: t('Searches only this villain\'s cards, guide, F.A.Q. and strategies; over the results, a link searches everywhere.') },
     { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
     { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },

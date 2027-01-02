@@ -26,7 +26,7 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble, shade, resize, moved, sl
 // A tour's version: raised by one when its steps change (a step added, gone or
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
 const TOUR_VERSIONS = {
-  home: 4, 'home-account': 3,   // 2026-12-27: the menu
+  home: 5, 'home-account': 3,   // 2027-01-02: the Rules in the menu
   'new-game': 4, 'table-game': 3,   // 2027-01-02: the help
   'game-log': IS_BETA ? 2 : 1,  // the beta, 2026-12-30: the download
   villains: 4,                  // 2027-01-02: the search finds cards
