@@ -208,7 +208,7 @@ function attachSearch({ input, page, order, query = '', scope = null, onClear })
   };
   input.disabled = false;
   input.value = query;
-  if (scope) input.placeholder = t('Search in {topic}…', { topic: scope.name });
+  if (scope) input.setAttribute('aria-label', t('Search in {topic}', { topic: scope.name }));   // seen over the results
   attachFinderBox(input, draw);
   input.addEventListener('focus', load, { once: true });
   if (query) draw();

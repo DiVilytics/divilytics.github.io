@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('beforeend', `
       <div class="sheet-handle"></div>
       <div class="sheet-header"><h3>${t('Help')}</h3><button class="sheet-close" onclick="closeOverlay('helpSheet')">×</button></div>
       <div class="sheet-body">
-        <div class="cs-search help-search"><input type="text" id="helpInput" placeholder="${t('Cards and rules…')}" aria-label="${t('Cards and rules…')}" autocomplete="off"></div>
+        <div class="cs-search help-search"><input type="text" id="helpInput" placeholder="${t('Search…')}" autocomplete="off"></div>
         <div id="helpBody"></div>
       </div>
     </div>
