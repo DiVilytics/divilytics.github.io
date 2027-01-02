@@ -72,7 +72,7 @@ function _menuHTML() {
 }
 
 // A topic's ← link (ui.js): up to the Rules' menu.
-const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: t('Rules and F.A.Q.'), is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
+const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: 'F.A.Q.', is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 // A topic's groups, a folding part each, the first open (as a villain's F.A.Q., entry-text.js).
 function _groupsHTML(groups, solo = false) {
@@ -138,7 +138,7 @@ async function init() {
 
   const params = new URLSearchParams(location.search), input = document.getElementById('faqSearchInput');
   faqTopic = _resolveTopic((params.get('topic') || '').trim());
-  if (faqTopic) document.title = `DiVilytics | ${t('Rules and F.A.Q.')} | ${_topicName(faqTopic)}`;
+  if (faqTopic) document.title = `DiVilytics | F.A.Q. | ${_topicName(faqTopic)}`;
   const saved = takeViewState();   // a language switch brings back the search (lang.js)
   keepViewState(() => ({ search: input.value }));
   render();
