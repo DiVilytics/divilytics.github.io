@@ -1031,7 +1031,7 @@ window.I18N.it = {
     "Stats": "Statistiche",
     "Menu": "Menu",
     "Welcome to DiVilytics (Disney Villainous Analytics).": "Benvenuto su DiVilytics (Disney Villainous Analytics).",
-    "Stats, matchups, guides and cards for every villain.": "Statistiche, scontri, guide e carte di ogni cattivo.",
+    "Stats, matchups, guides, cards, F.A.Q. and strategies for every villain.": "Statistiche, scontri, guide, carte, F.A.Q. e strategie di ogni cattivo.",
     "How each villain does, with its guide and cards.": "Come va ogni cattivo, con la sua guida e le sue carte.",
     "The official rules and their clarifications.": "Il regolamento ufficiale e i suoi chiarimenti.",
     "Games and tournaments waiting for you.": "Partite e tornei che ti aspettano.",
