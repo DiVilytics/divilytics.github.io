@@ -997,7 +997,8 @@ async function tnStartTable(tableId) {
     tourId: tnTour.id, tableId, stage: tb.stage, tableNo: tb.table_no, tourName: tnTour.name, isFinal: tournamentIsLastTable(tnTour, tb.stage),
     gameNo: tnTour.best_of > 1 ? tb.game_no : null,
     startedAt: Date.now(),
-    seats: tb.seats.map(s => ({ position: s.position, player_id: s.player_id, character: s.character, name: tnPlayerName(byId.get(s.player_id)) })),
+    seats: tb.seats.map(s => ({ position: s.position, player_id: s.player_id, character: s.character, name: tnPlayerName(byId.get(s.player_id)),
+      mine: !!getCurrentUser() && byId.get(s.player_id)?.user_id === getCurrentUser().id })),
     // Who withdrew before the game: dropped from the start (the last places).
     actions: tb.seats.filter(s => s.dropped).map((s, i) => ({ position: s.position, place: tb.seats.length - i, minutes: null, round: null, dropped: true, withdrawn: true })),
   };

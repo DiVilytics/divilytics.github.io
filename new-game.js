@@ -195,6 +195,7 @@ async function startNewGameTour() {
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), noMenu: true, text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
     { el: '#liveMovers', prep: live(), noMenu: true, text: t('When a villain wins, tap their mover: the game stops, with the winner, the duration and the rounds filled in, ready to save.') },
+    { el: '#helpBtn', prep: live(), noMenu: true, text: t('<b>Help</b> during the game: the objective, guide, strategies, decks and F.A.Q. of the villains at the table, and a search in their cards and in the rules. The timer keeps running.') },
     { el: ['.tap-resume-ico', '.tap-resume-title'], prep: live(true), noMenu: true, text: t('Lock the phone and the game keeps going: the lock-screen controls, headphones and Bluetooth clickers run it (⏯ pause, ⏭ next round, ⏮ previous). After a reload this screen asks for one tap to turn them back on.') },
     ...navigator.wakeLock ? [{ el: '#wakeBtn', prep: live(), noMenu: true, text: t('Whether the <b>screen</b> locks by itself during the game or stays on: tap to change it. Your choice is remembered for the next games.') }] : [],
     { el: '#footerLive', prep: live(), noMenu: true, text: t('<b>Pause game</b> stops the timer: from there you save the game, or start it again.') },

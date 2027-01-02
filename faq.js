@@ -46,13 +46,7 @@ function _countItems(groups) {
 }
 
 // ── MATCH ─────────────────────────────────────────────────────────────────────
-// The search's words and their highlight, an entry's text: entry-text.js.
-
-// An entry's villain field, shown in the current language. It can list several
-// villains ("Prince John, Evil Queen"), each translated on its own.
-function _entryVillains(item) {
-  return item.villain ? item.villain.split(', ').map(villainName).join(', ') : '';
-}
+// The search's words and their highlight, an entry's look: entry-text.js.
 
 // Every term must appear somewhere in the entry or its section's name, as shown
 // in the current language (so "bau bau" only finds Oogie Boogie in Italian).
@@ -63,39 +57,6 @@ function _matches(item, section, terms) {
 }
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
-
-// The errata's card marks (errata.json, English only), each a small label.
-const ERRATA_MARKS = {
-  '*': 'Clarified', '**': 'Updated', '***': 'Updated and clarified', '+': 'Reworded',
-  '!': 'Differs in Introduction to Evil', '(?)': 'Unconfirmed: see the note',
-};
-// The document's Symbology, as each label's tooltip (General no longer lists it).
-const ERRATA_MARK_TIPS = {
-  '*': 'The card has some clarifications or errata.',
-  '**': 'The card has been updated.',
-  '***': 'The card has been updated and has some clarifications or errata.',
-  '+': "The card's text has been edited to fit the wording of other cards, with no clarifications.",
-  '!': 'This Introduction to Evil card differs from its The Worst Takes It All counterpart.',
-  '(?)': 'The clarifications are unconfirmed or there are relevant notes.',
-};
-
-function _entryHTML(item, re, solo = false) {
-  const marks = (item.marks || []).filter(m => ERRATA_MARKS[m]);
-  const head = item.term || item.villain || marks.length;
-  return `
-    <div class="home-faq-item faq-item${solo ? ' faq-solo' : ''}">
-      ${head ? `<strong>${_hl(item.term || '', re)}${item.villain ? `<span class="faq-vil"> | ${_hl(_entryVillains(item), re)}</span>` : ''}${marks.map(m => ` <span class="faq-mark" title="${_esc(`${m} ${t(ERRATA_MARK_TIPS[m])}`)}">${_esc(t(ERRATA_MARKS[m]))}</span>`).join('')}</strong>` : ''}
-      ${item.meta ? `<span class="faq-meta">${_hl(item.meta, re)}</span>` : ''}
-      <span class="faq-text">${_textHTML(item.text, re)}</span>
-      ${(item.notes || []).map(n => `<span class="faq-note">${_hl(t('Note: {note}', { note: n }), re)}</span>`).join('')}
-      ${(item.links || []).length ? `<span class="faq-src">${item.links.map(l => `<a href="${_esc(l.url)}" target="_blank" rel="noopener">${_esc(l.text.replace(/[.,;:]$/, ''))} ↗</a>`).join(' · ')}</span>` : ''}
-      ${item.source ? `<span class="faq-src">${_esc(t('Source: {source}', { source: item.source }))}</span>` : ''}
-    </div>`;
-}
-
-function _listHTML(items, re, solo = false) {
-  return `<div class="home-faq-list">${items.map(it => _entryHTML(it, re, solo)).join('')}</div>`;
-}
 
 // The villains with entries in the F.A.Q.'s Groups (by box, pace or name: the
 // villain menus', ui.js villainGroups), remembered on this browser; each with
@@ -166,7 +127,7 @@ function _groupsHTML(groups, solo = false) {
     <div class="faq-group">
       ${g.title ? `<h2 class="home-faq-title">${_esc(g.title)}</h2>` : ''}
       ${g.intro ? `<p class="faq-group-intro">${_esc(g.intro)}</p>` : ''}
-      ${_listHTML(g.items, null, solo)}
+      ${entryListHTML(g.items, null, solo)}
     </div>`).join('');
 }
 
@@ -229,7 +190,7 @@ function _topicResultsHTML(q) {
   return `${head}<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => `
     <div class="faq-group">
       ${g.title ? `<h2 class="home-faq-title">${_esc(g.title)}</h2>` : ''}
-      ${_listHTML(g.items, re, solo)}
+      ${entryListHTML(g.items, re, solo)}
     </div>`).join('');
 }
 
@@ -275,7 +236,7 @@ function _resultsHTML(q) {
   return `<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => `
     <div class="faq-group">
       <h2 class="home-faq-title">${g.title}</h2>
-      ${_listHTML(g.items, re)}
+      ${entryListHTML(g.items, re)}
     </div>`).join('');
 }
 

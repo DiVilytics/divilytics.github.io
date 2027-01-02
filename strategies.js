@@ -15,24 +15,11 @@ const _stHref = v => `strategies.html?vil=${encodeURIComponent(v)}`;
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 
-// An entry: a card, a place of the realm (with its actions) or a plain text.
-// `links` (cardLinker, cards.js) links its card names, each once; a search marks
-// its words instead.
-function _stEntryHTML(item, re, links) {
-  const linked = new Set(), html = s => links ? links(s, linked) : _hl(s, re);
-  return `
-    <div class="home-faq-item faq-item">
-      ${item.term ? `<strong>${html(item.term)}</strong>` : ''}
-      ${(item.actions || []).map(a => `<span class="faq-meta">${_hl(a, re)}</span>`).join('')}
-      <span class="faq-text">${_textHTML(item.text, html)}</span>
-    </div>`;
-}
-
 function _stGroupHTML(title, items, re, { id = '', links = null } = {}) {
   return `
     <div class="faq-group"${id ? ` id="${id}"` : ''}>
       ${title ? `<h2 class="home-faq-title">${title}</h2>` : ''}
-      <div class="home-faq-list">${items.map(it => _stEntryHTML(it, re, links)).join('')}</div>
+      <div class="home-faq-list">${items.map(it => strategyEntryHTML(it, re, links)).join('')}</div>
     </div>`;
 }
 
@@ -51,15 +38,6 @@ function stRosterOrder(order) {
   document.getElementById('stRoster').innerHTML = _stRosterHTML();
   document.querySelectorAll('.cs-roster-seg .seg-btn')
     .forEach(b => { b.classList.toggle('on', b.dataset.id === order); b.setAttribute('aria-pressed', b.dataset.id === order); });
-}
-
-// A text from the community wiki names it, with its license, as CC BY-SA asks;
-// Villainous Italia's guides are credited on the home page.
-function _stCreditHTML(v) {
-  const { url } = stData[v];
-  return url ? `<p class="faq-credit">${t('Text by the contributors of the {wiki}, under {license}; its layout, links and images were adapted.', {
-    wiki: `<a href="${_esc(url)}" target="_blank" rel="noopener">Disney Villainous Wiki</a>`,
-    license: '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>' })}</p>` : '';
 }
 
 function _stListHTML() {
@@ -87,7 +65,7 @@ function _stVillainHTML(v) {
     + (titled.length > 1 ? `<p class="char-meta st-sections"><span class="char-meta-row">${titled.map(([g, i]) =>
         `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="document.getElementById('st-${i}').scrollIntoView({ block: 'start' })">${_esc(g.title)}</button></span>`).join('')}</span></p>` : '')
     + groups.map((g, i) => _stGroupHTML(_esc(g.title || ''), g.items, null, { id: `st-${i}`, links })).join('')
-    + _stCreditHTML(v);
+    + strategyCreditHTML(stData[v].url);
 }
 
 function _stResultsHTML(q) {
@@ -139,12 +117,7 @@ async function init() {
   // Its cards, for the links in its text and their sheet (cards.js).
   if (stVil) {
     const [decks, names, texts] = await Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts()]);
-    const deck = decks[stVil] || {};
-    _cardNameMap = names[stVil] || {};
-    _cardVillain = stVil;
-    _cardTextMap = texts[stVil] || {};
-    _setCardKeywords(deck);
-    _deckCards = _allCards(deck);
+    setDeck(stVil, decks[stVil], names[stVil], texts[stVil]);
   }
 
   const input = document.getElementById('stSearchInput');

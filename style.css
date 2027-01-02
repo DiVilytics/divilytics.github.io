@@ -456,15 +456,15 @@ a.char-guide-link { text-decoration: none; }
 /* Villain Guide sheet: a heading per section, card names in their type color. */
 .guide-title { margin: 16px 0 6px; font-size: calc(12px * var(--ts)); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .guide-title:first-child { margin-top: 0; }
-#guideBody p { margin: 0 0 10px; font-size: calc(14px * var(--ts)); line-height: 1.55; color: var(--text); }
+.guide-body p { margin: 0 0 10px; font-size: calc(14px * var(--ts)); line-height: 1.55; color: var(--text); }
 /* The villain's objective, the line that matters most: a gold box, like the
    winner's crown, a size up from the guide text. */
-#guideBody .guide-objective {
+.guide-body .guide-objective {
   padding: 10px 12px; border-left: 3px solid var(--gold); border-radius: var(--rs);
   background: var(--gold-d); color: var(--text); font-size: calc(15px * var(--ts)); font-weight: 600; line-height: 1.45;
 }
-#guideBody .guide-item { margin-bottom: 6px; padding-left: 12px; border-left: 2px solid var(--border); }
-#guideBody .guide-note { padding: 8px 10px; background: var(--s2); border-radius: var(--r); font-size: calc(13px * var(--ts)); }
+.guide-body .guide-item { margin-bottom: 6px; padding-left: 12px; border-left: 2px solid var(--border); }
+.guide-body .guide-note { padding: 8px 10px; background: var(--s2); border-radius: var(--r); font-size: calc(13px * var(--ts)); }
 .guide-card {
   display: inline; padding: 0; border: none; background: none;
   font: inherit; font-weight: 600; color: var(--deck-c); cursor: pointer;
@@ -3156,9 +3156,53 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .claim-rows.solo .claim-row { border-style: dashed; border-color: var(--s4); }
 #claimRoot .solo-hint { text-align: center; }
 .live-signin { color: var(--text); background: var(--accent-d); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; }
-.wake-btn { display: block; max-width: 100%; margin: var(--sp-block) auto 0; }
+.wake-btn { display: block; max-width: 100%; margin: -10px auto 22px; }   /* halfway between the timer and the rounds */
 .wake-btn.hidden { display: none; }
 .wake-btn.on, .wake-btn.on:hover { background: var(--accent-d); border-color: var(--accent); }
+/* 📖 Help under the movers and its sheet (game-help.js). */
+.help-btn { display: flex; margin: 14px auto 0; }
+#helpSheet .sheet { height: 88dvh; }   /* one height whatever it shows */
+.cs-search.help-search { width: 100%; }
+.help-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 12px; }
+.help-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--r); background: none; color: var(--muted); font: inherit; font-size: calc(11px * var(--ts)); cursor: pointer; }
+.help-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.help-tab.on { border-color: var(--accent); background: var(--accent-d); color: var(--text); }
+#helpBody > .guide-body { margin-top: 12px; }
+.help-part { border-bottom: 1px solid var(--border); }
+.help-part > summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: calc(14px * var(--ts)); font-weight: 600; cursor: pointer; list-style: none; }
+.help-part > div { padding: 0 2px 14px; }
+.help-part[open] > summary .chevron { transform: rotate(180deg); }
+.help-part .home-faq-list { grid-template-columns: 1fr; }
+.help-part .faq-credit { margin-top: 12px; }
+/* A short screen (an iPhone SE, a browser's bars): all of the game above the menu. */
+@media (max-height: 700px) {
+  .help-btn { height: 30px; min-height: 30px; margin-top: 6px; }
+  .live-time { margin: 2px 0 14px; }
+  .wake-btn { margin: -11px auto 15px; }
+  .live-turns { margin-bottom: var(--sp-group); }
+}
+
+/* The finder's results (finder.js): villains, cards, texts, a list per kind. */
+.cs-searching :is(#csBack, #csFound ~ *) { display: none; }
+#csFound > .find-label:first-child { margin-top: 0; }
+.find-label { display: flex; justify-content: space-between; margin-top: var(--sp-section); }
+#helpBody > .find-label:first-child { margin-top: var(--sp-block); }
+.find-count { color: var(--dim); }
+.find-else { margin-top: var(--sp-section); }
+.find-list { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
+.find-list > * + * { border-top: 1px solid var(--border); }
+.find-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; list-style: none; }
+:is(.find-row, .help-part > summary)::-webkit-details-marker { display: none; }
+.find-pic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; font-size: 15px; }
+span.find-pic { background: var(--s3); }
+.find-art { flex: none; width: 72px; aspect-ratio: 560 / 373; border-radius: 5px; background: var(--s3); object-fit: cover; }
+.find-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--muted); font-size: calc(13px * var(--ts)); line-height: 1.4; }
+.find-txt strong { color: var(--text); font-size: calc(14px * var(--ts)); }
+.find-txt strong.cs-deck-type { color: var(--deck-c); }
+.find-from { font-size: calc(12px * var(--ts)); }
+.find-entry[open] .find-snip { display: none; }
+.find-full { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 12px 56px; color: var(--muted); font-size: calc(13px * var(--ts)); line-height: 1.5; }
+:is(.find-txt, .find-full) mark { background: var(--accent-d); color: var(--text); border-radius: 2px; }
 /* No connection (offline.js): over the menu, apart from it, as one of its
    lists; tapped, it opens on what the page can do. On a computer, in the
    screen's corner. */

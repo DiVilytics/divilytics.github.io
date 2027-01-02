@@ -27,9 +27,9 @@ let _tour = null;   // { steps, i, onEnd, spot, bubble, shade, resize, moved, sl
 // saying something new), so its ⓘ glows again. Not for a reworded typo.
 const TOUR_VERSIONS = {
   home: 4, 'home-account': 3,   // 2026-12-27: the menu
-  'new-game': 3, 'table-game': 2,   // 2026-12-29: the screen kept on
+  'new-game': 4, 'table-game': 3,   // 2027-01-02: the help
   'game-log': IS_BETA ? 2 : 1,  // the beta, 2026-12-30: the download
-  villains: 3,                  // 2026-12-27: the F.A.Q. in the menu
+  villains: 4,                  // 2027-01-02: the search finds cards
   faq: 3,                       // 2026-12-27: beside the Villains, no ←
   organizers: 3,                // 2027-01-02: New Tournament's form only, the list and a tournament's page with their own
   account: IS_BETA ? 5 : 4,     // 2026-12-29: avatar and nickname on Profile; the beta: notifications

@@ -57,9 +57,11 @@
       <p data-i18n>A round ends when every player has finished their turn: tap + when the first player is up again.</p>
     </div>
     <p class="live-hint hidden" id="liveHintSolo" data-i18n>Tap + after each of your turns: the die rolls for the Phantom. Objective reached? Tap your mover. <a href="faq.html?topic=solo">Solo rules ›</a></p>
+    <!-- The table's villains and the rules, over the game (game-help.js). -->
+    <button class="btn btn-ghost help-btn" id="helpBtn" type="button" onclick="openGameHelp(orderSlots.map(s => s.char), { solo: soloMode, mine: orderSlots.find(s => s.isMe)?.char })">📖 <span data-i18n>Help</span></button>
+    <div class="live-time" id="liveTime">00:00</div>
     <!-- The screen stays on while the game runs (new-game-audio.js). -->
     <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"></button>
-    <div class="live-time" id="liveTime">00:00</div>
     <div class="live-turns">
       <button class="live-btn" id="liveMinusBtn" type="button" onclick="bumpTurn(-1)" disabled>−</button>
       <div class="live-turn-count"><span class="live-turn-num"><span id="liveTurnCount">1</span><span class="live-turn-max" id="liveTurnMax"></span></span><span class="live-turn-lbl" data-i18n>round</span></div>
@@ -254,6 +256,10 @@
 <script src="tour.js"></script>
 <script src="vendor/qrcodejs-1.0.0.min.js"></script>
 <script src="strength.js"></script>
+<script src="cards.js"></script>
+<script src="entry-text.js"></script>
+<script src="finder.js"></script>
+<script src="game-help.js"></script>
 <script src="new-game-live.js"></script>
 <script src="new-game.js"></script>
 <script src="new-game-audio.js"></script>

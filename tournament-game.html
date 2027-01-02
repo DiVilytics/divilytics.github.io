@@ -40,9 +40,11 @@
          it (the hint right under them, until the game is over). -->
     <div class="live-movers tg-movers" id="liveMovers"></div>
     <p class="live-hint" id="tnLiveHint" data-i18n>Tap a villain's mover when they win or drop out. To undo, tap the last one in the ranking.</p>
+    <!-- The table's villains and the rules, over the game (game-help.js). -->
+    <button class="btn btn-ghost help-btn" id="helpBtn" type="button" onclick="openGameHelp(tnGame.seats.map(s => s.character), { mine: tnGame.seats.find(s => s.mine)?.character })">📖 <span data-i18n>Help</span></button>
+    <div class="live-time" id="liveTime">00:00</div>
     <!-- The screen stays on while the game runs (new-game-audio.js). -->
     <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"></button>
-    <div class="live-time" id="liveTime">00:00</div>
     <div class="live-turns">
       <button class="live-btn" id="liveMinusBtn" type="button" onclick="bumpTurn(-1)" disabled>−</button>
       <div class="live-turn-count"><span class="live-turn-num"><span id="liveTurnCount">1</span></span><span class="live-turn-lbl" data-i18n>round</span></div>
@@ -102,6 +104,10 @@
 <script src="push.js"></script>
 <script src="tournament-rules.js"></script>
 <script src="tour.js"></script>
+<script src="cards.js"></script>
+<script src="entry-text.js"></script>
+<script src="finder.js"></script>
+<script src="game-help.js"></script>
 <script src="tournament-game.js"></script>
 <script src="new-game-audio.js"></script>
 </body>

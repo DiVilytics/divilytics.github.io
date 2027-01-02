@@ -217,6 +217,22 @@ function openCardSheet(i) {
   _playArts();
 }
 
+// The villain whose cards the sheet and the links show, with their names and texts.
+function setDeck(villain, deck = {}, names = {}, texts = {}) {
+  _cardVillain = villain;
+  _cardNameMap = names;
+  _cardTextMap = texts;
+  _setCardKeywords(deck);
+  _deckCards = _allCards(deck);
+}
+
+// Any villain's card in the sheet (finder.js).
+async function openVillainCard(villain, card) {
+  const [decks, names, texts] = await Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts()]);
+  setDeck(villain, decks[villain], names[villain], texts[villain]);
+  openCardSheet(_deckCards.findIndex(c => c.name === card));
+}
+
 // Every card of a villain's decks, the extra ones included.
 const _allCards = deck => [...(deck.villain || []), ...(deck.fate || []), ...(deck.extra || []).flatMap(e => e.cards.map(c => ({ ...c, banner: e.banner })))];
 
@@ -267,3 +283,31 @@ document.addEventListener('click', e => {
   const i = _deckCards.findIndex(c => c.name === b.dataset.card);
   if (i >= 0) openCardSheet(i);
 });
+
+// A Villain Guide (villain-guides.json): the objective's explanation under the
+// objective itself (left out if shown already), then a heading per section. Each
+// links its cards (links: cardLinker), the first mention.
+function guideHTML(guide, objective, links) {
+  const NOTE = /^(Note|Important|Beware|Example|Nota|Importante|Attenzione|Esempio):\s*/;
+
+  // "• text" is a list item; "• Name: text" also puts the name in bold (Davy
+  // Jones's treasures).
+  const ITEM = /^• (?:([^:]+):\s*)?/;
+  const paraHTML = (p, sectionLinked) => {
+    const item = ITEM.exec(p);
+    // List items link their own cards, even ones already linked in the section.
+    const linked = item ? new Set() : sectionLinked;
+    const m = item ? null : NOTE.exec(p);
+    const body = item ? p.slice(item[0].length) : m ? p.slice(m[0].length) : p;
+    const html = links(body, linked);
+    if (item) return `<p class="guide-item">${item[1] ? `<strong>${_esc(item[1])}:</strong> ` : ''}${html}</p>`;
+    return m ? `<p class="guide-note"><strong>${_esc(m[1])}:</strong> ${html}</p>` : `<p>${html}</p>`;
+  };
+
+  const sectionHTML = (title, text, lead = '') => {
+    const linked = new Set();
+    return `<h4 class="guide-title">${_esc(title)}</h4>${lead}${text ? text.split('\n\n').map(p => paraHTML(p, linked)).join('') : ''}`;
+  };
+  return (objective || guide.objective ? sectionHTML(t('Objective'), guide.objective, objective ? `<p class="guide-objective">${_esc(objective)}</p>` : '') : '')
+    + (guide.sections || []).map(sec => sectionHTML(sec.title, sec.text)).join('');
+}
