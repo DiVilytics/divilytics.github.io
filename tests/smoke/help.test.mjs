@@ -203,3 +203,20 @@ for (const [lang, credit] of [['en', /CC BY-SA/], ['it', null]]) test(`a villain
   assert.ok((await p.textContent('#cardTitle')).length > 1, name);
   await done(p);
 });
+
+test('a text to read is as big in the guide, the F.A.Q., the strategies and a card, at every text size', async () => {
+  const p = await open('villains.html?vil=Maleficent', 'it');
+  await p.waitForFunction(() => document.querySelectorAll('#csIdentity .char-guide-link').length === 5 && _deckCards.length > 10);
+  for (const [size, px] of [['small', '14px'], ['medium', '15.75px'], ['large', '17.5px']]) {
+    assert.deepEqual(await p.evaluate(async size => {
+      setTextSize(size);
+      const got = [], read = sel => got.push(getComputedStyle(document.querySelector(sel)).fontSize);
+      await openGuide(); read('#guideBody p:not([class])');
+      await openFaq(); read('#guideBody .faq-para');
+      await openStrategies(); read('#guideBody .faq-para');
+      openCardSheet(3); read('#cardBody .cs-card-text p');
+      return got;
+    }, size), Array(4).fill(px), size);
+  }
+  await done(p);
+});

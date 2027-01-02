@@ -3172,7 +3172,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .fold > div { padding: 0 2px 14px; }
 .fold .fold > summary { padding: 10px 2px; color: var(--muted); font-size: calc(13px * var(--ts)); }
 .fold[open] > summary .chevron { transform: rotate(180deg); }
-:is(#helpBody, #guideBody) .home-faq-list { grid-template-columns: 1fr; }
+:is(#helpBody, #guideBody) .home-faq-list { grid-template-columns: 1fr; gap: var(--sp-block); }
+:is(#helpBody, #guideBody) .faq-item { padding: 0; background: none; }   /* in a sheet, lined up with the guide's */
 :is(#helpBody, #guideBody, .find-full) .faq-credit { margin-top: 12px; }
 /* A short screen (an iPhone SE, a browser's bars): all of the game above the menu. */
 @media (max-height: 700px) {
@@ -3206,7 +3207,7 @@ span.find-pic { background: var(--s3); }
 .find-txt strong.cs-deck-type { color: var(--deck-c); }
 .find-from { font-size: calc(12px * var(--ts)); }
 .find-entry[open] .find-snip { display: none; }
-.find-full { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 12px 56px; color: var(--muted); font-size: calc(13px * var(--ts)); line-height: 1.5; }
+.find-full { display: flex; flex-direction: column; gap: 4px; padding: 0 12px 12px 56px; }
 :is(.find-txt, .find-full) mark { background: var(--accent-d); color: var(--text); border-radius: 2px; }
 /* No connection (offline.js): over the menu, apart from it, as one of its
    lists; tapped, it opens on what the page can do. On a computer, in the
@@ -3589,20 +3590,24 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .faq-rulebook-intro { margin: 0 0 24px; font-size: calc(14px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-group-intro { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-vil { font-weight: 500; color: var(--muted); }
-.faq-src { margin-top: 2px; font-size: calc(11px * var(--ts)); color: var(--dim); }
+.faq-src { margin-top: 2px; font-size: calc(12px * var(--ts)); color: var(--dim); }
 .faq-item mark { background: var(--accent-d); color: var(--text); border-radius: 2px; padding: 0 1px; }
 .faq-credit { margin-top: var(--sp-section); font-size: calc(12px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-credit a { color: var(--accent); text-decoration: none; }
 /* An entry's paragraphs (split by \n), "- " lines as bullets; the errata's
    card labels (Clarified, Updated…), deck line, notes and the Fortune rule. */
+/* A text to read is as big everywhere: the guide's, a card's, the F.A.Q.'s, the
+   strategies', the rules', opened from the search too; its notes and sources a size down. */
+.faq-item, .find-full { font-size: calc(14px * var(--ts)); line-height: 1.55; color: var(--text); }
+.faq-item strong { font-size: inherit; }
 .faq-text { display: flex; flex-direction: column; gap: 6px; }
 .faq-para { display: block; }
 .faq-bullet { position: relative; padding-left: 12px; }
 .faq-bullet::before { content: '•'; position: absolute; left: 0; color: var(--dim); }
 .faq-rule { width: 100%; margin: 2px 0; border: 0; border-top: 1px dashed var(--border); }
 .faq-mark { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--accent-d); color: var(--accent); font-size: calc(10px * var(--ts)); font-weight: 600; vertical-align: 1px; }
-.faq-meta { font-size: calc(11px * var(--ts)); color: var(--dim); }
-.faq-note { margin-top: 2px; font-size: calc(11.5px * var(--ts)); color: var(--muted); font-style: italic; }
+.faq-meta { font-size: calc(12px * var(--ts)); color: var(--dim); }
+.faq-note { margin-top: 2px; font-size: calc(13px * var(--ts)); color: var(--muted); font-style: italic; }
 .faq-src a { color: var(--accent); text-decoration: none; }
 
 /* ── ACCOUNT PAGE ────────────────────────────────────────────────── */
