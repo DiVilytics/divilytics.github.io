@@ -40,7 +40,7 @@ async function _ctLoadAll() {
 
 // ── IN THE LIST ───────────────────────────────────────────────────────────────
 // The same cards as everyone's (tournamentCardHTML), among them by date: each
-// as a tournaments row, the community in the organizer's place.
+// as a tournaments row, their organizer from the file.
 let ctList = [];
 async function ctLoadList() {
   try {
@@ -48,7 +48,7 @@ async function ctLoadList() {
       name: x.name, href: `tournaments.html?b=${x.id}`, finished_at: x.last_day,
       tournament_players: [{ count: _ctVillains(x).length }],
       tournament_tables: [x.first_day, x.last_day].map(day => ({ games: { played_at: `${day}T12:00` } })),   // noon here: the same day in every time zone
-      card: { organizer: t('Competitive community'), winners: [{ villain: x.winner }] },
+      card: { organizer: x.organizer, winners: [{ villain: x.winner }] },
     }));
   } catch (_) {}   // the list without them: the page works the same
 }
@@ -78,6 +78,7 @@ function ctRender() {
     <div class="claim-game-info tn-state finished">
       <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(x.name)}</div></div>
       <div class="claim-meta">${fmtDayRange(x.first_day, x.last_day)}</div>
+      <div class="claim-meta">${tn(1, 'Organizer: {names}', 'Organizers: {names}', { names: _esc(x.organizer) })}</div>
       <div class="claim-meta">${t('{n} players | {m} matches | {g} games', { n: _ctVillains(x).length, m: x.played.length, g: x.played.reduce((s, m) => s + m.games.length, 0) })}</div>
       <div class="claim-meta">${t('Best of 3, one villain each for the whole tournament.')}</div>
       <div class="ct-winner">${TOURNAMENT_MEDALS[0]} ${charImgHTML(x.winner)}${villainNameInline(x.winner)}</div>

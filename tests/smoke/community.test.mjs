@@ -58,6 +58,7 @@ test('the list has them as any other, by their last day', async () => {
   assert.deepEqual(await p.locator('.tn-list .tn-card-link').allInnerTexts(), ['newer', ...names, 'older']);
   assert.match(await p.innerText('#tnRoot .results-hint'), new RegExp(`^${names.length + 2} `));
   assert.equal(await p.locator('.tn-card-winner').count(), names.length);
+  assert.equal(await p.locator('.tn-card-meta', { hasText: "Let's Get Wicked | " }).count(), names.length);
   await p.close();
 });
 

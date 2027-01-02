@@ -1,6 +1,6 @@
 {
   "battle-royale-4": {
-    "name": "Battle Royale 4", "first_day": "2026-07-30", "last_day": "2026-10-11",
+    "name": "Battle Royale 4", "organizer": "Let's Get Wicked", "first_day": "2026-07-30", "last_day": "2026-10-11",
     "matches": {
       "1": ["Cruella de Vil", "Prince John [I2E]", 1, "2026-08-09", [["607dc7e6-0f80-41a0-86f0-e0b16027ad5d", 0, 1], ["c72834c0-5175-4ab5-847f-f2042b34d4a7", 1, 1]]],
       "2": ["Ursula", "Ernesto de la Cruz", 1, "2026-08-08", [["a73b018f-4d3e-4f29-9542-1270941b0ff1", 0, 1], ["e16d5397-5ee6-4cec-b428-666d345df065", 1, 1]]],
@@ -68,7 +68,7 @@
     }
   },
   "battle-royale-2": {
-    "name": "Battle Royale 2", "first_day": "2024-03-22", "last_day": "2024-06-14",
+    "name": "Battle Royale 2", "organizer": "Let's Get Wicked", "first_day": "2024-03-22", "last_day": "2024-06-14",
     "matches": {
       "1": ["Captain Hook [I2E]"],
       "2": ["Ursula [I2E]", "Prince John", 1, "2024-04-05", [["e6a51128-8dc1-4115-b47b-edc623cb9b0c", 1, 1], ["85e1537c-1e9c-4779-a509-76d8ca48a20c", 1, 1]]],
