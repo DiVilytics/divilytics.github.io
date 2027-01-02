@@ -52,7 +52,10 @@
     <!-- The movers at the table, in play order (new-game.js): tap the winner's
          to end the game; the hint right under them. -->
     <div class="live-movers" id="liveMovers"></div>
-    <p class="live-hint" id="liveHint" data-i18n>When a villain wins, tap their mover: the game stops, with the winner and the duration filled in. A round ends when every player has had their turn: tap + when the first player is up again.</p>
+    <div class="live-hint" id="liveHint">
+      <p data-i18n>Tap the winner's mover to record the game with the details entered.</p>
+      <p data-i18n>A round ends when every player has finished their turn: tap + when the first player is up again.</p>
+    </div>
     <p class="live-hint hidden" id="liveHintSolo" data-i18n>Tap + after each of your turns: the die rolls for the Phantom. Objective reached? Tap your mover. <a href="faq.html?topic=solo">Solo rules ›</a></p>
     <!-- The screen stays on while the game runs (new-game-audio.js). -->
     <button class="pill wake-btn hidden" id="wakeBtn" type="button" onclick="toggleKeepAwake()"></button>

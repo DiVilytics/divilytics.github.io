@@ -627,6 +627,7 @@ button.live-mover:not(:disabled) { border-color: var(--accent); background: var(
   margin: 4px auto 4px;
   line-height: 1.5;
 }
+.live-hint > p + p { margin-top: 4px; }
 
 /* ── LAYOUT ───────────────────────────────────────────────────────── */
 main {
