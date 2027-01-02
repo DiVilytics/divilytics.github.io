@@ -23,12 +23,6 @@ function _stGroupHTML(title, items, re, { id = '', links = null } = {}) {
     </div>`;
 }
 
-// Every term must be in the entry, its section's name or its villain's.
-function _stMatches(item, around, terms) {
-  const hay = [item.term, ...(item.actions || []), item.text, around].filter(Boolean).join(' ').toLowerCase();
-  return terms.every(x => hay.includes(x));
-}
-
 function _stRosterHTML() {
   const chars = Object.keys(stData).map(v => stBoxes.chars?.[v] || { name: v });
   return villainRosterHTML(villainGroups(chars, stBoxes.info, menuOrder('strategies')), c => _stHref(c.name));
@@ -69,10 +63,13 @@ function _stVillainHTML(v) {
 }
 
 function _stResultsHTML(q) {
-  const terms = _searchTerms(q), re = _termsRegex(terms), groups = [];
+  // In one villain, or in all of them: then the tabs to the Villains and the F.A.Q. (finder.js).
+  const tabs = stVil ? '' : searchTabsHTML('strategies', q), groups = [];
+  if (!stVil && !pageFinder('strategies')) { loadPageFinder('strategies').then(render); return `${tabs}<div class="spinner">${t('Loading…')}</div>`; }
+  const { items: hit, re } = findItems(stVil ? makeFinder(entryDocs('strategy', villainName(stVil), stData[stVil].groups)) : pageFinder('strategies'), q);
   const names = stVil ? [stVil] : Object.keys(stData).sort((a, b) => villainName(a).localeCompare(villainName(b), LOCALE));
   for (const v of names) for (const g of stData[v].groups) {
-    const items = g.items.filter(it => _stMatches(it, `${villainName(v)} ${g.title || ''}`, terms));
+    const items = g.items.filter(it => hit.has(it));
     const link  = stVil ? '' : `<a class="faq-title-link" href="${_esc(_stHref(v))}">${_hl(villainName(v), re)}</a> `;
     if (items.length) groups.push({ title: `${link}${g.title ? stVil ? _esc(g.title) : `<span>${_esc(g.title)}</span>` : ''}`, items });
   }
@@ -81,8 +78,8 @@ function _stResultsHTML(q) {
   if (!total) return head + (stVil
     ? emptyStateHTML('🔍', t('No results'), t('Nothing in {topic} matches “{query}”.', { topic: _esc(villainName(stVil)), query: _esc(q.trim()) }),
       `<a class="btn btn-primary" href="strategies.html?q=${encodeURIComponent(q.trim())}">${t('Search all the strategies')}</a>`)
-    : emptyStateHTML('🔍', t('No results'), t('Nothing in the strategies matches “{query}”.', { query: _esc(q.trim()) })));
-  return `${head}<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => _stGroupHTML(g.title, g.items, re)).join('');
+    : tabs + emptyStateHTML('🔍', t('No results'), t('Nothing in the strategies matches “{query}”.', { query: _esc(q.trim()) })));
+  return (stVil ? `${head}<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` : tabs) + groups.map(g => _stGroupHTML(g.title, g.items, re)).join('');
 }
 
 function render() {
@@ -132,7 +129,7 @@ async function init() {
 // 'strategies' and 'strategy'), over the page as it is (tour.js).
 function startStrategiesTour() {
   if (!stVil) return startTour([
-    { el: '.page-header .cs-search', text: t('Search every villain\'s strategies: a card, a place, a move.') },
+    { el: '.page-header .cs-search', text: t('Search every villain\'s strategies: a card, a place, a move. Over the results, how many there are in the Villains and in the F.A.Q. too.') },
     { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '#stRoster .char-roster-item', text: t('A villain opens its strategies.') },
   ], { id: 'strategies' });

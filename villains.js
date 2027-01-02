@@ -371,28 +371,20 @@ function _soloStats(level) {
 
 // ── SEARCH ────────────────────────────────────────────────────────────────────
 // The box finds villains by name and cards by name or text (finder.js), on the
-// list and on a villain's page alike; the results take the page's place. The
-// cards load when it's first used. ?q= starts with a search.
+// list and on a villain's page alike; the results take the page's place, under
+// the tabs to the F.A.Q. and the strategies. The cards load when it's first
+// used. ?q= starts with a search.
 
 const CARDS_FIRST = 10, CARDS_MORE = 20;
-let csFinder = null;   // { docs, index } once its data is in
 
 function _attachSearch(query) {
   const input = document.getElementById('csSearchInput');
   input.disabled = false;
   input.value = query || '';
   attachFinderBox(input, _drawSearch);
-  input.addEventListener('focus', _loadFinder, { once: true });
+  input.addEventListener('focus', () => loadPageFinder('villains'), { once: true });
   if (input.value) _drawSearch();
 }
-
-let _finderLoad = null;
-const _loadFinder = () => _finderLoad ||= Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts(), loadObjectives()]).then(([decks, names, texts, objectives]) => {
-  csFinder = makeFinder(csAllChars.flatMap(({ name: v }) => [
-    { kind: 'villain', villain: v, title: villainName(v), alt: v, text: objectives[v] || '' },
-    ...cardDocs(v, decks[v], names[v], texts[v])]));
-  _drawSearch();
-});
 
 function _drawSearch() {
   const q = document.getElementById('csSearchInput').value.trim(), out = document.getElementById('csFound');
@@ -403,11 +395,10 @@ function _drawSearch() {
     if (was && csChar) renderDeck(csChar.name);   // the sheet may have shown another villain's cards
     return;
   }
-  if (!csFinder) { out.innerHTML = `<div class="spinner">${t('Loading…')}</div>`; _loadFinder(); return; }
-  const to = (page, icon, name) => `<a class="home-section-link" href="${page}?q=${encodeURIComponent(q)}"><span class="home-section-icon">${icon}</span><span class="home-section-text"><span class="home-section-name">${name}</span></span></a>`;
-  out.innerHTML = findResultsHTML(csFinder, q, { villain: t('Villains'), card: t('Cards') }, {
-    first: CARDS_FIRST, step: CARDS_MORE, none: t('No villain or card matches “{query}”.', { query: _esc(q) }),
-    after: `<div class="home-group find-else">${to('faq.html', '📜', t('Search the F.A.Q.'))}${to('strategies.html', '💡', t('Search the strategies'))}</div>` });
+  const finder = pageFinder('villains');
+  if (!finder) loadPageFinder('villains').then(_drawSearch);
+  out.innerHTML = searchTabsHTML('villains', q) + (!finder ? `<div class="spinner">${t('Loading…')}</div>`
+    : findResultsHTML(finder, q, { villain: t('Villains'), card: t('Cards') }, { first: CARDS_FIRST, step: CARDS_MORE, none: t('No villain or card matches “{query}”.', { query: _esc(q) }) }));
 }
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
@@ -678,7 +669,7 @@ async function openGuide() {
 // (tour ids 'villains' and 'villain'), over the page as it is (tour.js).
 function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
-    { el: '#csSearchWrap', text: t('Finds villains by name and cards by name or text.') },
+    { el: '#csSearchWrap', text: t('Finds villains by name and cards by name or text. Over the results, how many there are in the F.A.Q. and in the strategies too.') },
     { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
   ], { id: 'villains' });

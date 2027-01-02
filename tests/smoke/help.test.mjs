@@ -107,6 +107,32 @@ test("the Villains' search: villains and cards, ten then twenty more", async () 
   await done(p);
 });
 
+test('one search in three pages: each tab finds what it says', async () => {
+  for (const [lang, q] of [['it', 'lucchetto'], ['en', 'lock']]) {
+    const p = await open(`villains.html?q=${encodeURIComponent(q)}`, lang);
+    const tabs = async () => {
+      await p.waitForFunction(() => document.querySelectorAll('.find-tabs .seg-btn').length === 3 && [...document.querySelectorAll('.find-tabs .seg-btn')].every(x => /\(\d+\)/.test(x.textContent)));
+      return (await p.locator('.find-tabs .seg-btn').allTextContents()).map(x => +x.match(/\((\d+)\)/)[1]);
+    };
+    const n = await tabs();
+    assert.ok(n.every(x => x > 0), n.join());
+    await shot(p, `${lang}-tab1`);
+    for (const [i, root] of [[1, '#faqRoot'], [2, '#stRoot']]) {
+      await p.click(`.find-tabs .seg-btn >> nth=${i}`);
+      await p.waitForSelector(`${root} .faq-item`);
+      assert.deepEqual(await tabs(), n);
+      assert.equal(await p.locator(`${root} .faq-item`).count(), n[i]);
+      assert.equal(await p.locator('.find-tabs .on').count(), 1);
+      await shot(p, `${lang}-tab${i + 1}`);
+    }
+    await done(p);
+  }
+  const p = await open('faq.html?q=zzzz', 'it');
+  await p.waitForFunction(() => document.querySelectorAll('.find-tabs [aria-disabled]').length === 2);
+  await shot(p, 'zero');
+  await done(p);
+});
+
 test("the search on a villain's page, then its own decks again", async () => {
   const p = await open('villains.html?vil=Ursula&q=hook', 'en');
   await p.waitForSelector('#csFound .find-card');

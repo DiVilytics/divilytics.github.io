@@ -6,7 +6,8 @@
 // The search box searches where you are: from the menu every entry (but the
 // solo variant's), from a topic only that topic's (a villain's, General, a
 // rulebook, the solo variant), with a way to search them all when nothing
-// there matches (faq.html?q=…). Clearing it goes back to that view.
+// there matches (faq.html?q=…). Searching them all, the tabs on top take the
+// search to the Villains and the strategies (finder.js). Clearing it goes back to that view.
 // ?topic=solo is the unofficial solo variant (solo.js), dashed: apart from the
 // rest, its entries are searched only from its own page.
 
@@ -43,17 +44,6 @@ function _rulebooks() {
 
 function _countItems(groups) {
   return groups.reduce((n, g) => n + g.items.length, 0);
-}
-
-// ── MATCH ─────────────────────────────────────────────────────────────────────
-// The search's words and their highlight, an entry's look: entry-text.js.
-
-// Every term must appear somewhere in the entry or its section's name, as shown
-// in the current language (so "bau bau" only finds Oogie Boogie in Italian).
-function _matches(item, section, terms) {
-  const hay = [item.term, _entryVillains(item), item.text, item.meta, ...(item.notes || []), section]
-    .filter(Boolean).join(' ').toLowerCase();
-  return terms.every(t => hay.includes(t));
 }
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
@@ -176,12 +166,11 @@ function _topicGroups(topic) {
 // Searching from a topic: its entries only, under its head; when none match,
 // a way to search the whole F.A.Q. (the solo variant's stay apart).
 function _topicResultsHTML(q) {
-  const terms = _searchTerms(q);
-  const re    = _termsRegex(terms);
   const solo  = faqTopic === FAQ_SOLO;
   const name  = _topicName(faqTopic);
+  const { items: hit, re } = findItems(makeFinder(entryDocs('rule', name, _topicGroups(faqTopic))), q);
   const groups = _topicGroups(faqTopic)
-    .map(g => ({ title: g.title, items: g.items.filter(it => _matches(it, `${name} ${g.title}`, terms)) }))
+    .map(g => ({ title: g.title, items: g.items.filter(it => hit.has(it)) }))
     .filter(g => g.items.length);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const head  = _topicHeadHTML(faqTopic);
@@ -214,26 +203,26 @@ function _villainHTML(v) {
 }
 
 function _resultsHTML(q) {
-  const terms = _searchTerms(q);
-  const re    = _termsRegex(terms);
+  const tabs = searchTabsHTML('faq', q);
+  if (!pageFinder('faq')) { loadPageFinder('faq').then(render); return `${tabs}<div class="spinner">${t('Loading…')}</div>`; }
+  const { items: hit, re } = findItems(pageFinder('faq'), q);
   const groups = [];
   for (const [id, rb] of Object.entries(_rulebooks())) {
     for (const g of rb.groups) {
-      const items = g.items.filter(it => _matches(it, `${rb.title} ${g.title}`, terms));
+      const items = g.items.filter(it => hit.has(it));
       if (items.length) groups.push({ title: `<a class="faq-title-link" href="${_faqHref(id)}">${_esc(rb.title)}</a> <span>${_esc(g.title)}</span>`, items });
     }
   }
   for (const g of faqData.general) {
-    const items = g.items.filter(it => _matches(it, `${t('General')} ${g.title}`, terms));
+    const items = g.items.filter(it => hit.has(it));
     if (items.length) groups.push({ title: `<a class="faq-title-link" href="${_faqHref(FAQ_GENERAL)}">${t('General')}</a> <span>${_esc(g.title)}</span>`, items });
   }
   for (const v of _villainNames()) {
-    const items = faqData.villains[v].filter(it => _matches(it, villainName(v), terms));
+    const items = faqData.villains[v].filter(it => hit.has(it));
     if (items.length) groups.push({ title: `<a class="faq-title-link" href="${_faqHref(v)}">${_hl(villainName(v), re)}</a>`, items });
   }
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
-  if (!total) return emptyStateHTML('🔍', t('No results'), t('Nothing in the FAQ matches “{query}”.', { query: _esc(q.trim()) }));
-  return `<p class="faq-count">${tn(total, '{n} result', '{n} results')}</p>` + groups.map(g => `
+  if (!groups.length) return tabs + emptyStateHTML('🔍', t('No results'), t('Nothing in the FAQ matches “{query}”.', { query: _esc(q.trim()) }));
+  return tabs + groups.map(g => `
     <div class="faq-group">
       <h2 class="home-faq-title">${g.title}</h2>
       ${entryListHTML(g.items, re)}
@@ -288,7 +277,7 @@ async function init() {
 function startFaqTour() {
   if (!faqTopic) return startTour([
     { el: '#faqRoot .back-link', text: t('The F.A.Q. are part of the <b>Villains</b>: ← goes back to them.') },
-    { el: '.page-header .cs-search', text: t('Search every entry: rules, cards, villains.') },
+    { el: '.page-header .cs-search', text: t('Search every entry: rules, cards, villains. Over the results, how many there are in the Villains and in the strategies too.') },
     { el: '.faq-general-link', text: t('<b>General</b>: card wording, Strength, actions, the game variants: what holds for every villain.') },
     { el: () => [...document.querySelectorAll('.faq-rulebook-link')], text: t('The <b>rulebooks</b>, in short entries: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).') },
     { el: ['#faqRoot .home-faq-title', '#faqRoot .cs-roster-controls'], text: t('The <b>villains</b>, grouped by box, by pace or from A to Z.') },

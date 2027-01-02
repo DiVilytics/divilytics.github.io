@@ -1,16 +1,7 @@
 // ── AN ENTRY'S TEXT ───────────────────────────────────────────────────────────
 // Shared by the F.A.Q. (faq.js), the Strategies (strategies.js) and the help
-// during a game (game-help.js): the search's words, their highlight, a text's
+// during a game (game-help.js): the search's words highlighted, a text's
 // paragraphs and bullets, an entry as it looks everywhere.
-
-function _searchTerms(q) {
-  return q.toLowerCase().split(/\s+/).filter(Boolean);
-}
-
-function _termsRegex(terms) {
-  if (!terms.length) return null;
-  return new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-}
 
 // Escape `str` and wrap the parts matching `re` in <mark>.
 function _hl(str, re) {

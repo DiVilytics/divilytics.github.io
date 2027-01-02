@@ -19,8 +19,9 @@ function moverImgSrc(name) {
   return `asset/movers/${name.replace(/ /g, '_')}.webp`;
 }
 
+// Only a srcset: with a src too, a screen of normal density (many PC monitors) takes that one, three times as big.
 function moverImgHTML(name, cls = '') {
-  return `<img class="mover${cls ? ` ${cls}` : ''}" src="${moverImgSrc(name)}" srcset="${moverImgSrc(name)} 3x" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
+  return `<img class="mover${cls ? ` ${cls}` : ''}" srcset="${moverImgSrc(name)} 3x" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
 }
 
 // A villain's identity, the same on its page and its F.A.Q. topic: the

@@ -54,27 +54,19 @@ async function openGameHelp(villains, { solo = false, mine = null } = {}) {
 // variant's only in Solo, never an entry about other villains' cards.
 function _helpDocs({ villains, data }, solo) {
   const { decks, names, texts, faq, strategies } = data;
-  const docs  = [];
-  const entry = (kind, villain, item, title, section) => docs.push({ kind, villain, item, title: item.term || section || title, whose: `${title} ${section}`,
-    from: [title, section].filter(Boolean).join(' | '), text: [item.text, item.meta, ...(item.notes || [])].filter(Boolean).join('\n') });
-
+  const docs = [];
   const cardNames = list => new Set(list.flatMap(v => _allCards(decks[v] || {}).flatMap(c => [c.name, names[v]?.[c.name] || c.name]).map(_findNorm)));
   const here = cardNames(villains), all = cardNames(Object.keys(decks));
   const elsewhere = item => {
     const about = _findNorm(item.term || '').split(/, | & | e | and /);
     return about.every(n => all.has(n)) && !about.some(n => here.has(n));
   };
-  for (const [id, rb] of Object.entries(faq.rulebooks || {})) {
-    if (id === 'rules-i2e' && !villains.some(v => v.includes('[I2E]'))) continue;
-    for (const g of rb.groups) for (const it of g.items) entry('rule', null, it, rb.title, g.title);
-  }
-  if (solo && faq.solo) for (const g of faq.solo.groups) for (const it of g.items) entry('rule', null, it, faq.solo.title, g.title);
-  for (const g of faq.general || []) for (const it of g.items) if (!elsewhere(it)) entry('rule', null, it, t('General'), g.title);
-  for (const v of villains) {
-    docs.push(...cardDocs(v, decks[v], names[v], texts[v]));
-    for (const it of faq.villains?.[v] || []) entry('faq', v, it, villainName(v), '');
-    for (const g of strategies[v]?.groups || []) for (const it of g.items) entry('strategy', v, it, villainName(v), g.title || '');
-  }
+  for (const [id, rb] of Object.entries(faq.rulebooks || {}))
+    if (id !== 'rules-i2e' || villains.some(v => v.includes('[I2E]'))) docs.push(...entryDocs('rule', rb.title, rb.groups));
+  if (solo && faq.solo) docs.push(...entryDocs('rule', faq.solo.title, faq.solo.groups));
+  docs.push(...entryDocs('rule', t('General'), faq.general || []).filter(d => !elsewhere(d.item)));
+  for (const v of villains) docs.push(...cardDocs(v, decks[v], names[v], texts[v]),
+    ...entryDocs('faq', villainName(v), [{ items: faq.villains?.[v] || [] }], v), ...entryDocs('strategy', villainName(v), strategies[v]?.groups || [], v));
   return docs;
 }
 

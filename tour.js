@@ -30,7 +30,7 @@ const TOUR_VERSIONS = {
   'new-game': 4, 'table-game': 3,   // 2027-01-02: the help
   'game-log': IS_BETA ? 2 : 1,  // the beta, 2026-12-30: the download
   villains: 4,                  // 2027-01-02: the search finds cards
-  faq: 3,                       // 2026-12-27: beside the Villains, no ←
+  faq: 4, strategies: 2,        // 2027-01-02: the search's tabs
   organizers: 3,                // 2027-01-02: New Tournament's form only, the list and a tournament's page with their own
   account: IS_BETA ? 5 : 4,     // 2026-12-29: avatar and nickname on Profile; the beta: notifications
   villain: 3,                   // 2026-12-27: its strategies

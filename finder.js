@@ -1,6 +1,7 @@
 // ── THE FINDER ────────────────────────────────────────────────────────────────
-// Looks for words in villains, cards, rules and texts, on the device: the box of
-// the Villains page (villains.js) and the help during a game (game-help.js).
+// Looks for words in villains, cards, rules and texts, on the device: the boxes of
+// the Villains, the F.A.Q. and the Strategies (one search in three pages, a tab
+// each: searchTabsHTML) and the help during a game (game-help.js).
 // Depends on cards.js (the cards and their sheet) and entry-text.js.
 //
 // An entry ("doc"): { kind, title, alt?, whose?, text, villain?, card?, item? }.
@@ -35,9 +36,9 @@ function makeFinder(docs) {
 }
 
 // What matches every word, best first: as typed (a word, or its start) or, if
-// nothing does, with the words' endings aside. A word may be in the name of the
-// villain a card belongs to, but not all of them: "uncino" isn't every card of
-// Capitan Uncino. A villain is found by its name only.
+// nothing does, with the words' endings aside. A card needs a word of its own, not
+// only its villain's name: "uncino" isn't every card of Capitan Uncino. A villain
+// is found by its name only.
 function find({ docs, index }, q) {
   let words = _findWords(q);
   if (words.some(w => !FIND_SKIP.has(w))) words = words.filter(w => !FIND_SKIP.has(w));
@@ -54,7 +55,7 @@ function find({ docs, index }, q) {
         const s = score.get(i) || { s: 0, n: 0, own: false };
         s.s += k * rare;
         s.n++;
-        if (docs[i].kind === 'villain' ? k >= 4 : [...docs[i].own].some(v => v.startsWith(w))) s.own = true;
+        if (docs[i].kind === 'villain' ? k >= 4 : docs[i].kind !== 'card' || [...docs[i].own].some(v => v.startsWith(w))) s.own = true;
         score.set(i, s);
       }
     }
@@ -77,6 +78,58 @@ function _findRegex(words) {
 const cardDocs = (v, deck, names = {}, texts = {}) => _allCards(deck || {}).map(c => ({
   kind: 'card', villain: v, card: c.name, type: c.type, banner: c.banner, count: c.count,
   title: names[c.name] || c.name, alt: c.name, whose: villainName(v), text: texts[c.name] ?? c.text ?? '' }));
+
+// The entries of titled groups (the F.A.Q.'s, the strategies').
+const entryDocs = (kind, title, groups, villain = null) => groups.flatMap(g => g.items.map(item => ({
+  kind, villain, item, title: item.term || g.title || title, whose: `${title} ${g.title || ''}`, from: [title, g.title].filter(Boolean).join(' | '),
+  text: [item.text, item.meta, _entryVillains(item), ...(item.actions || []), ...(item.notes || [])].filter(Boolean).join('\n') })));
+
+// The entries found, for a page that shows them in its own order.
+function findItems(finder, q) {
+  const { found, re } = find(finder, q);
+  return { items: new Set(found.map(d => d.item)), re };
+}
+
+// ── THE THREE PAGES ───────────────────────────────────────────────────────────
+// Each page's docs, loaded the first time they're needed. The solo variant's
+// rules are only on its own page.
+
+const FIND_PAGES = {
+  villains: { name: t('Villains'), docs: async () => {
+    const [chars, decks, names, texts, objectives] = await Promise.all([loadCharacters(), loadVillainDecks(), loadCardNames(), loadCardTexts(), loadObjectives()]);
+    return chars.flatMap(({ name: v }) => [
+      { kind: 'villain', villain: v, title: villainName(v), alt: v, text: objectives[v] || '' },
+      ...cardDocs(v, decks[v], names[v], texts[v])]);
+  } },
+  faq: { name: 'F.A.Q.', docs: async () => {
+    const faq = await loadFaq();
+    return [...Object.values(faq.rulebooks || {}).flatMap(rb => entryDocs('rule', rb.title, rb.groups)), ...entryDocs('rule', t('General'), faq.general || []),
+      ...Object.entries(faq.villains || {}).flatMap(([v, items]) => entryDocs('faq', villainName(v), [{ items }], v))];
+  } },
+  strategies: { name: t('Strategies'), docs: async () =>
+    Object.entries(await loadStrategies()).flatMap(([v, s]) => entryDocs('strategy', villainName(v), s.groups, v)) },
+};
+const _finders = {}, _finderLoads = {};
+const pageFinder = page => _finders[page];   // null until loaded
+const loadPageFinder = page => _finderLoads[page] ||= FIND_PAGES[page].docs()
+  .catch(err => { console.warn('finder:', page, err); return []; }).then(docs => _finders[page] = makeFinder(docs));
+
+// The tabs over a search's results: the three pages with what each finds, this
+// one lit, grayed where there's nothing; a tap takes the search there.
+let _tabs = null;   // { here, q }, as drawn
+function searchTabsHTML(here, q) {
+  _tabs = { here, q };
+  return `<nav class="seg find-tabs">${Object.entries(FIND_PAGES).map(([id, { name }]) => {
+    if (!_finders[id]) loadPageFinder(id).then(_paintTabs);
+    const n = _finders[id] && find(_finders[id], q).found.length, label = `${name}${n == null ? '' : ` (${n})`}`;
+    if (id === here) return `<span class="seg-btn on" aria-current="page">${label}</span>`;
+    return n === 0 ? `<span class="seg-btn" aria-disabled="true">${label}</span>` : `<a class="seg-btn" href="${id}.html?q=${encodeURIComponent(q.trim())}">${label}</a>`;
+  }).join('')}</nav>`;
+}
+function _paintTabs() {
+  const el = document.querySelector('.find-tabs');
+  if (el) el.outerHTML = searchTabsHTML(_tabs.here, _tabs.q);
+}
 
 // ── THE RESULTS ───────────────────────────────────────────────────────────────
 
@@ -108,16 +161,16 @@ let _findDraw = null;          // draws the results again
 
 // The results by kind, each with its count and a few at a time (`first`, then
 // `step` more). kinds: { id: label }, in order.
-function findResultsHTML(finder, q, kinds, { first, step, none, after = '' }) {
+function findResultsHTML(finder, q, kinds, { first, step, none }) {
   const { found, re } = find(finder, q);
-  if (!found.length) return emptyStateHTML('🔍', t('No results'), none) + after;
+  if (!found.length) return emptyStateHTML('🔍', t('No results'), none);
   return Object.entries(kinds).map(([kind, label]) => {
     const list = found.filter(d => d.kind === kind), shown = first + (_findMore.get(kind) || 0) * step;
     return list.length ? `
       <div class="section-label find-label"><span>${label}</span><span class="find-count">${list.length}</span></div>
       <div class="find-list">${list.slice(0, shown).map(d => findRowHTML(d, re)).join('')}</div>
       ${list.length > shown ? `<button class="btn-load-more" type="button" data-find-more="${kind}">${t('Load more')}</button>` : ''}` : '';
-  }).join('') + after;
+  }).join('');
 }
 
 // The box: `draw` at every letter, from the first results again.
