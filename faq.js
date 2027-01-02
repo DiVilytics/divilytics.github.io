@@ -74,13 +74,10 @@ function _menuHTML() {
 // A topic's ← link (ui.js): up to the Rules' menu.
 const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: t('Rules'), is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
+// A topic's groups, a folding part each, the first open (as a villain's F.A.Q., entry-text.js).
 function _groupsHTML(groups, solo = false) {
-  return groups.map(g => `
-    <div class="faq-group">
-      ${g.title ? `<h2 class="home-faq-title">${_esc(g.title)}</h2>` : ''}
-      ${g.intro ? `<p class="faq-group-intro">${_esc(g.intro)}</p>` : ''}
-      ${entryListHTML(g.items, null, solo)}
-    </div>`).join('');
+  return groups.map((g, i) => foldHTML(_esc(g.title),
+    (g.intro ? `<p class="faq-group-intro">${_esc(g.intro)}</p>` : '') + entryListHTML(g.items, null, solo), g.items.length, !i)).join('');
 }
 
 function _generalHTML() {

@@ -3172,8 +3172,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .fold > div { padding: 0 2px 14px; }
 .fold .fold > summary { padding: 10px 2px; color: var(--muted); font-size: calc(13px * var(--ts)); }
 .fold[open] > summary .chevron { transform: rotate(180deg); }
-:is(.fold, #guideBody) .home-faq-list { grid-template-columns: 1fr; }
-:is(.fold, #guideBody, .find-full) .faq-credit { margin-top: 12px; }
+:is(#helpBody, #guideBody) .home-faq-list { grid-template-columns: 1fr; }
+:is(#helpBody, #guideBody, .find-full) .faq-credit { margin-top: 12px; }
 /* A short screen (an iPhone SE, a browser's bars): all of the game above the menu. */
 @media (max-height: 700px) {
   .help-btn { height: 30px; min-height: 30px; margin-top: 6px; }
@@ -3587,7 +3587,6 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .faq-general-link, .faq-rulebook-link { margin-bottom: var(--sp-group); }
 .faq-rulebook-title { margin: 0 0 6px; font-size: calc(20px * var(--ts)); font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
 .faq-rulebook-intro { margin: 0 0 24px; font-size: calc(14px * var(--ts)); color: var(--muted); line-height: 1.5; }
-.faq-group { margin-bottom: var(--sp-section); }
 .faq-group-intro { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-vil { font-weight: 500; color: var(--muted); }
 .faq-src { margin-top: 2px; font-size: calc(11px * var(--ts)); color: var(--dim); }

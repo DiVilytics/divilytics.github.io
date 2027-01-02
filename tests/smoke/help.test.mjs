@@ -138,6 +138,8 @@ test('the same search in the Villains and in the Rules; a topic looks only in it
   }
   const p = await open('faq.html?topic=rules', 'it');
   await p.waitForSelector('#faqRoot .faq-item');
+  assert.ok(await p.locator('#faqRoot .fold').count() > 3);
+  assert.equal(await p.locator('#faqRoot .fold[open]').count(), 1);   // the first
   await p.fill('#faqSearchInput', 'fato');
   await p.waitForSelector('#finderOut .find-row');
   assert.equal(await p.locator(TABS).count(), 0);   // one kind only
