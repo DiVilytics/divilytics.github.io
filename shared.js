@@ -398,6 +398,7 @@ function _goToPage(file) {
   }
   // Closed first, so going Back to this page doesn't show them still open.
   _toggleKbdHelp(false);
+  _closePopups();
   closeMenu();
   location.href = file;
 }
@@ -407,6 +408,16 @@ function _goToPage(file) {
 function _pageSearchBox() {
   const input = document.querySelector('.page-header .cs-search input');
   return input && !input.disabled && input.offsetParent ? input : null;
+}
+
+// A pop-up open with fields in it, or with no × (one to answer).
+const _popupKeepsKeys = () => [...document.querySelectorAll('.overlay.open')].some(o =>
+  o.classList.contains('no-drag') || !o.querySelector('.sheet-close') || o.querySelector('input, textarea, select'));
+
+// The pop-ups closed, as by their × (before the page's search box, or another page).
+function _closePopups() {
+  if (document.querySelector('.avatar-lightbox.open')) closeAvatarLightbox();
+  [...document.querySelectorAll('.overlay.open')].reverse().forEach(_closeSheetByDrag);
 }
 
 function _kbdHelpOpen() {
@@ -491,7 +502,7 @@ function _kbdAction(key) {
     // Only where there's a search box, so elsewhere / stays the browser's
     // (Firefox's quick find).
     const input = _pageSearchBox();
-    return input && (() => { _toggleKbdHelp(false); input.focus(); input.select(); });
+    return input && (() => { _toggleKbdHelp(false); _closePopups(); input.focus(); input.select(); });
   }
   return null;
 }
@@ -501,14 +512,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (_escape()) e.preventDefault(); return; }
   if (e.repeat || e.metaKey || (e.ctrlKey && !e.getModifierState('AltGraph'))) return;
   if (e.key.length !== 1 || _isTextField(e.target)) return;
-  // An open pop-up keeps the keyboard: Escape closes it first.
-  if (document.querySelector('.overlay.open, .avatar-lightbox.open')) return;
   // Alt + a letter or digit is the browser's menus (Windows) or a special
   // character (Mac); Alt / AltGr with a symbol is how some layouts type [ ] \.
   const alnum = /^[a-z0-9]$/i.test(e.key);
   if (alnum && e.altKey) return;
-  const action = _kbdAction(alnum ? e.key.toLowerCase() : e.key);
-  if (!action) return;
+  const key = alnum ? e.key.toLowerCase() : e.key, action = _kbdAction(key);
+  // Over a pop-up too: the theme and the text size always, the rest unless it
+  // has something to fill in or to answer, which a stray key would lose.
+  if (!action || (_popupKeepsKeys() && !['theme', 'text'].includes(_kbdSettingGroup(key)))) return;
   e.preventDefault();
   action();
 });

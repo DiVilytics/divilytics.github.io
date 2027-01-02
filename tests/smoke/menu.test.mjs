@@ -60,3 +60,35 @@ test('the entries never move from page to page', async () => {
     for (const x of at) assert.deepEqual(x, at[0]);
   }
 });
+
+test('the shortcuts over a pop-up: all on one to read, only the looks on one to fill in', async () => {
+  const p = await browser.newPage({ viewport: { width: 1100, height: 750 } });
+  await p.goto(`${site.url}/beta/villains.html?vil=Maleficent`);
+  await p.waitForFunction(() => document.querySelectorAll('#csIdentity .char-guide-link').length === 5);
+  const look = () => p.evaluate(() => [document.documentElement.dataset.text || 'medium', document.querySelectorAll('.overlay.open').length]);
+  await p.evaluate(() => openGuide());
+  await p.waitForSelector('#guideOverlay.open');
+  await p.keyboard.press('=');
+  assert.deepEqual(await look(), ['large', 1]);
+  await p.keyboard.press('-');
+  assert.deepEqual(await look(), ['small', 1]);
+  await p.keyboard.press('?');
+  assert.equal(await p.isVisible('#kbdHelp'), true);
+  await p.keyboard.press('Escape');
+  assert.deepEqual(await look(), ['small', 1]);   // the list closed, the guide still there
+  await p.keyboard.press('/');
+  assert.deepEqual(await look(), ['small', 0]);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'csSearchInput');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { openGuide().then(() => document.querySelector('#guideBody').insertAdjacentHTML('beforeend', '<input>')); });
+  await p.waitForSelector('#guideBody input');
+  await p.keyboard.press('0');
+  await p.keyboard.press('l');
+  await p.waitForTimeout(300);
+  assert.deepEqual(await look(), ['medium', 1]);
+  assert.match(p.url(), /villains/);
+  await p.evaluate(() => document.querySelector('#guideBody input').remove());
+  await p.keyboard.press('l');
+  await p.waitForURL(/leaderboard/);
+  await p.close();
+});
