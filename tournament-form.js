@@ -40,6 +40,8 @@ async function tnOpenForm(tour) {
   setVisible('tnBack', false);
   // New Tournament only: an open tournament has its ⓘ next to Options.
   setVisible('tnIntroHelp', !tour);
+  // Nor the ⓘ by the intro: its tour reloads the page, and would lose the changes.
+  setVisible('tnTourBtn', !tour);
   document.getElementById('tnFormSave').textContent = tour ? t('Save Changes') : t('Create tournament');
   _tnSyncSignInNote();
   _tnSyncOffline();

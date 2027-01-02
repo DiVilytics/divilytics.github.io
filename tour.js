@@ -31,7 +31,7 @@ const TOUR_VERSIONS = {
   'game-log': IS_BETA ? 2 : 1,  // the beta, 2026-12-30: the download
   villains: 3,                  // 2026-12-27: the F.A.Q. in the menu
   faq: 3,                       // 2026-12-27: beside the Villains, no ←
-  organizers: 2,                // 2026-12-16: the tournaments' list first
+  organizers: 3,                // 2027-01-02: New Tournament's form only, the list and a tournament's page with their own
   account: IS_BETA ? 5 : 4,     // 2026-12-29: avatar and nickname on Profile; the beta: notifications
   villain: 3,                   // 2026-12-27: its strategies
   notifications: IS_BETA ? 2 : 1,   // the beta, 2026-12-29: Games

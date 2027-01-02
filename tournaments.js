@@ -37,16 +37,20 @@ let   tnSnapshot  = '';       // the data last drawn: a reload redraws only on a
 
 async function init() {
   const params = new URLSearchParams(location.search);
-  const list = !['new', 't', 'tour'].some(p => params.has(p));   // its intro, or organizing one's
-  setVisible('tnIntroList', list);
-  setVisible('tnIntro', !list);
+  // A ?tour link's Show me around, once the page is there: on the list, New Tournament or a tournament.
+  const tour = params.has('tour');
+  if (tour) {
+    params.delete('tour');
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}`.replace('new=', 'new') : ''));
+  }
+  _tnSyncIntro();
+  const shown = async loading => { await loading; if (tour) startTournamentTour(); };
   if (params.has('new')) document.getElementById('tnTitle').textContent = t('New Tournament');
   await initAuth(() => _tnAuthChanged());
   [tnChars, tnBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
   tournamentSetPaces(_tnPaceOf());   // Wins by pace (tournament-rules.js)
-  if (params.has('tour')) { history.replaceState(null, '', location.pathname); return startTournamentTour(); }   // a ?tour link's Show me around
-  if (params.has('new')) return tnOpenForm(null);
-  if (params.get('b')) { _tnSetBack(); return ctLoad(params.get('b')); }   // the community's (tournament-community.js)
+  if (params.has('new')) return shown(tnOpenForm(null));
+  if (params.get('b')) { _tnSetBack(); return shown(ctLoad(params.get('b'))); }   // the community's (tournament-community.js)
   const id = params.get('t');
   if (id) {
     // A link with the claim code (the QR code), or the organizers' code (their
@@ -56,9 +60,9 @@ async function init() {
     if (params.get('o')) { _tnSaveInvite(id, params.get('o')); url.searchParams.delete('o'); }
     history.replaceState(null, '', url);
     _tnSetBack();
-    return tnLoad(id);
+    return shown(tnLoad(id));
   }
-  tnLoadList();
+  shown(tnLoadList());
 }
 
 // The ← link (ui.js): a tournament up to the list. New Tournament, an entry of
@@ -92,6 +96,7 @@ const _tnCodeKey = id => `divilytics_tn_code_${id}${STORAGE_SCOPE}`;
 function _tnSaveCode(id, code) { try { localStorage.setItem(_tnCodeKey(id), code); } catch (_) {} }
 function _tnCode() {
   if (!tnTour) return null;
+  if (tnTouring) return _tnTourRole === 'viewer' ? null : 'tour';
   try { return localStorage.getItem(_tnCodeKey(tnTour.id)); } catch (_) { return null; }
 }
 // Signing in from here: the code rides along in the return address, so it
@@ -334,7 +339,7 @@ const _tnOrganizerNames = ids => new Intl.ListFormat(LOCALE, { type: 'conjunctio
 // New Tournament is.
 function tnRenderList() {
   const root = document.getElementById('tnRoot');
-  const all  = tnTouring ? tnList : [...tnList, ...ctList];   // the tour's demo list alone
+  const all  = [...tnList, ...ctList];
   if (!all.length) {
     root.innerHTML = emptyStateHTML('🏟️', t('No tournaments yet'), t('Add the players, and DiVilytics draws the tables and the villains of every stage.'),
       `<a class="btn btn-primary" href="tournaments.html?new">${t('+ New Tournament')}</a>`);
@@ -444,6 +449,8 @@ function _tnBusy() {
 function tnRenderTournament() {
   const root = document.getElementById('tnRoot');
   root.className = '';
+  setVisible('tnTourBtn', true);   // away while its options are edited
+  _tnSyncIntro();
   const user  = getCurrentUser();
   const isOrg = _tnIsOrg(user);
   const lobby = tnTour.current_stage === 0;
@@ -585,7 +592,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
   ].filter(Boolean).join(' | ');
   const actions = [
     canClaim ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnClaim('${p.id}')">${t("That's me")}</button>` : '',
-    isOrg && !p.user_id && !tnTouring ? (inv
+    isOrg && !p.user_id ? (inv
       ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnCancelInvite('${inv.id}')">${t('Withdraw invite')}</button>`
       : `<button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenInvite('${p.id}')">${t('Invite')}</button>`) : '',
     isMine && !_tnViewOnly() ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnRelease('${p.id}')">${t('Release')}</button>` : '',

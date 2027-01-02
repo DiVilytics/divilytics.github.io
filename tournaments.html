@@ -26,9 +26,9 @@
   <div class="page-header">
     <h2><span class="page-ico" aria-hidden="true">🏟️</span><span id="tnTitle" data-i18n>Tournaments</span></h2>
   </div>
-  <!-- ⓘ: Show me around, the organizers' tour over a demo (startTournamentTour, tour.js). -->
-  <p class="page-intro"><span class="hidden" id="tnIntroList" data-i18n>Every tournament, with its dates and its winner.</span><span class="hidden" id="tnIntro" data-i18n>Organize a tournament: the players, the tables and the villains of every stage, and the points.</span>
-    <button class="tn-info" id="tnTourBtn" data-tour="organizers" type="button" onclick="startTournamentTour()" title="Show me around" data-i18n-attr="title">ⓘ</button>
+  <!-- ⓘ: Show me around, by page and by who you are in it (startTournamentTour); _tnSyncIntro shows the intro and names the tour. -->
+  <p class="page-intro"><span class="hidden" id="tnIntroList" data-i18n>Every tournament, with its dates and its winner.</span><span class="hidden" id="tnIntro" data-i18n>Organize a tournament: the players, the tables and the villains of every stage, and the points.</span><span class="hidden" id="tnIntroPage" data-i18n>Follow the tournament: its players, its tables and its results.</span>
+    <button class="tn-info" id="tnTourBtn" type="button" onclick="startTournamentTour()" title="Show me around" data-i18n-attr="title">ⓘ</button>
     <br><button class="char-guide-link hidden" id="tnIntroHelp" type="button" onclick="tnHelp()" data-i18n>How the tournament options work ›</button></p>
 
   <a class="back-link hidden" id="tnBack" href="tournaments.html"></a>

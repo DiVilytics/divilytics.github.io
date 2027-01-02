@@ -175,3 +175,20 @@ function ctShowPath(villain) {
   closeOverlay('tnTableSheet');
   _ctRenderBody();
 }
+
+// ── TOUR ──────────────────────────────────────────────────────────────────────
+// Show me around on one of these (startTournamentTour): over the page itself,
+// put back as it was at the end.
+function startCommunityTour() {
+  if (!ctTour) return;
+  const was = { view: ctView, path: ctPath }, first = ctTour.played[0], sheet = document.getElementById('tnTableSheet');
+  const page = () => { if (sheet.classList.contains('open')) closeOverlay('tnTableSheet'); ctPath = null; ctSetView('winners'); };
+  const match = () => { if (!sheet.classList.contains('open')) { page(); ctOpenMatch(first.n); } };
+  startTour([
+    { el: '#tnRoot .tn-state', prep: page, text: t('A tournament of the competitive community, from its games in the log: when it was played, how many played and who won. Everyone keeps the same villain, so the villains stand for the players.') },
+    { el: '.tn-view-seg', prep: page, text: t('Two losses and you\'re out. <b>Winners</b>: who hasn\'t lost yet. <b>Losers</b>: who has lost once. <b>Final</b>: the last one left of each.') },
+    { el: `[data-ct="${first.n}"]`, prep: page, text: t('A match, with the games each won: the line leads to the winner\'s next one. Tap it for its games.') },
+    { el: () => [...document.querySelectorAll('#tnTableSheet .ct-game')], prep: match, text: t('The match\'s games: each opens its page.') },
+    { el: () => [...document.querySelectorAll('#tnTableSheet .ct-next')], prep: match, text: t('Where the two go next. <b>Path</b> lights up all of a villain\'s matches.') },
+  ], { id: 'tournament-community', onEnd: () => { page(); ctPath = was.path; ctSetView(was.view); } });
+}

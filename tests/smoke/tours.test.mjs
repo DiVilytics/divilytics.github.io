@@ -18,9 +18,12 @@ const SCREENS = [
   { name: 'the beta, a computer', base: '/beta', width: 1280, height: 800 },
 ];
 
-// [page, its tour, what it waits for first (a tour over the page's own data)]
+// [page, its tour, what it waits for first (a tour over the page's own data), a role to take (a tournament's page)]
 const TOURS = [
-  ['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['tournaments.html', 'startTournamentTour'], ['claim.html', 'startClaimTour'],
+  ['tournaments.html', 'startTournamentTour', '#tnRoot .tn-card'], ['tournaments.html?new', 'startTournamentTour', '#tnForm:not(.hidden)'],
+  ['tournaments.html?b=battle-royale-4', 'startTournamentTour', '.ct-bracket .tn-bk-box'],
+  ...['viewer', 'player', 'organizer'].map(role => ['tournaments.html?t=00000000-0000-4000-8000-000000000000', 'startTournamentTour', '#tnRoot .empty', role]),
+  ['index.html', 'startHomeTour'], ['new-game.html', 'startNewGameTour'], ['claim.html', 'startClaimTour'],
   ['game-log.html', 'startGameLogTour', '#root .game-card'], ['leaderboard.html', 'startLeaderboardTour', '#lb .lb-row'],
   ['villains.html', 'startVillainsTour', '.char-roster-item'], ['villains.html?vil=Maleficent', 'startVillainsTour', '#csRoot .cs-mu .mu-grid'],
   ['players.html', 'startPlayerTour', '#pfTourBtn:not(:disabled)'], ['players.html?nick=Norrell', 'startPlayerTour', '#pfGamesList .game-card'], ['charts.html', 'startChartsTour', '#chartStage svg'],
@@ -68,8 +71,8 @@ async function walkTour(page, start) {
 
 for (const { name, base, width, height, text } of SCREENS) {
   describe(name, { concurrency: 4 }, () => {
-    for (const [file, start, ready] of TOURS) {
-      test(`the ${file} tour shows every step`, async () => {
+    for (const [file, start, ready, role] of TOURS) {
+      test(`the ${file} tour shows every step${role ? `, as ${role}` : ''}`, async () => {
         const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760 });
         await ctx.addInitScript(size => { try { localStorage.setItem('lang', 'en'); if (size) localStorage.setItem('textSize', size); } catch (_) {} }, text);
         const page = await ctx.newPage(), errors = [];
@@ -78,6 +81,7 @@ for (const { name, base, width, height, text } of SCREENS) {
         await page.goto(`${server.url}${base}/${file}`, { waitUntil: 'load' });
         await page.waitForTimeout(1500);   // the data loads after the page
         if (ready) await page.waitForSelector(ready, { timeout: 20000 });
+        if (role) await page.evaluate(role => { window._tnRole = () => role; }, role);
         const { must, seen, bad } = await walkTour(page, start);
         assert.deepEqual(seen, must);
         assert.deepEqual(bad, []);
