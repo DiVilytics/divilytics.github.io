@@ -72,7 +72,7 @@ function _menuHTML() {
 }
 
 // A topic's ← link (ui.js): up to the Rules' menu.
-const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: t('Rules'), is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
+const _backHTML = () => backLinkHTML({ parent: { href: 'faq.html', label: t('Rules and F.A.Q.'), is: (u, f) => f === 'faq.html' && !u.searchParams.has('topic') } });
 
 // A topic's groups, a folding part each, the first open (as a villain's F.A.Q., entry-text.js).
 function _groupsHTML(groups, solo = false) {
@@ -120,7 +120,7 @@ function render() {
     : faqTopic === FAQ_GENERAL ? _generalHTML()
     : faqTopic === FAQ_SOLO ? _soloHTML()
     : faqTopic ? _rulebookHTML(faqTopic)
-    : _backHTML() + emptyStateHTML('⚠️', t('Topic not found'), t('“{topic}” isn\'t a topic of the Rules.', { topic: _esc(new URLSearchParams(location.search).get('topic') || '') }));
+    : _backHTML() + emptyStateHTML('⚠️', t('Topic not found'), t('“{topic}” isn\'t a topic here.', { topic: _esc(new URLSearchParams(location.search).get('topic') || '') }));
 }
 
 // ── BOOT ──────────────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ async function init() {
 
   const params = new URLSearchParams(location.search), input = document.getElementById('faqSearchInput');
   faqTopic = _resolveTopic((params.get('topic') || '').trim());
-  if (faqTopic) document.title = `DiVilytics | ${t('Rules')} | ${_topicName(faqTopic)}`;
+  if (faqTopic) document.title = `DiVilytics | ${t('Rules and F.A.Q.')} | ${_topicName(faqTopic)}`;
   const saved = takeViewState();   // a language switch brings back the search (lang.js)
   keepViewState(() => ({ search: input.value }));
   render();
@@ -157,7 +157,7 @@ function startFaqTour() {
     { el: '.faq-solo-link', text: t('The unofficial <b>solo variant</b>, dashed: one villain against a Phantom player.') },
   ], { id: 'faq' });
   startTour([
-    { el: '#faqRoot .back-link', text: t('← goes back to the Rules menu.') },
+    { el: '#faqRoot .back-link', text: t('← goes back to all the topics.') },
     { el: '.page-header .cs-search', text: t('Searches only this topic; over the results, a link searches everywhere.') },
     { el: '#faqRoot .faq-item', text: t('An entry: the rule, and where it comes from.') },
   ], { id: 'faq-topic' });

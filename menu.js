@@ -17,7 +17,7 @@ const _MENU_TABS = [
   { id: 'play',     name: t('Play'),     ico: '⚔️',
     pages: () => [_menuGame() || ['new-game.html', t('New Game'), ['tournament-game.html']], ['tournaments.html?new', t('New Tournament')],
       ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name, [], x])] },
-  { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', t('Rules')]] },
+  { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', t('Rules and F.A.Q.')]] },
   // The home page, then your pages, then Account with the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
   { id: 'you',      name: t('Menu'),
