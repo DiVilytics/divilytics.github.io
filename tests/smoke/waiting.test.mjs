@@ -60,7 +60,7 @@ async function phone() {
   }, names);
   it.save = () => it.page.click('#submitBtn');
   it.waiting = () => it.page.evaluate(() => _waitingAll());
-  it.back = async () => { it.net = 'on'; await it.page.evaluate(() => uploadWaitingGames()); };
+  it.back = async () => { it.net = 'on'; await it.page.evaluate(async () => { await _uploading; await uploadWaitingGames(); }); };   // a round begun offline ends first
   it.close = () => { assert.deepEqual(it.errors, []); return ctx.close(); };
   return it;
 }
