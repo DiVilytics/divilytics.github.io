@@ -1,4 +1,4 @@
-// F.A.Q. page: rules clarifications, plus the official rulebooks summarized
+// F.A.Q. page: rules clarifications, plus the official rulebooks rewritten
 // (asset/data/faq.json). General and villains are the Villainous Italia F.A.Q.
 // in Italian, MetaCross's errata in English (errata.json, see loadFaq). faq.html shows
 // the topic menu, ?topic=<rulebook id> a rulebook (e.g. ?topic=rules),
@@ -36,7 +36,7 @@ function _resolveTopic(raw) {
     || Object.keys(faqData.villains).find(v => v.toLowerCase() === base);
 }
 
-// The official rulebooks, summarized: { id: { title, desc, intro, groups } }.
+// The official rulebooks, in our own words: { id: { title, desc, intro, groups } }.
 function _rulebooks() {
   return faqData.rulebooks || {};
 }
@@ -329,7 +329,7 @@ function startFaqTour() {
     { el: '#faqRoot .back-link', text: t('The F.A.Q. are part of the <b>Villains</b>: ← goes back to them.') },
     { el: '.page-header .cs-search', text: t('Search every entry: rules, cards, villains.') },
     { el: '.faq-general-link', text: t('<b>General</b>: card wording, Strength, actions, the game variants: what holds for every villain.') },
-    { el: () => [...document.querySelectorAll('.faq-rulebook-link')], text: t('The <b>rulebooks</b>, summarized: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).') },
+    { el: () => [...document.querySelectorAll('.faq-rulebook-link')], text: t('The <b>rulebooks</b>, in short entries: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).') },
     { el: ['#faqRoot .home-faq-title', '#faqRoot .cs-roster-controls'], text: t('The <b>villains</b>, grouped by box, by pace or from A to Z.') },
     { el: '#faqRoster .char-roster-item', text: t('A villain opens its entries: its setup, its cards one by one, the notes.') },
   ], { id: 'faq' });

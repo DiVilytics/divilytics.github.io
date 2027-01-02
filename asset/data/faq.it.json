@@ -2,27 +2,31 @@
   "rulebooks": {
     "rules": {
       "title": "Regolamento ufficiale",
-      "desc": "Le regole del gioco base, riassunte",
-      "intro": "Le regole ufficiali di Disney Villainous, dal regolamento del gioco base (The Worst Takes It All, 2018), riassunte con parole nostre. Quando una carta contraddice queste regole, vale la carta.",
+      "desc": "Tutte le regole del gioco base, in voci brevi",
+      "intro": "Le regole ufficiali di Disney Villainous, riscritte con parole nostre dal regolamento del gioco base (The Worst Takes It All, 2018), con quello che aggiungono i regolamenti delle espansioni. Ogni voce indica la pagina dell'edizione inglese. Quando una carta contraddice queste regole, vale la carta.",
       "groups": [
         {
           "title": "Panoramica",
           "items": [
             {
               "term": "Vincere",
-              "text": "Ogni giocatore interpreta un Cattivo diverso, con il proprio Obiettivo stampato sulla Plancia. Appena un giocatore raggiunge il suo Obiettivo, la partita finisce e quel giocatore vince. Alcuni Obiettivi si verificano solo all'inizio del turno di quel giocatore, come indicato sulla sua Plancia. All'inizio della partita, leggi ad alta voce il tuo Obiettivo, così tutti sanno a cosa punti."
+              "text": "Ogni giocatore interpreta un Cattivo diverso, con il proprio Obiettivo stampato sulla Plancia. Appena un giocatore raggiunge il suo Obiettivo, la partita finisce e quel giocatore vince. Alcuni Obiettivi si verificano solo all'inizio del turno di quel giocatore, come indicato sulla sua Plancia: nel gioco base, quelli di Jafar, Malefica, Principe Giovanni e Ursula. All'inizio della partita, leggi ad alta voce il tuo Obiettivo, così tutti sanno a cosa punti.",
+              "source": "Regolamento, pp. 4, 10"
             },
             {
               "term": "Il tuo Reame",
-              "text": "La tua Plancia è il Reame del tuo Cattivo: quattro Luoghi, e ogni carta che vi si trova, nella parte alta o in quella bassa, è nel tuo Reame. L'Abilità di una carta influenza solo le carte nello stesso Reame: niente nel tuo Reame influenza mai il Reame di un altro Cattivo, e viceversa."
+              "text": "La tua Plancia è il Reame del tuo Cattivo: quattro Luoghi, e ogni carta che vi si trova, nella parte alta o in quella bassa, è nel tuo Reame. L'Abilità di una carta influenza solo le carte nello stesso Reame: niente nel tuo Reame influenza mai il Reame di un altro Cattivo, e viceversa.",
+              "source": "Regolamento, pp. 4, 10"
             },
             {
               "term": "Mazzo Cattivo e Mazzo Fato",
-              "text": "Ogni giocatore ha due mazzi. Dal tuo Mazzo Cattivo (dorso colorato) peschi e giochi carte nella parte bassa della tua Plancia per raggiungere l'Obiettivo. Dal tuo Mazzo Fato (dorso bianco) pescano i tuoi avversari, che ne giocano le carte nella parte alta della tua Plancia per rallentarti."
+              "text": "Ogni giocatore ha due mazzi. Dal tuo Mazzo Cattivo (dorso colorato) peschi e giochi carte nella parte bassa della tua Plancia per raggiungere l'Obiettivo. Dal tuo Mazzo Fato (dorso bianco) pescano i tuoi avversari, che ne giocano le carte nella parte alta della tua Plancia per rallentarti.",
+              "source": "Regolamento, p. 4"
             },
             {
               "term": "Guida al Cattivo e carta di riferimento",
-              "text": "La Guida al Cattivo spiega il tuo Obiettivo e le regole speciali del tuo Cattivo. La carta di riferimento riassume come vince ogni Cattivo, così puoi capire quando un avversario si sta avvicinando alla vittoria, e sul retro spiega i simboli delle azioni."
+              "text": "La Guida al Cattivo spiega il tuo Obiettivo e le regole speciali del tuo Cattivo. La carta di riferimento riassume come vince ogni Cattivo, così puoi capire quando un avversario si sta avvicinando alla vittoria, e sul retro spiega i simboli delle azioni.",
+              "source": "Regolamento, p. 4"
             }
           ]
         },
@@ -30,20 +34,34 @@
           "title": "Preparazione",
           "items": [
             {
+              "term": "Nella scatola",
+              "text": "Da 2 a 6 giocatori, circa 50 minuti: sei Cattivi, ognuno con Plancia, Pedina, Mazzo Cattivo (30 carte), Mazzo Fato (15 carte), Guida al Cattivo e carta di riferimento; poi il Calderone, 80 Gettoni Potere, 3 Segnalini Lucchetto e 1 Segnalino Fato.",
+              "source": "Regolamento, p. 2"
+            },
+            {
               "term": "Il tuo materiale",
-              "text": "Ogni giocatore sceglie un Cattivo e prende la sua Plancia, la Pedina, il Mazzo Cattivo, il Mazzo Fato e la Guida al Cattivo, più una carta di riferimento. Metti la Plancia davanti a te e la Pedina sul Luogo più a sinistra."
+              "text": "Ogni giocatore sceglie un Cattivo e prende la sua Plancia, la Pedina, il Mazzo Cattivo, il Mazzo Fato e la Guida al Cattivo, più una carta di riferimento. Metti la Plancia davanti a te e la Pedina sul Luogo più a sinistra.",
+              "source": "Regolamento, p. 3"
             },
             {
               "term": "Segnalini Lucchetto",
-              "text": "Se il Luogo più a destra ha il simbolo di un lucchetto nell'angolo, mettici sopra un Segnalino Lucchetto: quel Luogo inizia la partita bloccato. Solo alcuni Cattivi ce l'hanno."
+              "text": "Se il Luogo più a destra ha il simbolo di un lucchetto nell'angolo, mettici sopra un Segnalino Lucchetto: quel Luogo inizia la partita bloccato. Solo alcuni Cattivi ce l'hanno.",
+              "source": "Regolamento, p. 3"
             },
             {
               "term": "I mazzi",
-              "text": "Mescola il Mazzo Cattivo e mettilo coperto a sinistra della Plancia, e il Mazzo Fato coperto a destra, lasciando accanto a ciascuno lo spazio per la sua pila degli scarti. Poi pesca quattro carte dal Mazzo Cattivo: è la tua mano iniziale, da tenere segreta."
+              "text": "Mescola il Mazzo Cattivo e mettilo coperto a sinistra della Plancia, e il Mazzo Fato coperto a destra, lasciando accanto a ciascuno lo spazio per la sua pila degli scarti. Poi pesca quattro carte dal Mazzo Cattivo: è la tua mano iniziale, da tenere segreta.",
+              "source": "Regolamento, p. 3"
             },
             {
               "term": "Potere iniziale",
-              "text": "Metti i Gettoni Potere nel Calderone, alla portata di tutti, e scegli il primo giocatore. Il primo giocatore inizia senza Potere, il secondo prende 1 Gettone, il terzo e il quarto 2 ciascuno, il quinto e il sesto 3 ciascuno."
+              "text": "Metti i Gettoni Potere nel Calderone, alla portata di tutti. Il primo giocatore inizia senza Potere, il secondo prende 1 Gettone, il terzo e il quarto 2 ciascuno, il quinto e il sesto 3 ciascuno.",
+              "source": "Regolamento, p. 3"
+            },
+            {
+              "term": "Chi inizia",
+              "text": "Scegliete chi inizia come preferite: il regolamento non indica un criterio. Dopo ogni turno tocca al giocatore successivo.",
+              "source": "Regolamento, p. 3"
             }
           ]
         },
@@ -52,23 +70,28 @@
           "items": [
             {
               "term": "1. Muovi il tuo Cattivo",
-              "text": "Muovi la tua Pedina in un Luogo diverso del tuo Reame. Può essere qualsiasi Luogo non bloccato, ma non puoi restare dove eri."
+              "text": "Muovi la tua Pedina in un Luogo diverso del tuo Reame. Può essere qualsiasi Luogo non bloccato, ma non puoi restare dove eri.",
+              "source": "Regolamento, p. 5"
             },
             {
               "term": "2. Svolgi le azioni",
-              "text": "Svolgi le azioni indicate nel nuovo Luogo, nell'ordine che preferisci. Ogni simbolo vale un'azione, e tutte le azioni sono facoltative."
+              "text": "Svolgi le azioni indicate nel nuovo Luogo, nell'ordine che preferisci. Ogni simbolo vale un'azione, e tutte le azioni sono facoltative.",
+              "source": "Regolamento, p. 5"
             },
             {
               "term": "Azioni coperte",
-              "text": "Un'azione coperta da una carta Fato non può essere svolta finché quella carta non viene mossa o scartata. Se durante il tuo turno un'azione nel Luogo del tuo Cattivo viene scoperta, puoi svolgerla subito, purché il tuo Cattivo sia ancora lì; se viene coperta prima che tu l'abbia usata, non puoi svolgerla."
+              "text": "Un'azione coperta da una carta Fato non può essere svolta finché quella carta non viene mossa o scartata. Se durante il tuo turno un'azione nel Luogo del tuo Cattivo viene scoperta, puoi svolgerla subito, purché il tuo Cattivo sia ancora lì; se viene coperta prima che tu l'abbia usata, non puoi svolgerla.",
+              "source": "Regolamento, pp. 5, 11"
             },
             {
               "term": "Dove valgono le azioni",
-              "text": "Il Luogo del tuo Cattivo decide quali azioni puoi svolgere, ma le azioni stesse possono riguardare qualsiasi Luogo non bloccato del tuo Reame (per esempio, uno Scontro altrove)."
+              "text": "Il Luogo del tuo Cattivo decide quali azioni puoi svolgere, ma le azioni stesse possono riguardare qualsiasi Luogo non bloccato del tuo Reame (per esempio, uno Scontro altrove).",
+              "source": "Regolamento, p. 6"
             },
             {
               "term": "3. Pesca",
-              "text": "Alla fine del turno, se hai meno di quattro carte, pesca dal Mazzo Cattivo fino ad averne quattro. Se devi pescare e il mazzo è vuoto, mescola la pila degli scarti per formare un nuovo mazzo. Poi tocca al giocatore successivo."
+              "text": "Alla fine del turno, se hai meno di quattro carte, pesca dal Mazzo Cattivo fino ad averne quattro. Se devi pescare e il mazzo è vuoto, mescola la pila degli scarti per formare un nuovo mazzo. Poi tocca al giocatore successivo.",
+              "source": "Regolamento, p. 5"
             }
           ]
         },
@@ -77,39 +100,48 @@
           "items": [
             {
               "term": "Ottenere Potere",
-              "text": "Prendi dal Calderone tanti Gettoni Potere quanti ne indica il simbolo. Il Potere è la valuta del gioco: serve per giocare le carte e attivare le Abilità."
+              "text": "Prendi dal Calderone tanti Gettoni Potere quanti ne indica il simbolo. Il Potere è la valuta del gioco: serve per giocare le carte e attivare le Abilità.",
+              "source": "Regolamento, p. 6"
             },
             {
               "term": "Giocare una Carta",
-              "text": "Gioca una carta dalla mano per ogni simbolo, pagandone il Costo (in alto a sinistra) con altrettanti Gettoni Potere da rimettere nel Calderone. Se non puoi pagare, non puoi giocarla. Oggetti e Alleati vanno sotto un qualsiasi Luogo non bloccato del tuo Reame."
+              "text": "Gioca una carta dalla mano per ogni simbolo, pagandone il Costo (in alto a sinistra) con altrettanti Gettoni Potere da rimettere nel Calderone. Se non puoi pagare, non puoi giocarla. Oggetti e Alleati vanno sotto un qualsiasi Luogo non bloccato del tuo Reame.",
+              "source": "Regolamento, p. 6"
             },
             {
               "term": "Attivare",
-              "text": "Scegli un Oggetto o un Alleato del tuo Reame con il simbolo Attivare, paga il suo Costo di attivazione se ne ha uno e usa la sua Abilità attivata. La carta resta nel tuo Reame."
+              "text": "Scegli un Oggetto o un Alleato del tuo Reame con il simbolo Attivare, paga il suo Costo di attivazione se ne ha uno e usa la sua Abilità attivata. La carta resta nel tuo Reame.",
+              "source": "Regolamento, p. 6"
             },
             {
               "term": "Muovere un Oggetto o un Alleato",
-              "text": "Muovi un Oggetto o un Alleato in un Luogo adiacente. Niente può essere mosso dentro o fuori da un Luogo bloccato, e un Oggetto assegnato a un Alleato o a un Eroe non può essere mosso da solo."
+              "text": "Muovi un Oggetto o un Alleato in un Luogo adiacente. Niente può essere mosso dentro o fuori da un Luogo bloccato, e un Oggetto assegnato a un Alleato o a un Eroe non può essere mosso da solo.",
+              "source": "Regolamento, p. 7"
             },
             {
               "term": "Muovere un Eroe",
-              "text": "Muovi un Eroe in un Luogo adiacente, mai dentro o fuori da un Luogo bloccato."
+              "text": "Muovi un Eroe in un Luogo adiacente, mai dentro o fuori da un Luogo bloccato.",
+              "source": "Regolamento, p. 7"
             },
             {
               "term": "Scontro",
-              "text": "Sconfiggi un Eroe usando uno o più Alleati che si trovano già nel suo stesso Luogo, la cui Forza sommata sia pari o superiore a quella dell'Eroe. Scegli tu quali Alleati usare: quelli usati vanno nella pila degli scarti del Mazzo Cattivo, l'Eroe in quella del Mazzo Fato, e gli Alleati non usati restano dove sono."
+              "text": "Sconfiggi un Eroe usando uno o più Alleati che si trovano già nel suo stesso Luogo, la cui Forza sommata sia pari o superiore a quella dell'Eroe. Scegli tu quali Alleati usare: quelli usati vanno nella pila degli scarti del Mazzo Cattivo, l'Eroe in quella del Mazzo Fato, e gli Alleati non usati restano dove sono. Per esempio, Alleati con Forza 4 e 1 sconfiggono un Eroe con Forza 5, e un terzo Alleato in quel Luogo si conserva.",
+              "source": "Regolamento, p. 7"
             },
             {
               "term": "Fato",
-              "text": "Scegli un avversario e rivela le prime due carte del suo Mazzo Fato. Giocane una contro di lui, decidendo tu come usarne l'Abilità, e scarta l'altra scoperta nella pila degli scarti del suo Mazzo Fato. Un Eroe va nella parte alta di un qualsiasi Luogo non bloccato del suo Reame, coprendo le azioni in alto di quel Luogo."
+              "text": "Scegli un avversario e rivela le prime due carte del suo Mazzo Fato. Giocane una contro di lui, decidendo tu come usarne l'Abilità, e scarta l'altra scoperta nella pila degli scarti del suo Mazzo Fato. Un Eroe va nella parte alta di un qualsiasi Luogo non bloccato del suo Reame, coprendo le azioni in alto di quel Luogo.",
+              "source": "Regolamento, p. 6"
             },
             {
               "term": "Segnalino Fato",
-              "text": "In quattro o più giocatori, quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti con un'azione Fato."
+              "text": "In quattro o più giocatori, quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti con un'azione Fato, ma le Condizioni e le altre carte hanno comunque effetto su di te.",
+              "source": "Regolamento di Evil Comes Prepared, p. 16"
             },
             {
               "term": "Scartare Carte",
-              "text": "Scarta quante carte vuoi dalla mano, scoperte nella pila degli scarti del Mazzo Cattivo. Non peschi subito: torni a quattro carte alla fine del turno."
+              "text": "Scarta quante carte vuoi dalla mano, scoperte nella pila degli scarti del Mazzo Cattivo. Non peschi subito: torni a quattro carte alla fine del turno.",
+              "source": "Regolamento, p. 7"
             }
           ]
         },
@@ -118,31 +150,38 @@
           "items": [
             {
               "term": "Alleati",
-              "text": "I tuoi scagnozzi, solo nel Mazzo Cattivo. Paga il Costo e metti l'Alleato sotto un qualsiasi Luogo non bloccato. Gli Alleati sconfiggono gli Eroi nel loro Luogo con lo Scontro, e quasi tutti hanno un'Abilità: spesso dovrai scegliere se tenerli o sacrificarli."
+              "text": "I tuoi scagnozzi, solo nel Mazzo Cattivo. Paga il Costo e metti l'Alleato sotto un qualsiasi Luogo non bloccato. Gli Alleati sconfiggono gli Eroi nel loro Luogo con lo Scontro, e quasi tutti hanno un'Abilità: spesso dovrai scegliere se tenerli o sacrificarli.",
+              "source": "Regolamento, p. 8"
             },
             {
               "term": "Eroi",
-              "text": "I paladini del bene, solo nel Mazzo Fato. Un Eroe si gioca coprendo la parte alta di un qualsiasi Luogo non bloccato nel Reame di un avversario, e le azioni che copre restano non disponibili finché non viene mosso o sconfitto. Se viene sconfitto l'Eroe che copre le azioni di un Luogo, fai scendere un altro Eroe di quel Luogo per coprirle."
+              "text": "I paladini del bene, solo nel Mazzo Fato. Un Eroe si gioca coprendo la parte alta di un qualsiasi Luogo non bloccato nel Reame di un avversario, e le azioni che copre restano non disponibili finché non viene mosso o sconfitto. Se viene sconfitto l'Eroe che copre le azioni di un Luogo, fai scendere un altro Eroe di quel Luogo per coprirle.",
+              "source": "Regolamento, p. 8"
             },
             {
               "term": "Effetti",
-              "text": "Eventi da usare una volta, in entrambi i mazzi. Paga il Costo se c'è, fai quello che dice la carta, poi scartala."
+              "text": "Eventi da usare una volta, in entrambi i mazzi. Paga il Costo se c'è, fai quello che dice la carta, poi scartala.",
+              "source": "Regolamento, p. 9"
             },
             {
               "term": "Oggetti",
-              "text": "In entrambi i mazzi. Un Oggetto del Mazzo Cattivo va sotto un qualsiasi Luogo non bloccato, a meno che non dica di assegnarlo a un Alleato (e allora serve un Alleato a cui assegnarlo). Un Oggetto del Mazzo Fato va sempre assegnato a un Eroe, quindi non si può giocare se non ci sono Eroi. Gli Oggetti assegnati si muovono e vengono scartati insieme alla loro carta."
+              "text": "In entrambi i mazzi. Un Oggetto del Mazzo Cattivo va sotto un qualsiasi Luogo non bloccato, a meno che non dica di assegnarlo a un Alleato (e allora serve un Alleato a cui assegnarlo). Un Oggetto del Mazzo Fato va sempre assegnato a un Eroe, quindi non si può giocare se non ci sono Eroi. Gli Oggetti assegnati si muovono e vengono scartati insieme alla loro carta.",
+              "source": "Regolamento, p. 9"
             },
             {
               "term": "Condizioni",
-              "text": "Si giocano solo durante il turno di un avversario, senza un'azione Giocare una Carta: appena si verifica il requisito scritto sulla carta, puoi giocarla, fare quello che dice e scartarla. Non peschi una carta al suo posto fino alla fine del tuo turno, e il turno dell'avversario continua."
+              "text": "Non hanno un Costo. Si giocano solo durante il turno di un avversario, senza un'azione Giocare una Carta: appena si verifica il requisito scritto sulla carta, puoi giocarla, fare quello che dice e scartarla. Non peschi una carta al suo posto fino alla fine del tuo turno, e il turno dell'avversario continua.",
+              "source": "Regolamento, p. 9"
             },
             {
               "term": "Abilità attivate",
-              "text": "Alcuni Oggetti e Alleati hanno un'Abilità che funziona solo se attivata, indicata dal simbolo Attivare. Ogni uso richiede un'azione Attivare e il Costo di attivazione, se c'è, senza limite al numero di attivazioni. Un Alleato con un'Abilità attivata usato in uno Scontro viene scartato come al solito."
+              "text": "Alcuni Oggetti e Alleati hanno un'Abilità che funziona solo se attivata, indicata dal simbolo Attivare. Ogni uso richiede un'azione Attivare e il Costo di attivazione, se c'è, senza limite al numero di attivazioni. Un Alleato con un'Abilità attivata usato in uno Scontro viene scartato come al solito.",
+              "source": "Regolamento, pp. 9, 11"
             },
             {
               "term": "Carte in un Luogo",
-              "text": "Non c'è limite al numero di carte in un Luogo: sovrapponile in modo che siano tutte visibili. L'Abilità di una carta è attiva finché la carta resta nel Reame. Alcuni Cattivi hanno tipi di carte tutti loro, spiegati nella loro Guida."
+              "text": "Non c'è limite al numero di carte in un Luogo: sovrapponile in modo che siano tutte visibili. L'Abilità di una carta è attiva finché la carta resta nel Reame. Alcuni Cattivi hanno tipi di carte tutti loro, spiegati nella loro Guida.",
+              "source": "Regolamento, p. 8"
             }
           ]
         },
@@ -151,19 +190,23 @@
           "items": [
             {
               "term": "Luoghi bloccati",
-              "text": "Un Luogo con un Segnalino Lucchetto è bloccato. Il tuo Cattivo non può andarci, e le carte non possono esservi giocate, mosse dentro o mosse fuori. Una carta che si trovava già lì quando il Luogo è stato bloccato mantiene la sua Abilità."
+              "text": "Un Luogo con un Segnalino Lucchetto è bloccato. Il tuo Cattivo non può andarci, e le carte non possono esservi giocate, mosse dentro o mosse fuori. Una carta che si trovava già lì quando il Luogo è stato bloccato mantiene la sua Abilità.",
+              "source": "Regolamento, p. 10"
             },
             {
               "term": "Giocare e muovere",
-              "text": "Giocare una carta significa aggiungerla a un Reame, dalla mano o da un mazzo; muoverla significa spostare in un altro Luogo una carta che è già nel Reame. Un'Abilità che si attiva quando una carta viene giocata non si attiva quando viene mossa, e viceversa."
+              "text": "Giocare una carta significa aggiungerla a un Reame, dalla mano o da un mazzo; muoverla significa spostare in un altro Luogo una carta che è già nel Reame. Un'Abilità che si attiva quando una carta viene giocata non si attiva quando viene mossa, e viceversa.",
+              "source": "Regolamento, p. 10"
             },
             {
               "term": "Rivelare e guardare",
-              "text": "Le carte rivelate vengono mostrate a tutti; quelle che guardi, le vedi solo tu. Se devi rivelare o guardare una carta da un mazzo vuoto, prima mescola la sua pila degli scarti per formare un nuovo mazzo."
+              "text": "Le carte rivelate vengono mostrate a tutti; quelle che guardi, le vedi solo tu. Se devi rivelare o guardare una carta da un mazzo vuoto, prima mescola la sua pila degli scarti per formare un nuovo mazzo.",
+              "source": "Regolamento, p. 10"
             },
             {
               "term": "Trovare un Eroe",
-              "text": "Quando una carta ti dice di trovare un Eroe e giocarlo, prendilo ovunque si trovi: prima controlla il Reame (se è lì, toglilo dal suo Luogo e giocalo dove dice la carta), poi la pila degli scarti del Mazzo Fato, poi il Mazzo Fato, che va poi rimescolato."
+              "text": "Quando una carta ti dice di trovare un Eroe e giocarlo, prendilo ovunque si trovi: prima controlla il Reame (se è lì, toglilo dal suo Luogo e giocalo dove dice la carta), poi la pila degli scarti del Mazzo Fato, poi il Mazzo Fato, che va poi rimescolato.",
+              "source": "Regolamento, p. 10"
             }
           ]
         },
@@ -172,27 +215,108 @@
           "items": [
             {
               "term": "Carta contro regole",
-              "text": "Quando l'Abilità di una carta contraddice le regole, vale la carta."
+              "text": "Quando l'Abilità di una carta contraddice le regole, vale la carta.",
+              "source": "Regolamento, p. 11"
             },
             {
               "term": "Carte Fato non giocabili",
-              "text": "Una carta Fato che non si può giocare (per esempio un Oggetto senza Eroi a cui assegnarlo) viene scartata, e non se ne rivela un'altra. Se nessuna delle due carte rivelate si può giocare, vengono scartate entrambe."
+              "text": "Una carta Fato che non si può giocare (per esempio un Oggetto senza Eroi a cui assegnarlo) viene scartata, e non se ne rivela un'altra. Se nessuna delle due carte rivelate si può giocare, vengono scartate entrambe.",
+              "source": "Regolamento, p. 11"
             },
             {
               "term": "Più Eroi nello stesso Luogo",
-              "text": "Scegli tu quale sconfiggere."
+              "text": "Scegli tu quale sconfiggere.",
+              "source": "Regolamento, p. 11"
             },
             {
               "term": "Quale Forza conta",
-              "text": "Sempre quella attuale: la Forza stampata, più o meno ogni Abilità attiva nel Reame. Un Eroe con Forza 5 stampata che riceve -1 Forza vale 4 a tutti gli effetti."
+              "text": "Sempre quella attuale: la Forza stampata, più o meno ogni Abilità attiva nel Reame. Un Eroe con Forza 5 stampata che riceve -1 Forza vale 4 a tutti gli effetti.",
+              "source": "Regolamento, p. 11"
             },
             {
               "term": "Eroi con Forza 0",
-              "text": "Non vengono rimossi da soli: serve comunque un'azione Scontro o l'Abilità di una carta. Con uno Scontro non si scartano Alleati, e non serve nemmeno avere un Alleato in quel Luogo."
+              "text": "Non vengono rimossi da soli: serve comunque un'azione Scontro o l'Abilità di una carta. Con uno Scontro non si scartano Alleati, e non serve nemmeno avere un Alleato in quel Luogo.",
+              "source": "Regolamento, p. 11"
             },
             {
               "term": "Eroi nella parte bassa",
-              "text": "Le carte Fato si giocano e si muovono sempre nella parte alta della Plancia, a meno che una carta non dica di spostarne una nella parte bassa."
+              "text": "Le carte Fato si giocano e si muovono sempre nella parte alta della Plancia, a meno che una carta non dica di spostarne una nella parte bassa.",
+              "source": "Regolamento, p. 11"
+            }
+          ]
+        },
+        {
+          "title": "Dai regolamenti delle espansioni",
+          "items": [
+            {
+              "term": "Carte, guide e regole",
+              "text": "Una carta vale più della sua Guida al Cattivo, ed entrambe valgono più del regolamento.",
+              "source": "Regolamento di Evil Comes Prepared, p. 18"
+            },
+            {
+              "term": "Carte che non puoi eseguire",
+              "text": "Se non puoi fare quello che dice una carta, non puoi giocarla. Quello che segue “puoi” è invece facoltativo: puoi giocare la carta e saltare quella parte. Una carta che non puoi giocare si può comunque scartare con l'azione Scartare Carte.",
+              "source": "Regolamento di Evil Comes Prepared, p. 18"
+            },
+            {
+              "term": "Limite di carte in mano",
+              "text": "Non c'è: puoi tenere quante carte vuoi. Semplicemente, alla fine del turno non peschi se ne hai quattro o più.",
+              "source": "Regolamento di Evil Comes Prepared, p. 18"
+            },
+            {
+              "term": "Gettoni Potere finiti",
+              "text": "Il Potere non finisce mai: se finiscono i Gettoni, usate altri segnalini o monete.",
+              "source": "Regolamento di Evil Comes Prepared, p. 18"
+            },
+            {
+              "term": "Guardare gli scarti",
+              "text": "Le carte scoperte sono pubbliche: chiunque può guardare qualsiasi pila degli scarti, anche quella di un avversario, in qualsiasi momento.",
+              "source": "Regolamento di Evil Comes Prepared, p. 18"
+            },
+            {
+              "term": "Quando giocare una Condizione",
+              "text": "Solo nel momento in cui si verifica il suo requisito, non più tardi nello stesso turno. Non sei obbligato a giocarla: puoi tenerla per la prossima volta che succede.",
+              "source": "Regolamento di Evil Comes Prepared, p. 19"
+            },
+            {
+              "term": "Più Condizioni insieme",
+              "text": "Non c'è limite al numero di Condizioni che si possono giocare nello stesso momento.",
+              "source": "Regolamento di Evil Comes Prepared, p. 15"
+            },
+            {
+              "term": "Sconfiggere e Scontro",
+              "text": "Sconfiggere un Eroe significa toglierlo dalla parte alta della Plancia, con uno Scontro o tramite una carta. Lo Scontro usa gli Alleati nel suo Luogo. Una carta che sconfigge un Eroe non richiede un'azione Scontro e non ti fa scartare Alleati.",
+              "source": "Regolamento di Evil Comes Prepared, p. 17"
+            },
+            {
+              "term": "Oggetti di un Eroe o Alleato trovato",
+              "text": "Quando una carta ti fa trovare un Eroe o un Alleato che è già nel Reame, gli Oggetti che gli sono assegnati vengono scartati, anche se torna nello stesso Luogo.",
+              "source": "Regolamento di Evil Comes Prepared, p. 17"
+            },
+            {
+              "term": "Assegnare e attivare nei Luoghi bloccati",
+              "text": "Non puoi assegnare un Oggetto a un Alleato o a un Eroe in un Luogo bloccato, né attivare una carta che si trova lì. Le sue altre Abilità restano attive.",
+              "source": "Regolamento di Evil Comes Prepared, p. 17"
+            },
+            {
+              "term": "Attivare una carta appena giocata",
+              "text": "Giocare una carta non ne usa l'Abilità attivata: serve sempre un'azione Attivare e il Costo di attivazione, se c'è.",
+              "source": "Regolamento di Evil Comes Prepared, p. 15"
+            },
+            {
+              "term": "Effetti e Reame",
+              "text": "Un Effetto è nel Reame mentre viene giocato. Le carte in mano, nei mazzi e negli scarti non lo sono mai.",
+              "source": "Regolamento di Evil Comes Prepared, p. 17"
+            },
+            {
+              "term": "Eroi rimasti quando vinci",
+              "text": "Conta solo il tuo Obiettivo: puoi vincere con Eroi ancora nel tuo Reame e la Pedina in qualsiasi Luogo, a meno che l'Obiettivo non dica altro.",
+              "source": "Regolamento di Evil Comes Prepared, p. 19"
+            },
+            {
+              "term": "Mescolare le scatole",
+              "text": "I Cattivi di tutte le scatole di Disney Villainous possono giocare insieme, fino a sei giocatori.",
+              "source": "Regolamento di Evil Comes Prepared, p. 16"
             }
           ]
         }
@@ -201,34 +325,45 @@
     "rules-i2e": {
       "title": "Regolamento di Introduction to Evil",
       "desc": "Cosa cambia in Introduction to Evil",
-      "intro": "Introduction to Evil (2023) segue il regolamento ufficiale, con le differenze qui sotto, prese dal suo regolamento e riassunte con parole nostre. Tutto ciò che non è elencato funziona come nel regolamento ufficiale.",
+      "intro": "Introduction to Evil (2023) segue il regolamento ufficiale, con le differenze e i chiarimenti qui sotto, riscritti con parole nostre dal suo regolamento. Ogni voce indica la pagina dell'edizione inglese. Tutto ciò che non è elencato funziona come nel regolamento ufficiale.",
       "groups": [
         {
           "title": "Preparazione",
           "items": [
             {
+              "term": "Nella scatola",
+              "text": "Da 2 a 4 giocatori, circa 20 minuti a testa: quattro Cattivi (Capitan Uncino, Malefica, Principe Giovanni e Ursula), ognuno con Reame, Pedina, Mazzo Cattivo (30 carte), Mazzo Fato (15 carte), Guida al Cattivo e carta di riferimento; poi il Calderone e 40 Gettoni Potere.",
+              "source": "Regolamento, p. 1"
+            },
+            {
               "term": "Potere iniziale",
-              "text": "Ogni giocatore inizia con 2 Gettoni Potere, qualunque sia il suo posto nell'ordine di turno."
+              "text": "Ogni giocatore inizia con 2 Gettoni Potere, qualunque sia il suo posto nell'ordine di turno.",
+              "source": "Regolamento, p. 2"
             },
             {
               "term": "Pedina Cattivo",
-              "text": "La tua Pedina Cattivo parte dal ritratto del tuo Cattivo, non da un Luogo, quindi al primo turno puoi muoverti in uno qualsiasi dei tuoi quattro Luoghi."
+              "text": "La tua Pedina Cattivo parte dal ritratto del tuo Cattivo, non da un Luogo, quindi al primo turno puoi muoverti in uno qualsiasi dei tuoi quattro Luoghi.",
+              "source": "Regolamento, p. 2"
             },
             {
               "term": "I mazzi",
-              "text": "Entrambi i mazzi vanno a sinistra del tuo Reame: il mazzo Fato sopra il mazzo Cattivo, ciascuno con lo spazio per la sua pila degli scarti."
+              "text": "Entrambi i mazzi vanno a sinistra del tuo Reame: il mazzo Fato sopra il mazzo Cattivo, ciascuno con lo spazio per la sua pila degli scarti.",
+              "source": "Regolamento, p. 2"
             },
             {
               "term": "Nessun Luogo bloccato",
-              "text": "Non ci sono Segnalini Lucchetto: tutti i Luoghi sono disponibili fin dall'inizio."
+              "text": "Non ci sono Segnalini Lucchetto: tutti i Luoghi sono disponibili fin dall'inizio.",
+              "source": "Regolamento, p. 2"
             },
             {
               "term": "Nessun Segnalino Fato",
-              "text": "Introduction to Evil non ha il Segnalino Fato tra i suoi componenti: qualsiasi avversario può sempre essere bersaglio di un'azione Fato, anche in quattro giocatori."
+              "text": "Introduction to Evil non ha il Segnalino Fato tra i suoi componenti: qualsiasi avversario può sempre essere bersaglio di un'azione Fato, anche in quattro giocatori.",
+              "source": "Regolamento, p. 1"
             },
             {
               "term": "Altre versioni",
-              "text": "Il regolamento ricorda che le altre versioni di Disney Villainous usano una preparazione leggermente diversa (nel gioco base: Potere iniziale secondo l'ordine di turno, e Segnalini Lucchetto). Sono i giocatori a decidere quale preparazione usare."
+              "text": "Il regolamento ricorda che le altre versioni di Disney Villainous usano una preparazione leggermente diversa (nel gioco base: Potere iniziale secondo l'ordine di turno, e Segnalini Lucchetto). Sono i giocatori a decidere quale preparazione usare.",
+              "source": "Regolamento, p. 8"
             }
           ]
         },
@@ -237,11 +372,13 @@
           "items": [
             {
               "term": "Nessuna azione Attivare",
-              "text": "Plance e carte non hanno il simbolo Attivare, quindi non ci sono l'azione Attivare né le Abilità attivate. Le altre sette azioni funzionano come nel regolamento ufficiale."
+              "text": "Plance e carte non hanno il simbolo Attivare, quindi non ci sono l'azione Attivare né le Abilità attivate. Le altre sette azioni funzionano come nel regolamento ufficiale.",
+              "source": "Regolamento, p. 4"
             },
             {
               "term": "Una o più azioni",
-              "text": "Nel tuo turno svolgi una o più delle azioni presenti nel Luogo del tuo Cattivo. Come sempre, sono tutte facoltative e ogni simbolo vale un'azione."
+              "text": "Nel tuo turno svolgi una o più delle azioni presenti nel Luogo del tuo Cattivo. Come sempre, sono tutte facoltative e ogni simbolo vale un'azione.",
+              "source": "Regolamento, p. 3"
             }
           ]
         },
@@ -250,7 +387,8 @@
           "items": [
             {
               "term": "Completare l'Obiettivo",
-              "text": "Appena un giocatore completa l'intero Obiettivo, come descritto nella sua Guida al Cattivo, la partita termina e quel giocatore vince. Non importa dove si trovi la sua Pedina Cattivo né quali Eroi ci siano nel suo Reame. A differenza di alcuni Obiettivi del gioco base, nessuno dei quattro si verifica solo all'inizio del turno."
+              "text": "Appena un giocatore completa l'intero Obiettivo, come descritto nella sua Guida al Cattivo, la partita termina e quel giocatore vince. Non importa dove si trovi la sua Pedina Cattivo né quali Eroi ci siano nel suo Reame. A differenza di alcuni Obiettivi del gioco base, nessuno dei quattro si verifica solo all'inizio del turno.",
+              "source": "Regolamento, p. 3"
             }
           ]
         },
@@ -259,31 +397,38 @@
           "items": [
             {
               "term": "Effetti",
-              "text": "Un Effetto è nel tuo Reame solo mentre viene risolto, e lo lascia appena viene scartato. Se non puoi fare quello che dice un Effetto, non puoi giocarlo."
+              "text": "Un Effetto è nel tuo Reame solo mentre viene risolto, e lo lascia appena viene scartato. Se non puoi fare quello che dice un Effetto, non puoi giocarlo.",
+              "source": "Regolamento, p. 7"
             },
             {
               "term": "Scartare tramite una carta",
-              "text": "Quando una carta ti dice di scartare, non serve l'azione Scartare Carte."
+              "text": "Quando una carta ti dice di scartare, non serve l'azione Scartare Carte.",
+              "source": "Regolamento, p. 8"
             },
             {
               "term": "Sconfiggere o rimuovere tramite una carta",
-              "text": "Le Abilità delle carte che ti fanno sconfiggere o rimuovere un Eroe non richiedono un'azione Scontro e non ti fanno scartare Alleati."
+              "text": "Le Abilità delle carte che ti fanno sconfiggere o rimuovere un Eroe non richiedono un'azione Scontro e non ti fanno scartare Alleati.",
+              "source": "Regolamento, p. 8"
             },
             {
               "term": "Cosa è nel tuo Reame",
-              "text": "Sono nel tuo Reame solo le carte nei Luoghi della tua Plancia. Le carte in mano, nei mazzi e nelle pile degli scarti non lo sono."
+              "text": "Sono nel tuo Reame solo le carte nei Luoghi della tua Plancia. Le carte in mano, nei mazzi e nelle pile degli scarti non lo sono.",
+              "source": "Regolamento, p. 3"
             },
             {
               "term": "Trovare una carta",
-              "text": "Quando una carta ti dice di trovare una carta specifica, segui prima le istruzioni della carta. Altrimenti cerca in quest'ordine: tra le carte in gioco, nella pila degli scarti, poi nel mazzo (Cattivo o Fato), che va rimescolato dopo averci cercato."
+              "text": "Quando una carta ti dice di trovare una carta specifica, segui prima le istruzioni della carta. Altrimenti cerca in quest'ordine: tra le carte in gioco, nella pila degli scarti, poi nel mazzo (Cattivo o Fato), che va rimescolato dopo averci cercato.",
+              "source": "Regolamento, p. 8"
             },
             {
               "term": "Oggetti assegnati",
-              "text": "Non c'è limite al numero di Oggetti assegnati a un Alleato o a un Eroe. Quando l'Alleato o l'Eroe viene mosso o scartato, i suoi Oggetti vanno con lui."
+              "text": "Non c'è limite al numero di Oggetti assegnati a un Alleato o a un Eroe. Quando l'Alleato o l'Eroe viene mosso o scartato, i suoi Oggetti vanno con lui.",
+              "source": "Regolamento, pp. 7, 8"
             },
             {
               "term": "Tornare a quattro carte",
-              "text": "Torni a quattro carte solo alla fine del tuo turno, anche se all'inizio del turno ne avevi meno di quattro."
+              "text": "Torni a quattro carte solo alla fine del tuo turno, anche se all'inizio del turno ne avevi meno di quattro.",
+              "source": "Regolamento, p. 3"
             }
           ]
         }

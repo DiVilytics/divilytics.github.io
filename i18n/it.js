@@ -855,7 +855,7 @@ window.I18N.it = {
     "<b>Delete profile</b> removes your account for good: your games stay, without your nickname.": "<b>Elimina profilo</b> rimuove il tuo account per sempre: le tue partite restano, senza il tuo nickname.",
     "Search every entry: rules, cards, villains.": "Cerca in tutte le voci: regole, carte, cattivi.",
     "<b>General</b>: card wording, Strength, actions, the game variants: what holds for every villain.": "<b>Generale</b>: testo delle carte, Forza, azioni, le varianti di gioco: quello che vale per ogni cattivo.",
-    "The <b>rulebooks</b>, summarized: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).": "I <b>regolamenti</b>, riassunti: il gioco base, cosa cambia in Introduction to Evil e la variante solitario non ufficiale (tratteggiata).",
+    "The <b>rulebooks</b>, in short entries: the base game, what changes in Introduction to Evil, and the unofficial solo variant (dashed).": "I <b>regolamenti</b>, in voci brevi: il gioco base, cosa cambia in Introduction to Evil e la variante solitario non ufficiale (tratteggiata).",
     "The <b>villains</b>, grouped by box, by pace or from A to Z.": "I <b>cattivi</b>, raggruppati per scatola, per velocità o dalla A alla Z.",
     "A villain opens its entries: its setup, its cards one by one, the notes.": "Un cattivo apre le sue voci: la preparazione, le sue carte una per una, le note.",
     "← goes back to the F.A.Q. menu.": "← torna al menù delle F.A.Q.",
