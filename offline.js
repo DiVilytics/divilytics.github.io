@@ -38,8 +38,9 @@ const _OFFLINE_OPENS = 1;
 const _offlineTurn = f => /\.(js|css)(\?|$)/.test(f) ? 0 : /strategies/.test(f) ? 2 : /\.(json|woff2)(\?|$)/.test(f) ? 1
   : f.startsWith('asset/audio/') ? 4 : f.startsWith('asset/villains/') ? 5 : f.startsWith('asset/movers/') ? 6 : 3;
 
-async function _offlineGet(url, fresh) {
+async function _offlineGet(url, fresh, gone = null) {
   const r = await fetch(url, { headers: { 'x-offline-copy': '1' }, cache: fresh ? 'no-cache' : 'default' });
+  if (gone?.(r)) return null;
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r;
 }
@@ -82,8 +83,11 @@ async function _downloadCopy(copy, name, dev, { version, files: sums }, first) {
   // The pages, and the scripts and pictures they name. All of that version: with
   // another one out meanwhile, the next page makes its copy.
   const files = new Set(_offlineData().map(f => f.replace(/\?v=.*/, `?v=${version}`))), pages = [];
-  const got = await Promise.all(OFFLINE_PAGES.map(async p => !dev && await copy.match(p) || _offlineGet(p, true)));   // small, all at once
+  // Small, all at once. A page this version has and the new one doesn't (404) is left out.
+  const gone = r => version !== ASSET_VERSION && r.status === 404;
+  const got = await Promise.all(OFFLINE_PAGES.map(async p => !dev && await copy.match(p) || _offlineGet(p, true, gone)));
   for (const [i, r] of got.entries()) {
+    if (!r) continue;
     const html = await r.clone().text();
     for (const [, f] of html.matchAll(/(?:src|href)="((?!https?:|\/|data:)[^"#$]+\.(?:js|css|svg|png|webp)(?:\?[^"]*)?)"/g)) {
       if (!dev && /\.(js|css)\?/.test(f) && !f.endsWith(`?v=${version}`)) return;

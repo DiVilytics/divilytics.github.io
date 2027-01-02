@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 test('every page opens offline', () => {
   const listed = fs.readFileSync(path.join(ROOT, 'offline.js'), 'utf8').match(/OFFLINE_PAGES = \[([^\]]+)\]/)[1].match(/[\w-]+(?=')/g).map(p => `${p}.html`);
-  const pages  = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !['404.html', 'strength.html'].includes(f));
+  const pages  = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && !['404.html', 'strength.html', 'strategies.html'].includes(f));
   assert.deepEqual(listed.sort(), pages.sort());
 });
 

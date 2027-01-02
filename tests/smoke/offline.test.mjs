@@ -301,6 +301,19 @@ test('a new version: every page opens at once from the copy, the next one is new
   await p.close();
 });
 
+test('a new version without a page this one had: copied all the same', async () => {
+  const p = await phone();
+  await p.open('index.html');
+  await p.copied('v1');
+  p.server.version = 'v2';
+  p.server.gone = /^\/changelog\.html/;
+  await p.open('index.html');
+  await p.copied('v2');
+  await p.open('villains.html');
+  assert.equal(await p.page.evaluate(() => ASSET_VERSION), 'v2');
+  await p.close();
+});
+
 test('a new version whose copy can\'t be made: after a day, from the network', async () => {
   const p = await phone();
   await p.open('index.html');
