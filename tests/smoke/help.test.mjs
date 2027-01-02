@@ -1,5 +1,6 @@
-// Help during a game (its sheet and its search, kept to the table) and the
-// Villains' search (villains and cards, a few at a time), in both languages.
+// Help during a game (its sheet and its search, kept to the table), the search of
+// the Villains and the Rules (everything, or only the villain or topic it's in) and a
+// villain's F.A.Q. and strategies, in both languages.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -49,8 +50,8 @@ for (const [lang, w] of Object.entries({
     await p.click('.help-tab >> nth=1');
     assert.equal(await p.locator('.help-tab.on').getAttribute('title'), lang === 'it' ? 'Rattigan' : 'Ratigan');
     await p.click('.help-tab >> nth=0');
-    for (const part of await p.locator('.help-part > summary').all()) await part.click();
-    assert.ok(await p.locator('.help-part .find-card').count() > 15);
+    for (const part of await p.locator('.fold > summary').all()) await part.click();
+    assert.ok(await p.locator('.fold .find-card').count() > 15);
     await shot(p, `${lang}-open`);
     if (lang === 'en') assert.match(await p.textContent('#helpBody .faq-credit'), /CC BY-SA/);   // the wiki's text, credited
 
@@ -86,65 +87,117 @@ test("a tournament table's help; the solo variant's rules only in Solo", async (
   await done(p);
 });
 
-test("the Villains' search: villains and cards, ten then twenty more", async () => {
+const TABS = '#finderOut .find-tabs .seg-btn';
+const counts = async p => {
+  await p.waitForSelector(TABS);
+  return (await p.locator(TABS).allTextContents()).map(x => +x.match(/\((\d+)\)/)[1]);
+};
+const everywhere = async p => +(await p.textContent('.find-scope a')).match(/\((\d+)\)/)[1];
+
+test("the Villains' search: everything, a few at a time, a kind alone from its tab", async () => {
   const p = await open('villains.html', 'it');
   await p.waitForSelector('.char-roster-item');
   await p.fill('#csSearchInput', 'uncino');
-  await p.waitForSelector('#csFound .find-row');
-  assert.equal((await titles(p, '#csFound'))[0], 'Capitan Uncino');
+  await p.waitForSelector('#finderOut .find-row');
+  assert.equal((await titles(p, '#finderOut'))[0], 'Capitan Uncino');
   assert.equal(await p.isVisible('#csRoot'), false);
   await shot(p, 'villains');
   await p.fill('#csSearchInput', 'rivelazioni');
-  const cards = () => p.locator('#csFound .find-card').count();
-  assert.equal(await cards(), 10);
-  await p.click('#csFound .btn-load-more');
+  const cards = () => p.locator('#finderOut .find-card').count();
+  assert.equal(await cards(), 5);
+  const n = await counts(p);
+  await p.click(`${TABS} >> nth=0`);
+  assert.deepEqual([await cards(), await p.locator('#finderOut .find-label').count()], [10, 1]);
+  await p.click('#finderOut .btn-load-more');
   assert.equal(await cards(), 30);
+  await shot(p, 'one-kind');
+  await p.click(`${TABS} >> nth=0`);
+  assert.deepEqual([await cards(), await counts(p)], [5, n]);
   await p.fill('#csSearchInput', 'zzzz');
-  assert.equal(await p.isVisible('#csFound .empty'), true);
+  assert.equal(await p.isVisible('#finderOut .empty'), true);
+  assert.equal(await p.locator(`${TABS}:disabled`).count(), 4);
   await shot(p, 'none');
   await p.fill('#csSearchInput', '');
   assert.equal(await p.isVisible('.char-roster-item'), true);
   await done(p);
 });
 
-test('one search in three pages: each tab finds what it says', async () => {
+test('the same search in the Villains and in the Rules; a topic looks only in itself', async () => {
   for (const [lang, q] of [['it', 'lucchetto'], ['en', 'lock']]) {
-    const p = await open(`villains.html?q=${encodeURIComponent(q)}`, lang);
-    const tabs = async () => {
-      await p.waitForFunction(() => document.querySelectorAll('.find-tabs .seg-btn').length === 3 && [...document.querySelectorAll('.find-tabs .seg-btn')].every(x => /\(\d+\)/.test(x.textContent)));
-      return (await p.locator('.find-tabs .seg-btn').allTextContents()).map(x => +x.match(/\((\d+)\)/)[1]);
-    };
-    const n = await tabs();
-    assert.ok(n.every(x => x > 0), n.join());
-    await shot(p, `${lang}-tab1`);
-    for (const [i, root] of [[1, '#faqRoot'], [2, '#stRoot']]) {
-      await p.click(`.find-tabs .seg-btn >> nth=${i}`);
-      await p.waitForSelector(`${root} .faq-item`);
-      assert.deepEqual(await tabs(), n);
-      assert.equal(await p.locator(`${root} .faq-item`).count(), n[i]);
-      assert.equal(await p.locator('.find-tabs .on').count(), 1);
-      await shot(p, `${lang}-tab${i + 1}`);
-    }
+    const p = await open(`villains.html?q=${q}`, lang);
+    const n = await counts(p);
+    await shot(p, `${lang}-all`);
+    await p.goto(`${site.url}/beta/faq.html?q=${q}`);
+    assert.deepEqual(await counts(p), n);
+    await shot(p, `${lang}-rules-all`);
+    await p.fill('#faqSearchInput', '');
+    await p.waitForSelector('.faq-rulebook-link');
+    assert.equal(await p.locator('#faqRoot .home-section-link').count(), 4);
+    await shot(p, `${lang}-rules`);
     await done(p);
   }
-  const p = await open('faq.html?q=zzzz', 'it');
-  await p.waitForFunction(() => document.querySelectorAll('.find-tabs [aria-disabled]').length === 2);
-  await shot(p, 'zero');
+  const p = await open('faq.html?topic=rules', 'it');
+  await p.waitForSelector('#faqRoot .faq-item');
+  await p.fill('#faqSearchInput', 'fato');
+  await p.waitForSelector('#finderOut .find-row');
+  assert.equal(await p.locator(TABS).count(), 0);   // one kind only
+  assert.equal(await p.locator('#finderOut .find-label').count(), 1);
+  const all = await everywhere(p);
+  assert.ok(all > +await p.textContent('#finderOut .find-count'));
+  await shot(p, 'rulebook');
+  await p.click('.find-scope a');
+  await p.waitForURL(/faq\.html\?q=fato/);
+  assert.ok((await counts(p)).reduce((a, b) => a + b) <= all);   // the villains found aren't in the tabs
   await done(p);
 });
 
-test("the search on a villain's page, then its own decks again", async () => {
+test("on a villain's page the search stays on it", async () => {
   const p = await open('villains.html?vil=Ursula&q=hook', 'en');
-  await p.waitForSelector('#csFound .find-card');
+  await counts(p);
   assert.equal(await p.isVisible('#csIdentity'), false);
-  await p.click('#csFound .find-card >> nth=0');
+  assert.deepEqual([...new Set(await p.evaluate(() => [...document.querySelectorAll('#finderOut .find-card')].map(x => x.dataset.villain)))].filter(v => v !== 'Ursula'), []);
+  assert.ok(await everywhere(p) > 0);
+  await p.fill('#csSearchInput', 'trident');
+  const n = await counts(p);
+  assert.ok(n[0] > 0 && n[1] > 0, n.join());
+  assert.ok(await everywhere(p) >= n.reduce((a, b) => a + b));
+  assert.equal(await p.locator('#finderOut .find-pic:not([src*="Ursula"])').count(), 0);
+  await shot(p, 'scope');
+  await p.click('#finderOut .find-card >> nth=0');
   await p.waitForSelector('#cardOverlay.open');
-  assert.match(await p.textContent('#cardTitle'), /Hook/);
   await p.click('#cardOverlay .sheet-close');
   await p.fill('#csSearchInput', '');
   assert.equal(await p.isVisible('#csIdentity'), true);
   await p.waitForFunction(() => _cardVillain === 'Ursula' && _deckCards.length > 10);
-  await p.evaluate(() => openGuide());
-  await p.waitForSelector('#guideOverlay.open .guide-objective');
+  await p.fill('#csSearchInput', 'zzzz');
+  assert.deepEqual([await p.isVisible('.find-scope'), await p.locator('.find-scope a').count()], [true, 0]);   // nothing anywhere
+  await shot(p, 'scope-none');
+  await done(p);
+});
+
+for (const [lang, credit] of [['en', /CC BY-SA/], ['it', null]]) test(`a villain's guide, F.A.Q. and strategies in their sheet (${lang})`, async () => {
+  const p = await open('villains.html?vil=Maleficent', lang);
+  await p.waitForFunction(() => document.querySelectorAll('#csIdentity .char-guide-link').length === 5 && _deckCards.length > 10);
+  const sheet = async (i, sel) => {
+    await p.click(`#csIdentity .char-guide-link >> nth=${i}`);
+    await p.waitForSelector(`#guideOverlay.open ${sel}`);
+    await p.waitForTimeout(350);
+  };
+  const shut = () => p.click('#guideOverlay .sheet-close');
+  await sheet(0, '.guide-objective');
+  await shut();
+  await sheet(3, '.faq-item');
+  assert.match(await p.textContent('#guideBody .faq-credit'), lang === 'en' ? /MetaCross/ : /Villainous Italia/);
+  await shot(p, `${lang}-vil-faq`);
+  await shut();
+  await sheet(4, '.faq-item');
+  assert.equal(await p.locator('#guideBody .fold').count(), lang === 'it' ? 6 : 0);   // the wiki's are one text
+  if (credit) assert.match(await p.textContent('#guideBody .faq-credit'), credit);
+  await shot(p, `${lang}-vil-strategies`);
+  await p.evaluate(() => document.querySelectorAll('#guideBody .fold').forEach(f => { f.open = true; }));
+  const link = p.locator('#guideBody .guide-card').first(), name = await link.textContent();
+  await link.click();
+  await p.waitForSelector('#cardOverlay.open');
+  assert.ok((await p.textContent('#cardTitle')).length > 1, name);
   await done(p);
 });

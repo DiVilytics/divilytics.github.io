@@ -362,8 +362,7 @@ const _KBD_PAGES = [
   ['c', 'charts.html',      'Charts'],
   ['p', 'players.html',     'Players', { gapAfter: true }],
   ['v', 'villains.html',    'Villains'],
-  ['f', 'faq.html',         'F.A.Q.'],
-  ['s', 'strategies.html',  'Strategies', { gapAfter: true }],
+  ['f', 'faq.html',         'Rules', { gapAfter: true }],
   ['m', 'profile.html',     'Profile'],
   ['r', 'notifications.html', 'Notifications'],
   ['a', 'account.html',     'Account'],   // in the help list, with the settings

@@ -17,7 +17,7 @@ const _MENU_TABS = [
   { id: 'play',     name: t('Play'),     ico: '⚔️',
     pages: () => [_menuGame() || ['new-game.html', t('New Game'), ['tournament-game.html']], ['tournaments.html?new', t('New Tournament')],
       ..._menuTours().map(x => [`tournaments.html?t=${x.id}`, x.name, [], x])] },
-  { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', 'F.A.Q.'], ['strategies.html', t('Strategies')]] },
+  { id: 'villains', name: t('Villains'), ico: '🎭', pages: () => [['villains.html', t('Villains')], ['faq.html', t('Rules')]] },
   // The home page, then your pages, then Account with the settings' switches
   // (_menuSettingsHTML), a line between one part and the next.
   { id: 'you',      name: t('Menu'),
@@ -27,7 +27,7 @@ const _MENU_TABS = [
 const _MENU_LOGO = '<img class="menu-logo" src="asset/logos/logo-clear-b.svg" alt="">';
 // Home's is the logo, Menu's own: nothing small beside it there.
 const _MENU_ICO = { 'index.html': _MENU_LOGO, 'game-log.html': '🕒', 'leaderboard.html': '🏆', 'charts.html': '📊', 'players.html': '👥', 'new-game.html': '⚔️', 'tournament-game.html': '⚔️', 'tournaments.html': '🏟️',
-  'villains.html': '🎭', 'faq.html': '📜', 'strategies.html': '💡', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
+  'villains.html': '🎭', 'faq.html': '📜', 'notifications.html': '🔔', 'account.html': '🔑', 'sign-in.html': '🔑' };
 
 // Kept in the browser. The first two are shared.js's and config.js's
 // (NAV_AUTH_LS, LIVE_GAME_KEY), whose files load after this one.

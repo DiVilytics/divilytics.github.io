@@ -1,5 +1,5 @@
 // ── AN ENTRY'S TEXT ───────────────────────────────────────────────────────────
-// Shared by the F.A.Q. (faq.js), the Strategies (strategies.js) and the help
+// Shared by the Rules (faq.js), a villain's page (villains.js) and the help
 // during a game (game-help.js): the search's words highlighted, a text's
 // paragraphs and bullets, an entry as it looks everywhere.
 
@@ -84,15 +84,31 @@ function strategyCreditHTML(url) {
     license: '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>' })}</p>` : '';
 }
 
-// ── SEARCH ────────────────────────────────────────────────────────────────────
-// The search box of the F.A.Q. and of the strategies: `query` (?q=) to start
-// with, unless a language switch brings back the search (lang.js). A first
-// Escape clears it, a second one leaves the box (shared.js).
-function attachEntrySearch(input, query, render) {
-  input.value = takeViewState()?.search || query;
-  keepViewState(() => ({ search: input.value }));
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; render(); }
-  });
+// ── A VILLAIN'S TEXTS ─────────────────────────────────────────────────────────
+// In a sheet on its page (villains.js) and in the help during a game.
+
+// A part that folds, with how many entries it has.
+const foldHTML = (title, html, n = 0, open = false) => html ? `
+  <details class="fold"${open ? ' open' : ''}><summary>${title}${n ? ` (${n})` : ''}<span class="chevron">▼</span></summary><div>${html}</div></details>` : '';
+
+// Its strategies, a part per title, the first open (just one: no part); what
+// comes before any title is about its objective. Its `cards` are links (cards.js).
+function strategiesHTML({ groups, names, url }, cards) {
+  const links = cardLinker(cards, names), list = g => `<div class="home-faq-list">${g.items.map(it => strategyEntryHTML(it, null, links)).join('')}</div>`;
+  return (groups.length > 1 ? groups.map((g, i) => foldHTML(_esc(g.title || t('Objective')), list(g), 0, !i)).join('') : groups.map(list).join('')) + strategyCreditHTML(url);
 }
+
+// Its F.A.Q.: the errata's in their groups (setup, decks…), a part each, or one list.
+function villainFaqHTML(items, faq) {
+  const groups = [];
+  for (const it of items) {
+    if (!groups.length || groups.at(-1).group !== it.group) groups.push({ group: it.group, items: [] });
+    groups.at(-1).items.push(it);
+  }
+  return (groups.length > 1 ? groups.map((g, i) => foldHTML(_esc(t(g.group)), entryListHTML(g.items), g.items.length, !i)).join('') : entryListHTML(items)) + faqCreditHTML(faq);
+}
+
+// Where the F.A.Q. come from: MetaCross's errata in English, Villainous Italia's in Italian.
+const faqCreditHTML = ({ errata }) => errata
+  ? `<p class="faq-credit">${t('General and villains: from {title} by {author} (version {version}), an unofficial compilation from designer statements, updated cards, the community wiki and community consensus. Every card is shown with its full text; its labels say whether it was clarified, updated or reworded. The document doesn\'t name a source card by card: a card updated in a later printing says so.', { title: `<a href="${_esc(errata.url)}" target="_blank" rel="noopener"><em>${_esc(errata.title)}</em></a>`, author: _esc(errata.author), version: _esc(errata.version) })}</p>`
+  : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`;

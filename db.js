@@ -498,7 +498,7 @@ async function loadObjectives() {
 // actions?, text }] }] } }. English from the community wiki (url and rev: the
 // page and its version), Italian from Villainous Italia's guides. Unlike the
 // other files, each language stands on its own: a villain without a text in
-// yours isn't there. Shown on strategies.html.
+// yours isn't there. Shown on the villain's page.
 let _strategies = null;
 async function loadStrategies() {
   if (!_strategies) _strategies = await _fetchJson(LANG === 'en' ? DATA_STRATEGIES_URL : DATA_STRATEGIES_URL.replace(/\.json$/, `.${LANG}.json`));
@@ -508,7 +508,7 @@ async function loadStrategies() {
 // Rules F.A.Q.: { rulebooks: { id: { title, desc, intro, groups } },
 // general: [{ title, intro?, items }], villains: { name: items } }, each group
 // { title, intro?, items } and each item { term, text, villain?, source? }.
-// Shown on faq.html. In Italian, faq.it.json (same shape) replaces what it
+// Shown on faq.html (the Rules) and, a villain's, on its page. In Italian, faq.it.json (same shape) replaces what it
 // covers, a rulebook or a villain at a time; what it lacks stays English.
 let _faq = null;
 // Tournament options (tournaments.js, the ⓘ sheet): { id: { title, paras } }

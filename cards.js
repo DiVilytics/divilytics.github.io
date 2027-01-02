@@ -1,7 +1,7 @@
 // ── CARDS ─────────────────────────────────────────────────────────────────────
 // A villain's cards: their names and texts in the current language, their
 // sheet (#cardOverlay) and the links to it in a text. Shared by a villain's
-// page (its decks and its guide, villains.js) and its strategies (strategies.js).
+// page (villains.js), the search's results (finder.js) and the help during a game.
 
 // Card types in display order; any other type (Titan, Curse, Witch, ...) follows.
 const DECK_TYPES  = ['Ally', 'Hero', 'Effect', 'Item', 'Condition'];

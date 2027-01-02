@@ -422,9 +422,8 @@ a.chip {
   font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap;
 }
 a.char-guide-link { text-decoration: none; }
-.char-guide-link:disabled { color: var(--muted); font-weight: inherit; cursor: default; }   /* nothing to open (a player's Tournaments 0, a villain's F.A.Q. without entries) */   /* a link to another page (a villain's F.A.Q.), drawn as the buttons */
-/* A big identity (.identity-lg): a villain's (its page, its F.A.Q. topic:
-   villainIdentityHTML) and a player's (players.js): a bigger portrait beside
+.char-guide-link:disabled { color: var(--muted); font-weight: inherit; cursor: default; }   /* nothing to open (a player's Tournaments 0, a villain's F.A.Q. without entries) */
+/* A big identity (.identity-lg): a villain's (villainIdentityHTML) and a player's (players.js): a bigger portrait beside
    three lines (name, box, Pace: ●; nickname, Since, XP). */
 .identity-lg .identity-portrait, .identity-lg .player-avatar-lg { width: calc(60px * var(--ts)); height: calc(60px * var(--ts)); }
 .identity-lg .pf-since { line-height: 1.4; min-height: 1.4em; }   /* the same drawn ahead (villains.html) and loaded */
@@ -3168,12 +3167,13 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .help-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .help-tab.on { border-color: var(--accent); background: var(--accent-d); color: var(--text); }
 #helpBody > .guide-body { margin-top: 12px; }
-.help-part { border-bottom: 1px solid var(--border); }
-.help-part > summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: calc(14px * var(--ts)); font-weight: 600; cursor: pointer; list-style: none; }
-.help-part > div { padding: 0 2px 14px; }
-.help-part[open] > summary .chevron { transform: rotate(180deg); }
-.help-part .home-faq-list { grid-template-columns: 1fr; }
-.help-part .faq-credit { margin-top: 12px; }
+.fold { border-bottom: 1px solid var(--border); }
+.fold > summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: calc(14px * var(--ts)); font-weight: 600; cursor: pointer; list-style: none; }
+.fold > div { padding: 0 2px 14px; }
+.fold .fold > summary { padding: 10px 2px; color: var(--muted); font-size: calc(13px * var(--ts)); }
+.fold[open] > summary .chevron { transform: rotate(180deg); }
+:is(.fold, #guideBody) .home-faq-list { grid-template-columns: 1fr; }
+:is(.fold, #guideBody, .find-full) .faq-credit { margin-top: 12px; }
 /* A short screen (an iPhone SE, a browser's bars): all of the game above the menu. */
 @media (max-height: 700px) {
   .help-btn { height: 30px; min-height: 30px; margin-top: 6px; }
@@ -3183,19 +3183,21 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 }
 
 /* The finder's results (finder.js): villains, cards, texts, a list per kind. */
-.cs-searching :is(#csBack, #csFound ~ *) { display: none; }
-/* The search's three pages, over the results: this one lit, grayed with nothing there. */
+.finding :is(#csBack, #finderOut ~ *) { display: none; }
+/* How many of each kind, over the results: the one shown alone lit, grayed at none. */
+.find-scope { margin: 0 0 12px; color: var(--muted); font-size: calc(13px * var(--ts)); }
+.find-scope a { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .find-tabs { width: 100%; margin-bottom: var(--sp-block); }
-.find-tabs .seg-btn { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; padding: 0 4px; text-decoration: none; white-space: nowrap; }
-.find-tabs .seg-btn[aria-disabled] { color: var(--dim); opacity: 0.6; cursor: default; }
+.find-tabs .seg-btn { flex: 1 1 auto; padding: 0 3px; white-space: nowrap; }
+.find-tabs .seg-btn:disabled, .find-tabs .seg-btn:disabled:hover { color: var(--dim); opacity: 0.6; cursor: default; }
 .find-tabs + .find-label { margin-top: 0; }
 .find-label { display: flex; justify-content: space-between; margin-top: var(--sp-section); }
-#helpBody > .find-label:first-child { margin-top: var(--sp-block); }
+#helpBody > .find-tabs { margin-top: 12px; }
 .find-count { color: var(--dim); }
 .find-list { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
 .find-list > * + * { border-top: 1px solid var(--border); }
 .find-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; list-style: none; }
-:is(.find-row, .help-part > summary)::-webkit-details-marker { display: none; }
+:is(.find-row, .fold > summary)::-webkit-details-marker { display: none; }
 .find-pic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; font-size: 15px; }
 span.find-pic { background: var(--s3); }
 .find-art { flex: none; width: 72px; aspect-ratio: 560 / 373; border-radius: 5px; background: var(--s3); object-fit: cover; }
@@ -3561,7 +3563,6 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 
 
 /* F.A.Q. entry on the home page, right under the Tutorial one. */
-.cs-faq-link { margin-bottom: var(--sp-section); }   /* the F.A.Q. over the Villains' roster */
 .home-faq-title + .home-changelog-link { margin-top: 0; }
 /* What's new entry, under the F.A.Q. one; its purple dot marks an update not
    seen yet (index.js). */
@@ -3582,20 +3583,15 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 /* "← All …" link back to a page's overview (FAQ topics, villain detail). */
 .back-link { display: block; width: fit-content; margin-bottom: var(--sp-block); font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--accent); text-decoration: none; }
 .home-tagline + .back-link { margin-top: 14px; }   /* 404 */
-/* The topics (General, the rulebooks, Solo) a group apart, the Villains a section below. */
+/* The topics: the rulebooks, the general F.A.Q., Solo. */
 .faq-general-link, .faq-rulebook-link { margin-bottom: var(--sp-group); }
-#faqRoot > .home-section-link:has(+ .home-faq-title) { margin-bottom: var(--sp-section); }
 .faq-rulebook-title { margin: 0 0 6px; font-size: calc(20px * var(--ts)); font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
 .faq-rulebook-intro { margin: 0 0 24px; font-size: calc(14px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-group { margin-bottom: var(--sp-section); }
 .faq-group-intro { margin: 0 0 10px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); line-height: 1.5; }
-.faq-identity { margin-bottom: var(--sp-block); }
 .faq-vil { font-weight: 500; color: var(--muted); }
 .faq-src { margin-top: 2px; font-size: calc(11px * var(--ts)); color: var(--dim); }
 .faq-item mark { background: var(--accent-d); color: var(--text); border-radius: 2px; padding: 0 1px; }
-.faq-roster-sub { font-size: calc(11px * var(--ts)); color: var(--muted); }
-.faq-count { margin: 0 0 12px 2px; font-size: calc(13px * var(--ts)); color: var(--muted); }
-.faq-title-link { color: inherit; text-decoration: none; }
 .faq-credit { margin-top: var(--sp-section); font-size: calc(12px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-credit a { color: var(--accent); text-decoration: none; }
 /* An entry's paragraphs (split by \n), "- " lines as bullets; the errata's
@@ -3609,9 +3605,6 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
 .faq-meta { font-size: calc(11px * var(--ts)); color: var(--dim); }
 .faq-note { margin-top: 2px; font-size: calc(11.5px * var(--ts)); color: var(--muted); font-style: italic; }
 .faq-src a { color: var(--accent); text-decoration: none; }
-/* Strategies: the links to a villain's sections; a text on its own takes the whole width. */
-.st-sections { margin-bottom: var(--sp-block); }
-#stRoot .faq-item:only-child { grid-column: 1 / -1; }
 
 /* ── ACCOUNT PAGE ────────────────────────────────────────────────── */
 
@@ -3834,7 +3827,7 @@ body:has(.offline-tag) main { padding-bottom: calc(136px + var(--menu-bottom)); 
   .pf-friend:hover                          { background: var(--s2); }
   .pf-friend:hover .pf-friend-nick          { text-decoration: underline; }
   .home-ack a:hover                    { text-decoration: underline; }
-  .back-link:hover, .faq-title-link:hover,
+  .back-link:hover, .find-scope a:hover,
   .faq-credit a:hover                       { text-decoration: underline; }
   .lb-row:hover                             { background: var(--s2); }
   .pf-identity:hover                        { opacity: 1; }

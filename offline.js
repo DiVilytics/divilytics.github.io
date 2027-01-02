@@ -15,7 +15,7 @@ const workingOffline = () => OFFLINE_ON && isOffline();
 
 // Every page, but the 404 and the test ones (tests/unit/offline.test.mjs checks).
 const OFFLINE_PAGES = ['index', 'new-game', 'tournaments', 'tournament-game', 'game-log', 'claim', 'leaderboard', 'charts', 'players', 'villains',
-  'faq', 'strategies', 'profile', 'notifications', 'account', 'sign-in', 'connect', 'changelog'].map(p => `${p}.html`);
+  'faq', 'profile', 'notifications', 'account', 'sign-in', 'connect', 'changelog'].map(p => `${p}.html`);
 
 const _OFFLINE_BASE   = new URL('./', location.href).pathname;   // as sw.js's
 const _OFFLINE_COPIES = `offline:${_OFFLINE_BASE}:`;

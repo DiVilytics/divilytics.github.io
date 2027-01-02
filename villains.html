@@ -34,7 +34,7 @@
       <h2><span class="page-ico" aria-hidden="true">🎭</span><span data-i18n>Villains</span></h2>
     </div>
     <div class="cs-search" id="csSearchWrap">
-      <input type="text" id="csSearchInput" placeholder="Villains and cards…" autocomplete="off" disabled data-i18n-attr="placeholder">
+      <input type="text" id="csSearchInput" placeholder="Villains, cards…" autocomplete="off" disabled data-i18n-attr="placeholder">
     </div>
   </div>
   <!-- ⓘ: Show me around, the roster's or a villain's (startVillainsTour, tour.js). -->
@@ -42,8 +42,8 @@
     <button class="tn-info" id="csTourBtn" data-tour="villains" type="button" onclick="startVillainsTour()" title="Show me around" data-i18n-attr="title">ⓘ</button></p>
   <a class="back-link hidden" id="csBack" href="villains.html"></a>
 
-  <!-- The search's results, in place of all that follows (villains.js). -->
-  <div id="csFound" role="status"></div>
+  <!-- The search's results, in place of all that follows (finder.js). -->
+  <div id="finderOut" role="status"></div>
   <div id="csIdentity"></div>
   <script>
     // A villain's page: the ← link's room, the portrait and the name before
@@ -75,7 +75,7 @@
   <div id="csRoot" class="spinner" data-i18n>Loading…</div>
 </main>
 
-<!-- Villain Guide sheet (opened from the objective); before the card sheet so a
+<!-- Villain Guide sheet, its F.A.Q.'s and its strategies' too; before the card sheet so a
      card opened from the guide stacks on top of it -->
 <div class="overlay" id="guideOverlay" onclick="if(event.target===this) closeOverlay('guideOverlay')">
   <div class="sheet">
@@ -84,7 +84,7 @@
       <h3 id="guideTitle" data-i18n>Villain guide</h3>
       <button class="sheet-close" onclick="closeOverlay('guideOverlay')">×</button>
     </div>
-    <div class="sheet-body guide-body" id="guideBody"></div>
+    <div class="sheet-body" id="guideBody"></div>
   </div>
 </div>
 

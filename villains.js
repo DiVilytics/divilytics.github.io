@@ -69,7 +69,7 @@ async function renderRosterPage(scrollBox) {
   document.title = `DiVilytics | ${t('Villains')}`;
 
   [csAllChars, csBoxInfo] = await Promise.all([loadCharacters(), loadBoxInfo()]);
-  _attachSearch(csQuery);
+  _attachSearch();
 
   const root = document.getElementById('csRoot');
   root.className = '';
@@ -196,7 +196,7 @@ async function renderDetailPage(charName) {
   }
 
   await _renderCharIdentity();
-  _attachSearch(csQuery);
+  _attachSearch();
 
   const key = 'vil:' + charName;
   const [kept, keptGames] = await Promise.all([keptData(key), keptOfficialGames()]);
@@ -300,16 +300,15 @@ async function _renderCharIdentity() {
     : '';
   // Its realm, the board piece, wide and unmasked in the zoom (openRealm).
   const realmLink  = `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openRealm()">${t('Realm')} ›</button></span>`;
-  // Its rules clarifications, its topic on faq.html; grayed when the F.A.Q.
-  // have none for it (as a player's Tournaments 0), so every villain has the
-  // same line. [TAG] reworks (e.g. "Ursula [I2E]") are villains of their own:
+  // Its rules clarifications, in a sheet; grayed when the F.A.Q. have none for
+  // it (as a player's Tournaments 0), so every villain has the same line. [TAG] reworks (e.g. "Ursula [I2E]") are villains of their own:
   // only entries filed under their full name.
   const faqLink    = faq.villains?.[csChar.name]?.length
-    ? `<span class="char-meta-item"><a class="char-guide-link" href="faq.html?topic=${encodeURIComponent(csChar.name)}">${t('F.A.Q.')} ›</a></span>`
+    ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openFaq()">${t('F.A.Q.')} ›</button></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('F.A.Q.')} ›</button></span>`;
-  // Its strategies (strategies.html): the reworks have none yet.
+  // Its strategies, in a sheet: the reworks have none yet.
   const stratLink  = !/\[/.test(csChar.name) && !NO_STRATEGIES[LANG].includes(csChar.name)
-    ? `<span class="char-meta-item"><a class="char-guide-link" href="strategies.html?vil=${encodeURIComponent(csChar.name)}">${t('Strategies')} ›</a></span>`
+    ? `<span class="char-meta-item"><button class="char-guide-link" type="button" onclick="openStrategies()">${t('Strategies')} ›</button></span>`
     : `<span class="char-meta-item"><button class="char-guide-link" type="button" disabled>${t('Strategies')} ›</button></span>`;
   // The identity (ui.js), then the links on a line of their own.
   const links = guideLink + cardsLink + realmLink + faqLink + stratLink;
@@ -370,36 +369,11 @@ function _soloStats(level) {
 }
 
 // ── SEARCH ────────────────────────────────────────────────────────────────────
-// The box finds villains by name and cards by name or text (finder.js), on the
-// list and on a villain's page alike; the results take the page's place, under
-// the tabs to the F.A.Q. and the strategies. The cards load when it's first
-// used. ?q= starts with a search.
+// Everything from the list; on a villain's page only what's its own (finder.js).
 
-const CARDS_FIRST = 10, CARDS_MORE = 20;
-
-function _attachSearch(query) {
-  const input = document.getElementById('csSearchInput');
-  input.disabled = false;
-  input.value = query || '';
-  attachFinderBox(input, _drawSearch);
-  input.addEventListener('focus', () => loadPageFinder('villains'), { once: true });
-  if (input.value) _drawSearch();
-}
-
-function _drawSearch() {
-  const q = document.getElementById('csSearchInput').value.trim(), out = document.getElementById('csFound');
-  const was = document.body.classList.contains('cs-searching');
-  document.body.classList.toggle('cs-searching', !!q);
-  if (!q) {
-    out.innerHTML = '';
-    if (was && csChar) renderDeck(csChar.name);   // the sheet may have shown another villain's cards
-    return;
-  }
-  const finder = pageFinder('villains');
-  if (!finder) loadPageFinder('villains').then(_drawSearch);
-  out.innerHTML = searchTabsHTML('villains', q) + (!finder ? `<div class="spinner">${t('Loading…')}</div>`
-    : findResultsHTML(finder, q, { villain: t('Villains'), card: t('Cards') }, { first: CARDS_FIRST, step: CARDS_MORE, none: t('No villain or card matches “{query}”.', { query: _esc(q) }) }));
-}
+const _attachSearch = () => attachSearch({ input: document.getElementById('csSearchInput'), page: 'villains.html', query: csQuery,
+  scope: csChar && { name: villainName(csChar.name), has: d => d.villain === csChar.name },
+  onClear: () => { if (csChar) renderDeck(csChar.name); } });   // its own cards again in the sheet
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 
@@ -657,11 +631,25 @@ async function openGuide() {
   const guide     = guides[csChar.name] || {};
   const objective = objectives[csChar.name];
   if (!objective && !guide.sections) return;
-  document.getElementById('guideTitle').textContent = `${t('Villain guide')} | ${villainName(csChar.name)}`;
+  _openText(t('Villain guide'), `<div class="guide-body">${guideHTML(guide, objective, cardLinker(_allCards(decks[csChar.name] || {})))}</div>`);
+}
+
+// Its F.A.Q. and its strategies, in the guide's sheet (entry-text.js).
+async function openFaq() {
+  const faq = await loadFaq();
+  _openText('F.A.Q.', villainFaqHTML(faq.villains[csChar.name], faq));
+}
+async function openStrategies() {
+  const [strategies, decks] = await Promise.all([loadStrategies(), loadVillainDecks()]), strategy = strategies[csChar.name];
+  if (strategy) _openText(t('Strategies'), strategiesHTML(strategy, _allCards(decks[csChar.name] || {})));
+}
+
+function _openText(title, html) {
+  document.getElementById('guideTitle').textContent = `${title} | ${villainName(csChar.name)}`;
   const body = document.getElementById('guideBody');
-  body.innerHTML = guideHTML(guide, objective, cardLinker(_allCards(decks[csChar.name] || {})));
-  body.scrollTop = 0;
+  body.innerHTML = html;
   openOverlay('guideOverlay');
+  body.scrollTop = 0;
 }
 
 // ── TOUR ──────────────────────────────────────────────────────────────────────
@@ -669,7 +657,7 @@ async function openGuide() {
 // (tour ids 'villains' and 'villain'), over the page as it is (tour.js).
 function startVillainsTour() {
   if (!new URLSearchParams(location.search).get('vil')) return startTour([
-    { el: '#csSearchWrap', text: t('Finds villains by name and cards by name or text. Over the results, how many there are in the F.A.Q. and in the strategies too.') },
+    { el: '#csSearchWrap', text: t('Searches everything: villains, cards, rules, F.A.Q., strategies. The tabs over the results say how many of each, and show only those.') },
     { el: '.cs-roster-seg', text: t('<b>Sort</b>: 📦 by box, in release order, 🚦 by pace, 🔤 from A to Z.') },
     { el: '.char-roster-item', text: t('A villain opens its page: its numbers, its matchups, its guide, its decks and its F.A.Q.') },
   ], { id: 'villains' });
@@ -677,6 +665,7 @@ function startVillainsTour() {
   startTour([
     { el: '#csIdentity .pf-identity', prep: showFilters(false), text: t('The villain: tap the portrait to enlarge it. Its box opens the villains at that box; the dot is its <b>pace</b> (how fast it usually wins), the figure its mover.') },
     { el: '#csIdentity .char-meta', prep: showFilters(false), text: t('Its <b>guide</b> (objective, how to play it, how to stop it), its <b>decks</b> card by card, its <b>realm</b>, its <b>F.A.Q.</b>, its <b>strategies</b>.') },
+    { el: '#csSearchWrap', prep: showFilters(false), text: t('Searches only this villain\'s cards, guide, F.A.Q. and strategies; over the results, a link searches everywhere.') },
     { el: ['#csRoot .fp-row', '#csRoot .fp-panel'], prep: showFilters(true), text: t('The <b>filters</b>: the year or the month, the sources and the rules. The line sums up what\'s on.') },
     { el: '#csRoot .summary', prep: showFilters(false), text: t('Its games: how many, how long, its wins.') },
     { el: '#csRoot .cs-table', prep: showFilters(false), text: t('Its results by number of players; the column\'s menu picks the number shown. Tap a row: the matchups below are those of that table size.') },

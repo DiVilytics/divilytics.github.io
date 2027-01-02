@@ -1,7 +1,7 @@
 // ── THE FINDER ────────────────────────────────────────────────────────────────
 // Looks for words in villains, cards, rules and texts, on the device: the boxes of
-// the Villains, the F.A.Q. and the Strategies (one search in three pages, a tab
-// each: searchTabsHTML) and the help during a game (game-help.js).
+// the Villains and the Rules, all of it or, on a villain's page or in a rulebook,
+// that one's only (attachSearch), and the help during a game (game-help.js).
 // Depends on cards.js (the cards and their sheet) and entry-text.js.
 //
 // An entry ("doc"): { kind, title, alt?, whose?, text, villain?, card?, item? }.
@@ -79,56 +79,32 @@ const cardDocs = (v, deck, names = {}, texts = {}) => _allCards(deck || {}).map(
   kind: 'card', villain: v, card: c.name, type: c.type, banner: c.banner, count: c.count,
   title: names[c.name] || c.name, alt: c.name, whose: villainName(v), text: texts[c.name] ?? c.text ?? '' }));
 
-// The entries of titled groups (the F.A.Q.'s, the strategies').
-const entryDocs = (kind, title, groups, villain = null) => groups.flatMap(g => g.items.map(item => ({
+// The entries of titled groups (the F.A.Q.'s, the strategies'). `more`: what each doc adds.
+const entryDocs = (kind, title, groups, villain = null, more = {}) => groups.flatMap(g => g.items.map(item => ({
   kind, villain, item, title: item.term || g.title || title, whose: `${title} ${g.title || ''}`, from: [title, g.title].filter(Boolean).join(' | '),
-  text: [item.text, item.meta, _entryVillains(item), ...(item.actions || []), ...(item.notes || [])].filter(Boolean).join('\n') })));
+  text: [item.text, item.meta, _entryVillains(item), ...(item.actions || []), ...(item.notes || [])].filter(Boolean).join('\n'), ...more })));
 
-// The entries found, for a page that shows them in its own order.
-function findItems(finder, q) {
-  const { found, re } = find(finder, q);
-  return { items: new Set(found.map(d => d.item)), re };
+// All there is on a villain: its cards, its guide (among the rules), its F.A.Q., its strategies.
+function villainDocs(v, { decks, names, texts, guides, faq, strategies }) {
+  const guide = guides[v] || {}, strategy = strategies[v], name = villainName(v);
+  const parts = [guide.objective && { title: t('Objective'), text: guide.objective }, ...(guide.sections || [])].filter(Boolean)
+    .map(p => ({ term: p.title, text: p.text.replace(/\n{2,}/g, '\n') }));
+  return [...cardDocs(v, decks[v], names[v], texts[v]),
+    ...entryDocs('rule', name, [{ title: t('Villain guide'), items: parts }], v),
+    ...entryDocs('faq', name, [{ items: faq.villains?.[v] || [] }], v),
+    ...entryDocs('strategy', name, strategy?.groups || [], v, { url: strategy?.url })];
 }
 
-// ── THE THREE PAGES ───────────────────────────────────────────────────────────
-// Each page's docs, loaded the first time they're needed. The solo variant's
-// rules are only on its own page.
+// What holds for every villain (the rulebooks, the general F.A.Q.), each with its topic on the Rules page (faq.js).
+const ruleDocs = faq => [
+  ...Object.entries(faq.rulebooks || {}).flatMap(([topic, rb]) => entryDocs('rule', rb.title, rb.groups, null, { topic })),
+  ...entryDocs('faq', t('General F.A.Q.'), faq.general || [], null, { topic: 'general' }),
+  ...(faq.solo ? entryDocs('rule', faq.solo.title, faq.solo.groups, null, { topic: 'solo' }) : [])];
 
-const FIND_PAGES = {
-  villains: { name: t('Villains'), docs: async () => {
-    const [chars, decks, names, texts, objectives] = await Promise.all([loadCharacters(), loadVillainDecks(), loadCardNames(), loadCardTexts(), loadObjectives()]);
-    return chars.flatMap(({ name: v }) => [
-      { kind: 'villain', villain: v, title: villainName(v), alt: v, text: objectives[v] || '' },
-      ...cardDocs(v, decks[v], names[v], texts[v])]);
-  } },
-  faq: { name: 'F.A.Q.', docs: async () => {
-    const faq = await loadFaq();
-    return [...Object.values(faq.rulebooks || {}).flatMap(rb => entryDocs('rule', rb.title, rb.groups)), ...entryDocs('rule', t('General'), faq.general || []),
-      ...Object.entries(faq.villains || {}).flatMap(([v, items]) => entryDocs('faq', villainName(v), [{ items }], v))];
-  } },
-  strategies: { name: t('Strategies'), docs: async () =>
-    Object.entries(await loadStrategies()).flatMap(([v, s]) => entryDocs('strategy', villainName(v), s.groups, v)) },
-};
-const _finders = {}, _finderLoads = {};
-const pageFinder = page => _finders[page];   // null until loaded
-const loadPageFinder = page => _finderLoads[page] ||= FIND_PAGES[page].docs()
-  .catch(err => { console.warn('finder:', page, err); return []; }).then(docs => _finders[page] = makeFinder(docs));
-
-// The tabs over a search's results: the three pages with what each finds, this
-// one lit, grayed where there's nothing; a tap takes the search there.
-let _tabs = null;   // { here, q }, as drawn
-function searchTabsHTML(here, q) {
-  _tabs = { here, q };
-  return `<nav class="seg find-tabs">${Object.entries(FIND_PAGES).map(([id, { name }]) => {
-    if (!_finders[id]) loadPageFinder(id).then(_paintTabs);
-    const n = _finders[id] && find(_finders[id], q).found.length, label = `${name}${n == null ? '' : ` (${n})`}`;
-    if (id === here) return `<span class="seg-btn on" aria-current="page">${label}</span>`;
-    return n === 0 ? `<span class="seg-btn" aria-disabled="true">${label}</span>` : `<a class="seg-btn" href="${id}.html?q=${encodeURIComponent(q.trim())}">${label}</a>`;
-  }).join('')}</nav>`;
-}
-function _paintTabs() {
-  const el = document.querySelector('.find-tabs');
-  if (el) el.outerHTML = searchTabsHTML(_tabs.here, _tabs.q);
+async function loadFinderData() {
+  const [decks, names, texts, faq, strategies, guides, objectives] = await Promise.all([loadVillainDecks(), loadCardNames(), loadCardTexts(),
+    loadFaq(), loadStrategies(), loadVillainGuides(), loadObjectives()]);
+  return { decks, names, texts, faq, strategies, guides, objectives };
 }
 
 // ── THE RESULTS ───────────────────────────────────────────────────────────────
@@ -153,39 +129,87 @@ function findRowHTML(d, re = null, sub = '') {
   return `
     <details class="find-entry"><summary class="find-row">${pic}
       <span class="find-txt"><strong>${_hl(d.title, re)}</strong><span class="find-from">${_esc(d.from)}</span><span class="find-snip">${_hl(_findSnippet(d.text, re), re)}</span></span></summary>
-      <div class="find-full">${_entryBodyHTML(d.item, re)}</div></details>`;
+      <div class="find-full">${_entryBodyHTML(d.item, re)}${strategyCreditHTML(d.url)}</div></details>`;
 }
 
+const FIND_KINDS = { card: t('Cards'), rule: t('Rules'), faq: 'F.A.Q.', strategy: t('Strategies') };
+const FIND_FIRST = 5, FIND_ONE = 10, FIND_STEP = 20;   // a kind's results among the others, or on its own; then Load more
+
 const _findMore = new Map();   // kind: how many times its Load more was tapped
+let _findKind = null;          // the only kind shown (its tab tapped), or null
 let _findDraw = null;          // draws the results again
 
-// The results by kind, each with its count and a few at a time (`first`, then
-// `step` more). kinds: { id: label }, in order.
-function findResultsHTML(finder, q, kinds, { first, step, none }) {
+const resetFinder = () => { _findMore.clear(); _findKind = null; };
+
+// The results: a tab per kind with how many, grayed at none (a tap shows only
+// that kind, another all of them again; no tabs where there's just one kind), then each kind's, a few at a time.
+// `order`: the kinds in the order their lists come; `lead` the line over the
+// tabs; `none` what to say with no results.
+function findResultsHTML(finder, q, { order = Object.keys(FIND_KINDS), lead = '', none }) {
   const { found, re } = find(finder, q);
-  if (!found.length) return emptyStateHTML('🔍', t('No results'), none);
-  return Object.entries(kinds).map(([kind, label]) => {
-    const list = found.filter(d => d.kind === kind), shown = first + (_findMore.get(kind) || 0) * step;
+  const of = kind => found.filter(d => d.kind === kind);
+  if (_findKind && !of(_findKind).length) _findKind = null;
+  const tabs = new Set(finder.docs.map(d => d.kind)).size < 2 ? '' : `<div class="seg find-tabs">${Object.entries(FIND_KINDS).map(([kind, label]) => {
+    const n = of(kind).length;
+    return `<button class="seg-btn${kind === _findKind ? ' on' : ''}" type="button" data-find-kind="${kind}" aria-pressed="${kind === _findKind}"${n ? '' : ' disabled'}>${label} (${n})</button>`;
+  }).join('')}</div>`;
+  if (!found.length) return lead + tabs + emptyStateHTML('🔍', t('No results'), none);
+  return lead + tabs + (_findKind ? [_findKind] : ['villain', ...order]).map(kind => {
+    const list = of(kind), shown = (_findKind ? FIND_ONE : FIND_FIRST) + (_findMore.get(kind) || 0) * FIND_STEP;
     return list.length ? `
-      <div class="section-label find-label"><span>${label}</span><span class="find-count">${list.length}</span></div>
+      <div class="section-label find-label"><span>${kind === 'villain' ? t('Villains') : FIND_KINDS[kind]}</span><span class="find-count">${list.length}</span></div>
       <div class="find-list">${list.slice(0, shown).map(d => findRowHTML(d, re)).join('')}</div>
       ${list.length > shown ? `<button class="btn-load-more" type="button" data-find-more="${kind}">${t('Load more')}</button>` : ''}` : '';
   }).join('');
 }
 
-// The box: `draw` at every letter, from the first results again.
+// A box: `draw` at every letter, from the first results again (the tab stays).
 function attachFinderBox(input, draw) {
   _findDraw = draw;
-  input.addEventListener('input', () => { _findMore.clear(); draw(); });
+  input.addEventListener('input', () => { _findMore.clear(); if (!input.value.trim()) _findKind = null; draw(); });
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') input.blur();   // a phone's keyboard out of the way
-    if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; _findMore.clear(); draw(); }
+    if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; resetFinder(); draw(); }
   });
 }
 
 document.addEventListener('click', e => {
-  const more = e.target.closest('[data-find-more]')?.dataset.findMore;
+  const more = e.target.closest('[data-find-more]')?.dataset.findMore, kind = e.target.closest('[data-find-kind]')?.dataset.findKind;
   if (more) { _findMore.set(more, (_findMore.get(more) || 0) + 1); _findDraw?.(); return; }
+  if (kind) { _findMore.clear(); _findKind = kind === _findKind ? null : kind; _findDraw?.(); return; }
   const card = e.target.closest('.find-card');
   if (card) openVillainCard(card.dataset.villain, card.dataset.card);
 });
+
+// ── A PAGE'S SEARCH ───────────────────────────────────────────────────────────
+// The box of the Villains and of the Rules: the results in `#finderOut`, in
+// place of what follows it (body.finding). Everything, or with `scope`
+// ({ name, has(doc) }: a villain, a topic of the Rules) only what's there, with
+// a link to search everywhere (when that finds something). The data loads when it's first used. Starts with
+// `query`; `onClear` once it's emptied.
+function attachSearch({ input, page, order, query = '', scope = null, onClear }) {
+  const out = document.getElementById('finderOut');
+  let all = null, here = null, loading = null;
+  const load = () => loading ||= Promise.all([loadCharacters(), loadFinderData()]).then(([chars, data]) => {
+    const docs = [...chars.flatMap(({ name: v }) => [{ kind: 'villain', villain: v, title: villainName(v), alt: v, text: data.objectives[v] || '' }, ...villainDocs(v, data)]), ...ruleDocs(data.faq)];
+    all  = makeFinder(docs.filter(d => d.topic !== 'solo'));   // the unofficial solo variant: only from its own topic
+    here = scope ? makeFinder(docs.filter(d => d.kind !== 'villain' && scope.has(d))) : all;
+    draw();
+  }).catch(err => { console.warn('finder:', err); loading = null; out.innerHTML = loadErrorHTML(t("Couldn't load the search")); });
+  const draw = () => {
+    const q = input.value.trim(), was = document.body.classList.contains('finding');
+    document.body.classList.toggle('finding', !!q);
+    if (!q) { out.innerHTML = ''; if (was) onClear?.(); return; }
+    if (!here) { out.innerHTML = `<div class="spinner">${t('Loading…')}</div>`; load(); return; }
+    const n = scope && find(all, q).found.length;
+    const lead = scope ? `<p class="find-scope">${t('Only in {topic}.', { topic: _esc(scope.name) })}${n ? ` <a href="${page}?q=${encodeURIComponent(q)}">${t('Search everywhere ({n})', { n })} ›</a>` : ''}</p>` : '';
+    out.innerHTML = findResultsHTML(here, q, { order, lead, none: scope
+      ? t('Nothing in {topic} matches “{query}”.', { topic: _esc(scope.name), query: _esc(q) }) : t('Nothing matches “{query}”.', { query: _esc(q) }) });
+  };
+  input.disabled = false;
+  input.value = query;
+  if (scope) input.placeholder = t('Search in {topic}…', { topic: scope.name });
+  attachFinderBox(input, draw);
+  input.addEventListener('focus', load, { once: true });
+  if (query) draw();
+}

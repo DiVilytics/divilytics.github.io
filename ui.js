@@ -24,12 +24,11 @@ function moverImgHTML(name, cls = '') {
   return `<img class="mover${cls ? ` ${cls}` : ''}" srcset="${moverImgSrc(name)} 3x" alt="${_esc(villainName(name))}" title="${_esc(villainName(name))}" onerror="this.remove()">`;
 }
 
-// A villain's identity, the same on its page and its F.A.Q. topic: the
-// portrait (bigger, tap to zoom) beside three lines, its name (`nameHref`: a
-// link to its page), its box (to the box's villains, with its year) and
+// A villain's identity, on its page: the portrait (bigger, tap to zoom)
+// beside three lines, its name, its box (to the box's villains, with its year) and
 // Pace: ● (to the villains of that pace); its mover on the right. `c` a
 // character ({ name, box, pace }), `boxInfo` loadBoxInfo()'s.
-function villainIdentityHTML(c, boxInfo = {}, { nameHref = null } = {}) {
+function villainIdentityHTML(c, boxInfo = {}) {
   const name = villainNameInline(c.name);
   const year = c.box && boxInfo[c.box]?.year;
   const box  = c.box
@@ -40,7 +39,7 @@ function villainIdentityHTML(c, boxInfo = {}, { nameHref = null } = {}) {
     : `<a class="pace-dot gray" href="villains.html?pace=gray" title="${t('Pace not yet set')}"></a>`;
   return `<div class="pf-identity identity-lg">`
     + `<img class="char-portrait identity-portrait zoomable" src="${_esc(charImgSrc(c.name))}" alt="" onerror="this.src='asset/players/default.svg'" onclick="showAvatarLightbox(this.src, 'asset/players/default.svg')">`
-    + `<span class="pf-name-block">${nameHref ? `<a class="pf-nick pf-since-link" href="${_esc(nameHref)}">${name}</a>` : `<span class="pf-nick">${name}</span>`}${box}`
+    + `<span class="pf-name-block"><span class="pf-nick">${name}</span>${box}`
     + `<span class="pf-since cs-pace">${t('Pace')}: ${dot}</span></span>`
     + `${moverImgHTML(c.name, 'cs-mover')}</div>`;
 }
@@ -105,17 +104,15 @@ function villainGroups(chars, boxInfo = {}, order = 'box') {
   });
 }
 
-// Villain portraits in their groups (villainGroups), each a link (href(c)),
-// `sub(c)` an optional line under the name: the Villains roster, the F.A.Q.'s.
-function villainRosterHTML(groups, href, sub = null) {
+// Villain portraits in their groups (villainGroups), each a link (href(c)).
+function villainRosterHTML(groups, href) {
   return groups.map(g => `
     <div class="char-roster-group" id="${g.id}">
       ${g.header ? `<div class="char-roster-group-name">${g.header}</div>` : ''}
       <div class="char-roster">${g.chars.map(c => `
         <a class="char-roster-item" href="${_esc(href(c))}">
           <img class="char-roster-portrait" src="${_esc(charImgSrc(c.name))}" alt="" onerror="this.src='asset/players/default.svg'">
-          <div class="char-roster-name">${villainNameInline(c.name)}</div>${sub ? `
-          <div class="faq-roster-sub">${sub(c)}</div>` : ''}
+          <div class="char-roster-name">${villainNameInline(c.name)}</div>
         </a>`).join('')}</div>
     </div>`).join('');
 }

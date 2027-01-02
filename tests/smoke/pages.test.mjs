@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 // The pages, and an address that isn't one (the 404 page, in a folder too).
 const PAGES = [...fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort(), 'nowhere', 'no/such/page.html'];
 // A page opened with what it needs in its address, else its empty state.
-const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=Ursula', 'strategies.html': '?vil=Ursula', 'connect.html': '?app=villainous-on-render' };
+const QUERY = { 'villains.html': '?vil=Ursula', 'players.html': '?player=Norrell', 'faq.html': '?topic=rules', 'connect.html': '?app=villainous-on-render' };
 
 let server, browser;
 before(async () => { server = await serve(); browser = await chromium.launch(); });

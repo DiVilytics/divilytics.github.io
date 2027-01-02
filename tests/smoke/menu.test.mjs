@@ -49,7 +49,7 @@ test("a tournament's dates: created, one day, from the first game to the last", 
 test('the entries never move from page to page', async () => {
   for (const width of [375, 1280]) {
     const at = [];
-    for (const path of ['game-log.html', 'tournaments.html', 'players.html', 'strategies.html', 'tournaments.html?new']) {
+    for (const path of ['game-log.html', 'tournaments.html', 'players.html', 'faq.html', 'tournaments.html?new']) {
       const p = await browser.newPage({ viewport: { width, height: 700 } });
       await p.goto(`${site.url}/beta/${path}`, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('#menuBar [data-tab]');
